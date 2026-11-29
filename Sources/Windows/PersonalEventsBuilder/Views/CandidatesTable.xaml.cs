@@ -12,7 +12,7 @@ namespace PersonalEventsBuilder.Views {
             nameof(GridLayout),
             typeof(UDK.WinUI.Grid.GridLayout),
             typeof(CandidatesTable),
-            new PropertyMetadata(null)
+            new PropertyMetadata(null, (sender, _) => ((CandidatesTable)sender).UpdateRowCount())
         );
 
         public IReadOnlyList<EventFormParts.FormColumn>? Columns {
@@ -33,12 +33,27 @@ namespace PersonalEventsBuilder.Views {
 
         internal CandidatesTableParts.Controls.CandidateTableItem[] TableItems { get; } = [new()];
 
+        public bool ShowPlaceholders {
+            get => (bool)this.GetValue(ShowPlaceholdersProperty);
+            set => this.SetValue(ShowPlaceholdersProperty, value);
+        }
+        public static readonly DependencyProperty ShowPlaceholdersProperty = DependencyProperty.Register(
+            nameof(ShowPlaceholders), typeof(bool), typeof(CandidatesTable),
+            new PropertyMetadata(true, (sender, _) => ((CandidatesTable)sender).UpdateTable()));
+
         public CandidatesTable() {
             this.InitializeComponent();
         }
 
         private void UpdateTable() {
-            this.TableItems[0].Update(this.Columns ?? [], this.Rows ?? []);
+            this.TableItems[0].Update(this.Columns ?? [], this.Rows ?? [], this.ShowPlaceholders);
+            this.UpdateRowCount();
+        }
+
+        private void UpdateRowCount() {
+            if (this.GridLayout is { } layout) {
+                layout.Rows.Count = this.TableItems[0].RowCount;
+            }
         }
     }
 }

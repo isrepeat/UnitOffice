@@ -110,10 +110,6 @@ namespace UDK.WinUI.Layout.Controls {
             }
             double TopOf(int track) => grid.RowDefinitions.Take(track).Sum(row => row.ActualHeight);
 
-            // Последнюю зону тоже можно довести до верхнего края области просмотра.
-            var last = sections[^1];
-            container.SizeChanged += (_, args) => grid.RowDefinitions[last.Track].MinHeight =
-                Math.Clamp(args.NewSize.Height, last.Zone.MinSize, last.Zone.MaxSize);
             foreach (var (zone, track) in sections) {
                 var button = this.CreateElement<Button>("SectionHeader");
                 button.Content = zone.Title;

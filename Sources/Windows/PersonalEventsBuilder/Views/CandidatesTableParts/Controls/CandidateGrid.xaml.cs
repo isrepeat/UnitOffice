@@ -6,14 +6,17 @@ using Microsoft.UI.Xaml.Automation;
 
 namespace PersonalEventsBuilder.Views.CandidatesTableParts.Controls {
     public sealed class CandidateTableItem {
+        internal const int PlaceholderRows = 3;
+        internal int RowCount { get; private set; }
         internal IReadOnlyList<IReadOnlyList<string>> Rows { get; private set; } = [];
         internal IReadOnlyList<EventFormParts.FormColumn> Columns { get; private set; } = [];
 
         internal event System.EventHandler? Changed;
 
-        internal void Update(IReadOnlyList<EventFormParts.FormColumn> columns, IReadOnlyList<IReadOnlyList<string>> rows) {
+        internal void Update(IReadOnlyList<EventFormParts.FormColumn> columns, IReadOnlyList<IReadOnlyList<string>> rows, bool showPlaceholders) {
             this.Columns = columns;
             this.Rows = rows;
+            this.RowCount = columns.Count == 0 ? 0 : System.Math.Max(rows.Count, showPlaceholders ? PlaceholderRows : 0);
             this.Changed?.Invoke(this, System.EventArgs.Empty);
         }
     }
@@ -107,7 +110,7 @@ namespace PersonalEventsBuilder.Views.CandidatesTableParts.Controls {
                         this.visibleCells.Add(address, cell);
                         this.Cells.Children.Add(cell);
                     }
-                    cell.SetContent(this.ValueAt(address), row == this.Bounds.Row, row - this.Bounds.Row < 3);
+                    cell.SetContent(this.ValueAt(address), row == this.Bounds.Row, row - this.Bounds.Row < CandidateTableItem.PlaceholderRows);
                     cell.Width = width * area.Width;
                     cell.Height = height;
                     Canvas.SetLeft(cell, (area.Column - this.Bounds.Column) * width);
@@ -121,7 +124,7 @@ namespace PersonalEventsBuilder.Views.CandidatesTableParts.Controls {
             this.values = this.TableItem?.Rows ?? [];
             this.columns = this.TableItem?.Columns ?? [];
             this.Bounds = this.columns.Count == 0 ? default : new(this.columns[0].Start, 0,
-                this.columns[^1].Start + this.columns[^1].Span - this.columns[0].Start, System.Math.Max(8, this.values.Count));
+                this.columns[^1].Start + this.columns[^1].Span - this.columns[0].Start, this.TableItem!.RowCount);
             this.RegionChanged?.Invoke(this, System.EventArgs.Empty);
         }
 

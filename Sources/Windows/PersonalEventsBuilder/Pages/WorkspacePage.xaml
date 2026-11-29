@@ -33,8 +33,7 @@
                                     Navigation="{x:Bind WorkspacePageViewModel.EventNavigation}"
                                     NavigationOrder="1">
                     <udkGrid:GridLayout.Rows>
-                        <udkGrid:GridAxis Step="28"
-                                          Count="15" />
+                        <udkGrid:GridAxis Step="28" />
                     </udkGrid:GridLayout.Rows>
                 </udkGrid:GridLayout>
                 <udkGrid:GridLayout x:Key="TestCandidatesGrid"
@@ -42,8 +41,7 @@
                                     Navigation="{x:Bind WorkspacePageViewModel.EventNavigation}"
                                     NavigationOrder="2">
                     <udkGrid:GridLayout.Rows>
-                        <udkGrid:GridAxis Step="28"
-                                          Count="15" />
+                        <udkGrid:GridAxis Step="28" />
                     </udkGrid:GridLayout.Rows>
                 </udkGrid:GridLayout>
                 <Style BasedOn="{StaticResource ZoneSplitterStyle}"
@@ -99,6 +97,7 @@
                             <udkLayout:Zone Style="{StaticResource ZonePanelStyle}"
                                             MinSize="116">
                                 <views:CandidatesTable GridLayout="{StaticResource CandidatesGrid}"
+                                                       ShowPlaceholders="{Binding ShowPlaceholders, Source={StaticResource WorkspaceContentMode}}"
                                                        Columns="{x:Bind WorkspacePageViewModel.EventLayout.MainColumns, Mode=OneWay}" />
                             </udkLayout:Zone>
                             <udkLayout:Splitter />
@@ -109,6 +108,7 @@
                                         Title="Тестовая таблица"
                                         Size="Auto">
                             <views:CandidatesTable GridLayout="{StaticResource TestCandidatesGrid}"
+                                                   ShowPlaceholders="{Binding ShowPlaceholders, Source={StaticResource WorkspaceContentMode}}"
                                                    Columns="{x:Bind WorkspacePageViewModel.EventLayout.MainColumns, Mode=OneWay}" />
                         </udkLayout:Zone>
                     </udkLayout:Zone>
