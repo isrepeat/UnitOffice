@@ -11,6 +11,9 @@ namespace PersonalEventsBuilder.Pages.ViewModels {
         public event PropertyChangedEventHandler? PropertyChanged;
 
         public XamlUICommand SelectModeCommand { get; } = new();
+
+        public UDK.WinUI.Grid.GridNavigation EventNavigation { get; } = new();
+
         public Views.EventFormParts.EventLayout EventLayout {
             get => this.eventLayout;
             private set => Helpers.PropertyChange.Set(this, ref this.eventLayout, value, this.PropertyChanged);

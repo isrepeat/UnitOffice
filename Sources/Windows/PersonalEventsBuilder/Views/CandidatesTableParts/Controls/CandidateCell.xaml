@@ -22,9 +22,6 @@
                        Text="{Binding Value}"
                        Visibility="{Binding DataVisibility, Source={StaticResource WorkspaceContentMode}}"
                        TextTrimming="CharacterEllipsis" />
-            <Border x:Name="FocusFrame"
-                    Style="{StaticResource ActiveEntityFrameStyle}"
-                    Visibility="Collapsed" />
         </Grid>
     </Border>
 </UserControl>

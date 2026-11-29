@@ -84,6 +84,11 @@ namespace UDK.WinUI.Layout.Controls {
             if (pending is not null) {
                 throw new InvalidOperationException("A splitter must be followed by a zone.");
             }
+            if (zone.ContentOverlay is { } overlay) {
+                XamlGrid.SetColumnSpan(overlay, Math.Max(1, grid.ColumnDefinitions.Count));
+                XamlGrid.SetRowSpan(overlay, Math.Max(1, grid.RowDefinitions.Count));
+                grid.Children.Add(overlay);
+            }
             return sections.Count > 1 ? CreateScrollingRows(grid, sections, zone.HorizontalScrollBehavior) : grid;
         }
 

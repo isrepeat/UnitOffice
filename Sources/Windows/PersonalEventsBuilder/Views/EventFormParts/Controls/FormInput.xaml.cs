@@ -31,7 +31,6 @@ namespace PersonalEventsBuilder.Views.EventFormParts.Controls {
         // IGridNavigationTarget
         //
         public void SetActiveAddress(UDK.WinUI.Grid.GridAddress? address) {
-            States.NavigationFocus.SetActive(this.FocusFrame, address.HasValue);
             this.IsTabStop = address.HasValue;
             if (address.HasValue) {
                 this.Focus(FocusState.Programmatic);
@@ -39,6 +38,8 @@ namespace PersonalEventsBuilder.Views.EventFormParts.Controls {
         }
 
         public UDK.WinUI.Grid.GridArea FocusArea(UDK.WinUI.Grid.GridAddress address) => this.Bounds;
+
+        public FrameworkElement FocusElement(UDK.WinUI.Grid.GridAddress address) => this.FieldBackground;
 
         public UDK.WinUI.Grid.GridAddress FocusAddress(UDK.WinUI.Grid.GridAddress address) => new(this.Bounds.Column, this.Bounds.Bottom - 1);
     }

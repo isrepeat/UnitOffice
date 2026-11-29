@@ -36,8 +36,5 @@
         <controls:PlaceholderLines Margin="8,0"
                                    LineWidths="33"
                                    Visibility="{Binding PlaceholderVisibility, Source={StaticResource WorkspaceContentMode}}" />
-        <Border x:Name="FocusFrame"
-                Style="{StaticResource ActiveEntityFrameStyle}"
-                Visibility="Collapsed" />
     </Grid>
 </UserControl>

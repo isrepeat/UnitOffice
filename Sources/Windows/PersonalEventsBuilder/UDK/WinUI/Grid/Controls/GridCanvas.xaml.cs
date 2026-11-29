@@ -15,11 +15,6 @@ namespace UDK.WinUI.Grid.Controls {
         //
         GridArea Navigation.INavigationSurface.NavigationBounds => this.ReachableBounds;
 
-        internal GridArea ReachableBounds => this.columnWindow.Slots > 0 && this.columns is { } axis
-            ? this.GridBounds.Intersect(new(this.columnWindow.Slot + axis.MinimumOffset, 0,
-                this.columnWindow.Slots + axis.MaximumOffset - axis.MinimumOffset, this.GridBounds.Height))
-            : default;
-
         IEnumerable<GridArea> Navigation.INavigationSurface.NavigationRegions => this.regions.Count == 0
             ? new[] { this.GridBounds } : this.regions.Select(region => region.Bounds);
 
@@ -71,10 +66,17 @@ namespace UDK.WinUI.Grid.Controls {
         internal GridArea GridBounds => this.visibleColumns > 0 && this.visibleRows > 0
             ? new(0, 0, this.columns!.Count, this.rows!.Count) : default;
 
+        internal GridArea ReachableBounds => this.columnWindow.Slots > 0 && this.columns is { } axis
+            ? this.GridBounds.Intersect(new(this.columnWindow.Slot + axis.MinimumOffset, 0,
+                this.columnWindow.Slots + axis.MaximumOffset - axis.MinimumOffset, this.GridBounds.Height))
+            : default;
+
         public Visibility GridLinesVisibility {
             get => this.Lines.Visibility;
             set => this.Lines.Visibility = value;
         }
+
+        internal GridAddress? ActiveAddress => this.activeAddress;
 
         private int visibleRows;
         private bool vertical;
@@ -155,12 +157,6 @@ namespace UDK.WinUI.Grid.Controls {
             return previous != rows.FirstVisibleIndex;
         }
 
-        private void OnRowScroll(object sender, Microsoft.UI.Xaml.Controls.Primitives.ScrollEventArgs args) {
-            if (this.rows is { } rows) {
-                this.ScrollRows((int)Math.Round(args.NewValue) - rows.FirstVisibleIndex);
-            }
-        }
-
         internal void Register<T>(T region) where T : FrameworkElement, IGridNavigationTarget {
             if (this.regions.Any(other => !region.Bounds.Intersect(other.Bounds).IsEmpty)) {
                 throw new ArgumentException("Grid regions must not overlap.", nameof(region));
@@ -209,13 +205,6 @@ namespace UDK.WinUI.Grid.Controls {
 
         internal GridAddress ResolveAddress(GridAddress hit) => this.Owner(hit)?.FocusAddress(hit) ?? hit;
 
-        private void OnRegionChanged(object? sender, EventArgs args) {
-            this.UpdateTargets();
-            if (this.activeAddress is { } previous) {
-                this.SetActiveAddress(this.ResolveAddress(previous));
-            }
-        }
-
         internal GridArea FocusArea(GridAddress address) => this.Owner(address)?.FocusArea(address) ?? new(address.Column, address.Row, 1, 1);
 
         internal void SetActiveAddress(GridAddress? address) {
@@ -226,7 +215,7 @@ namespace UDK.WinUI.Grid.Controls {
             this.activeAddress = address;
             this.activeTarget = target;
             target?.SetActiveAddress(address);
-            this.UpdateCursor();
+            this.observedLayout?.Navigation.NotifyFrameChanged(this);
         }
 
         internal void Reveal(GridAddress address, bool revealInContainer) {
@@ -245,6 +234,43 @@ namespace UDK.WinUI.Grid.Controls {
                     TargetRect = new Rect(0, y, this.Surface.ActualWidth, (lastRow - firstRow + 1) * this.rows.Step),
                     AnimationDesired = true
                 });
+            }
+        }
+
+        protected override Size MeasureOverride(Size availableSize) {
+            var measured = base.MeasureOverride(availableSize);
+            return new Size(measured.Width, Math.Min(availableSize.Height, this.contentHeight));
+        }
+
+        internal Rect? FrameBounds(UIElement relativeTo) {
+            if (this.activeAddress is not { } address || this.columns is not { } columns || this.rows is not { } rows) {
+                return null;
+            }
+            Rect bounds;
+            if (this.activeTarget is { } target) {
+                var element = target.FocusElement(address);
+                if (element is null || !element.IsLoaded) {
+                    return null;
+                }
+                bounds = element.TransformToVisual(this.Surface).TransformBounds(new Rect(0, 0, element.ActualWidth, element.ActualHeight));
+            } else {
+                bounds = new Rect(this.drawingBounds.X + (address.Column - this.displayColumn) * columns.Step,
+                    (address.Row - this.displayRow) * rows.Step, columns.Step, rows.Step);
+            }
+            bounds.Intersect(this.drawingBounds);
+            return bounds.Width > 0 && bounds.Height > 0 ? this.Surface.TransformToVisual(relativeTo).TransformBounds(bounds) : null;
+        }
+
+        private void OnRowScroll(object sender, Microsoft.UI.Xaml.Controls.Primitives.ScrollEventArgs args) {
+            if (this.rows is { } rows) {
+                this.ScrollRows((int)Math.Round(args.NewValue) - rows.FirstVisibleIndex);
+            }
+        }
+
+        private void OnRegionChanged(object? sender, EventArgs args) {
+            this.UpdateTargets();
+            if (this.activeAddress is { } previous) {
+                this.SetActiveAddress(this.ResolveAddress(previous));
             }
         }
 
@@ -307,11 +333,6 @@ namespace UDK.WinUI.Grid.Controls {
             }
             this.UpdateContentHeight();
             this.UpdateViewport();
-        }
-
-        protected override Size MeasureOverride(Size availableSize) {
-            var measured = base.MeasureOverride(availableSize);
-            return new Size(measured.Width, Math.Min(availableSize.Height, this.contentHeight));
         }
 
         private void OnRowsChanged() {
@@ -420,14 +441,6 @@ namespace UDK.WinUI.Grid.Controls {
             return best;
         }
 
-        private void UpdateCursor() {
-            this.Cursor.Visibility = Visibility.Collapsed;
-            if (this.activeTarget is null && this.activeAddress is { } address && this.columns is { } columns && this.rows is { } rows) {
-                this.Place(this.Cursor, new(address.Column, address.Row, 1, 1), columns.Step, rows.Step);
-                this.Cursor.Visibility = Visibility.Visible;
-            }
-        }
-
         private void Place(FrameworkElement element, GridArea area, double width, double height) {
             element.Width = width * area.Width;
             element.Height = height * area.Height;
@@ -446,7 +459,7 @@ namespace UDK.WinUI.Grid.Controls {
                     content.ArrangeCells(visible.Intersect(region.Bounds), columns.Step, rows.Step);
                 }
             }
-            this.UpdateCursor();
+            this.observedLayout?.Navigation.NotifyFrameChanged(this);
         }
 
         private void SelectNearest(object sender, TappedRoutedEventArgs args) {

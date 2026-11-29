@@ -45,7 +45,7 @@ namespace PersonalEventsBuilder.Pages {
                 InputKeyboardSource.GetKeyStateForCurrentThread(VirtualKey.Menu).HasFlag(CoreVirtualKeyStates.Down)) {
                 return;
             }
-            var grid = (UDK.WinUI.Grid.GridNavigation)this.Workspace.Resources["EventNavigation"];
+            var grid = this.WorkspacePageViewModel.EventNavigation;
             UDK.WinUI.Navigation.IKeyboardNavigationArea? area = null;
             var element = FocusManager.GetFocusedElement(this.XamlRoot) as DependencyObject;
             while (element is not null && element != this) {

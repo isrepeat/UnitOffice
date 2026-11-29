@@ -41,6 +41,8 @@
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Grid\GridAxisScroll.cs" Link="UDK\WinUI\Grid\GridAxisScroll.cs" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Layout\IScrollAxisBehavior.cs" Link="UDK\WinUI\Layout\IScrollAxisBehavior.cs" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Grid\GridLayout.cs" Link="UDK\WinUI\Grid\GridLayout.cs" />
+    <Page Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Grid\Controls\GridFocusFrame.xaml" Link="UDK\WinUI\Grid\Controls\GridFocusFrame.xaml" />
+    <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Grid\Controls\GridFocusFrame.xaml.cs" Link="UDK\WinUI\Grid\Controls\GridFocusFrame.xaml.cs" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Grid\GridNavigation.cs" Link="UDK\WinUI\Grid\GridNavigation.cs" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Navigation\IKeyboardNavigationArea.cs" Link="UDK\WinUI\Navigation\IKeyboardNavigationArea.cs" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Navigation\NavigationCoordinator.cs" Link="UDK\WinUI\Navigation\NavigationCoordinator.cs" />

@@ -4,6 +4,7 @@
       xmlns:views="using:PersonalEventsBuilder.Views"
       xmlns:udkGrid="using:UDK.WinUI.Grid"
       xmlns:udkLayout="using:UDK.WinUI.Layout"
+      xmlns:udkGridControls="using:UDK.WinUI.Grid.Controls"
       xmlns:udkLayoutControls="using:UDK.WinUI.Layout.Controls"
       Style="{StaticResource WorkspacePageStyle}">
     <SplitView x:Name="PaletteDrawer"
@@ -17,20 +18,19 @@
         </SplitView.Pane>
         <udkLayoutControls:WorkspaceHost x:Name="Workspace">
             <udkLayoutControls:WorkspaceHost.Resources>
-                <udkGrid:GridNavigation x:Key="EventNavigation" />
                 <udkGrid:GridAxis x:Key="EventColumns"
                                   Step="116"
                                   Extent="{x:Bind WorkspacePageViewModel.EventLayout.ColumnExtent, Mode=OneWay}" />
                 <udkGrid:GridLayout x:Key="FormGrid"
                                     Columns="{StaticResource EventColumns}"
-                                    Navigation="{StaticResource EventNavigation}">
+                                    Navigation="{x:Bind WorkspacePageViewModel.EventNavigation}">
                     <udkGrid:GridLayout.Rows>
                         <udkGrid:GridAxis Step="40" />
                     </udkGrid:GridLayout.Rows>
                 </udkGrid:GridLayout>
                 <udkGrid:GridLayout x:Key="CandidatesGrid"
                                     Columns="{StaticResource EventColumns}"
-                                    Navigation="{StaticResource EventNavigation}"
+                                    Navigation="{x:Bind WorkspacePageViewModel.EventNavigation}"
                                     NavigationOrder="1">
                     <udkGrid:GridLayout.Rows>
                         <udkGrid:GridAxis Step="28"
@@ -39,7 +39,7 @@
                 </udkGrid:GridLayout>
                 <udkGrid:GridLayout x:Key="TestCandidatesGrid"
                                     Columns="{StaticResource EventColumns}"
-                                    Navigation="{StaticResource EventNavigation}"
+                                    Navigation="{x:Bind WorkspacePageViewModel.EventNavigation}"
                                     NavigationOrder="2">
                     <udkGrid:GridLayout.Rows>
                         <udkGrid:GridAxis Step="28"
@@ -78,6 +78,11 @@
                         <udkLayout:Zone.HorizontalScrollBehavior>
                             <udkGrid:GridAxisScroll Axis="{StaticResource EventColumns}" />
                         </udkLayout:Zone.HorizontalScrollBehavior>
+                        <udkLayout:Zone.ContentOverlay>
+                            <Canvas IsHitTestVisible="False">
+                                <udkGridControls:GridFocusFrame Navigation="{x:Bind WorkspacePageViewModel.EventNavigation}" />
+                            </Canvas>
+                        </udkLayout:Zone.ContentOverlay>
                         <udkLayout:Zone Style="{StaticResource ZonePanelStyle}"
                                         Title="Форма события"
                                         Size="Auto">

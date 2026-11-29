@@ -3,6 +3,7 @@ namespace UDK.WinUI.Grid {
         GridArea Bounds { get; }
         GridAddress FocusAddress(GridAddress address);
         GridArea FocusArea(GridAddress address);
+        Microsoft.UI.Xaml.FrameworkElement? FocusElement(GridAddress address);
         void SetActiveAddress(GridAddress? address);
     }
 }

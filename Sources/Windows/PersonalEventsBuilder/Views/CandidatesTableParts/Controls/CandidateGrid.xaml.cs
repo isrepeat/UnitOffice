@@ -6,9 +6,10 @@ using Microsoft.UI.Xaml.Automation;
 
 namespace PersonalEventsBuilder.Views.CandidatesTableParts.Controls {
     public sealed class CandidateTableItem {
-        internal event System.EventHandler? Changed;
-        internal IReadOnlyList<EventFormParts.FormColumn> Columns { get; private set; } = [];
         internal IReadOnlyList<IReadOnlyList<string>> Rows { get; private set; } = [];
+        internal IReadOnlyList<EventFormParts.FormColumn> Columns { get; private set; } = [];
+
+        internal event System.EventHandler? Changed;
 
         internal void Update(IReadOnlyList<EventFormParts.FormColumn> columns, IReadOnlyList<IReadOnlyList<string>> rows) {
             this.Columns = columns;
@@ -17,8 +18,20 @@ namespace PersonalEventsBuilder.Views.CandidatesTableParts.Controls {
         }
     }
 
-    internal sealed partial class CandidateGrid : UserControl, UDK.WinUI.Grid.IGridNavigationTarget, UDK.WinUI.Grid.IGridViewportContent, UDK.WinUI.Grid.INotifyGridRegionChanged {
+    internal sealed partial class CandidateGrid :
+        UserControl,
+        UDK.WinUI.Grid.INotifyGridRegionChanged,
+        UDK.WinUI.Grid.IGridNavigationTarget,
+        UDK.WinUI.Grid.IGridViewportContent {
+        //
+        // INotifyGridRegionChanged
+        //
         public event System.EventHandler? RegionChanged;
+
+        //
+        // IGridNavigationTarget
+        //
+        public UDK.WinUI.Grid.GridArea Bounds { get; private set; }
 
         public CandidateTableItem? TableItem {
             get => (CandidateTableItem?)this.GetValue(TableItemProperty);
@@ -35,15 +48,10 @@ namespace PersonalEventsBuilder.Views.CandidatesTableParts.Controls {
                 }
                 grid.OnTableChanged(sender, System.EventArgs.Empty);
             }));
-        //
-        // IGridNavigationTarget
-        //
-        public UDK.WinUI.Grid.GridArea Bounds { get; private set; }
 
-        private IReadOnlyList<EventFormParts.FormColumn> columns = [];
-        private IReadOnlyList<IReadOnlyList<string>> values = [];
-        private UDK.WinUI.Grid.GridAddress? active;
         private readonly Stack<CandidateCell> recycledCells = new();
+        private IReadOnlyList<IReadOnlyList<string>> values = [];
+        private IReadOnlyList<EventFormParts.FormColumn> columns = [];
         private readonly Dictionary<UDK.WinUI.Grid.GridAddress, CandidateCell> visibleCells = [];
 
         public CandidateGrid() {
@@ -54,19 +62,15 @@ namespace PersonalEventsBuilder.Views.CandidatesTableParts.Controls {
         // IGridNavigationTarget
         //
         public void SetActiveAddress(UDK.WinUI.Grid.GridAddress? address) {
-            if (this.active is { } previous && this.visibleCells.TryGetValue(previous, out var oldCell)) {
-                oldCell.SetSelected(false);
-            }
-            this.active = address;
             this.IsTabStop = address.HasValue;
             if (address is { } selected) {
                 AutomationProperties.SetName(this, this.ValueAt(selected));
                 this.Focus(FocusState.Programmatic);
             }
-            if (address is { } current && this.visibleCells.TryGetValue(current, out var cell)) {
-                cell.SetSelected(true);
-            }
         }
+
+        public FrameworkElement? FocusElement(UDK.WinUI.Grid.GridAddress address) =>
+            this.visibleCells.GetValueOrDefault(address);
 
         public UDK.WinUI.Grid.GridArea FocusArea(UDK.WinUI.Grid.GridAddress address) {
             int index = this.ColumnIndex(address.Column);
@@ -100,7 +104,6 @@ namespace PersonalEventsBuilder.Views.CandidatesTableParts.Controls {
                         // Загружаем XAML-шаблон только при нехватке готовых ячеек в пуле.
                         cell = this.recycledCells.TryPop(out var recycled) ? recycled
                             : (CandidateCell)((DataTemplate)this.Resources["CandidateCellTemplate"]).LoadContent();
-                        cell.SetSelected(address == this.active);
                         this.visibleCells.Add(address, cell);
                         this.Cells.Children.Add(cell);
                     }

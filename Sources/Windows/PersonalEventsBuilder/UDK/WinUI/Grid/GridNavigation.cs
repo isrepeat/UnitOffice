@@ -1,3 +1,4 @@
+using System;
 using System.Linq;
 using System.Collections.Generic;
 using Windows.System;
@@ -5,6 +6,9 @@ using Microsoft.UI.Xaml;
 
 namespace UDK.WinUI.Grid {
     public sealed class GridNavigation : DependencyObject, UDK.WinUI.Navigation.IKeyboardNavigationArea {
+        internal Controls.GridCanvas? ActiveSurface => this.activeSurface;
+
+        internal event Action? FrameChanged;
         private Controls.GridCanvas? lastSurface;
         private Controls.GridCanvas? activeSurface;
         private readonly List<Controls.GridCanvas> surfaces = [];
@@ -35,6 +39,12 @@ namespace UDK.WinUI.Grid {
             }
         }
 
+        internal void NotifyFrameChanged(Controls.GridCanvas surface) {
+            if (this.activeSurface == surface) {
+                this.FrameChanged?.Invoke();
+            }
+        }
+
         internal void Register(Controls.GridCanvas surface) => this.surfaces.Add(surface);
 
         internal void Remove(Controls.GridCanvas surface) {
@@ -49,6 +59,7 @@ namespace UDK.WinUI.Grid {
             if (this.activeSurface == surface) {
                 this.activeSurface = null;
                 surface.SetActiveAddress(null);
+                this.FrameChanged?.Invoke();
             }
         }
 

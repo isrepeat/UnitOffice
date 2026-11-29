@@ -20,11 +20,6 @@
                       StrokeThickness="1"
                       IsHitTestVisible="False" />
                 <Canvas x:Name="Targets" />
-                <Border x:Name="Cursor"
-                        BorderBrush="{StaticResource WorkspaceAccentBrush}"
-                        BorderThickness="2"
-                        Visibility="Collapsed"
-                        IsHitTestVisible="False" />
                 <Canvas x:Name="Labels"
                         IsHitTestVisible="False" />
             </Canvas>

@@ -4,8 +4,8 @@ using Microsoft.UI.Xaml.Controls;
 
 namespace PersonalEventsBuilder.Views.CandidatesTableParts.Controls {
     public sealed class CandidateCellContent {
-        public string Value { get; }
         public bool ShowPlaceholder { get; }
+        public string Value { get; }
 
         public CandidateCellContent(string value, bool showPlaceholder) {
             this.Value = value;
@@ -17,8 +17,6 @@ namespace PersonalEventsBuilder.Views.CandidatesTableParts.Controls {
         public CandidateCell() {
             this.InitializeComponent();
         }
-
-        internal void SetSelected(bool isActive) => States.NavigationFocus.SetActive(this.FocusFrame, isActive);
 
         internal void SetContent(string value, bool header, bool showPlaceholder) {
             // Повторная компоновка часто меняет только размеры ячейки. Сохраняем DataContext, чтобы не запускать привязки заново.

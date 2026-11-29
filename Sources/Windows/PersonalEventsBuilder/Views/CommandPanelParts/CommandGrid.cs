@@ -6,7 +6,10 @@ using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Controls;
 
 namespace PersonalEventsBuilder.Views.CommandPanelParts {
-    public sealed class CommandGrid : Grid, UDK.WinUI.Navigation.IKeyboardNavigationArea, UDK.WinUI.Navigation.INavigationSurface {
+    public sealed class CommandGrid :
+        Grid,
+        UDK.WinUI.Navigation.IKeyboardNavigationArea,
+        UDK.WinUI.Navigation.INavigationSurface {
         //
         // INavigationSurface
         //
