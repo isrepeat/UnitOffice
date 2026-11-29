@@ -178,6 +178,10 @@ using System.Diagnostics;
 #include <array>
 ```
 
+### Директивы `#pragma comment(lib, ...)`
+
+- Директивы `#pragma comment(lib, "...")` сортируются по убыванию длины имени библиотеки в кавычках, включая расширение. При равной длине применяется лексикографический порядок по возрастанию (ordinal).
+
 ### Имена параметров и полей
 
 - Параметры и поля с пользовательским типом именуются по camelCase-имени типа: UpdateState updateState, PageContext pageContext, NavigationRequest navigationRequest.

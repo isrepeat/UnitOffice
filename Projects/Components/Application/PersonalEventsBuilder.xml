@@ -9,6 +9,7 @@
         <Input role="source">Sources/Windows/PersonalEventsBuilder/**/*.cs</Input>
         <Input role="source">Sources/Windows/PersonalEventsBuilder/**/*.xaml</Input>
         <Input role="source">Sources/Windows/PersonalEventsBuilder/Localization/Strings/**/*.resw</Input>
+        <File>Sources/Windows/PersonalEventsBuilder/UDK/WinUI/Layout/Cursors/*.svg</File>
       </Files>
       <Filters>
         <Filter filter="{Tree:Project}"
@@ -23,6 +24,7 @@
           <AssemblyName>PersonalEventsBuilder</AssemblyName>
           <RootNamespace>PersonalEventsBuilder</RootNamespace>
           <DefaultLanguage>uk-UA</DefaultLanguage>
+          <CursorNameProjectPath>!Generated\Cursor\CursorName.g.cs</CursorNameProjectPath>
         </Properties>
       </Extension>
       <Dependencies>

@@ -30,6 +30,12 @@ Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "UnitOffice.AscodSite", "Pro
 EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "UnitOffice.AscodSite.Shared", "Projects\!Generated\MsBuild\Application\AscodSite\UnitOffice.AscodSite.Shared.vcxitems", "{C7126B91-444C-7D84-5B96-36BD9A3204CE}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "CursorGenerator", "CursorGenerator", "{A1768E14-8A71-B35A-CAAC-8646E1819A3D}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "UnitOffice.CursorGenerator", "Projects\!Generated\MsBuild\Application\CursorGenerator\UnitOffice.CursorGenerator.vcxproj", "{F3980EEE-A8B9-4DB6-92AB-87880AC5E2AD}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "UnitOffice.CursorGenerator.Shared", "Projects\!Generated\MsBuild\Application\CursorGenerator\UnitOffice.CursorGenerator.Shared.vcxitems", "{D97D1FAA-D363-F0E6-02C4-DAA2638F227A}"
+EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "PersonalEventsBuilder", "PersonalEventsBuilder", "{04234C74-FA8E-5E89-6F5B-97897AF1C37A}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "UnitOffice.PersonalEventsBuilder", "Projects\!Generated\MsBuild\Application\PersonalEventsBuilder\UnitOffice.PersonalEventsBuilder.csproj", "{E297DA24-DFCD-433B-84B5-AC3D76CD6579}"
@@ -70,6 +76,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Application", "Application"
 	ProjectSection(SolutionItems) = preProject
 		Projects\Components\Application\AscodInteropServer.xml = Projects\Components\Application\AscodInteropServer.xml
 		Projects\Components\Application\AscodSite.xml = Projects\Components\Application\AscodSite.xml
+		Projects\Components\Application\CursorGenerator.xml = Projects\Components\Application\CursorGenerator.xml
 		Projects\Components\Application\PersonalEventsBuilder.xml = Projects\Components\Application\PersonalEventsBuilder.xml
 	EndProjectSection
 EndProject
@@ -95,6 +102,10 @@ Global
 		{47FC5A4E-AC67-458B-A158-95518B88E8B9}.Debug|x64.Build.0 = Debug|x64
 		{47FC5A4E-AC67-458B-A158-95518B88E8B9}.Release|x64.ActiveCfg = Release|x64
 		{47FC5A4E-AC67-458B-A158-95518B88E8B9}.Release|x64.Build.0 = Release|x64
+		{F3980EEE-A8B9-4DB6-92AB-87880AC5E2AD}.Debug|x64.ActiveCfg = Debug|x64
+		{F3980EEE-A8B9-4DB6-92AB-87880AC5E2AD}.Debug|x64.Build.0 = Debug|x64
+		{F3980EEE-A8B9-4DB6-92AB-87880AC5E2AD}.Release|x64.ActiveCfg = Release|x64
+		{F3980EEE-A8B9-4DB6-92AB-87880AC5E2AD}.Release|x64.Build.0 = Release|x64
 		{E297DA24-DFCD-433B-84B5-AC3D76CD6579}.Debug|x64.ActiveCfg = Debug|x64
 		{E297DA24-DFCD-433B-84B5-AC3D76CD6579}.Debug|x64.Build.0 = Debug|x64
 		{E297DA24-DFCD-433B-84B5-AC3D76CD6579}.Release|x64.ActiveCfg = Release|x64
@@ -137,6 +148,9 @@ Global
 		{6B485A76-61CE-EC96-7D07-432EEB42B694} = {2CADED90-D69B-555C-A418-2479148AF202}
 		{47FC5A4E-AC67-458B-A158-95518B88E8B9} = {6B485A76-61CE-EC96-7D07-432EEB42B694}
 		{C7126B91-444C-7D84-5B96-36BD9A3204CE} = {6B485A76-61CE-EC96-7D07-432EEB42B694}
+		{A1768E14-8A71-B35A-CAAC-8646E1819A3D} = {2CADED90-D69B-555C-A418-2479148AF202}
+		{F3980EEE-A8B9-4DB6-92AB-87880AC5E2AD} = {A1768E14-8A71-B35A-CAAC-8646E1819A3D}
+		{D97D1FAA-D363-F0E6-02C4-DAA2638F227A} = {A1768E14-8A71-B35A-CAAC-8646E1819A3D}
 		{04234C74-FA8E-5E89-6F5B-97897AF1C37A} = {2CADED90-D69B-555C-A418-2479148AF202}
 		{E297DA24-DFCD-433B-84B5-AC3D76CD6579} = {04234C74-FA8E-5E89-6F5B-97897AF1C37A}
 		{45A79D61-B350-ADD1-84A4-451378B578DD} = {96813775-82ED-B2F5-3C1D-E809CD2D37E3}
@@ -175,6 +189,8 @@ Global
 		Projects\!Generated\MsBuild\Application\AscodInteropServer\UnitOffice.AscodInteropServer.Shared.vcxitems*{926bda50-c062-8e35-e30d-e7837b3acb5a}*SharedItemsImports = 9
 		Projects\!Generated\MsBuild\Application\AscodInteropServer\UnitOffice.AscodInteropServer.Shared.vcxitems*{b582509a-99a0-484d-82ed-d9dc1a4342bf}*SharedItemsImports = 4
 		Projects\!Generated\MsBuild\Application\AscodSite\UnitOffice.AscodSite.Shared.vcxitems*{c7126b91-444c-7d84-5b96-36bd9a3204ce}*SharedItemsImports = 9
+		Projects\!Generated\MsBuild\Application\CursorGenerator\UnitOffice.CursorGenerator.Shared.vcxitems*{d97d1faa-d363-f0e6-02c4-daa2638f227a}*SharedItemsImports = 9
+		Projects\!Generated\MsBuild\Application\CursorGenerator\UnitOffice.CursorGenerator.Shared.vcxitems*{f3980eee-a8b9-4db6-92ab-87880ac5e2ad}*SharedItemsImports = 4
 	EndGlobalSection
 	GlobalSection(SolutionInjectorProjectOwnership) = preSolution
 		{096A27FD-4FB5-09A6-62D2-490D70988BDB} = ProjectTools|{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}|Projects\!Generated\MsBuild\Library\HttpHosting\UnitOffice.HttpHosting.HeaderCheck.vcxproj
@@ -191,6 +207,8 @@ Global
 		{A9FEC4C5-22B7-BC25-B544-984BC555B877} = ProjectTools|{9A19103F-16F7-4668-BE54-9A1E7A4F7556}|Projects\!Generated\MsBuild\Library\PersonalEventsBuilder.WinRt\UnitOffice.PersonalEventsBuilder.WinRt.Projection.csproj
 		{B582509A-99A0-484D-82ED-D9DC1A4342BF} = ProjectTools|{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}|Projects\!Generated\MsBuild\Application\AscodInteropServer\UnitOffice.AscodInteropServer.vcxproj
 		{C7126B91-444C-7D84-5B96-36BD9A3204CE} = ProjectTools|{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}|Projects\!Generated\MsBuild\Application\AscodSite\UnitOffice.AscodSite.Shared.vcxitems
+		{D97D1FAA-D363-F0E6-02C4-DAA2638F227A} = ProjectTools|{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}|Projects\!Generated\MsBuild\Application\CursorGenerator\UnitOffice.CursorGenerator.Shared.vcxitems
 		{E297DA24-DFCD-433B-84B5-AC3D76CD6579} = ProjectTools|{9A19103F-16F7-4668-BE54-9A1E7A4F7556}|Projects\!Generated\MsBuild\Application\PersonalEventsBuilder\UnitOffice.PersonalEventsBuilder.csproj
+		{F3980EEE-A8B9-4DB6-92AB-87880AC5E2AD} = ProjectTools|{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}|Projects\!Generated\MsBuild\Application\CursorGenerator\UnitOffice.CursorGenerator.vcxproj
 	EndGlobalSection
 EndGlobal

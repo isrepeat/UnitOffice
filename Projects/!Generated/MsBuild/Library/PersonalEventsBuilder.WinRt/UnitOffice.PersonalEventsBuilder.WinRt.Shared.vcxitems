@@ -6,6 +6,7 @@
     <ItemsProjectGuid>{8279947C-C996-FA9D-965A-C901369C1391}</ItemsProjectGuid>
   </PropertyGroup>
   <Import Project="$(MSBuildThisFileDirectory)..\..\UnitOffice.Sources.Public.g.props" Condition="'$(__IsUniversalDevKitPublicPropsImported)' != 'true'" />
+  <Import Project="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Windows\PersonalEventsBuilder.WinRt\PersonalEventsBuilder.WinRt.Packages.props" />
   <ItemGroup>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Windows\PersonalEventsBuilder.WinRt\EventBuilder.h">
       <__UniversalDevKitFilter></__UniversalDevKitFilter>
@@ -35,6 +36,9 @@
   </ItemGroup>
   <Import Project="$(MSBuildThisFileDirectory)..\..\UnitOffice.Sources.Requirements.g.targets" Condition="'$(__IsUniversalDevKitRequirementsImported)' != 'true'" />
   <ItemGroup>
+    <None Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Windows\PersonalEventsBuilder.WinRt\PersonalEventsBuilder.WinRt.Packages.props">
+      <__UniversalDevKitFilter></__UniversalDevKitFilter>
+    </None>
     <None Include="$(MSBuildThisFileDirectory)UnitOffice.PersonalEventsBuilder.WinRt.Dependencies.g.props">
       <__UniversalDevKitFilter>Build</__UniversalDevKitFilter>
     </None>

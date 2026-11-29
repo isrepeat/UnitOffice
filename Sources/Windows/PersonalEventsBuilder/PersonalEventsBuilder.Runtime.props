@@ -4,6 +4,42 @@
     <_DefaultVCToolsVersion>$([System.IO.File]::ReadAllText('$(VsInstallRoot)\VC\Auxiliary\Build\Microsoft.VCToolsVersion.default.txt').Trim())</_DefaultVCToolsVersion>
     <VCToolsInstallDir Condition="Exists('$(VsInstallRoot)\VC\Tools\MSVC\$(_DefaultVCToolsVersion)\bin\Hostx64\x64\vcmeta.dll')">$(VsInstallRoot)\VC\Tools\MSVC\$(_DefaultVCToolsVersion)\</VCToolsInstallDir>
   </PropertyGroup>
+  <PropertyGroup>
+    <_CursorToolProject>$(MSBuildThisFileDirectory)..\..\..\Projects\!Generated\MsBuild\Application\CursorGenerator\UnitOffice.CursorGenerator.vcxproj</_CursorToolProject>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="$(_CursorToolProject)" Condition="'$(BuildingInsideVisualStudio)' == 'true'"
+                      ReferenceOutputAssembly="false" SkipGetTargetFrameworkProperties="true" />
+    <_CursorSvg Include="$(MSBuildThisFileDirectory)UDK\WinUI\Layout\Cursors\*.svg" />
+    <UpToDateCheckInput Include="@(_CursorSvg);$(MSBuildThisFileDirectory)..\CursorGenerator\*.cpp;$(_CursorToolProject)" />
+    <UpToDateCheckBuilt Include="$(IntermediateOutputPath)Cursors\CursorName.g.cs" />
+    <Compile Include="$(IntermediateOutputPath)Cursors\CursorName.g.cs"
+             Link="$(CursorNameProjectPath)"
+             Visible="true" />
+    <Content Include="@(_CursorSvg->'$(IntermediateOutputPath)Cursors\%(Filename).cur')"
+             TargetPath="Cursors\%(Filename)%(Extension)"
+             Link="!Generated\Cursor\%(Filename)%(Extension)"
+             Visible="true"
+             CopyToOutputDirectory="PreserveNewest"
+             CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+  <Target Name="CollectCursorInputs">
+    <MSBuild Projects="$(_CursorToolProject)" Targets="Build;GetTargetPath"
+             Properties="Configuration=$(Configuration);Platform=x64"
+             RemoveProperties="TargetFramework;RuntimeIdentifier;SelfContained;PublishDir;OutDir">
+      <Output TaskParameter="TargetOutputs" ItemName="_CursorToolExecutable" />
+    </MSBuild>
+    <MakeDir Directories="$(IntermediateOutputPath)Cursors" />
+    <WriteLinesToFile File="$(IntermediateOutputPath)Cursors\inputs.txt" Lines="@(_CursorSvg)"
+                      Overwrite="true" WriteOnlyWhenDifferent="true" />
+  </Target>
+  <Target Name="GenerateLayoutCursors" BeforeTargets="PrepareForBuild;CoreCompile"
+          Condition="'$(DesignTimeBuild)' != 'true'"
+          DependsOnTargets="CollectCursorInputs"
+          Inputs="@(_CursorSvg);$(IntermediateOutputPath)Cursors\inputs.txt;@(_CursorToolExecutable);$(MSBuildThisFileFullPath)"
+          Outputs="$(IntermediateOutputPath)Cursors\CursorName.g.cs;@(_CursorSvg->'$(IntermediateOutputPath)Cursors\%(Filename).cur')">
+    <Exec Command="&quot;@(_CursorToolExecutable)&quot; &quot;$(MSBuildThisFileDirectory)UDK\WinUI\Layout\Cursors&quot; &quot;$(IntermediateOutputPath)Cursors&quot;" />
+  </Target>
   <Target Name="IncludeDiagnosticRuntime"
           AfterTargets="__UniversalDevKitResolveNativeRuntime">
     <ItemGroup>

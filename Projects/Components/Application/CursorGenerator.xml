@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Component name="CursorGenerator">
+  <Projects>
+    <Project id="native"
+             kind="application"
+             projectType="native"
+             projectGuid="{F3980EEE-A8B9-4DB6-92AB-87880AC5E2AD}">
+      <Files>
+        <Input role="source">Sources/Windows/CursorGenerator/**/*.cpp</Input>
+      </Files>
+      <Filters>
+        <Filter filter="{Tree:Project}" preserveTree="true">
+          <Match>Sources/Windows/CursorGenerator/**/*</Match>
+        </Filter>
+      </Filters>
+      <Requirements cxxStandard="20" />
+    </Project>
+  </Projects>
+</Component>

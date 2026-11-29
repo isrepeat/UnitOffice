@@ -1,0 +1,42 @@
+using System.Linq;
+using System.Collections.Generic;
+using Microsoft.UI.Xaml;
+
+using XamlGrid = Microsoft.UI.Xaml.Controls.Grid;
+
+namespace UDK.WinUI.Layout.Controls.WorkspaceHostParts {
+    internal sealed class SectionSeparators {
+        private readonly double spacing;
+        private readonly XamlGrid grid;
+        private readonly Dictionary<int, int> priorities;
+        private readonly List<(Zone Zone, int Track)> sections;
+
+        internal SectionSeparators(XamlGrid grid, List<(Zone Zone, int Track)> sections, Dictionary<int, int> priorities, double spacing) {
+            this.grid = grid;
+            this.sections = sections;
+            this.priorities = priorities;
+            this.spacing = spacing;
+        }
+
+        internal void Update() {
+            var keep = new HashSet<int>();
+            int previous = -1;
+            foreach (var (section, track) in sections) {
+                if (!section.IsExpanded) {
+                    continue;
+                }
+                if (previous >= 0) {
+                    // Один исходный разделитель обслуживает пару ближайших раскрытых зон.
+                    int winner = Enumerable.Range(previous + 1, track - previous - 1).Where(i => i % 2 == 1)
+                        .OrderByDescending(priorities.ContainsKey).ThenByDescending(i => priorities.GetValueOrDefault(i)).First();
+                    keep.Add(winner);
+                }
+                previous = track;
+            }
+            for (int i = 1; i < sections[^1].Track; i += 2) {
+                grid.RowDefinitions[i].Height = new GridLength(keep.Contains(i) ? spacing : 0);
+                grid.Children[i].Visibility = keep.Contains(i) ? Visibility.Visible : Visibility.Collapsed;
+            }
+        }
+    }
+}
