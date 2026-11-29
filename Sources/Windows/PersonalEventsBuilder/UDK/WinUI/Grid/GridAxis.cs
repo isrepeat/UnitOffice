@@ -6,6 +6,18 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Media;
 
 namespace UDK.WinUI.Grid {
+    public sealed class ColumnExtent {
+        public int First { get; }
+        public int End { get; }
+        public double Center { get; }
+
+        public ColumnExtent(int first, int end, double center) {
+            this.First = first;
+            this.End = end;
+            this.Center = center;
+        }
+    }
+
     public sealed class GridAxis : DependencyObject {
         internal readonly struct ColumnWindow {
             public int First { get; }
@@ -39,7 +51,7 @@ namespace UDK.WinUI.Grid {
         );
 
         public int Count {
-            get => this.count;
+            get => this.extent?.End ?? this.count;
             set {
                 ArgumentOutOfRangeException.ThrowIfNegative(value);
                 if (this.count != value) {
@@ -51,9 +63,22 @@ namespace UDK.WinUI.Grid {
 
         public int FirstVisibleIndex { get; private set; }
 
+        private ColumnExtent? extent;
+        private int centeredFirst;
+
+        public ColumnExtent? Extent {
+            get => this.extent;
+            set {
+                this.extent = value;
+                this.UpdateViewport();
+            }
+        }
+
         internal int ViewportCapacity => this.previousCapacity;
 
-        internal int MaximumOffset => Math.Max(0, this.Count - Math.Max(1, this.ViewportCapacity));
+        internal int MinimumOffset => this.extent is { } extent ? Math.Min(this.centeredFirst, extent.First) : 0;
+
+        internal int MaximumOffset => Math.Max(this.centeredFirst, this.Count - Math.Max(1, this.ViewportCapacity));
 
         internal double Origin { get; private set; }
 
@@ -91,12 +116,12 @@ namespace UDK.WinUI.Grid {
             double origin = this.Origin - start;
             int slot = (int)Math.Clamp(Math.Ceiling(-origin / this.Step), 0, this.previousCapacity);
             double left = origin + slot * this.Step;
-            int slots = Math.Min(this.previousCapacity - slot, this.Capacity(width, left));
+            int slots = Math.Min(this.previousCapacity - slot, (int)Math.Floor(Math.Max(0, width - left) / this.Step));
             int first = this.FirstVisibleIndex + slot;
             return new ColumnWindow(first, slots, left, slot, slots);
         }
 
-        internal void SetGlobalOffset(int index) => this.SetScrollIndex(Math.Clamp(index, 0, this.MaximumOffset));
+        internal void SetGlobalOffset(int index) => this.SetScrollIndex(Math.Clamp(index, this.MinimumOffset, this.MaximumOffset));
 
         internal int VisibleCount(double length, double offset) =>
             Math.Min(this.Count - this.FirstVisibleIndex, this.Capacity(length, offset));
@@ -117,13 +142,21 @@ namespace UDK.WinUI.Grid {
             int capacity = this.Capacity(width, 0);
             this.Origin = start + (width - capacity * this.Step) / 2;
             // Сохраняем половину ячейки между соседними шагами перетаскивания.
-            if (stepChanged && this.previousCapacity > 0 && capacity > 0 && this.viewports.Values.Any(viewport => viewport.CenterOnStepChange)) {
+            if (this.extent is { } extent) {
+                // Центр основной группы остаётся в центре общего окна при нулевом сдвиге.
+                double first = extent.Center - width / (2 * this.Step);
+                int centered = (int)Math.Ceiling(first);
+                this.Origin = start + (centered - first) * this.Step;
+                capacity = Math.Max(0, (int)Math.Floor(extent.Center + width / (2 * this.Step)) - centered);
+                this.scrollPosition += centered - this.centeredFirst;
+                this.centeredFirst = centered;
+            } else if (stepChanged && this.previousCapacity > 0 && capacity > 0 && this.viewports.Values.Any(viewport => viewport.CenterOnStepChange)) {
                 this.scrollPosition += (this.previousCapacity - capacity) / 2.0;
             }
-            this.scrollPosition = Math.Clamp(this.scrollPosition, 0, Math.Max(0, this.Count - Math.Max(1, capacity)));
+            this.previousCapacity = capacity;
+            this.scrollPosition = Math.Clamp(this.scrollPosition, this.MinimumOffset, this.MaximumOffset);
             this.FirstVisibleIndex = (int)Math.Floor(this.scrollPosition);
             this.StopAnimation();
-            this.previousCapacity = capacity;
             this.Changed?.Invoke();
         }
 

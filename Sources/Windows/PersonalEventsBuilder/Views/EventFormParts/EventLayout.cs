@@ -15,7 +15,7 @@ namespace PersonalEventsBuilder.Views.EventFormParts {
     }
 
     public sealed class EventLayout {
-        public int ColumnCount { get; }
+        public UDK.WinUI.Grid.ColumnExtent ColumnExtent { get; }
 
         public IReadOnlyList<FormColumn> MainColumns { get; }
 
@@ -24,8 +24,16 @@ namespace PersonalEventsBuilder.Views.EventFormParts {
         internal EventLayout(IReadOnlyList<PlacedFormField> fields, IReadOnlyList<FormColumn> mainColumns) {
             this.Fields = fields;
             this.MainColumns = mainColumns;
-            this.ColumnCount = fields.Select(field => field.Bounds.Right)
-                .Concat(mainColumns.Select(column => column.Start + column.Span)).DefaultIfEmpty().Max();
+
+            // Центрируем окно по краям основной группы, чтобы подключение расширений не сдвигало основные поля.
+            var primary = fields.Where(field => field.Group.Placement == Scheme.FormPlacement.Primary).ToArray();
+            double center = (primary.Select(field => field.Bounds.Column).DefaultIfEmpty().Min()
+                + primary.Select(field => field.Bounds.Right).DefaultIfEmpty().Max()) / 2.0;
+
+            // Для прокрутки учитываем все поля режима: от первой занятой колонки до правой границы последнего поля.
+            // Bounds.Right указывает на колонку сразу за полем. У пустой раскладки обе границы и центр равны нулю.
+            this.ColumnExtent = new(fields.Select(field => field.Bounds.Column).DefaultIfEmpty().Min(),
+                fields.Select(field => field.Bounds.Right).DefaultIfEmpty().Max(), center);
         }
     }
     public readonly struct PlacedFormField {

@@ -20,7 +20,7 @@
                 <udkGrid:GridNavigation x:Key="EventNavigation" />
                 <udkGrid:GridAxis x:Key="EventColumns"
                                   Step="116"
-                                  Count="{x:Bind WorkspacePageViewModel.EventLayout.ColumnCount, Mode=OneWay}" />
+                                  Extent="{x:Bind WorkspacePageViewModel.EventLayout.ColumnExtent, Mode=OneWay}" />
                 <udkGrid:GridLayout x:Key="FormGrid"
                                     Columns="{StaticResource EventColumns}"
                                     Navigation="{StaticResource EventNavigation}">

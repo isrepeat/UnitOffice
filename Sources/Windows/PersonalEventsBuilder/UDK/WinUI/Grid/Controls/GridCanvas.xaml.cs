@@ -16,7 +16,8 @@ namespace UDK.WinUI.Grid.Controls {
         GridArea Navigation.INavigationSurface.NavigationBounds => this.ReachableBounds;
 
         internal GridArea ReachableBounds => this.columnWindow.Slots > 0 && this.columns is { } axis
-            ? this.GridBounds.Intersect(new(this.columnWindow.Slot, 0, this.columnWindow.Slots + axis.MaximumOffset, this.GridBounds.Height))
+            ? this.GridBounds.Intersect(new(this.columnWindow.Slot + axis.MinimumOffset, 0,
+                this.columnWindow.Slots + axis.MaximumOffset - axis.MinimumOffset, this.GridBounds.Height))
             : default;
 
         IEnumerable<GridArea> Navigation.INavigationSurface.NavigationRegions => this.regions.Count == 0
@@ -362,15 +363,15 @@ namespace UDK.WinUI.Grid.Controls {
             if (this.visibleColumns == 0 || this.gridHeight <= 0) {
                 return;
             }
-            int first = Math.Max(0, (int)Math.Floor(this.displayColumn));
-            int end = Math.Min(columns.Count, (int)Math.Ceiling(this.displayColumn + this.columnWindow.Slots));
+            int first = (int)Math.Floor(this.displayColumn);
+            int end = (int)Math.Ceiling(this.displayColumn + this.columnWindow.Slots);
             double left = this.drawingBounds.X + (first - this.displayColumn) * step;
             double right = left + (end - first) * step;
             int top = (int)Math.Floor(this.displayRow);
             int bottom = Math.Min(rows.Count, (int)Math.Ceiling(this.displayRow + this.drawingBounds.Height / rows.Step));
             for (int column = first; column <= end; column++) {
                 double x = left + (column - first) * step;
-                if (column < end && this.regions.Count == 0) {
+                if (column >= 0 && column < columns.Count && column < end && this.regions.Count == 0) {
                     var label = (TextBlock)((DataTemplate)this.Surface.Resources["ColumnLabelTemplate"]).LoadContent();
                     label.DataContext = (column + 1).ToString();
                     Canvas.SetLeft(label, x + 3);

@@ -36,11 +36,12 @@ namespace UDK.WinUI.Grid {
 
             private void UpdateBar() {
                 var bar = this.context.ScrollBar;
+                bar.Minimum = this.axis.MinimumOffset;
                 bar.Maximum = this.axis.MaximumOffset;
                 bar.ViewportSize = this.axis.ViewportCapacity;
                 bar.LargeChange = Math.Max(1, this.axis.ViewportCapacity);
                 bar.Value = this.axis.FirstVisibleIndex;
-                bar.Visibility = this.axis.ViewportCapacity > 0 && this.axis.MaximumOffset > 0 ? Visibility.Visible : Visibility.Collapsed;
+                bar.Visibility = this.axis.ViewportCapacity > 0 && this.axis.MaximumOffset > this.axis.MinimumOffset ? Visibility.Visible : Visibility.Collapsed;
             }
 
             private void OnScroll(object sender, ScrollEventArgs args) => this.axis.SetGlobalOffset((int)Math.Round(args.NewValue));
@@ -55,7 +56,7 @@ namespace UDK.WinUI.Grid {
                 var pointer = args.GetCurrentPoint(this.context.ScrollBar).Properties;
                 int delta = pointer.IsHorizontalMouseWheel ? pointer.MouseWheelDelta : -pointer.MouseWheelDelta;
                 if (this.context.ScrollBar.Visibility != Visibility.Visible ||
-                    (this.axis.FirstVisibleIndex == 0 && delta < 0) || (this.axis.FirstVisibleIndex == this.axis.MaximumOffset && delta > 0)) {
+                    (this.axis.FirstVisibleIndex == this.axis.MinimumOffset && delta < 0) || (this.axis.FirstVisibleIndex == this.axis.MaximumOffset && delta > 0)) {
                     this.wheelRemainder = 0;
                     return;
                 }
