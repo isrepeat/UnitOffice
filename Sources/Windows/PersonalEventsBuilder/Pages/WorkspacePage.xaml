@@ -81,14 +81,16 @@
                                 <udkGridControls:GridFocusFrame Navigation="{x:Bind WorkspacePageViewModel.EventNavigation}" />
                             </Canvas>
                         </udkLayout:Zone.ContentOverlay>
-                        <udkLayout:Zone Style="{StaticResource ZonePanelStyle}"
+                        <udkLayout:Zone x:Name="FormZone"
+                                        Style="{StaticResource ZonePanelStyle}"
                                         Title="Форма события"
                                         Size="Auto">
                             <views:EventForm GridLayout="{StaticResource FormGrid}"
                                              Fields="{x:Bind WorkspacePageViewModel.EventLayout.Fields, Mode=OneWay}" />
                         </udkLayout:Zone>
-                        <!--<udkLayout:Splitter />-->
-                        <udkLayout:Zone Direction="Columns"
+                        <udkLayout:Splitter />
+                        <udkLayout:Zone x:Name="CandidatesZone"
+                                        Direction="Columns"
                                         Title="Кандидати"
                                         Size="Auto">
                             <udkLayout:Zone Style="{StaticResource ZonePanelStyle}"
@@ -104,7 +106,9 @@
                             <udkLayout:Zone Style="{StaticResource ZonePanelStyle}"
                                             Size="96" />
                         </udkLayout:Zone>
-                        <udkLayout:Zone Style="{StaticResource ZonePanelStyle}"
+                        <udkLayout:Splitter />
+                        <udkLayout:Zone x:Name="TestTableZone"
+                                        Style="{StaticResource ZonePanelStyle}"
                                         Title="Тестовая таблица"
                                         Size="Auto">
                             <views:CandidatesTable GridLayout="{StaticResource TestCandidatesGrid}"
@@ -128,8 +132,18 @@
                                       Margin="6,0,6,6"
                                       HorizontalAlignment="Right"
                                       IsChecked="{Binding ShowPlaceholders, Mode=TwoWay, Source={StaticResource WorkspaceContentMode}}" />
-                        <TextBlock Grid.Row="2"
-                                   Text="Действия" />
+                        <StackPanel Grid.Row="2"
+                                    VerticalAlignment="Center"
+                                    Margin="6"
+                                    Spacing="4">
+                            <TextBlock Text="Действия" />
+                            <ToggleButton x:Uid="Tr_ToggleFormZone"
+                                          IsChecked="{x:Bind FormZone.IsExpanded, Mode=TwoWay}" />
+                            <ToggleButton x:Uid="Tr_ToggleCandidatesZone"
+                                          IsChecked="{x:Bind CandidatesZone.IsExpanded, Mode=TwoWay}" />
+                            <ToggleButton x:Uid="Tr_ToggleTestZone"
+                                          IsChecked="{x:Bind TestTableZone.IsExpanded, Mode=TwoWay}" />
+                        </StackPanel>
                     </Grid>
                 </udkLayout:Zone>
             </udkLayout:Zone>

@@ -3,16 +3,6 @@ using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Controls;
 
 namespace PersonalEventsBuilder.Views.CandidatesTableParts.Controls {
-    public sealed class CandidateCellContent {
-        public bool ShowPlaceholder { get; }
-        public string Value { get; }
-
-        public CandidateCellContent(string value, bool showPlaceholder) {
-            this.Value = value;
-            this.ShowPlaceholder = showPlaceholder;
-        }
-    }
-
     public sealed partial class CandidateCell : UserControl {
         public CandidateCell() {
             this.InitializeComponent();

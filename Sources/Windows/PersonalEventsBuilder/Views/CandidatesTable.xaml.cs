@@ -31,7 +31,7 @@ namespace PersonalEventsBuilder.Views {
             nameof(Rows), typeof(IReadOnlyList<IReadOnlyList<string>>), typeof(CandidatesTable),
             new PropertyMetadata(null, (sender, _) => ((CandidatesTable)sender).UpdateTable()));
 
-        internal CandidatesTableParts.Controls.CandidateTableItem[] TableItems { get; } = [new()];
+        internal CandidatesTableParts.CandidateTableItem[] TableItems { get; } = [new()];
 
         public bool ShowPlaceholders {
             get => (bool)this.GetValue(ShowPlaceholdersProperty);

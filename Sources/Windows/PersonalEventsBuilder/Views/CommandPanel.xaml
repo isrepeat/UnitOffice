@@ -1,8 +1,8 @@
 <UserControl x:Class="PersonalEventsBuilder.Views.CommandPanel"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:parts="using:PersonalEventsBuilder.Views.CommandPanelParts"
              xmlns:controls="using:PersonalEventsBuilder.Controls"
+             xmlns:commandPanelParts="using:PersonalEventsBuilder.Views.CommandPanelParts"
              IsTabStop="False">
     <Grid Margin="4"
           RowSpacing="3"
@@ -24,7 +24,7 @@
                       HorizontalScrollMode="Disabled"
                       VerticalScrollBarVisibility="Hidden"
                       HorizontalScrollBarVisibility="Disabled">
-            <parts:CommandGrid x:Name="Buttons"
+            <commandPanelParts:CommandGrid x:Name="Buttons"
                                RowSpacing="3"
                                ColumnSpacing="4"
                                RowDefinitions="36,36,36,36"
@@ -89,7 +89,7 @@
                                             Command="{Binding SelectModeCommand}"
                                             CommandParameter="AbsenceToAssignment"
                                             PlaceholderLines_LineWidths="33,57" />
-            </parts:CommandGrid>
+            </commandPanelParts:CommandGrid>
         </ScrollViewer>
     </Grid>
 </UserControl>

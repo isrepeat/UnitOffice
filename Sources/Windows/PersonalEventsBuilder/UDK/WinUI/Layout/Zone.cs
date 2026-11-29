@@ -10,11 +10,19 @@ namespace UDK.WinUI.Layout {
     }
 
     public sealed class Splitter : DependencyObject {
+        public int CollapsePriority { get; set; }
         public Style? Style { get; set; }
     }
 
     [ContentProperty(Name = nameof(Items))]
     public sealed class Zone : DependencyObject {
+        public bool IsExpanded {
+            get => (bool)this.GetValue(IsExpandedProperty);
+            set => this.SetValue(IsExpandedProperty, value);
+        }
+        public static readonly DependencyProperty IsExpandedProperty = DependencyProperty.Register(
+            nameof(IsExpanded), typeof(bool), typeof(Zone), new PropertyMetadata(true));
+
         public bool SequentialScroll { get; set; }
 
         public Style? Style { get; set; }
