@@ -85,20 +85,38 @@ namespace UDK.WinUI.Grid {
             if (this.activeSurface != surface || key is not (VirtualKey.Left or VirtualKey.Right or VirtualKey.Up or VirtualKey.Down)) {
                 return false;
             }
-            var area = surface.FocusArea(this.coordinator.EntryCell);
+            var entryCell = this.coordinator.EntryCell;
+            var area = surface.FocusArea(entryCell);
+            bool horizontal = key is VirtualKey.Left or VirtualKey.Right;
+            bool restrictToLine = horizontal ? surface.KeepHorizontalNavigationInRow : surface.KeepVerticalNavigationInColumn;
             int direction = key is VirtualKey.Left or VirtualKey.Up ? -1 : 1;
-            if (this.coordinator.FindNext(surface, area, key) is { } next) {
+            Navigation.INavigationSurface searchSurface = restrictToLine ? new LineNavigationSurface(surface, entryCell, horizontal) : surface;
+            if (this.coordinator.FindNext(searchSurface, area, key) is { } next) {
                 this.Select(surface, next, key);
-            } else if (key is VirtualKey.Up or VirtualKey.Down) {
+            } else if (!horizontal) {
                 foreach (var candidate in this.surfaces.Where(item => (item.NavigationOrder - surface.NavigationOrder) * direction > 0)
                     .OrderBy(item => item.NavigationOrder * direction)) {
-                    if (this.coordinator.FindEntry(candidate, direction > 0) is { } entry) {
+                    Navigation.INavigationSurface entrySurface = restrictToLine ? new LineNavigationSurface(candidate, entryCell, horizontal: false) : candidate;
+                    if (this.coordinator.FindEntry(entrySurface, direction > 0) is { } entry) {
                         this.Select(candidate, entry, key);
                         break;
                     }
                 }
             }
             return true;
+        }
+
+        private sealed class LineNavigationSurface(Navigation.INavigationSurface surface, GridAddress entryCell, bool horizontal) : Navigation.INavigationSurface {
+            public GridArea NavigationBounds {
+                get {
+                    var bounds = surface.NavigationBounds;
+                    return horizontal
+                        ? bounds.Intersect(new(bounds.Column, entryCell.Row, bounds.Width, 1))
+                        : bounds.Intersect(new(entryCell.Column, bounds.Row, 1, bounds.Height));
+                }
+            }
+
+            public IEnumerable<GridArea> NavigationRegions => surface.NavigationRegions;
         }
     }
 }

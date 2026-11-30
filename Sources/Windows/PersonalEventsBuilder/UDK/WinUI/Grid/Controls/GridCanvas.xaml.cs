@@ -71,6 +71,10 @@ namespace UDK.WinUI.Grid.Controls {
                 this.columnWindow.Slots + axis.MaximumOffset - axis.MinimumOffset, this.GridBounds.Height))
             : default;
 
+        public bool KeepHorizontalNavigationInRow { get; set; }
+
+        public bool KeepVerticalNavigationInColumn { get; set; }
+
         public Visibility GridLinesVisibility {
             get => this.Lines.Visibility;
             set => this.Lines.Visibility = value;

@@ -5,9 +5,42 @@
     <UserControl.Content>
         <Border x:Name="ZonePresenter">
             <Border.Resources>
+                <ControlTemplate x:Key="WorkspaceScrollViewerTemplate" TargetType="ScrollViewer">
+                    <Grid Background="{TemplateBinding Background}"
+                          ColumnDefinitions="*,Auto"
+                          RowDefinitions="*,Auto">
+                        <ScrollContentPresenter x:Name="ScrollContentPresenter"
+                                                Grid.RowSpan="2"
+                                                Grid.ColumnSpan="2"
+                                                Margin="{TemplateBinding Padding}"
+                                                ContentTemplate="{TemplateBinding ContentTemplate}" />
+                        <ScrollBar x:Name="VerticalScrollBar"
+                                   Grid.Column="1"
+                                   Margin="{ThemeResource ScrollViewerScrollBarMargin}"
+                                   HorizontalAlignment="Right"
+                                   Value="{TemplateBinding VerticalOffset}"
+                                   Maximum="{TemplateBinding ScrollableHeight}"
+                                   IsTabStop="False"
+                                   Visibility="{TemplateBinding ComputedVerticalScrollBarVisibility}"
+                                   Orientation="Vertical"
+                                   ViewportSize="{TemplateBinding ViewportHeight}"
+                                   IndicatorMode="MouseIndicator" />
+                        <ScrollBar x:Name="HorizontalScrollBar"
+                                   Grid.Row="1"
+                                   Margin="{ThemeResource ScrollViewerScrollBarMargin}"
+                                   Value="{TemplateBinding HorizontalOffset}"
+                                   Maximum="{TemplateBinding ScrollableWidth}"
+                                   IsTabStop="False"
+                                   Visibility="{TemplateBinding ComputedHorizontalScrollBarVisibility}"
+                                   Orientation="Horizontal"
+                                   ViewportSize="{TemplateBinding ViewportWidth}"
+                                   IndicatorMode="MouseIndicator" />
+                    </Grid>
+                </ControlTemplate>
                 <DataTemplate x:Key="ScrollingRows">
                     <Grid RowDefinitions="*,Auto">
                         <ScrollViewer HorizontalContentAlignment="Stretch"
+                                      Template="{StaticResource WorkspaceScrollViewerTemplate}"
                                       HorizontalScrollMode="Enabled"
                                       HorizontalScrollBarVisibility="Auto"
                                       VerticalScrollBarVisibility="Auto"
