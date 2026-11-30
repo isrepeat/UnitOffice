@@ -1,34 +1,27 @@
 using System;
-using Windows.UI.Core;
 using Windows.System;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Controls;
-using Microsoft.UI.Input;
 
 namespace PersonalEventsBuilder.Pages {
     public sealed partial class WorkspacePage : Page {
         public ViewModels.WorkspacePageViewModel WorkspacePageViewModel { get; } = new();
 
+        private readonly UDK.WinUI.Navigation.KeyRepeatDispatcher keyRepeatDispatcher;
+
         public WorkspacePage() {
             this.InitializeComponent();
             this.WorkspacePageViewModel.FormDefinition = new Views.EventFormParts.Scheme.EventFormDefinition();
             this.DataContext = this.WorkspacePageViewModel;
+            this.keyRepeatDispatcher = new UDK.WinUI.Navigation.KeyRepeatDispatcher(this, TimeSpan.FromMilliseconds(200), TimeSpan.FromMilliseconds(50));
             this.PreviewKeyDown += this.OnWorkspaceKeyDown;
         }
 
-        private void OnOpenPalette(object sender, RoutedEventArgs args) {
-            this.PaletteDrawer.OpenPaneLength = Math.Min(336, this.ActualWidth);
-            this.PaletteDrawer.IsPaneOpen = true;
-            this.Palette.FocusCloseButton();
-        }
+        private static bool HasNavigationModifier() =>
+            UDK.WinUI.Navigation.KeyRepeatDispatcher.IsDown(VirtualKey.Control) || UDK.WinUI.Navigation.KeyRepeatDispatcher.IsDown(VirtualKey.Menu);
 
-        private void OnClosePalette(object? sender, EventArgs args) => this.PaletteDrawer.IsPaneOpen = false;
-
-        private void OnPaletteClosed(SplitView sender, object args) {
-            this.PaletteButton.Focus(FocusState.Programmatic);
-        }
 
         private void OnWorkspaceKeyDown(object sender, KeyRoutedEventArgs args) {
             if (this.PaletteDrawer.IsPaneOpen) {
@@ -38,35 +31,51 @@ namespace PersonalEventsBuilder.Pages {
                 }
                 return;
             }
-            if (args.Key is not (VirtualKey.Tab or VirtualKey.Left or VirtualKey.Right or VirtualKey.Up or VirtualKey.Down)) {
+            if (args.Key is not (VirtualKey.Tab or VirtualKey.Left or VirtualKey.Right or VirtualKey.Up or VirtualKey.Down) || HasNavigationModifier()) {
                 return;
             }
-            if (InputKeyboardSource.GetKeyStateForCurrentThread(VirtualKey.Control).HasFlag(CoreVirtualKeyStates.Down) ||
-                InputKeyboardSource.GetKeyStateForCurrentThread(VirtualKey.Menu).HasFlag(CoreVirtualKeyStates.Down)) {
-                return;
-            }
-            var grid = this.WorkspacePageViewModel.EventNavigation;
-            UDK.WinUI.Navigation.IKeyboardNavigationArea? area = null;
-            var element = FocusManager.GetFocusedElement(this.XamlRoot) as DependencyObject;
-            while (element is not null && element != this) {
-                if (element == this.Commands) {
-                    area = this.Commands;
-                    break;
-                }
-                if (element is Views.EventForm or Views.CandidatesTable) {
-                    area = grid;
-                    break;
-                }
-                element = VisualTreeHelper.GetParent(element);
-            }
+            var area = this.FocusedNavigationArea();
             if (args.Key == VirtualKey.Tab) {
+                var grid = this.WorkspacePageViewModel.EventNavigation;
                 UDK.WinUI.Navigation.IKeyboardNavigationArea destination = ReferenceEquals(area, grid) ? this.Commands : grid;
                 args.Handled = true;
                 destination.FocusArea();
             } else if (area is not null) {
-                args.Handled = true;
-                area.MoveFocus(args.Key);
+                this.keyRepeatDispatcher.Start(args, key => {
+                    if (this.PaletteDrawer.IsPaneOpen || HasNavigationModifier() || !ReferenceEquals(area, this.FocusedNavigationArea())) {
+                        return false;
+                    }
+                    area.MoveFocus(key);
+                    return true;
+                });
             }
+        }
+
+        private UDK.WinUI.Navigation.IKeyboardNavigationArea? FocusedNavigationArea() {
+            var element = FocusManager.GetFocusedElement(this.XamlRoot) as DependencyObject;
+            while (element is not null && element != this) {
+                if (element == this.Commands) {
+                    return this.Commands;
+                }
+                if (element is Views.EventForm or Views.CandidatesTable) {
+                    return this.WorkspacePageViewModel.EventNavigation;
+                }
+                element = VisualTreeHelper.GetParent(element);
+            }
+            return null;
+        }
+
+        private void OnOpenPalette(object sender, RoutedEventArgs args) {
+            this.keyRepeatDispatcher.Stop();
+            this.PaletteDrawer.OpenPaneLength = Math.Min(336, this.ActualWidth);
+            this.PaletteDrawer.IsPaneOpen = true;
+            this.Palette.FocusCloseButton();
+        }
+
+        private void OnClosePalette(object? sender, EventArgs args) => this.PaletteDrawer.IsPaneOpen = false;
+
+        private void OnPaletteClosed(SplitView sender, object args) {
+            this.PaletteButton.Focus(FocusState.Programmatic);
         }
     }
 }
