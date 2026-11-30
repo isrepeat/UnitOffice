@@ -181,21 +181,21 @@ namespace UDK.WinUI.Layout.Controls {
         private SplitterHandle CreateSplitter(XamlGrid grid, bool columns, int index, List<(Zone Zone, int Track)> sections, bool scrollingRows, WorkspaceHostParts.AutoSizeTransition autoSize) {
             var handle = this.CreateElement<SplitterHandle>("DragHandle");
             handle.SetDirection(columns);
+            if (scrollingRows) {
+                ConfigureScrollingSplitter(handle, grid, index, sections, autoSize);
+                return handle;
+            }
             double[] initial = [];
             GridLength[] sizes = [];
             double offset = 0;
             int left = index - 1, right = index + 1;
             handle.ResetRequested += () => {
                 autoSize.Start(
-                    sections.LastOrDefault(s => s.Track < index && (!scrollingRows || s.Zone.IsExpanded)),
-                    sections.FirstOrDefault(s => s.Track > index && (!scrollingRows || s.Zone.IsExpanded)));
+                    sections.Last(s => s.Track < index),
+                    sections.First(s => s.Track > index));
             };
             handle.ResizeStarted += () => {
                 autoSize.Stop();
-                if (scrollingRows) {
-                    left = sections.Where(s => s.Track < index && s.Zone.IsExpanded).Select(s => s.Track).DefaultIfEmpty(-1).Last();
-                    right = sections.Where(s => s.Track > index && s.Zone.IsExpanded).Select(s => s.Track).DefaultIfEmpty(-1).First();
-                }
                 initial = columns ? grid.ColumnDefinitions.Select(d => d.ActualWidth).ToArray()
                                   : grid.RowDefinitions.Select(d => d.ActualHeight).ToArray();
                 sizes = columns ? grid.ColumnDefinitions.Select(d => d.Width).ToArray()
@@ -203,10 +203,11 @@ namespace UDK.WinUI.Layout.Controls {
                 offset = 0;
             };
             handle.ResizeDelta += change => {
-                if (initial.Length == 0 || left < 0 || right < 0) {
+                if (initial.Length == 0) {
                     return;
                 }
                 offset += change;
+                // При перераспределении места допустимый сдвиг зависит от пределов обеих соседних зон.
                 double minLeft = columns ? grid.ColumnDefinitions[left].MinWidth : grid.RowDefinitions[left].MinHeight;
                 double maxLeft = columns ? grid.ColumnDefinitions[left].MaxWidth : grid.RowDefinitions[left].MaxHeight;
                 double minRight = columns ? grid.ColumnDefinitions[right].MinWidth : grid.RowDefinitions[right].MinHeight;
@@ -229,6 +230,33 @@ namespace UDK.WinUI.Layout.Controls {
                 }
             };
             return handle;
+        }
+
+        private static void ConfigureScrollingSplitter(SplitterHandle handle, XamlGrid grid, int index,
+            List<(Zone Zone, int Track)> sections, WorkspaceHostParts.AutoSizeTransition autoSize) {
+            // После сворачивания между разделителем и ближайшей раскрытой зоной могут остаться скрытые строки.
+            (Zone Zone, int Track) UpperSection() => sections.LastOrDefault(s => s.Track < index && s.Zone.IsExpanded);
+
+            RowDefinition? row = null;
+            double requestedHeight = 0;
+            handle.ResetRequested += () => autoSize.Start(UpperSection());
+            handle.ResizeStarted += () => {
+                // Завершаем плавный возврат к Auto и берём фактическую высоту после пересчёта компоновки.
+                autoSize.Finish();
+                var section = UpperSection();
+                row = section.Zone is null ? null : grid.RowDefinitions[section.Track];
+                if (row is not null) {
+                    grid.UpdateLayout();
+                    requestedHeight = row.ActualHeight;
+                }
+            };
+            handle.ResizeDelta += change => {
+                if (row is not null) {
+                    // Меняем высоту только верхней зоны. Строки ниже сдвигаются, и ScrollViewer получает новую высоту содержимого.
+                    requestedHeight += change;
+                    row.Height = new GridLength(Math.Clamp(requestedHeight, row.MinHeight, row.MaxHeight));
+                }
+            };
         }
     }
 }
