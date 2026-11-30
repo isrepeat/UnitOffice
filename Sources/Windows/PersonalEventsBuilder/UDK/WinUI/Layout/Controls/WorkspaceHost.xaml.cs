@@ -105,8 +105,10 @@ namespace UDK.WinUI.Layout.Controls {
                 AddTrack(grid, columns, child.Size, child.MinSize, child.MaxSize);
                 sections.Add((child, index));
                 if (scrollingRows) {
+                    child.RegisterPropertyChangedCallback(Zone.IsAvailableProperty, (_, _) => autoSize.Finish());
                     child.RegisterPropertyChangedCallback(Zone.IsExpandedProperty, (_, _) => autoSize.Finish());
-                    Place(grid, new Border { Child = this.Build(child) }, false, index);
+                    var sectionContent = new Border { Child = this.Build(child) };
+                    Place(grid, new Border { Child = sectionContent }, false, index);
                 } else {
                     Place(grid, this.Build(child), columns, index);
                 }
@@ -127,13 +129,14 @@ namespace UDK.WinUI.Layout.Controls {
                 return grid;
             }
             var separators = new WorkspaceHostParts.SectionSeparators(grid, sections, priorities);
-            foreach (var (section, track) in sections) {
-                new WorkspaceHostParts.SectionExpansion(section, (Border)grid.Children[track], grid.RowDefinitions[track], separators.Update);
-            }
-            return CreateScrollingRows(grid, sections, zone.HorizontalScrollBehavior);
+            var expansions = sections.Select(s => new WorkspaceHostParts.SectionExpansion(
+                s.Zone, (Border)grid.Children[s.Track], grid.RowDefinitions[s.Track], separators.Update)).ToArray();
+            return this.CreateScrollingRows(grid, sections, zone, expansions);
         }
 
-        private FrameworkElement CreateScrollingRows(XamlGrid grid, List<(Zone Zone, int Track)> sections, IScrollAxisBehavior? horizontalBehavior) {
+        private FrameworkElement CreateScrollingRows(XamlGrid grid, List<(Zone Zone, int Track)> sections, Zone owner,
+            WorkspaceHostParts.SectionExpansion[] expansions) {
+            var horizontalBehavior = owner.HorizontalScrollBehavior;
             var container = this.CreateElement<XamlGrid>("ScrollingRows");
             var viewer = (ScrollViewer)container.Children[0];
             var headers = (StackPanel)container.Children[1];
@@ -150,6 +153,15 @@ namespace UDK.WinUI.Layout.Controls {
                 };
             }
             var sectionHeaders = new WorkspaceHostParts.SectionHeaders(grid, viewer, headers, sections, horizontalBehavior is not null);
+            if (owner.NavigationPanel is { } panel) {
+                for (int i = 0; i < sections.Count; i++) {
+                    var (section, track) = sections[i];
+                    var expansion = expansions[i];
+                    var tab = this.CreateElement<XamlGrid>("SectionTab");
+                    sectionHeaders.AddTab(panel, tab, section, () => expansion.Reveal(() => sectionHeaders.ScrollTo(track)));
+                }
+                return container;
+            }
             foreach (var (zone, _) in sections) {
                 var button = this.CreateElement<Button>("SectionHeader");
                 button.Content = zone.Title;
@@ -235,7 +247,7 @@ namespace UDK.WinUI.Layout.Controls {
         private static void ConfigureScrollingSplitter(SplitterHandle handle, XamlGrid grid, int index,
             List<(Zone Zone, int Track)> sections, WorkspaceHostParts.AutoSizeTransition autoSize) {
             // После сворачивания между разделителем и ближайшей раскрытой зоной могут остаться скрытые строки.
-            (Zone Zone, int Track) UpperSection() => sections.LastOrDefault(s => s.Track < index && s.Zone.IsExpanded);
+            (Zone Zone, int Track) UpperSection() => sections.LastOrDefault(s => s.Track < index && s.Zone.IsShown);
 
             RowDefinition? row = null;
             double requestedHeight = 0;

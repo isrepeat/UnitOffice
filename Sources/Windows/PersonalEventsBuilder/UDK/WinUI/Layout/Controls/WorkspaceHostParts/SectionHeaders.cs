@@ -30,6 +30,36 @@ namespace UDK.WinUI.Layout.Controls.WorkspaceHostParts {
             this.headers.Children.Add(button);
         }
 
+        internal void AddTab(StackPanel panel, XamlGrid tab, Zone zone, Action reveal) {
+            var toggle = (Button)tab.FindName("Toggle");
+            var close = (Button)tab.FindName("Close");
+            var label = (Button)tab.FindName("Label");
+            var highlight = (Border)tab.FindName("RowHighlight");
+            tab.PointerEntered += (_, _) => highlight.Opacity = 1;
+            tab.PointerExited += (_, _) => highlight.Opacity = 0;
+            label.Content = zone.Title;
+            if (!zone.CanClose) {
+                XamlGrid.SetColumnSpan(label, zone.CanCollapse ? 2 : 3);
+            }
+            label.Click += (_, _) => reveal();
+            close.Visibility = zone.CanClose ? Visibility.Visible : Visibility.Collapsed;
+            close.Click += (_, _) => zone.IsAvailable = false;
+            toggle.Visibility = zone.CanCollapse ? Visibility.Visible : Visibility.Collapsed;
+            toggle.Click += (_, _) => zone.IsExpanded = !zone.IsExpanded;
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(toggle, zone.Title);
+            void UpdateTab() {
+                tab.Visibility = zone.IsAvailable ? Visibility.Visible : Visibility.Collapsed;
+                label.Opacity = zone.IsExpanded || !zone.CanCollapse ? 1 : 0.55;
+                ((FontIcon)toggle.Content).Glyph = zone.IsExpanded ? "\uE70D" : "\uE76C";
+            }
+            zone.RegisterPropertyChangedCallback(Zone.IsAvailableProperty, (_, _) => UpdateTab());
+            zone.RegisterPropertyChangedCallback(Zone.IsExpandedProperty, (_, _) => UpdateTab());
+            UpdateTab();
+            panel.Children.Add(tab);
+        }
+
+        internal void ScrollTo(int track) => this.viewer.ChangeView(null, this.TopOf(track), null, true);
+
         private void OnHeaderClick(object sender, RoutedEventArgs args) {
             int index = this.headers.Children.IndexOf((Button)sender);
             double covered = this.headers.Children.Take(index).Cast<Button>().Sum(header => header.ActualHeight);
@@ -44,9 +74,9 @@ namespace UDK.WinUI.Layout.Controls.WorkspaceHostParts {
 
         private void UpdateHeaders() {
             double covered = 0;
-            for (int i = 0; i < this.sections.Count; i++) {
+            for (int i = 0; i < this.headers.Children.Count; i++) {
                 var row = this.grid.RowDefinitions[this.sections[i].Track];
-                var visibility = this.sections[i].Zone.IsExpanded && row.ActualHeight > 0 && this.TopOf(this.sections[i].Track) + row.ActualHeight <= this.viewer.VerticalOffset + covered
+                var visibility = this.sections[i].Zone.IsShown && row.ActualHeight > 0 && this.TopOf(this.sections[i].Track) + row.ActualHeight <= this.viewer.VerticalOffset + covered
                     ? Visibility.Visible : Visibility.Collapsed;
                 if (this.headers.Children[i].Visibility != visibility) {
                     this.headers.Children[i].Visibility = visibility;

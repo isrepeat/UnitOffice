@@ -8,38 +8,60 @@ using Microsoft.UI.Xaml.Controls;
 
 namespace UDK.WinUI.Layout.Controls.WorkspaceHostParts {
     internal sealed class SectionExpansion {
+        private bool shown;
         private bool measureOnLoad;
         private double to;
         private double from;
+        private Action? reveal;
         private GridLength expandedHeight;
         private readonly Zone zone;
         private readonly Border frame;
+        private readonly Border content;
         private readonly Action updateSeparators;
-        private readonly UIElement content;
         private readonly Stopwatch animation = new();
         private readonly RowDefinition row;
 
         internal SectionExpansion(Zone zone, Border frame, RowDefinition row, Action updateSeparators) {
             this.zone = zone;
             this.frame = frame;
-            this.content = frame.Child;
+            this.content = (Border)frame.Child;
+            var visual = Microsoft.UI.Xaml.Hosting.ElementCompositionPreview.GetElementVisual(frame);
+            visual.Clip = visual.Compositor.CreateInsetClip();
             this.row = row;
             this.updateSeparators = updateSeparators;
             this.expandedHeight = row.Height;
+            this.shown = zone.IsShown;
+            zone.RegisterPropertyChangedCallback(Zone.IsAvailableProperty, (_, _) => this.Start());
             zone.RegisterPropertyChangedCallback(Zone.IsExpandedProperty, (_, _) => this.Start());
             frame.Unloaded += (_, _) => {
                 if (this.animation.IsRunning) {
                     this.Finish();
                 }
             };
-            if (!zone.IsExpanded) {
+            if (!this.shown) {
                 this.Finish();
                 updateSeparators();
             }
         }
 
+        internal void Reveal(Action scrollToSection) {
+            if (!this.zone.IsAvailable) {
+                return;
+            }
+            if (this.shown && !this.animation.IsRunning) {
+                scrollToSection();
+                return;
+            }
+            this.reveal = scrollToSection;
+            this.zone.IsExpanded = true;
+        }
+
         private void Start() {
-            if (!this.zone.IsExpanded && !this.animation.IsRunning) {
+            if (this.shown == this.zone.IsShown) {
+                return;
+            }
+            this.shown = this.zone.IsShown;
+            if (!this.shown && !this.animation.IsRunning) {
                 this.expandedHeight = this.row.Height;
             }
             this.from = this.frame.Visibility == Visibility.Collapsed ? 0 : this.row.ActualHeight;
@@ -47,17 +69,24 @@ namespace UDK.WinUI.Layout.Controls.WorkspaceHostParts {
             this.frame.Child = this.content;
             this.row.MinHeight = 0;
             this.to = 0;
-            this.measureOnLoad = this.zone.IsExpanded && !this.expandedHeight.IsAbsolute;
-            if (this.zone.IsExpanded && this.expandedHeight.IsAbsolute) {
+            this.measureOnLoad = this.shown && !this.expandedHeight.IsAbsolute;
+            if (this.shown && this.expandedHeight.IsAbsolute) {
                 this.to = Math.Clamp(this.expandedHeight.Value, this.zone.MinSize, this.zone.MaxSize);
             }
             this.updateSeparators();
-            if (!this.frame.IsLoaded || !new UISettings().AnimationsEnabled) {
+            if (!this.zone.IsAvailable || !this.frame.IsLoaded || !new UISettings().AnimationsEnabled) {
                 this.Finish();
                 return;
             }
             if (!this.animation.IsRunning) {
                 CompositionTarget.Rendering += this.OnFrame;
+            }
+            // Строка меняет высоту, а таблица сохраняет размер и обрезается по границе строки.
+            this.content.VerticalAlignment = VerticalAlignment.Top;
+            if (this.shown) {
+                this.content.Height = this.measureOnLoad ? double.NaN : this.to;
+            } else if (double.IsNaN(this.content.Height)) {
+                this.content.Height = this.from;
             }
             this.row.Height = new GridLength(this.from);
             this.animation.Restart();
@@ -67,11 +96,12 @@ namespace UDK.WinUI.Layout.Controls.WorkspaceHostParts {
             // После возврата в дерево дочерние сетки подключают оси в Loaded.
             // Измеряем полную высоту перед первым шагом анимации.
             if (this.measureOnLoad) {
-                if (this.content is FrameworkElement element && !element.IsLoaded) {
+                if (!this.content.IsLoaded) {
                     return;
                 }
                 this.content.Measure(new Size(((FrameworkElement)this.frame.Parent).ActualWidth, double.PositiveInfinity));
                 this.to = Math.Clamp(this.content.DesiredSize.Height, this.zone.MinSize, this.zone.MaxSize);
+                this.content.Height = this.to;
                 this.measureOnLoad = false;
                 this.animation.Restart();
             }
@@ -85,10 +115,18 @@ namespace UDK.WinUI.Layout.Controls.WorkspaceHostParts {
         private void Finish() {
             CompositionTarget.Rendering -= this.OnFrame;
             this.animation.Reset();
-            this.frame.Visibility = this.zone.IsExpanded ? Visibility.Visible : Visibility.Collapsed;
-            this.frame.Child = this.zone.IsExpanded ? this.content : null;
-            this.row.MinHeight = this.zone.IsExpanded ? this.zone.MinSize : 0;
-            this.row.Height = this.zone.IsExpanded ? this.expandedHeight : new GridLength(0);
+            this.frame.Visibility = this.shown ? Visibility.Visible : Visibility.Collapsed;
+            this.frame.Child = this.shown ? this.content : null;
+            this.content.Height = double.NaN;
+            this.content.VerticalAlignment = VerticalAlignment.Stretch;
+            this.row.MinHeight = this.shown ? this.zone.MinSize : 0;
+            this.row.Height = this.shown ? this.expandedHeight : new GridLength(0);
+            var scrollToSection = this.reveal;
+            this.reveal = null;
+            if (this.shown && scrollToSection is not null) {
+                this.frame.UpdateLayout();
+                scrollToSection();
+            }
         }
     }
 }

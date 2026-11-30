@@ -10,6 +10,11 @@ namespace PersonalEventsBuilder.Pages.ViewModels {
         //
         public event PropertyChangedEventHandler? PropertyChanged;
 
+        public bool IsTestTableAvailable {
+            get => this.isTestTableAvailable;
+            set => Helpers.PropertyChange.Set(this, ref this.isTestTableAvailable, value, this.PropertyChanged);
+        }
+
         public XamlUICommand SelectModeCommand { get; } = new();
 
         public UDK.WinUI.Grid.GridNavigation EventNavigation { get; } = new();
@@ -23,6 +28,7 @@ namespace PersonalEventsBuilder.Pages.ViewModels {
             set => this.RebuildLayout(value, this.selectedMode);
         }
 
+        private bool isTestTableAvailable;
         private string? selectedMode;
         private Views.EventFormParts.EventLayout eventLayout = Views.EventFormParts.Scheme.FormDefinition.CreateLayout([]);
         private Views.EventFormParts.Scheme.FormDefinition formDefinition = new();
@@ -51,7 +57,10 @@ namespace PersonalEventsBuilder.Pages.ViewModels {
 
             var eventLayout = Views.EventFormParts.Scheme.FormDefinition.CreateLayout(formGroups);
             this.formDefinition = formDefinition;
-            this.selectedMode = mode;
+            if (this.selectedMode != mode) {
+                this.selectedMode = mode;
+                this.IsTestTableAvailable = mode == "Arrival2";
+            }
             this.EventLayout = eventLayout;
         }
     }

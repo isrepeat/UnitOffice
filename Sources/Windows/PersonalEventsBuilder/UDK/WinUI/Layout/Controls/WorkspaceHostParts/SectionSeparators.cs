@@ -22,7 +22,7 @@ namespace UDK.WinUI.Layout.Controls.WorkspaceHostParts {
             var keep = new HashSet<int>();
             int previous = -1;
             foreach (var (section, track) in sections) {
-                if (!section.IsExpanded) {
+                if (!section.IsShown) {
                     continue;
                 }
                 if (previous >= 0) {

@@ -46,6 +46,14 @@
                         <udkGrid:GridAxis Step="28" />
                     </udkGrid:GridLayout.Rows>
                 </udkGrid:GridLayout>
+                <udkGrid:GridLayout x:Key="AdditionalCandidatesGrid"
+                                    Columns="{StaticResource EventColumns}"
+                                    Navigation="{x:Bind WorkspacePageViewModel.EventNavigation}"
+                                    NavigationOrder="3">
+                    <udkGrid:GridLayout.Rows>
+                        <udkGrid:GridAxis Step="28" />
+                    </udkGrid:GridLayout.Rows>
+                </udkGrid:GridLayout>
                 <Style BasedOn="{StaticResource ZoneSplitterStyle}"
                        TargetType="Thumb" />
                 <Style BasedOn="{StaticResource ZoneLabelStyle}"
@@ -78,6 +86,7 @@
                                         HitTestSize="{StaticResource MainSplitterHitTestSize}" />
                     <udkLayout:Zone Direction="Rows"
                                     MinSize="96"
+                                    NavigationPanel="{x:Bind SectionTabs}"
                                     SequentialScroll="True">
                         <udkLayout:Zone.HorizontalScrollBehavior>
                             <udkGrid:GridAxisScroll Axis="{StaticResource EventColumns}" />
@@ -89,7 +98,8 @@
                         </udkLayout:Zone.ContentOverlay>
                         <udkLayout:Zone x:Name="FormZone"
                                         Style="{StaticResource ZonePanelStyle}"
-                                        Title="Форма события"
+                                        CanCollapse="False"
+                                        Title="Форма події"
                                         Size="Auto">
                             <views:EventForm GridLayout="{StaticResource FormGrid}"
                                              Fields="{x:Bind WorkspacePageViewModel.EventLayout.Fields, Mode=OneWay}" />
@@ -120,9 +130,21 @@
                                             HitTestSize="{StaticResource MainSplitterHitTestSize}" />
                         <udkLayout:Zone x:Name="TestTableZone"
                                         Style="{StaticResource ZonePanelStyle}"
-                                        Title="Тестовая таблица"
+                                        CanClose="True"
+                                        IsAvailable="{x:Bind WorkspacePageViewModel.IsTestTableAvailable, Mode=TwoWay}"
+                                        Title="Тестова таблиця"
                                         Size="Auto">
                             <views:CandidatesTable GridLayout="{StaticResource TestCandidatesGrid}"
+                                                   ShowPlaceholders="{Binding ShowPlaceholders, Source={StaticResource WorkspaceContentMode}}"
+                                                   Columns="{x:Bind WorkspacePageViewModel.EventLayout.MainColumns, Mode=OneWay}" />
+                        </udkLayout:Zone>
+                        <udkLayout:Splitter Thickness="{StaticResource MainSplitterThickness}"
+                                            HitTestSize="{StaticResource MainSplitterHitTestSize}" />
+                        <udkLayout:Zone x:Name="AdditionalCandidatesZone"
+                                        Style="{StaticResource ZonePanelStyle}"
+                                        Title="Додаткові кандидати"
+                                        Size="Auto">
+                            <views:CandidatesTable GridLayout="{StaticResource AdditionalCandidatesGrid}"
                                                    ShowPlaceholders="{Binding ShowPlaceholders, Source={StaticResource WorkspaceContentMode}}"
                                                    Columns="{x:Bind WorkspacePageViewModel.EventLayout.MainColumns, Mode=OneWay}" />
                         </udkLayout:Zone>
@@ -130,33 +152,34 @@
                 </udkLayout:Zone>
                 <udkLayout:Splitter Thickness="{StaticResource MainSplitterThickness}"
                                     HitTestSize="{StaticResource MainSplitterHitTestSize}" />
-                <udkLayout:Zone Style="{StaticResource ZonePanelStyle}"
-                                Size="12*"
-                                MinSize="100">
-                    <Grid RowDefinitions="Auto,Auto,*">
-                        <Button x:Uid="Tr_PaletteOpen"
-                                x:Name="PaletteButton"
-                                Margin="6"
-                                HorizontalAlignment="Right"
-                                Click="OnOpenPalette" />
-                        <ToggleButton Grid.Row="1"
-                                      x:Uid="Tr_ShowPlaceholders"
-                                      Margin="6,0,6,6"
-                                      HorizontalAlignment="Right"
-                                      IsChecked="{Binding ShowPlaceholders, Mode=TwoWay, Source={StaticResource WorkspaceContentMode}}" />
-                        <StackPanel Grid.Row="2"
-                                    VerticalAlignment="Center"
+                <udkLayout:Zone Size="12*"
+                                MinSize="100"
+                                Direction="Rows">
+                    <udkLayout:Zone Style="{StaticResource ZonePanelStyle}"
+                                    Size="3*">
+                        <Grid RowDefinitions="Auto,Auto">
+                            <Button x:Uid="Tr_PaletteOpen"
+                                    x:Name="PaletteButton"
                                     Margin="6"
-                                    Spacing="4">
-                            <TextBlock Text="Действия" />
-                            <ToggleButton x:Uid="Tr_ToggleFormZone"
-                                          IsChecked="{x:Bind FormZone.IsExpanded, Mode=TwoWay}" />
-                            <ToggleButton x:Uid="Tr_ToggleCandidatesZone"
-                                          IsChecked="{x:Bind CandidatesZone.IsExpanded, Mode=TwoWay}" />
-                            <ToggleButton x:Uid="Tr_ToggleTestZone"
-                                          IsChecked="{x:Bind TestTableZone.IsExpanded, Mode=TwoWay}" />
-                        </StackPanel>
-                    </Grid>
+                                    HorizontalAlignment="Right"
+                                    Click="OnOpenPalette" />
+                            <ToggleButton Grid.Row="1"
+                                          x:Uid="Tr_ShowPlaceholders"
+                                          Margin="6,0,6,6"
+                                          HorizontalAlignment="Right"
+                                          IsChecked="{Binding ShowPlaceholders, Mode=TwoWay, Source={StaticResource WorkspaceContentMode}}" />
+                        </Grid>
+                    </udkLayout:Zone>
+                    <udkLayout:Splitter Thickness="{StaticResource MainSplitterThickness}"
+                                        HitTestSize="{StaticResource MainSplitterHitTestSize}" />
+                    <udkLayout:Zone Style="{StaticResource ZonePanelStyle}"
+                                    Size="1*">
+                        <ScrollViewer HorizontalContentAlignment="Stretch"
+                                      HorizontalScrollBarVisibility="Disabled"
+                                      VerticalScrollBarVisibility="Auto">
+                            <StackPanel x:Name="SectionTabs" />
+                        </ScrollViewer>
+                    </udkLayout:Zone>
                 </udkLayout:Zone>
             </udkLayout:Zone>
         </udkLayoutControls:WorkspaceHost>

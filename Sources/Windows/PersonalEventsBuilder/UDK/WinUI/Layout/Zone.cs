@@ -10,10 +10,10 @@ namespace UDK.WinUI.Layout {
     }
 
     public sealed class Splitter : DependencyObject {
-        public double Thickness { get; set; } = double.NaN;
-        public double HitTestSize { get; set; } = double.NaN;
         public int CollapsePriority { get; set; }
         public Style? Style { get; set; }
+        public double Thickness { get; set; } = double.NaN;
+        public double HitTestSize { get; set; } = double.NaN;
     }
 
     [ContentProperty(Name = nameof(Items))]
@@ -25,11 +25,24 @@ namespace UDK.WinUI.Layout {
         public static readonly DependencyProperty IsExpandedProperty = DependencyProperty.Register(
             nameof(IsExpanded), typeof(bool), typeof(Zone), new PropertyMetadata(true));
 
+        public bool IsAvailable {
+            get => (bool)this.GetValue(IsAvailableProperty);
+            set => this.SetValue(IsAvailableProperty, value);
+        }
+        public static readonly DependencyProperty IsAvailableProperty = DependencyProperty.Register(
+            nameof(IsAvailable), typeof(bool), typeof(Zone), new PropertyMetadata(true));
+
+        public bool CanClose { get; set; }
+
+        public bool CanCollapse { get; set; } = true;
+
         public bool SequentialScroll { get; set; }
 
         public Style? Style { get; set; }
 
         public string Title { get; set; } = string.Empty;
+
+        internal bool IsShown => this.IsAvailable && (!this.CanCollapse || this.IsExpanded);
 
         public double MaxSize { get; set; } = double.PositiveInfinity;
 
@@ -48,5 +61,7 @@ namespace UDK.WinUI.Layout {
         public IScrollAxisBehavior? HorizontalScrollBehavior { get; set; }
 
         public IList<DependencyObject> Items { get; } = new List<DependencyObject>();
+
+        public Microsoft.UI.Xaml.Controls.StackPanel? NavigationPanel { get; set; }
     }
 }

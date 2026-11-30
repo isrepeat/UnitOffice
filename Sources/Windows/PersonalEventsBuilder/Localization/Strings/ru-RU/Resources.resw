@@ -86,4 +86,5 @@
   <data name="Tr_ToggleCandidatesZone.Content" xml:space="preserve"><value>Кандидаты</value></data>
   <data name="Tr_ToggleTestZone.Content" xml:space="preserve"><value>Тестовая таблица</value></data>
   <data name="Tr_ShowPlaceholders.Content" xml:space="preserve"><value>Заглушки</value></data>
+  <data name="Tr_CloseSection.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Закрыть зону</value></data>
 </root>
