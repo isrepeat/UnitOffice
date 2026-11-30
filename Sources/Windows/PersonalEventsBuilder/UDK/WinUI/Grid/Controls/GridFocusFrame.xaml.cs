@@ -76,11 +76,10 @@ namespace UDK.WinUI.Grid.Controls {
             this.gridCanvas = selected;
             this.gridAddress = selected.ActiveAddress;
             if (this.stopwatch.IsRunning) {
-                double progress = Math.Min(1, this.stopwatch.Elapsed.TotalMilliseconds / 150);
-                double remaining = Math.Pow(1 - progress, 3);
+                double remaining = GridFrameMotion.Remaining(this.stopwatch.Elapsed);
                 target = new Rect(target.X + (this.startRect.X - target.X) * remaining, target.Y + (this.startRect.Y - target.Y) * remaining,
                     target.Width + (this.startRect.Width - target.Width) * remaining, target.Height + (this.startRect.Height - target.Height) * remaining);
-                if (progress >= 1) {
+                if (remaining == 0) {
                     this.stopwatch.Reset();
                 }
             }

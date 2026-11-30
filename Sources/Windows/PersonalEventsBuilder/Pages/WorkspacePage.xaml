@@ -52,24 +52,25 @@
                        TargetType="TextBlock" />
             </udkLayoutControls:WorkspaceHost.Resources>
             <udkLayout:Zone Direction="Columns">
-                <udkLayout:Zone Direction="Rows">
+                <udkLayout:Zone Direction="Rows"
+                                Size="88*">
                     <udkLayout:Zone Size="Auto"
                                     MinSize="48"
                                     Direction="Columns">
                         <udkLayout:Zone Style="{StaticResource ZonePanelStyle}"
-                                        Size="1.44*">
+                                        Size="54*">
                             <views:CommandPanel x:Name="Commands" />
                         </udkLayout:Zone>
                         <udkLayout:Splitter Thickness="{StaticResource MainSplitterThickness}"
                                             HitTestSize="{StaticResource MainSplitterHitTestSize}" />
                         <udkLayout:Zone Style="{StaticResource ZonePanelStyle}"
-                                        Size="149">
+                                        Size="9*">
                             <TextBlock Text="Новое событие" />
                         </udkLayout:Zone>
                         <udkLayout:Splitter Thickness="{StaticResource MainSplitterThickness}"
                                             HitTestSize="{StaticResource MainSplitterHitTestSize}" />
                         <udkLayout:Zone Style="{StaticResource ZonePanelStyle}"
-                                        Size="*">
+                                        Size="37*">
                             <views:WordPreview />
                         </udkLayout:Zone>
                     </udkLayout:Zone>
@@ -100,11 +101,12 @@
                                         Title="Кандидати"
                                         Size="Auto">
                             <udkLayout:Zone Style="{StaticResource ZonePanelStyle}"
-                                            Size="96" />
+                                            Size="6*" />
                             <udkLayout:Splitter Thickness="{StaticResource MainSplitterThickness}"
                                                 HitTestSize="{StaticResource MainSplitterHitTestSize}" />
                             <udkLayout:Zone Style="{StaticResource ZonePanelStyle}"
-                                            MinSize="116">
+                                            MinSize="116"
+                                            Size="88*">
                                 <views:CandidatesTable GridLayout="{StaticResource CandidatesGrid}"
                                                        ShowPlaceholders="{Binding ShowPlaceholders, Source={StaticResource WorkspaceContentMode}}"
                                                        Columns="{x:Bind WorkspacePageViewModel.EventLayout.MainColumns, Mode=OneWay}" />
@@ -112,7 +114,7 @@
                             <udkLayout:Splitter Thickness="{StaticResource MainSplitterThickness}"
                                                 HitTestSize="{StaticResource MainSplitterHitTestSize}" />
                             <udkLayout:Zone Style="{StaticResource ZonePanelStyle}"
-                                            Size="96" />
+                                            Size="6*" />
                         </udkLayout:Zone>
                         <udkLayout:Splitter Thickness="{StaticResource MainSplitterThickness}"
                                             HitTestSize="{StaticResource MainSplitterHitTestSize}" />
@@ -129,7 +131,7 @@
                 <udkLayout:Splitter Thickness="{StaticResource MainSplitterThickness}"
                                     HitTestSize="{StaticResource MainSplitterHitTestSize}" />
                 <udkLayout:Zone Style="{StaticResource ZonePanelStyle}"
-                                Size="218"
+                                Size="12*"
                                 MinSize="100">
                     <Grid RowDefinitions="Auto,Auto,*">
                         <Button x:Uid="Tr_PaletteOpen"

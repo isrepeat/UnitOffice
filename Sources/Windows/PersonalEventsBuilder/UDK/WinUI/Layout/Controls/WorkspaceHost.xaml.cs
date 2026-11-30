@@ -45,6 +45,7 @@ namespace UDK.WinUI.Layout.Controls {
 
             var grid = this.CreateElement<XamlGrid>("ZoneGrid");
             var columns = zone.Direction == ZoneDirection.Columns;
+            var autoSize = new WorkspaceHostParts.AutoSizeTransition(grid, columns);
             bool scrollingRows = zone.SequentialScroll && !columns;
             Splitter? pending = null;
             var sections = new List<(Zone Zone, int Track)>();
@@ -74,7 +75,7 @@ namespace UDK.WinUI.Layout.Controls {
                         separator = this.CreateElement<Border>("Gap");
                     } else {
                         priorities[index] = pending.CollapsePriority;
-                        var handle = this.CreateSplitter(grid, columns, index, sections, scrollingRows);
+                        var handle = this.CreateSplitter(grid, columns, index, sections, scrollingRows, autoSize);
                         if (double.IsNaN(pending.HitTestSize) || pending.HitTestSize == thickness) {
                             if (pending.Style is { } style) {
                                 handle.SetGripStyle(style);
@@ -104,6 +105,7 @@ namespace UDK.WinUI.Layout.Controls {
                 AddTrack(grid, columns, child.Size, child.MinSize, child.MaxSize);
                 sections.Add((child, index));
                 if (scrollingRows) {
+                    child.RegisterPropertyChangedCallback(Zone.IsExpandedProperty, (_, _) => autoSize.Finish());
                     Place(grid, new Border { Child = this.Build(child) }, false, index);
                 } else {
                     Place(grid, this.Build(child), columns, index);
@@ -176,18 +178,7 @@ namespace UDK.WinUI.Layout.Controls {
         private T CreateElement<T>(string key) where T : FrameworkElement =>
             (T)((DataTemplate)this.ZonePresenter.Resources[key]).LoadContent();
 
-        private static void ResetAutoSize(XamlGrid grid, bool columns, (Zone Zone, int Track) section) {
-            if (section.Zone?.Size.IsAuto != true) {
-                return;
-            }
-            if (columns) {
-                grid.ColumnDefinitions[section.Track].Width = GridLength.Auto;
-            } else {
-                grid.RowDefinitions[section.Track].Height = GridLength.Auto;
-            }
-        }
-
-        private SplitterHandle CreateSplitter(XamlGrid grid, bool columns, int index, List<(Zone Zone, int Track)> sections, bool scrollingRows) {
+        private SplitterHandle CreateSplitter(XamlGrid grid, bool columns, int index, List<(Zone Zone, int Track)> sections, bool scrollingRows, WorkspaceHostParts.AutoSizeTransition autoSize) {
             var handle = this.CreateElement<SplitterHandle>("DragHandle");
             handle.SetDirection(columns);
             double[] initial = [];
@@ -195,10 +186,12 @@ namespace UDK.WinUI.Layout.Controls {
             double offset = 0;
             int left = index - 1, right = index + 1;
             handle.ResetRequested += () => {
-                ResetAutoSize(grid, columns, sections.LastOrDefault(s => s.Track < index && (!scrollingRows || s.Zone.IsExpanded)));
-                ResetAutoSize(grid, columns, sections.FirstOrDefault(s => s.Track > index && (!scrollingRows || s.Zone.IsExpanded)));
+                autoSize.Start(
+                    sections.LastOrDefault(s => s.Track < index && (!scrollingRows || s.Zone.IsExpanded)),
+                    sections.FirstOrDefault(s => s.Track > index && (!scrollingRows || s.Zone.IsExpanded)));
             };
             handle.ResizeStarted += () => {
+                autoSize.Stop();
                 if (scrollingRows) {
                     left = sections.Where(s => s.Track < index && s.Zone.IsExpanded).Select(s => s.Track).DefaultIfEmpty(-1).Last();
                     right = sections.Where(s => s.Track > index && s.Zone.IsExpanded).Select(s => s.Track).DefaultIfEmpty(-1).First();
