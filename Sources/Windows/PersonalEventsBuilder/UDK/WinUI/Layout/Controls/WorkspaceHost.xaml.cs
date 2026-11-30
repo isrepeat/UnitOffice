@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using System.Collections.Generic;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Data;
 using Microsoft.UI.Xaml.Markup;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
@@ -48,6 +49,7 @@ namespace UDK.WinUI.Layout.Controls {
             Splitter? pending = null;
             var sections = new List<(Zone Zone, int Track)>();
             var priorities = new Dictionary<int, int>();
+            var hitAreas = new List<(SplitterHandle Handle, int Track)>();
             foreach (var item in zone.Items) {
                 if (item is Splitter splitter) {
                     if (grid.Children.Count == 0 || pending is not null) {
@@ -62,17 +64,38 @@ namespace UDK.WinUI.Layout.Controls {
 
                 int index = grid.Children.Count;
                 if (index > 0) {
-                    AddTrack(grid, columns, new GridLength(zone.Spacing), 0, double.PositiveInfinity);
+                    double thickness = pending is null || double.IsNaN(pending.Thickness) ? zone.Spacing : pending.Thickness;
+                    if (!double.IsFinite(thickness) || thickness < 0) {
+                        throw new ArgumentOutOfRangeException(nameof(Splitter.Thickness));
+                    }
+                    AddTrack(grid, columns, new GridLength(thickness), 0, double.PositiveInfinity);
                     FrameworkElement separator;
                     if (pending is null) {
                         separator = this.CreateElement<Border>("Gap");
                     } else {
                         priorities[index] = pending.CollapsePriority;
                         var handle = this.CreateSplitter(grid, columns, index, sections, scrollingRows);
-                        if (pending.Style is { } style) {
-                            handle.SetGripStyle(style);
+                        if (double.IsNaN(pending.HitTestSize) || pending.HitTestSize == thickness) {
+                            if (pending.Style is { } style) {
+                                handle.SetGripStyle(style);
+                            }
+                            separator = handle;
+                        } else {
+                            ArgumentOutOfRangeException.ThrowIfNegative(pending.HitTestSize);
+                            if (!double.IsFinite(pending.HitTestSize)) {
+                                throw new ArgumentOutOfRangeException(nameof(Splitter.HitTestSize));
+                            }
+                            var visual = this.CreateElement<Thumb>("SplitterVisual");
+                            if (pending.Style is { } visualStyle) {
+                                visual.Style = visualStyle;
+                            }
+                            handle.ConfigureHitArea(visual, (ControlTemplate)this.ZonePresenter.Resources["SplitterHitArea"]);
+                            double margin = (thickness - pending.HitTestSize) / 2;
+                            handle.Margin = columns ? new Thickness(margin, 0, margin, 0) : new Thickness(0, margin, 0, margin);
+                            handle.SetBinding(VisibilityProperty, new Binding { Source = visual, Path = new PropertyPath(nameof(Visibility)), Mode = BindingMode.OneWay });
+                            hitAreas.Add((handle, index));
+                            separator = visual;
                         }
-                        separator = handle;
                         pending = null;
                     }
                     Place(grid, separator, columns, index++);
@@ -89,6 +112,10 @@ namespace UDK.WinUI.Layout.Controls {
             if (pending is not null) {
                 throw new InvalidOperationException("A splitter must be followed by a zone.");
             }
+            // Добавляем области захвата поверх обеих соседних зон, сохраняя индексы треков.
+            foreach (var (handle, track) in hitAreas) {
+                Place(grid, handle, columns, track);
+            }
             if (zone.ContentOverlay is { } overlay) {
                 XamlGrid.SetColumnSpan(overlay, Math.Max(1, grid.ColumnDefinitions.Count));
                 XamlGrid.SetRowSpan(overlay, Math.Max(1, grid.RowDefinitions.Count));
@@ -97,7 +124,7 @@ namespace UDK.WinUI.Layout.Controls {
             if (!scrollingRows || sections.Count == 0) {
                 return grid;
             }
-            var separators = new WorkspaceHostParts.SectionSeparators(grid, sections, priorities, zone.Spacing);
+            var separators = new WorkspaceHostParts.SectionSeparators(grid, sections, priorities);
             foreach (var (section, track) in sections) {
                 new WorkspaceHostParts.SectionExpansion(section, (Border)grid.Children[track], grid.RowDefinitions[track], separators.Update);
             }

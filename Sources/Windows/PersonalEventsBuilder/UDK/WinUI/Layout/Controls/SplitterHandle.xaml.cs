@@ -10,8 +10,8 @@ namespace UDK.WinUI.Layout.Controls {
         internal event Action? ResizeStarted;
         internal event Action? ResetRequested;
         internal event Action<double>? ResizeDelta;
-        private static readonly Microsoft.UI.Input.InputCursor st_rowCursor = LayoutCursors.Load(CursorName.Rows, Microsoft.UI.Input.InputSystemCursorShape.SizeNorthSouth);
-        private static readonly Microsoft.UI.Input.InputCursor st_columnCursor = LayoutCursors.Load(CursorName.Columns, Microsoft.UI.Input.InputSystemCursorShape.SizeWestEast);
+        private static readonly Microsoft.UI.Input.InputCursor st_horizontalSplitterCursor = LayoutCursors.Load(CursorName.HorizontalSplitter, Microsoft.UI.Input.InputSystemCursorShape.SizeNorthSouth);
+        private static readonly Microsoft.UI.Input.InputCursor st_verticalSplitterCursor = LayoutCursors.Load(CursorName.VerticalSplitter, Microsoft.UI.Input.InputSystemCursorShape.SizeWestEast);
 
         public SplitterHandle() {
             this.InitializeComponent();
@@ -20,10 +20,25 @@ namespace UDK.WinUI.Layout.Controls {
 
         internal void SetDirection(bool columns) {
             this.columns = columns;
-            this.ProtectedCursor = columns ? st_columnCursor : st_rowCursor;
+            this.ProtectedCursor = columns ? st_verticalSplitterCursor : st_horizontalSplitterCursor;
         }
 
         internal void SetGripStyle(Style style) => this.Grip.Style = style;
+
+        internal void ConfigureHitArea(Thumb visual, ControlTemplate template) {
+            this.Grip.Template = template;
+            bool pointerOver = false;
+            this.Grip.PointerEntered += (_, _) => {
+                pointerOver = true;
+                VisualStateManager.GoToState(visual, "PointerOver", true);
+            };
+            this.Grip.PointerExited += (_, _) => {
+                pointerOver = false;
+                VisualStateManager.GoToState(visual, "Normal", true);
+            };
+            this.Grip.DragStarted += (_, _) => VisualStateManager.GoToState(visual, "Pressed", true);
+            this.Grip.DragCompleted += (_, _) => VisualStateManager.GoToState(visual, pointerOver ? "PointerOver" : "Normal", true);
+        }
 
         private void OnDragStarted(object sender, DragStartedEventArgs args) => this.ResizeStarted?.Invoke();
 

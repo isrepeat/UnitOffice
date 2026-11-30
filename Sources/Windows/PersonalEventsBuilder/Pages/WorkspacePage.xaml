@@ -18,6 +18,8 @@
         </SplitView.Pane>
         <udkLayoutControls:WorkspaceHost x:Name="Workspace">
             <udkLayoutControls:WorkspaceHost.Resources>
+                <x:Double x:Key="MainSplitterThickness">5</x:Double>
+                <x:Double x:Key="MainSplitterHitTestSize">18</x:Double>
                 <udkGrid:GridAxis x:Key="EventColumns"
                                   Step="116"
                                   Extent="{x:Bind WorkspacePageViewModel.EventLayout.ColumnExtent, Mode=OneWay}" />
@@ -51,25 +53,28 @@
             </udkLayoutControls:WorkspaceHost.Resources>
             <udkLayout:Zone Direction="Columns">
                 <udkLayout:Zone Direction="Rows">
-                    <udkLayout:Zone Size="194"
+                    <udkLayout:Zone Size="Auto"
                                     MinSize="48"
                                     Direction="Columns">
                         <udkLayout:Zone Style="{StaticResource ZonePanelStyle}"
                                         Size="1.44*">
                             <views:CommandPanel x:Name="Commands" />
                         </udkLayout:Zone>
-                        <udkLayout:Splitter />
+                        <udkLayout:Splitter Thickness="{StaticResource MainSplitterThickness}"
+                                            HitTestSize="{StaticResource MainSplitterHitTestSize}" />
                         <udkLayout:Zone Style="{StaticResource ZonePanelStyle}"
                                         Size="149">
                             <TextBlock Text="Новое событие" />
                         </udkLayout:Zone>
-                        <udkLayout:Splitter />
+                        <udkLayout:Splitter Thickness="{StaticResource MainSplitterThickness}"
+                                            HitTestSize="{StaticResource MainSplitterHitTestSize}" />
                         <udkLayout:Zone Style="{StaticResource ZonePanelStyle}"
                                         Size="*">
                             <views:WordPreview />
                         </udkLayout:Zone>
                     </udkLayout:Zone>
-                    <udkLayout:Splitter />
+                    <udkLayout:Splitter Thickness="{StaticResource MainSplitterThickness}"
+                                        HitTestSize="{StaticResource MainSplitterHitTestSize}" />
                     <udkLayout:Zone Direction="Rows"
                                     MinSize="96"
                                     SequentialScroll="True">
@@ -88,25 +93,29 @@
                             <views:EventForm GridLayout="{StaticResource FormGrid}"
                                              Fields="{x:Bind WorkspacePageViewModel.EventLayout.Fields, Mode=OneWay}" />
                         </udkLayout:Zone>
-                        <udkLayout:Splitter />
+                        <udkLayout:Splitter Thickness="{StaticResource MainSplitterThickness}"
+                                            HitTestSize="{StaticResource MainSplitterHitTestSize}" />
                         <udkLayout:Zone x:Name="CandidatesZone"
                                         Direction="Columns"
                                         Title="Кандидати"
                                         Size="Auto">
                             <udkLayout:Zone Style="{StaticResource ZonePanelStyle}"
                                             Size="96" />
-                            <udkLayout:Splitter />
+                            <udkLayout:Splitter Thickness="{StaticResource MainSplitterThickness}"
+                                                HitTestSize="{StaticResource MainSplitterHitTestSize}" />
                             <udkLayout:Zone Style="{StaticResource ZonePanelStyle}"
                                             MinSize="116">
                                 <views:CandidatesTable GridLayout="{StaticResource CandidatesGrid}"
                                                        ShowPlaceholders="{Binding ShowPlaceholders, Source={StaticResource WorkspaceContentMode}}"
                                                        Columns="{x:Bind WorkspacePageViewModel.EventLayout.MainColumns, Mode=OneWay}" />
                             </udkLayout:Zone>
-                            <udkLayout:Splitter />
+                            <udkLayout:Splitter Thickness="{StaticResource MainSplitterThickness}"
+                                                HitTestSize="{StaticResource MainSplitterHitTestSize}" />
                             <udkLayout:Zone Style="{StaticResource ZonePanelStyle}"
                                             Size="96" />
                         </udkLayout:Zone>
-                        <udkLayout:Splitter />
+                        <udkLayout:Splitter Thickness="{StaticResource MainSplitterThickness}"
+                                            HitTestSize="{StaticResource MainSplitterHitTestSize}" />
                         <udkLayout:Zone x:Name="TestTableZone"
                                         Style="{StaticResource ZonePanelStyle}"
                                         Title="Тестовая таблица"
@@ -117,7 +126,8 @@
                         </udkLayout:Zone>
                     </udkLayout:Zone>
                 </udkLayout:Zone>
-                <udkLayout:Splitter />
+                <udkLayout:Splitter Thickness="{StaticResource MainSplitterThickness}"
+                                    HitTestSize="{StaticResource MainSplitterHitTestSize}" />
                 <udkLayout:Zone Style="{StaticResource ZonePanelStyle}"
                                 Size="218"
                                 MinSize="100">

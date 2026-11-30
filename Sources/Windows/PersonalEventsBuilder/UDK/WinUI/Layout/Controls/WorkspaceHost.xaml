@@ -40,6 +40,15 @@
                 <DataTemplate x:Key="DragHandle">
                     <udkLayoutControls:SplitterHandle />
                 </DataTemplate>
+                <DataTemplate x:Key="SplitterVisual">
+                    <Thumb MinWidth="0"
+                           MinHeight="0"
+                           IsTabStop="False"
+                           IsHitTestVisible="False" />
+                </DataTemplate>
+                <ControlTemplate x:Key="SplitterHitArea" TargetType="Thumb">
+                    <Grid Background="Transparent" />
+                </ControlTemplate>
             </Border.Resources>
         </Border>
     </UserControl.Content>

@@ -110,8 +110,8 @@
     <Page Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Views\WordPreview.xaml" Link="Views\WordPreview.xaml" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Views\WordPreview.xaml.cs" Link="Views\WordPreview.xaml.cs" />
     <None Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\PersonalEventsBuilder.Runtime.props" Link="PersonalEventsBuilder.Runtime.props" />
-    <None Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Layout\Cursors\Columns.svg" Link="UDK\WinUI\Layout\Cursors\Columns.svg" />
-    <None Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Layout\Cursors\Rows.svg" Link="UDK\WinUI\Layout\Cursors\Rows.svg" />
+    <None Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Layout\Cursors\HorizontalSplitter.svg" Link="UDK\WinUI\Layout\Cursors\HorizontalSplitter.svg" />
+    <None Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Layout\Cursors\VerticalSplitter.svg" Link="UDK\WinUI\Layout\Cursors\VerticalSplitter.svg" />
   </ItemGroup>
 
   <Import Project="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\PersonalEventsBuilder.Runtime.props" />
