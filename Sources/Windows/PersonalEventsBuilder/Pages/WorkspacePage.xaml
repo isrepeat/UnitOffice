@@ -107,24 +107,12 @@
                         <udkLayout:Splitter Thickness="{StaticResource MainSplitterThickness}"
                                             HitTestSize="{StaticResource MainSplitterHitTestSize}" />
                         <udkLayout:Zone x:Name="CandidatesZone"
-                                        Direction="Columns"
+                                        Style="{StaticResource ZonePanelStyle}"
                                         Title="Кандидати"
                                         Size="Auto">
-                            <udkLayout:Zone Style="{StaticResource ZonePanelStyle}"
-                                            Size="6*" />
-                            <udkLayout:Splitter Thickness="{StaticResource MainSplitterThickness}"
-                                                HitTestSize="{StaticResource MainSplitterHitTestSize}" />
-                            <udkLayout:Zone Style="{StaticResource ZonePanelStyle}"
-                                            MinSize="116"
-                                            Size="88*">
-                                <views:CandidatesTable GridLayout="{StaticResource CandidatesGrid}"
-                                                       ShowPlaceholders="{Binding ShowPlaceholders, Source={StaticResource WorkspaceContentMode}}"
-                                                       Columns="{x:Bind WorkspacePageViewModel.EventLayout.MainColumns, Mode=OneWay}" />
-                            </udkLayout:Zone>
-                            <udkLayout:Splitter Thickness="{StaticResource MainSplitterThickness}"
-                                                HitTestSize="{StaticResource MainSplitterHitTestSize}" />
-                            <udkLayout:Zone Style="{StaticResource ZonePanelStyle}"
-                                            Size="6*" />
+                            <views:CandidatesTable GridLayout="{StaticResource CandidatesGrid}"
+                                                   ShowPlaceholders="{Binding ShowPlaceholders, Source={StaticResource WorkspaceContentMode}}"
+                                                   Columns="{x:Bind WorkspacePageViewModel.EventLayout.MainColumns, Mode=OneWay}" />
                         </udkLayout:Zone>
                         <udkLayout:Splitter Thickness="{StaticResource MainSplitterThickness}"
                                             HitTestSize="{StaticResource MainSplitterHitTestSize}" />

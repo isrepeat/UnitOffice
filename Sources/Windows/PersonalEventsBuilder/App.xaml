@@ -28,6 +28,8 @@
                              Color="#3E3934" />
             <SolidColorBrush x:Key="CommandTextBrush"
                              Color="#D9B287" />
+            <SolidColorBrush x:Key="SectionTabTextBrush"
+                             Color="#B8B3AC" />
             <SolidColorBrush x:Key="WorkspaceTextBrush"
                              Color="#D7D5D2" />
             <SolidColorBrush x:Key="HoverOverlayBrush"

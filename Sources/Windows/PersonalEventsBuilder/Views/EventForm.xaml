@@ -4,7 +4,7 @@
              xmlns:udkGridControls="using:UDK.WinUI.Grid.Controls"
              xmlns:eventFormControls="using:PersonalEventsBuilder.Views.EventFormParts.Controls">
     <Grid RowDefinitions="Auto,*">
-        <TextBlock Foreground="{StaticResource WorkspaceTextBrush}"
+        <TextBlock Foreground="{StaticResource SectionTabTextBrush}"
                    Text="Форма события" />
         <udkGridControls:GridCanvas Grid.Row="1"
                                     GridLayout="{x:Bind GridLayout, Mode=OneWay}"

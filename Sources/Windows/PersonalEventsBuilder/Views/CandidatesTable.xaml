@@ -8,9 +8,8 @@
           RowSpacing="4"
           RowDefinitions="Auto,*">
         <TextBlock x:Uid="Tr_CandidatesHeading"
-                   HorizontalAlignment="Left"
                    FontWeight="SemiBold"
-                   Foreground="{StaticResource WorkspaceTextBrush}" />
+                   Foreground="{StaticResource SectionTabTextBrush}" />
         <udkGridControls:GridCanvas Grid.Row="1"
                                     GridLayout="{x:Bind GridLayout, Mode=OneWay}"
                                     GridLinesVisibility="Visible"
