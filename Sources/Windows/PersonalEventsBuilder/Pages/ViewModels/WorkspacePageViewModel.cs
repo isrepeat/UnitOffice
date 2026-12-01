@@ -19,8 +19,6 @@ namespace PersonalEventsBuilder.Pages.ViewModels {
 
         public XamlUICommand SelectModeCommand { get; } = new();
 
-        public WinRt.ICandidateTable Candidates { get; }
-
         public UDK.WinUI.Grid.GridNavigation EventNavigation { get; } = new();
 
         public Views.EventFormParts.EventLayout EventLayout {
@@ -38,7 +36,6 @@ namespace PersonalEventsBuilder.Pages.ViewModels {
         private Views.EventFormParts.EventLayout eventLayout = new();
 
         public WorkspacePageViewModel() {
-            this.Candidates = this.eventBuilder.GetCandidateTable();
             string configPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
                 "UnitOffice", "PersonalEventsBuilder", "modes.json");
             try {

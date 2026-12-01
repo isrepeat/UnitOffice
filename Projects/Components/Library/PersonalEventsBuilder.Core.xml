@@ -36,6 +36,13 @@
         </IncludeDirectories>
         <PrecompiledHeader>notUsing</PrecompiledHeader>
       </Compile>
+      <Extension buildSystem="MSBuild">
+        <Files.Input role="msbuild-props">Sources/PersonalEventsBuilder.Core/PersonalEventsBuilder.Core.Packages.props</Files.Input>
+        <Properties>
+          <EnableNativePackageReferenceSupport>true</EnableNativePackageReferenceSupport>
+          <UniversalDevKitComponents>Helpers</UniversalDevKitComponents>
+        </Properties>
+      </Extension>
     </Project>
   </Projects>
 </Component>

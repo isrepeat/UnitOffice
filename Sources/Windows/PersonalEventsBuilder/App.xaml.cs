@@ -19,7 +19,7 @@ namespace PersonalEventsBuilder {
             this.window = new MainWindow();
             this.window.Activate();
             if (st_loggingAvailable) {
-                WinRt.EventBuilder.LogInfo("Main window activated.");
+                WinRt.EventBuilder.st_LogInfo("Main window activated.");
             }
         }
 
@@ -30,9 +30,9 @@ namespace PersonalEventsBuilder {
                 string directory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
                     "UnitOffice", "PersonalEventsBuilder", "Logs");
                 Directory.CreateDirectory(directory);
-                st_loggingAvailable = WinRt.EventBuilder.InitializeLogging(Path.Combine(directory, "PersonalEventsBuilder.log"));
+                st_loggingAvailable = WinRt.EventBuilder.st_InitializeLogging(Path.Combine(directory, "PersonalEventsBuilder.log"));
                 if (st_loggingAvailable) {
-                    WinRt.EventBuilder.LogInfo("Application starting.");
+                    WinRt.EventBuilder.st_LogInfo("Application starting.");
                 }
             } catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or SecurityException or System.Runtime.InteropServices.COMException) {
                 Debug.WriteLine(exception);
@@ -41,7 +41,7 @@ namespace PersonalEventsBuilder {
 
         internal static void LogError(Exception exception) {
             if (st_loggingAvailable) {
-                WinRt.EventBuilder.LogError(exception.ToString());
+                WinRt.EventBuilder.st_LogError(exception.ToString());
             } else {
                 Debug.WriteLine(exception);
             }

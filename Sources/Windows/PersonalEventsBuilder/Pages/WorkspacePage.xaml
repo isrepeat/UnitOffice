@@ -111,9 +111,8 @@
                                         Title="Кандидати"
                                         Size="Auto">
                             <views:CandidatesTable GridLayout="{StaticResource CandidatesGrid}"
-                                                   Rows="{x:Bind WorkspacePageViewModel.Candidates.Rows}"
-                                                   ShowPlaceholders="{Binding ShowPlaceholders, Source={StaticResource WorkspaceContentMode}}"
-                                                   Columns="{x:Bind WorkspacePageViewModel.EventLayout.MainColumns, Mode=OneWay}" />
+                                                   Table="{x:Bind WorkspacePageViewModel.EventLayout.Candidates, Mode=OneWay}"
+                                                   ShowPlaceholders="{Binding ShowPlaceholders, Source={StaticResource WorkspaceContentMode}}" />
                         </udkLayout:Zone>
                         <udkLayout:Splitter Thickness="{StaticResource MainSplitterThickness}"
                                             HitTestSize="{StaticResource MainSplitterHitTestSize}" />
@@ -125,7 +124,7 @@
                                         Size="Auto">
                             <views:CandidatesTable GridLayout="{StaticResource TestCandidatesGrid}"
                                                    ShowPlaceholders="{Binding ShowPlaceholders, Source={StaticResource WorkspaceContentMode}}"
-                                                   Columns="{x:Bind WorkspacePageViewModel.EventLayout.MainColumns, Mode=OneWay}" />
+                                                   PlaceholderColumns="{x:Bind WorkspacePageViewModel.EventLayout.Candidates.Columns, Mode=OneWay}" />
                         </udkLayout:Zone>
                         <udkLayout:Splitter Thickness="{StaticResource MainSplitterThickness}"
                                             HitTestSize="{StaticResource MainSplitterHitTestSize}" />
@@ -135,7 +134,7 @@
                                         Size="Auto">
                             <views:CandidatesTable GridLayout="{StaticResource AdditionalCandidatesGrid}"
                                                    ShowPlaceholders="{Binding ShowPlaceholders, Source={StaticResource WorkspaceContentMode}}"
-                                                   Columns="{x:Bind WorkspacePageViewModel.EventLayout.MainColumns, Mode=OneWay}" />
+                                                   PlaceholderColumns="{x:Bind WorkspacePageViewModel.EventLayout.Candidates.Columns, Mode=OneWay}" />
                         </udkLayout:Zone>
                     </udkLayout:Zone>
                 </udkLayout:Zone>

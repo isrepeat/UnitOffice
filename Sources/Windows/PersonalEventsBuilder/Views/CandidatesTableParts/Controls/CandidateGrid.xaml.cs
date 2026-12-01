@@ -50,8 +50,7 @@ namespace PersonalEventsBuilder.Views.CandidatesTableParts.Controls {
         private UDK.WinUI.Grid.GridArea visibleArea;
         private double columnWidth;
         private double rowHeight;
-        private IReadOnlyList<IReadOnlyList<string>> values = [];
-        private IReadOnlyList<EventFormParts.FormColumn> columns = [];
+        private IReadOnlyList<WinRt.ICandidateColumn> columns = [];
         private readonly Dictionary<UDK.WinUI.Grid.GridAddress, CandidateCell> visibleCells = [];
 
         public CandidateGrid() {
@@ -76,7 +75,7 @@ namespace PersonalEventsBuilder.Views.CandidatesTableParts.Controls {
             this.UpdateRowFrame();
             this.IsTabStop = address.HasValue;
             if (address is { } selected) {
-                AutomationProperties.SetName(this, this.ValueAt(selected));
+                AutomationProperties.SetName(this, this.CellAt(selected)?.Text ?? string.Empty);
                 this.Focus(FocusState.Programmatic);
             }
         }
@@ -123,7 +122,7 @@ namespace PersonalEventsBuilder.Views.CandidatesTableParts.Controls {
                         this.visibleCells.Add(address, cell);
                         this.Cells.Children.Add(cell);
                     }
-                    cell.SetContent(this.ValueAt(address), row == this.Bounds.Row, row - this.Bounds.Row < CandidateTableItem.PlaceholderRows);
+                    cell.SetContent(this.CellAt(address), row == this.Bounds.Row, row - this.Bounds.Row < CandidateTableItem.PlaceholderRows);
                     cell.Width = width * area.Width;
                     cell.Height = height;
                     Canvas.SetLeft(cell, (area.Column - this.Bounds.Column) * width);
@@ -189,7 +188,6 @@ namespace PersonalEventsBuilder.Views.CandidatesTableParts.Controls {
         }
 
         private void OnTableChanged(object? sender, System.EventArgs args) {
-            this.values = this.TableItem?.Rows ?? [];
             this.columns = this.TableItem?.Columns ?? [];
             this.Bounds = this.columns.Count == 0 ? default : new(this.columns[0].Start, 0,
                 this.columns[^1].Start + this.columns[^1].Span - this.columns[0].Start, this.TableItem!.RowCount);
@@ -198,11 +196,16 @@ namespace PersonalEventsBuilder.Views.CandidatesTableParts.Controls {
 
         private int ColumnIndex(int column) => Enumerable.Range(0, this.columns.Count).First(index => column < this.columns[index].Start + this.columns[index].Span);
 
-        private string ValueAt(UDK.WinUI.Grid.GridAddress address) {
+        private WinRt.ICandidateCell? CellAt(UDK.WinUI.Grid.GridAddress address) {
+            if (this.TableItem?.Table is not { } table) {
+                return null;
+            }
             int row = address.Row - this.Bounds.Row;
-            int? index = this.columns[this.ColumnIndex(address.Column)].PrimaryIndex;
-            return row < this.values.Count && index is int dataIndex && dataIndex < this.values[row].Count
-                ? this.values[row][dataIndex] : string.Empty;
+            int column = this.ColumnIndex(address.Column);
+            if (row == 0) {
+                return this.columns[column].Header;
+            }
+            return row > 0 && row <= table.Rows.Count ? table.Rows[row - 1].GetCellAt((uint)column) : null;
         }
     }
 }

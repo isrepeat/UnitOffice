@@ -15,20 +15,20 @@ namespace PersonalEventsBuilder.Views {
             new PropertyMetadata(null, (sender, _) => ((CandidatesTable)sender).UpdateRowCount())
         );
 
-        public IReadOnlyList<EventFormParts.FormColumn>? Columns {
-            get => (IReadOnlyList<EventFormParts.FormColumn>?)this.GetValue(ColumnsProperty);
-            set => this.SetValue(ColumnsProperty, value);
+        public IReadOnlyList<WinRt.ICandidateColumn>? PlaceholderColumns {
+            get => (IReadOnlyList<WinRt.ICandidateColumn>?)this.GetValue(PlaceholderColumnsProperty);
+            set => this.SetValue(PlaceholderColumnsProperty, value);
         }
-        public static readonly DependencyProperty ColumnsProperty = DependencyProperty.Register(
-            nameof(Columns), typeof(IReadOnlyList<EventFormParts.FormColumn>), typeof(CandidatesTable),
+        public static readonly DependencyProperty PlaceholderColumnsProperty = DependencyProperty.Register(
+            nameof(PlaceholderColumns), typeof(IReadOnlyList<WinRt.ICandidateColumn>), typeof(CandidatesTable),
             new PropertyMetadata(null, (sender, _) => ((CandidatesTable)sender).UpdateTable()));
 
-        public IReadOnlyList<IReadOnlyList<string>>? Rows {
-            get => (IReadOnlyList<IReadOnlyList<string>>?)this.GetValue(RowsProperty);
-            set => this.SetValue(RowsProperty, value);
+        public WinRt.ICandidateTable? Table {
+            get => (WinRt.ICandidateTable?)this.GetValue(TableProperty);
+            set => this.SetValue(TableProperty, value);
         }
-        public static readonly DependencyProperty RowsProperty = DependencyProperty.Register(
-            nameof(Rows), typeof(IReadOnlyList<IReadOnlyList<string>>), typeof(CandidatesTable),
+        public static readonly DependencyProperty TableProperty = DependencyProperty.Register(
+            nameof(Table), typeof(WinRt.ICandidateTable), typeof(CandidatesTable),
             new PropertyMetadata(null, (sender, _) => ((CandidatesTable)sender).UpdateTable()));
 
         internal CandidatesTableParts.CandidateTableItem[] TableItems { get; } = [new()];
@@ -46,7 +46,7 @@ namespace PersonalEventsBuilder.Views {
         }
 
         private void UpdateTable() {
-            this.TableItems[0].Update(this.Columns ?? [], this.Rows ?? [], this.ShowPlaceholders);
+            this.TableItems[0].Update(this.Table, this.PlaceholderColumns ?? [], this.ShowPlaceholders);
             this.UpdateRowCount();
         }
 

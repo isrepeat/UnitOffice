@@ -1,7 +1,6 @@
 #pragma once
-#include <UnitOffice/Excel.Core/Table.h>
-
 #include "EventModeCatalog.h"
+#include "CandidateTable.h"
 #include "FormTemplate.h"
 
 #include <string_view>
@@ -12,9 +11,9 @@ namespace unitoffice::personaleventsbuilder::core {
     public:
         EventBuilder();
 
-        unitoffice::excel::core::Table GetCandidateTable() const;
+        const CandidateTable& GetCandidateTable() const noexcept;
 
-        ResolvedForm ResolveFormLayout(const FormTemplate& formTemplate) const;
+        model::ResolvedForm ResolveFormLayout(const FormTemplate& formTemplate) const;
 
         EventModeCatalog& Catalog() noexcept;
         const EventModeDefinition& SelectedMode() const;
@@ -24,7 +23,8 @@ namespace unitoffice::personaleventsbuilder::core {
 
     private:
         EventForm eventForm;
-        EventModeCatalog eventModeCatalog;
         EventModeId selectedMode = modes::arrival::FromMedicalLeave;
+        CandidateTable candidateTable;
+        EventModeCatalog eventModeCatalog;
     };
 }

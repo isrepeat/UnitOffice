@@ -1,19 +1,29 @@
 #include "UnitOffice/PersonalEventsBuilder.Core/EventBuilder.h"
 
 namespace unitoffice::personaleventsbuilder::core {
-    EventBuilder::EventBuilder() = default;
-
-    unitoffice::excel::core::Table EventBuilder::GetCandidateTable() const {
-        return unitoffice::excel::core::Table({
-            {.cells = {L"ПІБ", L"Звання", L"№ документа", L"Дата документа"}},
-            {.cells = {L"Коваленко Олена Іванівна", L"Сержант", L"ТЕСТ-001", L"01.12.2026"}},
-            {.cells = {L"Бондар Андрій Петрович", L"Солдат", L"ТЕСТ-002", L"02.12.2026"}},
-            {.cells = {L"Мельник Ірина Олегівна", L"Лейтенант", L"ТЕСТ-003", L"03.12.2026"}}
-        });
+    EventBuilder::EventBuilder()
+        : candidateTable{
+            unitoffice::excel::core::Table({
+                {.cells = {L"№ документа", L"Дата документа", L"ПІБ", L"Звання"}},
+                {.cells = {L"ТЕСТ-001", L"01.12.2026", L"Коваленко Олена Іванівна", L"Сержант"}},
+                {.cells = {L"ТЕСТ-002", L"02.12.2026", L"Бондар Андрій Петрович", L"Солдат"}},
+                {.cells = {L"ТЕСТ-003", L"03.12.2026", L"Мельник Ірина Олегівна", L"Лейтенант"}}
+            }),
+            {
+                model::CandidateColumnDefinition{ L"document.number", L"document.number" },
+                model::CandidateColumnDefinition{ L"document.date", L"document.date" },
+                model::CandidateColumnDefinition{ L"person.fullName", L"person.fullName" },
+                model::CandidateColumnDefinition{ L"person.rank", L"person.rank" }
+            }
+        } {
     }
 
-    ResolvedForm EventBuilder::ResolveFormLayout(const FormTemplate& formTemplate) const {
-        return formTemplate.Resolve(this->eventForm, EventForm::Features(this->SelectedMode().formProfileName));
+    const CandidateTable& EventBuilder::GetCandidateTable() const noexcept {
+        return this->candidateTable;
+    }
+
+    model::ResolvedForm EventBuilder::ResolveFormLayout(const FormTemplate& formTemplate) const {
+        return formTemplate.Resolve(this->eventForm, EventForm::st_GetFeaturesForProfile(this->SelectedMode().formProfileName));
     }
 
     EventModeCatalog& EventBuilder::Catalog() noexcept {

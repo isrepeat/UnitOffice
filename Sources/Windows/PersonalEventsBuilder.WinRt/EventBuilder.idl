@@ -52,10 +52,22 @@ namespace PersonalEventsBuilder.WinRt {
         Int32 Width;
         Int32 Height;
     };
-    struct FormColumn {
-        Int32 Start;
-        Int32 Span;
-        Int32 PrimaryIndex;
+    interface ICandidateCell {
+        String Text { get; };
+    };
+    interface ICandidateColumn {
+        Int32 Start { get; };
+        Int32 Span { get; };
+        String ColumnId { get; };
+        String FormFieldId { get; };
+        ICandidateCell Header { get; };
+    };
+    interface ICandidateRow {
+        ICandidateCell GetCellAt(UInt32 column);
+    };
+    interface ICandidateTable {
+        Windows.Foundation.Collections.IVectorView<ICandidateColumn> Columns { get; };
+        Windows.Foundation.Collections.IVectorView<ICandidateRow> Rows { get; };
     };
     interface IPlacedFormField {
         FormPosition Position { get; };
@@ -63,29 +75,25 @@ namespace PersonalEventsBuilder.WinRt {
     };
     interface IFormLayout {
         Windows.Foundation.Collections.IVectorView<IPlacedFormField> Fields { get; };
-        Windows.Foundation.Collections.IVectorView<FormColumn> MainColumns { get; };
+        ICandidateTable Candidates { get; };
         Int32 FirstColumn { get; };
         Int32 LastColumn { get; };
         Int32 RowCount { get; };
         Double Center { get; };
     };
 
-    interface ICandidateTable {
-        Windows.Foundation.Collections.IVectorView<Windows.Foundation.Collections.IVectorView<String> > Rows { get; };
-    };
 
     runtimeclass EventBuilder {
         EventBuilder();
         void SetFormTemplate(FormGroupTemplate[] groups, FormFieldTemplate[] fields);
         IFormLayout ResolveFormLayout();
-        ICandidateTable GetCandidateTable();
         EventModeDefinition SelectedMode { get; };
         EventModeDefinition[] GetModes();
         void SelectMode(String id);
         void AddModesFromJson(String json);
-        static Boolean InitializeLogging(String filePath);
-        static void LogInfo(String message);
-        static void LogError(String message);
+        static Boolean st_InitializeLogging(String filePath);
+        static void st_LogInfo(String message);
+        static void st_LogError(String message);
         String GetMessage();
     }
 }
