@@ -30,6 +30,7 @@
         <TextBox x:Name="Editor"
                  IsHitTestVisible="False"
                  Background="{StaticResource LowerFieldBrush}"
+                 Foreground="{StaticResource SectionTabTextBrush}"
                  BorderBrush="{StaticResource GridLineBrush}"
                  BorderThickness="1"
                  IsReadOnly="{Binding ShowPlaceholders, Source={StaticResource WorkspaceContentMode}}"
