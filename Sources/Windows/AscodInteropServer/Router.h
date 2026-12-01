@@ -15,8 +15,8 @@ namespace unitoffice::windows::httppingserver {
 	class Router {
 	public:
 		explicit Router(std::string_view accessKey)
-			: accessKey(accessKey)
-			, webDirectory(Router::GetWebDirectory()) {
+			: accessKey{ accessKey }
+			, webDirectory{ Router::GetWebDirectory() } {
 		}
 
 		HttpResponse Route(HANDLE requestQueue, const HTTP_REQUEST& request) {

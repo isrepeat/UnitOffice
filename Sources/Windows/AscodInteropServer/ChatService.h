@@ -74,7 +74,7 @@ namespace unitoffice::windows::httppingserver {
 				std::move(image),
 				std::move(attachments),
 				bytes
-			});
+				});
 			storedBytes += bytes;
 			return true;
 		}

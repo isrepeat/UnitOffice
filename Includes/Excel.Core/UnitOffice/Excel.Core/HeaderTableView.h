@@ -5,7 +5,7 @@ namespace unitoffice::excel::core {
     class HeaderTableView {
     public:
         explicit HeaderTableView(const Table& table)
-            : rows(table.Rows()) {
+            : rows{ table.Rows() } {
             if (this->rows.empty()) {
                 throw std::invalid_argument("A header row is required");
             }
