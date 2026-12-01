@@ -2,6 +2,7 @@
 #include <UnitOffice/Excel.Core/Table.h>
 
 #include "EventModeCatalog.h"
+#include "FormTemplate.h"
 
 #include <string_view>
 
@@ -13,6 +14,8 @@ namespace unitoffice::personaleventsbuilder::core {
 
         unitoffice::excel::core::Table GetCandidateTable() const;
 
+        ResolvedForm ResolveFormLayout(const FormTemplate& formTemplate) const;
+
         EventModeCatalog& Catalog() noexcept;
         const EventModeDefinition& SelectedMode() const;
         void SelectMode(const EventModeId& eventModeId);
@@ -20,6 +23,7 @@ namespace unitoffice::personaleventsbuilder::core {
         std::wstring_view GetMessage() const noexcept;
 
     private:
+        EventForm eventForm;
         EventModeCatalog eventModeCatalog;
         EventModeId selectedMode = modes::arrival::FromMedicalLeave;
     };

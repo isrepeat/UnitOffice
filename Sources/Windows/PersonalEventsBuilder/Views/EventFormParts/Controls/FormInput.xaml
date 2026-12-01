@@ -40,7 +40,7 @@
                  Padding="8,0"
                  UseSystemFocusVisuals="False"
                  VerticalContentAlignment="Center"
-                 Text="{Binding Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
+                 Text="{x:Bind Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
             <TextBox.Template>
                 <ControlTemplate TargetType="TextBox">
                     <Grid Background="{TemplateBinding Background}"

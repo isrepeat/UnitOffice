@@ -6,6 +6,11 @@
 namespace winrt::PersonalEventsBuilder::WinRt::implementation {
     struct EventBuilder : EventBuilderT<EventBuilder> {
         EventBuilder();
+        void SetFormTemplate(
+            winrt::array_view<WinRt::FormGroupTemplate const> groups,
+            winrt::array_view<WinRt::FormFieldTemplate const> fields
+        );
+        WinRt::IFormLayout ResolveFormLayout();
         WinRt::ICandidateTable GetCandidateTable();
         WinRt::EventModeDefinition SelectedMode();
         winrt::com_array<WinRt::EventModeDefinition> GetModes();
@@ -20,6 +25,7 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation {
 
     private:
         ::unitoffice::personaleventsbuilder::core::EventBuilder eventBuilder;
+        ::unitoffice::personaleventsbuilder::core::FormTemplate formTemplate{{}};
     };
 }
 

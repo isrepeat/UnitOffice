@@ -102,7 +102,7 @@
                                         Title="Форма події"
                                         Size="Auto">
                             <views:EventForm GridLayout="{StaticResource FormGrid}"
-                                             Fields="{x:Bind WorkspacePageViewModel.EventLayout.Fields, Mode=OneWay}" />
+                                             Layout="{x:Bind WorkspacePageViewModel.EventLayout, Mode=OneWay}" />
                         </udkLayout:Zone>
                         <udkLayout:Splitter Thickness="{StaticResource MainSplitterThickness}"
                                             HitTestSize="{StaticResource MainSplitterHitTestSize}" />

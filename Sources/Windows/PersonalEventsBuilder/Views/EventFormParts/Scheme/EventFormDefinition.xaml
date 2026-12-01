@@ -2,42 +2,40 @@
                        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                        xmlns:scheme="using:PersonalEventsBuilder.Views.EventFormParts.Scheme">
-    <scheme:FormDefinition.Profiles>
-        <scheme:FormProfile Name="Primary"
-                            Features="None" />
-        <scheme:FormProfile Name="Document"
-                            Features="Document" />
-        <scheme:FormProfile Name="Treatment"
-                            Features="Treatment" />
-        <scheme:FormProfile Name="DocumentAndTreatment"
-                            Features="Document,Treatment" />
-    </scheme:FormDefinition.Profiles>
     <scheme:FormGroup Column="2"
                       LabelKey="Tr_FormPrimary"
                       Placement="Primary">
         <scheme:FormField Id="A1"
+                          Field="person.fullName"
                           Width="3" />
         <scheme:FormField Id="A2"
+                          Field="person.rank"
                           Width="2" />
         <scheme:FormField Id="A3"
+                          Field="document.number"
                           Width="2" />
         <scheme:FormField Id="A4"
+                          Field="document.date"
                           Width="2" />
     </scheme:FormGroup>
     <scheme:FormGroup RequiredFeatures="Document"
                       LabelKey="Tr_FormExtension"
                       Placement="Left">
         <scheme:FormField Id="L1"
+                          Field="L1"
                           Width="1" />
         <scheme:FormField Id="L2"
+                          Field="L2"
                           Width="1" />
     </scheme:FormGroup>
     <scheme:FormGroup RequiredFeatures="Treatment"
                       LabelKey="Tr_FormExtension"
                       Placement="Right">
         <scheme:FormField Id="R1"
+                          Field="R1"
                           Width="1" />
         <scheme:FormField Id="R2"
+                          Field="R2"
                           Width="1" />
     </scheme:FormGroup>
     <scheme:FormGroup RequiredFeatures="Document"
@@ -45,8 +43,10 @@
                       Placement="BelowField"
                       AnchorFieldId="A1">
         <scheme:FormField Id="B1"
+                          Field="B1"
                           Width="3" />
         <scheme:FormField Id="B2"
+                          Field="B2"
                           Width="3" />
     </scheme:FormGroup>
     <scheme:FormGroup RequiredFeatures="Treatment"
@@ -54,8 +54,10 @@
                       Placement="BelowField"
                       AnchorFieldId="A3">
         <scheme:FormField Id="C1"
+                          Field="C1"
                           Width="2" />
         <scheme:FormField Id="C2"
+                          Field="C2"
                           Width="2" />
     </scheme:FormGroup>
     <scheme:FormGroup RequiredFeatures="Document,Treatment"
@@ -63,10 +65,13 @@
                       Placement="BelowField"
                       AnchorFieldId="A1">
         <scheme:FormField Id="D1"
+                          Field="D1"
                           Width="2" />
         <scheme:FormField Id="D2"
+                          Field="D2"
                           Width="2" />
         <scheme:FormField Id="D3"
+                          Field="D3"
                           Width="2" />
     </scheme:FormGroup>
 </scheme:FormDefinition>

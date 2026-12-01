@@ -9,9 +9,18 @@ namespace PersonalEventsBuilder.Views.EventFormParts.Controls {
         //
         public UDK.WinUI.Grid.GridArea Bounds => this.Item.Bounds;
 
-        public bool IsSide => this.Item.Group?.Placement is Scheme.FormPlacement.Left or Scheme.FormPlacement.Right;
+        public bool IsSide => this.Item.NativeField is not null && this.Item.Position.Placement is WinRt.FormPlacement.Left or WinRt.FormPlacement.Right;
 
-        public bool IsPrimary => this.Item.Group?.Placement == Scheme.FormPlacement.Primary;
+        public bool IsPrimary => this.Item.NativeField is not null && this.Item.Position.Placement == WinRt.FormPlacement.Primary;
+
+        public string Value {
+            get => this.Item.NativeField?.Value ?? "";
+            set {
+                if (this.Item.NativeField is { } nativeField) {
+                    nativeField.Value = value;
+                }
+            }
+        }
 
         internal bool IsEditing { get; private set; }
 
@@ -27,9 +36,8 @@ namespace PersonalEventsBuilder.Views.EventFormParts.Controls {
             this.Editor.LostFocus += (_, _) => this.SetEditing(false);
             this.DataContextChanged += (_, args) => {
                 this.Bindings.Update();
-                this.Editor.DataContext = this.Item.Field;
                 if (args.NewValue is PlacedFormField item) {
-                    string name = $"{Localization.UiStrings.Get(item.Group.LabelKey)} {item.Field.Id}";
+                    string name = $"{Localization.UiStrings.Get(item.Position.LabelKey)} {item.Position.Id}";
                     AutomationProperties.SetName(this, name);
                     AutomationProperties.SetName(this.Editor, name);
                 }

@@ -9,6 +9,98 @@
 namespace winrt::PersonalEventsBuilder::WinRt::implementation {
     namespace core = ::unitoffice::personaleventsbuilder::core;
 
+    struct PlacedFormField : winrt::implements<PlacedFormField, WinRt::IPlacedFormField> {
+        PlacedFormField(const core::PlacedField& placedField, const core::FormGroupTemplate& formGroupTemplate)
+            : value(placedField.value) {
+            const auto& area = placedField.area;
+            const auto& field = formGroupTemplate.fields[placedField.fieldIndex];
+            this->position = {winrt::hstring{field.id.empty() ? field.field : field.id}, winrt::hstring{formGroupTemplate.labelKey},
+                static_cast<WinRt::FormPlacement>(formGroupTemplate.placement),
+                area.column, area.row, area.right - area.column, area.bottom - area.row};
+        }
+
+        WinRt::FormPosition Position() const {
+            return this->position;
+        }
+
+        winrt::hstring Value() const {
+            return winrt::hstring{*this->value};
+        }
+
+        void Value(const winrt::hstring& value) {
+            this->value->assign(value);
+        }
+
+    private:
+        std::shared_ptr<std::wstring> value;
+        WinRt::FormPosition position;
+    };
+
+    struct FormLayout : winrt::implements<FormLayout, WinRt::IFormLayout> {
+        FormLayout(const core::ResolvedForm& resolvedForm, const core::FormTemplate& formTemplate)
+            : firstColumn(resolvedForm.firstColumn), lastColumn(resolvedForm.lastColumn), center(resolvedForm.center), rowCount(resolvedForm.rowCount) {
+            std::vector<WinRt::IPlacedFormField> items;
+            for (const auto& field : resolvedForm.fields) {
+                items.push_back(winrt::make<PlacedFormField>(field, formTemplate.Group(field.groupIndex)));
+            }
+            this->fields = winrt::single_threaded_vector(std::move(items)).GetView();
+            std::vector<WinRt::FormColumn> columns;
+            for (const auto& [start, index] : resolvedForm.mainColumns) {
+                const auto& field = resolvedForm.fields[index];
+                const bool primary = formTemplate.Group(field.groupIndex).placement == core::FormPlacement::Primary;
+                columns.push_back({start, field.area.right - start, primary ? static_cast<int>(field.fieldIndex) : -1});
+            }
+            this->mainColumns = winrt::single_threaded_vector(std::move(columns)).GetView();
+        }
+
+        auto Fields() const {
+            return this->fields;
+        }
+        auto MainColumns() const {
+            return this->mainColumns;
+        }
+        int FirstColumn() const {
+            return this->firstColumn;
+        }
+        int LastColumn() const {
+            return this->lastColumn;
+        }
+        int RowCount() const {
+            return this->rowCount;
+        }
+        double Center() const {
+            return this->center;
+        }
+
+    private:
+        winrt::Windows::Foundation::Collections::IVectorView<WinRt::IPlacedFormField> fields{nullptr};
+        winrt::Windows::Foundation::Collections::IVectorView<WinRt::FormColumn> mainColumns{nullptr};
+        int firstColumn;
+        int lastColumn;
+        double center;
+        int rowCount;
+    };
+
+    void EventBuilder::SetFormTemplate(
+        winrt::array_view<WinRt::FormGroupTemplate const> groups,
+        winrt::array_view<WinRt::FormFieldTemplate const> fields
+    ) {
+        std::vector<core::FormGroupTemplate> definitions;
+        for (const auto& group : groups) {
+            definitions.push_back({static_cast<core::FormPlacement>(group.Placement), static_cast<unsigned>(group.RequiredFeatures),
+                std::wstring(group.Anchor), std::wstring(group.LabelKey), group.Row, group.Column, group.Vertical, {}});
+        }
+        for (const auto& field : fields) {
+            definitions.at(field.GroupIndex).fields.push_back({std::wstring(field.Id), std::wstring(field.Field), field.Width, field.Height});
+        }
+        this->formTemplate = core::FormTemplate(std::move(definitions));
+    }
+
+    WinRt::IFormLayout EventBuilder::ResolveFormLayout() {
+        const auto resolvedForm = this->eventBuilder.ResolveFormLayout(this->formTemplate);
+        return winrt::make<FormLayout>(resolvedForm, this->formTemplate);
+    }
+
     using StringListView = winrt::Windows::Foundation::Collections::IVectorView<winrt::hstring>;
 
     struct CandidateTable : winrt::implements<CandidateTable, WinRt::ICandidateTable> {

@@ -13,7 +13,7 @@ namespace PersonalEventsBuilder.Pages {
 
         public WorkspacePage() {
             this.InitializeComponent();
-            this.WorkspacePageViewModel.FormDefinition = new Views.EventFormParts.Scheme.EventFormDefinition();
+            this.WorkspacePageViewModel.SetFormTemplate(new Views.EventFormParts.Scheme.EventFormDefinition());
             this.DataContext = this.WorkspacePageViewModel;
             this.keyRepeatDispatcher = new UDK.WinUI.Navigation.KeyRepeatDispatcher(this, TimeSpan.FromMilliseconds(200), TimeSpan.FromMilliseconds(50));
             this.PreviewKeyDown += this.OnWorkspaceKeyDown;

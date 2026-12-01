@@ -12,6 +12,10 @@ namespace unitoffice::personaleventsbuilder::core {
         });
     }
 
+    ResolvedForm EventBuilder::ResolveFormLayout(const FormTemplate& formTemplate) const {
+        return formTemplate.Resolve(this->eventForm, EventForm::Features(this->SelectedMode().formProfileName));
+    }
+
     EventModeCatalog& EventBuilder::Catalog() noexcept {
         return this->eventModeCatalog;
     }

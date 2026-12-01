@@ -1,5 +1,3 @@
-using System;
-using System.Collections.Generic;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 
@@ -16,12 +14,13 @@ namespace PersonalEventsBuilder.Views {
             new PropertyMetadata(null, (sender, _) => ((EventForm)sender).UpdateGridSize())
         );
 
-        public IReadOnlyList<EventFormParts.PlacedFormField> Fields {
-            get => (IReadOnlyList<EventFormParts.PlacedFormField>)this.GetValue(FieldsProperty);
-            set => this.SetValue(FieldsProperty, value);
+        public EventFormParts.EventLayout? Layout {
+            get => (EventFormParts.EventLayout?)this.GetValue(LayoutProperty);
+            set => this.SetValue(LayoutProperty, value);
         }
-        public static readonly DependencyProperty FieldsProperty = DependencyProperty.Register(
-            nameof(Fields), typeof(IReadOnlyList<EventFormParts.PlacedFormField>), typeof(EventForm),
+
+        public static readonly DependencyProperty LayoutProperty = DependencyProperty.Register(
+            nameof(Layout), typeof(EventFormParts.EventLayout), typeof(EventForm),
             new PropertyMetadata(null, (sender, _) => ((EventForm)sender).UpdateGridSize()));
 
         public EventForm() {
@@ -30,11 +29,7 @@ namespace PersonalEventsBuilder.Views {
 
         private void UpdateGridSize() {
             if (this.GridLayout is { } layout) {
-                int rowCount = 1;
-                foreach (var field in this.Fields ?? []) {
-                    rowCount = Math.Max(rowCount, field.Bounds.Bottom);
-                }
-                layout.Rows.Count = rowCount;
+                layout.Rows.Count = this.Layout?.RowCount ?? 1;
             }
         }
     }

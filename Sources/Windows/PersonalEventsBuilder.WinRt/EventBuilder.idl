@@ -15,12 +15,69 @@ namespace PersonalEventsBuilder.WinRt {
         String FormProfileName;
     };
 
+    [flags] enum FormFeature {
+        None = 0,
+        Document = 1,
+        Treatment = 2
+    };
+    enum FormPlacement {
+        Primary = 0,
+        Absolute = 1,
+        Left = 2,
+        Right = 3,
+        BelowField = 4
+    };
+    struct FormGroupTemplate {
+        FormPlacement Placement;
+        FormFeature RequiredFeatures;
+        String Anchor;
+        String LabelKey;
+        Int32 Row;
+        Int32 Column;
+        Boolean Vertical;
+    };
+    struct FormFieldTemplate {
+        UInt32 GroupIndex;
+        String Id;
+        String Field;
+        Int32 Width;
+        Int32 Height;
+    };
+    struct FormPosition {
+        String Id;
+        String LabelKey;
+        FormPlacement Placement;
+        Int32 Column;
+        Int32 Row;
+        Int32 Width;
+        Int32 Height;
+    };
+    struct FormColumn {
+        Int32 Start;
+        Int32 Span;
+        Int32 PrimaryIndex;
+    };
+    interface IPlacedFormField {
+        FormPosition Position { get; };
+        String Value;
+    };
+    interface IFormLayout {
+        Windows.Foundation.Collections.IVectorView<IPlacedFormField> Fields { get; };
+        Windows.Foundation.Collections.IVectorView<FormColumn> MainColumns { get; };
+        Int32 FirstColumn { get; };
+        Int32 LastColumn { get; };
+        Int32 RowCount { get; };
+        Double Center { get; };
+    };
+
     interface ICandidateTable {
         Windows.Foundation.Collections.IVectorView<Windows.Foundation.Collections.IVectorView<String> > Rows { get; };
     };
 
     runtimeclass EventBuilder {
         EventBuilder();
+        void SetFormTemplate(FormGroupTemplate[] groups, FormFieldTemplate[] fields);
+        IFormLayout ResolveFormLayout();
         ICandidateTable GetCandidateTable();
         EventModeDefinition SelectedMode { get; };
         EventModeDefinition[] GetModes();

@@ -1,6 +1,5 @@
 using System;
 using System.IO;
-using System.Linq;
 using System.ComponentModel;
 using Microsoft.UI.Xaml.Input;
 
@@ -29,15 +28,14 @@ namespace PersonalEventsBuilder.Pages.ViewModels {
             private set => Helpers.PropertyChange.Set(this, ref this.eventLayout, value, this.PropertyChanged);
         }
 
-        public Views.EventFormParts.Scheme.FormDefinition FormDefinition {
-            get => this.formDefinition;
-            set => this.RebuildLayout(value, this.eventBuilder.SelectedMode);
+        internal void SetFormTemplate(Views.EventFormParts.Scheme.FormDefinition formDefinition) {
+            formDefinition.ApplyTemplate(this.eventBuilder);
+            this.RebuildLayout();
         }
 
         private bool isTestTableAvailable;
         private readonly WinRt.EventBuilder eventBuilder = new();
-        private Views.EventFormParts.EventLayout eventLayout = Views.EventFormParts.Scheme.FormDefinition.CreateLayout([]);
-        private Views.EventFormParts.Scheme.FormDefinition formDefinition = new();
+        private Views.EventFormParts.EventLayout eventLayout = new();
 
         public WorkspacePageViewModel() {
             this.Candidates = this.eventBuilder.GetCandidateTable();
@@ -56,29 +54,13 @@ namespace PersonalEventsBuilder.Pages.ViewModels {
         public void SelectMode(string? mode) {
             if (mode is not null && this.SelectedModeId != mode) {
                 this.eventBuilder.SelectMode(mode);
-                this.RebuildLayout(this.FormDefinition, this.eventBuilder.SelectedMode);
+                this.RebuildLayout();
             }
         }
 
-        private void RebuildLayout(Views.EventFormParts.Scheme.FormDefinition formDefinition, WinRt.EventModeDefinition selectedMode) {
-            var profile = formDefinition.Profiles
-                .SingleOrDefault(profile => profile.Name == selectedMode.FormProfileName);
-            if (profile is null) {
-                App.LogError(new InvalidDataException($"Unknown form profile '{selectedMode.FormProfileName}' for mode '{selectedMode.Id}'. Using Primary."));
-                profile = formDefinition.Profiles.Single(profile => profile.Name == "Primary");
-            }
-
-            // Include the primary group and extensions that require at least one feature and have all their required features enabled.
-            var formGroups = formDefinition.Groups
-                 .Where(formGroup =>
-                        formGroup.Placement == Views.EventFormParts.Scheme.FormPlacement.Primary ||
-                        formGroup.RequiredFeatures != Views.EventFormParts.Scheme.FormFeature.None && (profile.Features & formGroup.RequiredFeatures) == formGroup.RequiredFeatures)
-                 .ToArray();
-
-            var eventLayout = Views.EventFormParts.Scheme.FormDefinition.CreateLayout(formGroups);
-            this.formDefinition = formDefinition;
-            this.IsTestTableAvailable = selectedMode.Id == "unitoffice.arrival.from-annual-leave";
-            this.EventLayout = eventLayout;
+        private void RebuildLayout() {
+            this.EventLayout = new(this.eventBuilder.ResolveFormLayout());
+            this.IsTestTableAvailable = this.SelectedModeId == "unitoffice.arrival.from-annual-leave";
         }
     }
 }
