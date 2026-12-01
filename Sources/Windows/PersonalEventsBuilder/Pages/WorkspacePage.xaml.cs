@@ -22,7 +22,7 @@ namespace PersonalEventsBuilder.Pages {
 
         private void OnInitialLoad(object sender, RoutedEventArgs args) {
             this.Loaded -= this.OnInitialLoad;
-            this.Commands.FocusMode(ViewModels.WorkspacePageViewModel.DefaultMode);
+            this.Commands.FocusMode(this.WorkspacePageViewModel.SelectedModeId);
         }
 
         private static bool HasNavigationModifier() =>

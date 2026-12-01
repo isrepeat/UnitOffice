@@ -87,4 +87,16 @@
   <data name="Tr_ToggleTestZone.Content" xml:space="preserve"><value>Тестовая таблица</value></data>
   <data name="Tr_ShowPlaceholders.Content" xml:space="preserve"><value>Заглушки</value></data>
   <data name="Tr_CloseSection.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Закрыть зону</value></data>
+  <data name="Tr_ModeArrival1.Content" xml:space="preserve"><value>С лечения</value></data>
+  <data name="Tr_ModeArrival2.Content" xml:space="preserve"><value>Из ежегодного отпуска</value></data>
+  <data name="Tr_ModeArrival3.Content" xml:space="preserve"><value>Из отпуска для лечения</value></data>
+  <data name="Tr_ModeArrival4.Content" xml:space="preserve"><value>Из отпуска по семейным обстоятельствам</value></data>
+  <data name="Tr_ModeDeparture1.Content" xml:space="preserve"><value>На лечение</value></data>
+  <data name="Tr_ModeDeparture2.Content" xml:space="preserve"><value>В ежегодный отпуск</value></data>
+  <data name="Tr_ModeDeparture3.Content" xml:space="preserve"><value>В отпуск для лечения</value></data>
+  <data name="Tr_ModeDeparture4.Content" xml:space="preserve"><value>В отпуск по семейным обстоятельствам</value></data>
+  <data name="Tr_ModeExtendMedicalLeave.Content" xml:space="preserve"><value>Отпуск для лечения → лечение</value></data>
+  <data name="Tr_ModeTreatmentToMedicalLeave.Content" xml:space="preserve"><value>Лечение → отпуск для лечения</value></data>
+  <data name="Tr_ModeMedicalLeaveToHospital.Content" xml:space="preserve"><value>Отпуск для лечения → лечение в больнице</value></data>
+  <data name="Tr_ModeAbsenceToAssignment.Content" xml:space="preserve"><value>СЗЧ → Командировка</value></data>
 </root>

@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using System.Linq;
 using System.ComponentModel;
 using Microsoft.UI.Xaml.Input;
@@ -25,43 +26,53 @@ namespace PersonalEventsBuilder.Pages.ViewModels {
         }
         public Views.EventFormParts.Scheme.FormDefinition FormDefinition {
             get => this.formDefinition;
-            set => this.RebuildLayout(value, this.selectedMode);
+            set => this.RebuildLayout(value, this.eventBuilder.SelectedMode);
         }
 
         private bool isTestTableAvailable;
-        internal const string DefaultMode = "Arrival3";
-        private string? selectedMode = DefaultMode;
+        private readonly WinRt.EventBuilder eventBuilder = new();
+        internal string SelectedModeId => this.eventBuilder.SelectedMode.Id;
         private Views.EventFormParts.EventLayout eventLayout = Views.EventFormParts.Scheme.FormDefinition.CreateLayout([]);
         private Views.EventFormParts.Scheme.FormDefinition formDefinition = new();
 
         public WorkspacePageViewModel() {
+            string configPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "UnitOffice", "PersonalEventsBuilder", "modes.json");
+            try {
+                if (File.Exists(configPath)) {
+                    this.eventBuilder.AddModesFromJson(File.ReadAllText(configPath));
+                }
+            } catch (Exception exception) {
+                App.LogError(new InvalidDataException($"Cannot load {configPath}", exception));
+            }
             this.SelectModeCommand.ExecuteRequested += (_, args) => this.SelectMode(args.Parameter as string);
         }
 
         public void SelectMode(string? mode) {
-            if (this.selectedMode != mode) {
-                this.RebuildLayout(this.FormDefinition, mode);
+            if (mode is not null && this.SelectedModeId != mode) {
+                this.eventBuilder.SelectMode(mode);
+                this.RebuildLayout(this.FormDefinition, this.eventBuilder.SelectedMode);
             }
         }
 
-        private void RebuildLayout(Views.EventFormParts.Scheme.FormDefinition formDefinition, string? mode) {
-            var formFeatures = formDefinition.Modes
-                .SingleOrDefault(formModeDefinition => formModeDefinition.Mode == mode)
-                ?.Features ?? Views.EventFormParts.Scheme.FormFeature.None;
+        private void RebuildLayout(Views.EventFormParts.Scheme.FormDefinition formDefinition, WinRt.EventModeDefinition selectedMode) {
+            var profile = formDefinition.Profiles
+                .SingleOrDefault(profile => profile.Name == selectedMode.FormProfileName);
+            if (profile is null) {
+                App.LogError(new InvalidDataException($"Unknown form profile '{selectedMode.FormProfileName}' for mode '{selectedMode.Id}'. Using Primary."));
+                profile = formDefinition.Profiles.Single(profile => profile.Name == "Primary");
+            }
 
             // Include the primary group and extensions that require at least one feature and have all their required features enabled.
             var formGroups = formDefinition.Groups
                  .Where(formGroup =>
                         formGroup.Placement == Views.EventFormParts.Scheme.FormPlacement.Primary ||
-                        formGroup.Feature != Views.EventFormParts.Scheme.FormFeature.None && (formFeatures & formGroup.Feature) == formGroup.Feature)
+                        formGroup.RequiredFeatures != Views.EventFormParts.Scheme.FormFeature.None && (profile.Features & formGroup.RequiredFeatures) == formGroup.RequiredFeatures)
                  .ToArray();
 
             var eventLayout = Views.EventFormParts.Scheme.FormDefinition.CreateLayout(formGroups);
             this.formDefinition = formDefinition;
-            if (this.selectedMode != mode) {
-                this.selectedMode = mode;
-                this.IsTestTableAvailable = mode == "Arrival2";
-            }
+            this.IsTestTableAvailable = selectedMode.Id == "unitoffice.arrival.from-annual-leave";
             this.EventLayout = eventLayout;
         }
     }

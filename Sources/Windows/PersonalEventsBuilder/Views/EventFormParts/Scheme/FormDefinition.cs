@@ -21,8 +21,8 @@ namespace PersonalEventsBuilder.Views.EventFormParts.Scheme {
         BelowField
     }
 
-    public sealed class FormModeDefinition {
-        public string Mode { get; set; } = "";
+    public sealed class FormProfile {
+        public string Name { get; set; } = "";
         public FormFeature Features { get; set; }
     }
 
@@ -36,7 +36,7 @@ namespace PersonalEventsBuilder.Views.EventFormParts.Scheme {
 
         public string AnchorFieldId { get; set; } = "";
 
-        public FormFeature Feature { get; set; }
+        public FormFeature RequiredFeatures { get; set; }
 
         public Orientation Orientation { get; set; } = Orientation.Horizontal;
 
@@ -63,7 +63,7 @@ namespace PersonalEventsBuilder.Views.EventFormParts.Scheme {
     [ContentProperty(Name = nameof(Groups))]
     public class FormDefinition : DependencyObject {
         public IList<FormGroup> Groups { get; } = new List<FormGroup>();
-        public IList<FormModeDefinition> Modes { get; } = new List<FormModeDefinition>();
+        public IList<FormProfile> Profiles { get; } = new List<FormProfile>();
 
         internal static EventLayout CreateLayout(IReadOnlyList<FormGroup> groups) {
             if (groups.Count == 0) {

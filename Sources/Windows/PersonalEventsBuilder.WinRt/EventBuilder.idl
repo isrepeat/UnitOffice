@@ -1,6 +1,26 @@
 namespace PersonalEventsBuilder.WinRt {
+    enum EventModeGroup {
+        Arrival = 0,
+        Departure = 1,
+        StatusChange = 2
+    };
+    enum EventModeSet {
+        Base = 0,
+        Extended = 1
+    };
+    struct EventModeDefinition {
+        String Id;
+        EventModeGroup Group;
+        EventModeSet Set;
+        String FormProfileName;
+    };
+
     runtimeclass EventBuilder {
         EventBuilder();
+        EventModeDefinition SelectedMode { get; };
+        EventModeDefinition[] GetModes();
+        void SelectMode(String id);
+        void AddModesFromJson(String json);
         static Boolean InitializeLogging(String filePath);
         static void LogInfo(String message);
         static void LogError(String message);
