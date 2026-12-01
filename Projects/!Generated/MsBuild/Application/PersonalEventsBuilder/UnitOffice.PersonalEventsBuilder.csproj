@@ -80,6 +80,7 @@
     <Page Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Layout\Controls\WorkspaceHost.xaml" Link="UDK\WinUI\Layout\Controls\WorkspaceHost.xaml" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Layout\Controls\WorkspaceHost.xaml.cs" Link="UDK\WinUI\Layout\Controls\WorkspaceHost.xaml.cs" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Layout\Controls\WorkspaceHostParts\AutoSizeTransition.cs" Link="UDK\WinUI\Layout\Controls\WorkspaceHostParts\AutoSizeTransition.cs" />
+    <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Layout\Controls\WorkspaceHostParts\SectionContent.cs" Link="UDK\WinUI\Layout\Controls\WorkspaceHostParts\SectionContent.cs" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Layout\Controls\WorkspaceHostParts\SectionExpansion.cs" Link="UDK\WinUI\Layout\Controls\WorkspaceHostParts\SectionExpansion.cs" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Layout\Controls\WorkspaceHostParts\SectionHeaders.cs" Link="UDK\WinUI\Layout\Controls\WorkspaceHostParts\SectionHeaders.cs" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Layout\Controls\WorkspaceHostParts\SectionSeparators.cs" Link="UDK\WinUI\Layout\Controls\WorkspaceHostParts\SectionSeparators.cs" />

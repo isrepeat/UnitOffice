@@ -107,7 +107,9 @@ namespace UDK.WinUI.Layout.Controls {
                 if (scrollingRows) {
                     child.RegisterPropertyChangedCallback(Zone.IsAvailableProperty, (_, _) => autoSize.Finish());
                     child.RegisterPropertyChangedCallback(Zone.IsExpandedProperty, (_, _) => autoSize.Finish());
-                    var sectionContent = new Border { Child = this.Build(child) };
+                    var sectionContent = new Border {
+                        Child = new WorkspaceHostParts.SectionContent(grid.RowDefinitions[index], this.Build(child))
+                    };
                     Place(grid, new Border { Child = sectionContent }, false, index);
                 } else {
                     Place(grid, this.Build(child), columns, index);

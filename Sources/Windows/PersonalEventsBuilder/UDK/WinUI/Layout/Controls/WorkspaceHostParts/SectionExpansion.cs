@@ -9,6 +9,7 @@ using Microsoft.UI.Xaml.Controls;
 namespace UDK.WinUI.Layout.Controls.WorkspaceHostParts {
     internal sealed class SectionExpansion {
         private bool shown;
+        private bool firstFrame;
         private bool measureOnLoad;
         private double to;
         private double from;
@@ -25,6 +26,7 @@ namespace UDK.WinUI.Layout.Controls.WorkspaceHostParts {
             this.zone = zone;
             this.frame = frame;
             this.content = (Border)frame.Child;
+            ((SectionContent)this.content.Child).Settled += this.RevealWhenReady;
             var visual = Microsoft.UI.Xaml.Hosting.ElementCompositionPreview.GetElementVisual(frame);
             visual.Clip = visual.Compositor.CreateInsetClip();
             this.row = row;
@@ -74,8 +76,19 @@ namespace UDK.WinUI.Layout.Controls.WorkspaceHostParts {
                 this.to = Math.Clamp(this.expandedHeight.Value, this.zone.MinSize, this.zone.MaxSize);
             }
             this.updateSeparators();
-            if (!this.zone.IsAvailable || !this.frame.IsLoaded || !new UISettings().AnimationsEnabled) {
+            if (!this.frame.IsLoaded || !new UISettings().AnimationsEnabled) {
                 this.Finish();
+                return;
+            }
+            // Открытую Auto-строку и её дальнейшую подгонку ведёт один измеритель.
+            if (this.shown && this.expandedHeight.IsAuto) {
+                CompositionTarget.Rendering -= this.OnFrame;
+                this.animation.Reset();
+                this.content.Height = double.NaN;
+                this.content.VerticalAlignment = VerticalAlignment.Stretch;
+                this.row.MinHeight = this.zone.MinSize;
+                this.row.Height = GridLength.Auto;
+                ((SectionContent)this.content.Child).OpenFrom(this.from);
                 return;
             }
             if (!this.animation.IsRunning) {
@@ -89,6 +102,7 @@ namespace UDK.WinUI.Layout.Controls.WorkspaceHostParts {
                 this.content.Height = this.from;
             }
             this.row.Height = new GridLength(this.from);
+            this.firstFrame = true;
             this.animation.Restart();
         }
 
@@ -103,6 +117,10 @@ namespace UDK.WinUI.Layout.Controls.WorkspaceHostParts {
                 this.to = Math.Clamp(this.content.DesiredSize.Height, this.zone.MinSize, this.zone.MaxSize);
                 this.content.Height = this.to;
                 this.measureOnLoad = false;
+                this.animation.Restart();
+            }
+            if (this.firstFrame) {
+                this.firstFrame = false;
                 this.animation.Restart();
             }
             double progress = Math.Min(1, this.animation.Elapsed.TotalMilliseconds / 180);
@@ -121,6 +139,10 @@ namespace UDK.WinUI.Layout.Controls.WorkspaceHostParts {
             this.content.VerticalAlignment = VerticalAlignment.Stretch;
             this.row.MinHeight = this.shown ? this.zone.MinSize : 0;
             this.row.Height = this.shown ? this.expandedHeight : new GridLength(0);
+            this.RevealWhenReady();
+        }
+
+        private void RevealWhenReady() {
             var scrollToSection = this.reveal;
             this.reveal = null;
             if (this.shown && scrollToSection is not null) {
