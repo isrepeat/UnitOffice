@@ -17,6 +17,12 @@ namespace PersonalEventsBuilder.Pages {
             this.DataContext = this.WorkspacePageViewModel;
             this.keyRepeatDispatcher = new UDK.WinUI.Navigation.KeyRepeatDispatcher(this, TimeSpan.FromMilliseconds(200), TimeSpan.FromMilliseconds(50));
             this.PreviewKeyDown += this.OnWorkspaceKeyDown;
+            this.Loaded += this.OnInitialLoad;
+        }
+
+        private void OnInitialLoad(object sender, RoutedEventArgs args) {
+            this.Loaded -= this.OnInitialLoad;
+            this.Commands.FocusMode(ViewModels.WorkspacePageViewModel.DefaultMode);
         }
 
         private static bool HasNavigationModifier() =>
@@ -31,10 +37,17 @@ namespace PersonalEventsBuilder.Pages {
                 }
                 return;
             }
-            if (args.Key is not (VirtualKey.Tab or VirtualKey.Left or VirtualKey.Right or VirtualKey.Up or VirtualKey.Down) || HasNavigationModifier()) {
+            if (args.Key is not (VirtualKey.Tab or VirtualKey.Left or VirtualKey.Right or VirtualKey.Up or VirtualKey.Down or VirtualKey.F2 or VirtualKey.Enter) || HasNavigationModifier()) {
                 return;
             }
-            var area = this.FocusedNavigationArea();
+            var area = this.FocusedNavigationArea(out var field);
+            if (args.Key is VirtualKey.F2 or VirtualKey.Enter) {
+                args.Handled = field?.HandleEditKey(args.Key) == true;
+                return;
+            }
+            if (field?.IsEditing == true && args.Key is VirtualKey.Left or VirtualKey.Right) {
+                return;
+            }
             if (args.Key == VirtualKey.Tab) {
                 var grid = this.WorkspacePageViewModel.EventNavigation;
                 UDK.WinUI.Navigation.IKeyboardNavigationArea destination = ReferenceEquals(area, grid) ? this.Commands : grid;
@@ -42,7 +55,7 @@ namespace PersonalEventsBuilder.Pages {
                 destination.FocusArea();
             } else if (area is not null) {
                 this.keyRepeatDispatcher.Start(args, key => {
-                    if (this.PaletteDrawer.IsPaneOpen || HasNavigationModifier() || !ReferenceEquals(area, this.FocusedNavigationArea())) {
+                    if (this.PaletteDrawer.IsPaneOpen || HasNavigationModifier() || !ReferenceEquals(area, this.FocusedNavigationArea(out _))) {
                         return false;
                     }
                     area.MoveFocus(key);
@@ -51,9 +64,13 @@ namespace PersonalEventsBuilder.Pages {
             }
         }
 
-        private UDK.WinUI.Navigation.IKeyboardNavigationArea? FocusedNavigationArea() {
+        private UDK.WinUI.Navigation.IKeyboardNavigationArea? FocusedNavigationArea(out Views.EventFormParts.Controls.FormInput? field) {
+            field = null;
             var element = FocusManager.GetFocusedElement(this.XamlRoot) as DependencyObject;
             while (element is not null && element != this) {
+                if (element is Views.EventFormParts.Controls.FormInput input) {
+                    field = input;
+                }
                 if (element == this.Commands) {
                     return this.Commands;
                 }

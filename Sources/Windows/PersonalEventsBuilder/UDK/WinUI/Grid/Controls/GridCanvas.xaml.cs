@@ -122,10 +122,10 @@ namespace UDK.WinUI.Grid.Controls {
             this.GridLayout = new GridLayout();
             this.Loaded += (_, _) => this.Observe(this.GridLayout);
             this.Unloaded += (_, _) => this.Observe(null);
-            this.Surface.Tapped += this.SelectNearest;
+            this.Surface.AddHandler(TappedEvent, new TappedEventHandler(this.SelectNearest), handledEventsToo: true);
             this.Surface.PointerPressed += this.StartDrag;
-            this.PreviewKeyDown += (_, args) => {
-                if (this.observedLayout?.Navigation.Move(this, args.Key) == true) {
+            this.KeyDown += (_, args) => {
+                if (ReferenceEquals(args.OriginalSource, this) && this.observedLayout?.Navigation.Move(this, args.Key) == true) {
                     args.Handled = true;
                 }
             };

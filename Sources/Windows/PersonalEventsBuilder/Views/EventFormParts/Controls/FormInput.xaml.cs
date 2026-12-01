@@ -13,14 +13,25 @@ namespace PersonalEventsBuilder.Views.EventFormParts.Controls {
 
         public bool IsPrimary => this.Item.Group?.Placement == Scheme.FormPlacement.Primary;
 
+        internal bool IsEditing { get; private set; }
+
+        private void SetEditing(bool editing) {
+            this.IsEditing = editing;
+            VisualStateManager.GoToState(this.Editor, editing ? "EditText" : "QuickInput", false);
+        }
+
         private PlacedFormField Item => this.DataContext is PlacedFormField item ? item : default;
 
         public FormInput() {
             this.InitializeComponent();
+            this.Editor.LostFocus += (_, _) => this.SetEditing(false);
             this.DataContextChanged += (_, args) => {
                 this.Bindings.Update();
+                this.Editor.DataContext = this.Item.Field;
                 if (args.NewValue is PlacedFormField item) {
-                    AutomationProperties.SetName(this, $"{Localization.UiStrings.Get(item.Group.LabelKey)} {item.Field.Id}");
+                    string name = $"{Localization.UiStrings.Get(item.Group.LabelKey)} {item.Field.Id}";
+                    AutomationProperties.SetName(this, name);
+                    AutomationProperties.SetName(this.Editor, name);
                 }
             };
             this.PointerEntered += (_, _) => this.HoverLayer.Opacity = 1;
@@ -30,16 +41,37 @@ namespace PersonalEventsBuilder.Views.EventFormParts.Controls {
         //
         // IGridNavigationTarget
         //
+        internal bool HandleEditKey(Windows.System.VirtualKey key) {
+            if (key == Windows.System.VirtualKey.F2 && !this.Editor.IsReadOnly) {
+                if (!this.IsEditing) {
+                    this.SetEditing(true);
+                    this.Editor.Select(this.Editor.Text.Length, 0);
+                }
+                return true;
+            }
+            if (this.IsEditing && key == Windows.System.VirtualKey.Enter) {
+                this.SetEditing(false);
+                return true;
+            }
+            return false;
+        }
+
         public void SetActiveAddress(UDK.WinUI.Grid.GridAddress? address) {
-            this.IsTabStop = address.HasValue;
+            this.IsTabStop = address.HasValue && this.Editor.IsReadOnly;
+            this.Editor.IsTabStop = address.HasValue && !this.Editor.IsReadOnly;
             if (address.HasValue) {
-                this.Focus(FocusState.Programmatic);
+                if (!this.Editor.IsReadOnly) {
+                    this.Editor.Focus(FocusState.Programmatic);
+                    this.Editor.SelectAll();
+                } else {
+                    this.Focus(FocusState.Programmatic);
+                }
             }
         }
 
         public UDK.WinUI.Grid.GridArea FocusArea(UDK.WinUI.Grid.GridAddress address) => this.Bounds;
 
-        public FrameworkElement FocusElement(UDK.WinUI.Grid.GridAddress address) => this.FieldBackground;
+        public FrameworkElement FocusElement(UDK.WinUI.Grid.GridAddress address) => this.Editor;
 
         public UDK.WinUI.Grid.GridAddress FocusAddress(UDK.WinUI.Grid.GridAddress address) => new(this.Bounds.Column, this.Bounds.Bottom - 1);
     }

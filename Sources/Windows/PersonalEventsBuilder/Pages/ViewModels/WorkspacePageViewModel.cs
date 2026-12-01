@@ -29,7 +29,8 @@ namespace PersonalEventsBuilder.Pages.ViewModels {
         }
 
         private bool isTestTableAvailable;
-        private string? selectedMode;
+        internal const string DefaultMode = "Arrival3";
+        private string? selectedMode = DefaultMode;
         private Views.EventFormParts.EventLayout eventLayout = Views.EventFormParts.Scheme.FormDefinition.CreateLayout([]);
         private Views.EventFormParts.Scheme.FormDefinition formDefinition = new();
 
