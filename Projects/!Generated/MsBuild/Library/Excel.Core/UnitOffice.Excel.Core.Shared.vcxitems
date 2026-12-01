@@ -7,6 +7,12 @@
   </PropertyGroup>
   <Import Project="$(MSBuildThisFileDirectory)..\..\UnitOffice.Sources.Public.g.props" Condition="'$(__IsUniversalDevKitPublicPropsImported)' != 'true'" />
   <ItemGroup>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\Excel.Core\UnitOffice\Excel.Core\HeaderTableView.h">
+      <__UniversalDevKitFilter></__UniversalDevKitFilter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\Excel.Core\UnitOffice\Excel.Core\Table.h">
+      <__UniversalDevKitFilter></__UniversalDevKitFilter>
+    </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\Excel.Core\UnitOffice\Excel.Core\Workbook.h">
       <__UniversalDevKitFilter></__UniversalDevKitFilter>
     </ClInclude>

@@ -15,8 +15,13 @@ namespace PersonalEventsBuilder.WinRt {
         String FormProfileName;
     };
 
+    interface ICandidateTable {
+        Windows.Foundation.Collections.IVectorView<Windows.Foundation.Collections.IVectorView<String> > Rows { get; };
+    };
+
     runtimeclass EventBuilder {
         EventBuilder();
+        ICandidateTable GetCandidateTable();
         EventModeDefinition SelectedMode { get; };
         EventModeDefinition[] GetModes();
         void SelectMode(String id);

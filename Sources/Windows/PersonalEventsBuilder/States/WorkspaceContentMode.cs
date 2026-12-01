@@ -21,6 +21,6 @@ namespace PersonalEventsBuilder.States {
             }
         }
 
-        private bool showPlaceholders = true;
+        private bool showPlaceholders;
     }
 }

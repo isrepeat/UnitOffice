@@ -111,6 +111,7 @@
                                         Title="Кандидати"
                                         Size="Auto">
                             <views:CandidatesTable GridLayout="{StaticResource CandidatesGrid}"
+                                                   Rows="{x:Bind WorkspacePageViewModel.Candidates.Rows}"
                                                    ShowPlaceholders="{Binding ShowPlaceholders, Source={StaticResource WorkspaceContentMode}}"
                                                    Columns="{x:Bind WorkspacePageViewModel.EventLayout.MainColumns, Mode=OneWay}" />
                         </udkLayout:Zone>

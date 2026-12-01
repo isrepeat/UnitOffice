@@ -16,7 +16,11 @@ namespace PersonalEventsBuilder.Pages.ViewModels {
             set => Helpers.PropertyChange.Set(this, ref this.isTestTableAvailable, value, this.PropertyChanged);
         }
 
+        internal string SelectedModeId => this.eventBuilder.SelectedMode.Id;
+
         public XamlUICommand SelectModeCommand { get; } = new();
+
+        public WinRt.ICandidateTable Candidates { get; }
 
         public UDK.WinUI.Grid.GridNavigation EventNavigation { get; } = new();
 
@@ -24,6 +28,7 @@ namespace PersonalEventsBuilder.Pages.ViewModels {
             get => this.eventLayout;
             private set => Helpers.PropertyChange.Set(this, ref this.eventLayout, value, this.PropertyChanged);
         }
+
         public Views.EventFormParts.Scheme.FormDefinition FormDefinition {
             get => this.formDefinition;
             set => this.RebuildLayout(value, this.eventBuilder.SelectedMode);
@@ -31,11 +36,11 @@ namespace PersonalEventsBuilder.Pages.ViewModels {
 
         private bool isTestTableAvailable;
         private readonly WinRt.EventBuilder eventBuilder = new();
-        internal string SelectedModeId => this.eventBuilder.SelectedMode.Id;
         private Views.EventFormParts.EventLayout eventLayout = Views.EventFormParts.Scheme.FormDefinition.CreateLayout([]);
         private Views.EventFormParts.Scheme.FormDefinition formDefinition = new();
 
         public WorkspacePageViewModel() {
+            this.Candidates = this.eventBuilder.GetCandidateTable();
             string configPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
                 "UnitOffice", "PersonalEventsBuilder", "modes.json");
             try {

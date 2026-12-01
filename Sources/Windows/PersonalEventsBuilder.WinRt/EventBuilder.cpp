@@ -9,6 +9,34 @@
 namespace winrt::PersonalEventsBuilder::WinRt::implementation {
     namespace core = ::unitoffice::personaleventsbuilder::core;
 
+    using StringListView = winrt::Windows::Foundation::Collections::IVectorView<winrt::hstring>;
+
+    struct CandidateTable : winrt::implements<CandidateTable, WinRt::ICandidateTable> {
+        explicit CandidateTable(const ::unitoffice::excel::core::Table& table) {
+            std::vector<StringListView> rows;
+            for (const auto& row : table.Rows()) {
+                rows.push_back(CandidateTable::ProjectStrings(row.cells));
+            }
+            this->rows = winrt::single_threaded_vector(std::move(rows)).GetView();
+        }
+
+        winrt::Windows::Foundation::Collections::IVectorView<StringListView> Rows() const {
+            return this->rows;
+        }
+
+    private:
+        static StringListView ProjectStrings(const std::vector<std::wstring>& strings) {
+            std::vector<winrt::hstring> values(strings.begin(), strings.end());
+            return winrt::single_threaded_vector(std::move(values)).GetView();
+        }
+
+        winrt::Windows::Foundation::Collections::IVectorView<StringListView> rows{nullptr};
+    };
+
+    WinRt::ICandidateTable EventBuilder::GetCandidateTable() {
+        return winrt::make<CandidateTable>(this->eventBuilder.GetCandidateTable());
+    }
+
     static WinRt::EventModeDefinition ProjectMode(const core::EventModeDefinition& definition) {
         return {
             winrt::hstring{definition.id.value},

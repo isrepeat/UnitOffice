@@ -3,10 +3,13 @@
 <Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemDefinitionGroup Condition="'$(ConfigurationType)' == 'DynamicLibrary'">
     <ClCompile>
-      <AdditionalIncludeDirectories>$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\Excel.Core;$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
   </ItemDefinitionGroup>
   <ItemGroup Condition="'$(ConfigurationType)' == 'DynamicLibrary'">
+    <__UniversalDevKitCompileRequirement Include="Excel.Core">
+      <MinimumStandard>20</MinimumStandard>
+    </__UniversalDevKitCompileRequirement>
   </ItemGroup>
   <ItemGroup Condition="'$(ConfigurationType)' == 'DynamicLibrary'">
     <__UniversalDevKitCompileRequirement Include="PersonalEventsBuilder.Core">

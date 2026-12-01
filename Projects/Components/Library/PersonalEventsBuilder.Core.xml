@@ -9,7 +9,7 @@
       <Variants>static</Variants>
       <Dependencies>
         <Dependency target="Excel.Core.Native"
-                    visibility="private"
+                    visibility="public"
                     linkage="same" />
       </Dependencies>
       <Files>

@@ -1,4 +1,6 @@
 #pragma once
+#include <UnitOffice/Excel.Core/Table.h>
+
 #include "EventModeCatalog.h"
 
 #include <string_view>
@@ -8,6 +10,8 @@ namespace unitoffice::personaleventsbuilder::core {
     class EventBuilder {
     public:
         EventBuilder();
+
+        unitoffice::excel::core::Table GetCandidateTable() const;
 
         EventModeCatalog& Catalog() noexcept;
         const EventModeDefinition& SelectedMode() const;

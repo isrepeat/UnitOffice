@@ -39,7 +39,7 @@ namespace PersonalEventsBuilder.Views {
         }
         public static readonly DependencyProperty ShowPlaceholdersProperty = DependencyProperty.Register(
             nameof(ShowPlaceholders), typeof(bool), typeof(CandidatesTable),
-            new PropertyMetadata(true, (sender, _) => ((CandidatesTable)sender).UpdateTable()));
+            new PropertyMetadata(false, (sender, _) => ((CandidatesTable)sender).UpdateTable()));
 
         public CandidatesTable() {
             this.InitializeComponent();
