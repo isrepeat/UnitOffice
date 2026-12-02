@@ -14,13 +14,10 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation {
         WinRt::EventModeDefinition SelectedMode();
         winrt::com_array<WinRt::EventModeDefinition> GetModes();
         void SelectMode(winrt::hstring const& id);
-        void AddModesFromJson(winrt::hstring const& json);
 
         static void st_LogInfo(winrt::hstring const& message);
         static void st_LogError(winrt::hstring const& message);
         static bool st_InitializeLogging(winrt::hstring const& filePath);
-
-        winrt::hstring GetMessage();
 
     private:
         ::unitoffice::personaleventsbuilder::core::EventBuilder eventBuilder;

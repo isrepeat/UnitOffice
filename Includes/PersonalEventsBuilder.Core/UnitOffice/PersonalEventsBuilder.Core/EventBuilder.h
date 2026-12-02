@@ -3,8 +3,6 @@
 #include "CandidateTable.h"
 #include "FormTemplate.h"
 
-#include <string_view>
-
 namespace unitoffice::personaleventsbuilder::core {
     // Каркас формирования персональных событий.
     class EventBuilder {
@@ -18,8 +16,6 @@ namespace unitoffice::personaleventsbuilder::core {
         EventModeCatalog& Catalog() noexcept;
         const EventModeDefinition& SelectedMode() const;
         void SelectMode(const EventModeId& eventModeId);
-
-        std::wstring_view GetMessage() const noexcept;
 
     private:
         EventForm eventForm;

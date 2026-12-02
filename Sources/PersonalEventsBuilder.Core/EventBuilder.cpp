@@ -4,10 +4,10 @@ namespace unitoffice::personaleventsbuilder::core {
     EventBuilder::EventBuilder()
         : candidateTable{
             unitoffice::excel::core::Table({
-                {.cells = {L"№ документа", L"Дата документа", L"ПІБ", L"Звання"}},
-                {.cells = {L"ТЕСТ-001", L"01.12.2026", L"Коваленко Олена Іванівна", L"Сержант"}},
-                {.cells = {L"ТЕСТ-002", L"02.12.2026", L"Бондар Андрій Петрович", L"Солдат"}},
-                {.cells = {L"ТЕСТ-003", L"03.12.2026", L"Мельник Ірина Олегівна", L"Лейтенант"}}
+               unitoffice::excel::core::Table::Row{ .cells = { L"№ документа", L"Дата документа", L"ПІБ", L"Звання" } },
+               unitoffice::excel::core::Table::Row{ .cells = { L"ТЕСТ-001", L"01.12.2026", L"Коваленко Олена Іванівна", L"Сержант" } },
+               unitoffice::excel::core::Table::Row{ .cells = { L"ТЕСТ-002", L"02.12.2026", L"Бондар Андрій Петрович", L"Солдат" } },
+               unitoffice::excel::core::Table::Row{ .cells = { L"ТЕСТ-003", L"03.12.2026", L"Мельник Ірина Олегівна", L"Лейтенант" } }
             }),
             {
                 model::CandidateColumnDefinition{ L"document.number", L"document.number" },
@@ -23,7 +23,7 @@ namespace unitoffice::personaleventsbuilder::core {
     }
 
     model::ResolvedForm EventBuilder::ResolveFormLayout(const FormTemplate& formTemplate) const {
-        return formTemplate.Resolve(this->eventForm, EventForm::st_GetFeaturesForProfile(this->SelectedMode().formProfileName));
+        return formTemplate.Resolve(this->eventForm, this->SelectedMode().formFeatures);
     }
 
     EventModeCatalog& EventBuilder::Catalog() noexcept {
@@ -36,9 +36,5 @@ namespace unitoffice::personaleventsbuilder::core {
 
     void EventBuilder::SelectMode(const EventModeId& eventModeId) {
         this->selectedMode = this->eventModeCatalog.Find(eventModeId).id;
-    }
-
-    std::wstring_view EventBuilder::GetMessage() const noexcept {
-        return L"Hello, World!";
     }
 }

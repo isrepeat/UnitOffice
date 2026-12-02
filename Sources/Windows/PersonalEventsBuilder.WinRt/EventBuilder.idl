@@ -8,17 +8,16 @@ namespace PersonalEventsBuilder.WinRt {
         Base = 0,
         Extended = 1
     };
-    struct EventModeDefinition {
-        String Id;
-        EventModeGroup Group;
-        EventModeSet Set;
-        String FormProfileName;
-    };
-
     [flags] enum FormFeature {
         None = 0,
         Document = 1,
         Treatment = 2
+    };
+    struct EventModeDefinition {
+        String Id;
+        EventModeGroup Group;
+        EventModeSet Set;
+        FormFeature FormFeatures;
     };
     enum FormPlacement {
         Primary = 0,
@@ -90,10 +89,8 @@ namespace PersonalEventsBuilder.WinRt {
         EventModeDefinition SelectedMode { get; };
         EventModeDefinition[] GetModes();
         void SelectMode(String id);
-        void AddModesFromJson(String json);
         static Boolean st_InitializeLogging(String filePath);
         static void st_LogInfo(String message);
         static void st_LogError(String message);
-        String GetMessage();
     }
 }

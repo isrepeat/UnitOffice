@@ -1,5 +1,3 @@
-using System;
-using System.IO;
 using System.ComponentModel;
 using Microsoft.UI.Xaml.Input;
 
@@ -36,15 +34,6 @@ namespace PersonalEventsBuilder.Pages.ViewModels {
         private Views.EventFormParts.EventLayout eventLayout = new();
 
         public WorkspacePageViewModel() {
-            string configPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                "UnitOffice", "PersonalEventsBuilder", "modes.json");
-            try {
-                if (File.Exists(configPath)) {
-                    this.eventBuilder.AddModesFromJson(File.ReadAllText(configPath));
-                }
-            } catch (Exception exception) {
-                App.LogError(new InvalidDataException($"Cannot load {configPath}", exception));
-            }
             this.SelectModeCommand.ExecuteRequested += (_, args) => this.SelectMode(args.Parameter as string);
         }
 

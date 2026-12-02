@@ -2,7 +2,6 @@
 
 #include <UniversalDevKit/Diagnostic/Logging.h>
 #include <winrt/Windows.Foundation.Collections.h>
-#include <winrt/Windows.Data.Json.h>
 
 #include "EventBuilder.g.cpp"
 #include "CandidateTable.h"
@@ -112,7 +111,7 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation {
             winrt::hstring{definition.id.value},
             static_cast<WinRt::EventModeGroup>(definition.group),
             static_cast<WinRt::EventModeSet>(definition.set),
-            winrt::hstring{definition.formProfileName}
+            static_cast<WinRt::FormFeature>(definition.formFeatures)
         };
     }
 
@@ -133,40 +132,6 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation {
         this->eventBuilder.SelectMode({std::wstring{id}});
     }
 
-    void EventBuilder::AddModesFromJson(winrt::hstring const& json) {
-        auto entries = winrt::Windows::Data::Json::JsonObject::Parse(json).GetNamedArray(L"modes");
-        std::vector<core::EventModeDefinition> definitions;
-        for (const auto& entry : entries) {
-            auto object = entry.GetObject();
-            auto id = object.GetNamedString(L"id");
-            auto group = object.GetNamedString(L"group");
-            auto set = object.GetNamedString(L"set");
-            auto formProfileName = object.HasKey(L"formProfileName")
-                ? object.GetNamedString(L"formProfileName")
-                : object.GetNamedString(L"formProfile", L"Primary");
-            core::EventModeGroup eventModeGroup;
-            if (group == L"Arrival") {
-                eventModeGroup = core::EventModeGroup::Arrival;
-            } else if (group == L"Departure") {
-                eventModeGroup = core::EventModeGroup::Departure;
-            } else if (group == L"StatusChange") {
-                eventModeGroup = core::EventModeGroup::StatusChange;
-            } else {
-                throw winrt::hresult_invalid_argument(L"Unknown mode group: " + group);
-            }
-            if (set != L"Base" && set != L"Extended") {
-                throw winrt::hresult_invalid_argument(L"Unknown mode set: " + set);
-            }
-            definitions.push_back({
-                {std::wstring{id}},
-                eventModeGroup,
-                set == L"Base" ? core::EventModeSet::Base : core::EventModeSet::Extended,
-                std::wstring{formProfileName}
-                });
-        }
-        this->eventBuilder.Catalog().AddModes(definitions);
-    }
-
     EventBuilder::EventBuilder() = default;
 
     bool EventBuilder::st_InitializeLogging(winrt::hstring const& filePath) {
@@ -183,9 +148,5 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation {
     void EventBuilder::st_LogError(winrt::hstring const& message) {
         UDK_LOG_ERROR("PersonalEventsBuilder", L"{}", message.c_str());
         universaldevkit::diagnostic::Logger::Flush();
-    }
-
-    winrt::hstring EventBuilder::GetMessage() {
-        return winrt::hstring{this->eventBuilder.GetMessage()};
     }
 }
