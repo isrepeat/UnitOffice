@@ -7,8 +7,8 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation {
     struct EventBuilder : EventBuilderT<EventBuilder> {
         EventBuilder();
         void SetFormTemplate(
-            winrt::array_view<WinRt::FormGroupTemplate const> groups,
-            winrt::array_view<WinRt::FormFieldTemplate const> fields
+            winrt::array_view<WinRt::Model::FormGroupTemplate const> groups,
+            winrt::array_view<WinRt::Model::FormFieldTemplate const> fields
         );
         WinRt::IFormLayout ResolveFormLayout();
         bool CanAddAdditionalDocument();

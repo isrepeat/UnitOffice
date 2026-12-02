@@ -9,9 +9,9 @@ namespace PersonalEventsBuilder.Views.EventFormParts.Controls {
         //
         public UDK.WinUI.Grid.GridArea Bounds => this.Item.Bounds;
 
-        public bool IsSide => this.Item.NativeField is not null && this.Item.Position.Placement is WinRt.FormPlacement.Left or WinRt.FormPlacement.Right;
+        public bool IsSide => this.Item.NativeField is not null && this.Item.Position.Placement is WinRt.Model.FormPlacement.Left or WinRt.Model.FormPlacement.Right;
 
-        public bool IsPrimary => this.Item.NativeField is not null && this.Item.Position.Placement == WinRt.FormPlacement.Primary;
+        public bool IsPrimary => this.Item.NativeField is not null && this.Item.Position.Placement == WinRt.Model.FormPlacement.Primary;
 
         private WinRt.IPlacedFormField? activeField;
 
@@ -47,7 +47,7 @@ namespace PersonalEventsBuilder.Views.EventFormParts.Controls {
                 this.Editor.Text = this.Item.NativeField?.Value ?? "";
                 this.Bindings.Update();
                 if (args.NewValue is PlacedFormField item) {
-                    string name = Localization.UiStrings.GetFieldCaption(item.NativeField.FieldKey);
+                    string name = Localization.UiStrings.Get(item.NativeField.CaptionResourceKey);
                     this.Caption.Text = name;
                     AutomationProperties.SetName(this, name);
                     AutomationProperties.SetName(this.Editor, name);

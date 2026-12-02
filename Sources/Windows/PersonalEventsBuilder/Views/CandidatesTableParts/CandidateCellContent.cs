@@ -1,11 +1,10 @@
 namespace PersonalEventsBuilder.Views.CandidatesTableParts {
     public sealed class CandidateCellContent {
         public bool ShowPlaceholder { get; }
-        public WinRt.ICandidateCell? Cell { get; }
-        public string Value => this.Cell?.Text ?? string.Empty;
+        public string Value { get; }
 
-        public CandidateCellContent(WinRt.ICandidateCell? cell, bool showPlaceholder) {
-            this.Cell = cell;
+        public CandidateCellContent(string value, bool showPlaceholder) {
+            this.Value = value;
             this.ShowPlaceholder = showPlaceholder;
         }
     }

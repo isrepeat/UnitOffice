@@ -1,96 +1,12 @@
+import "EventModeDefinition.idl";
+import "FormFieldTemplate.idl";
+import "FormGroupTemplate.idl";
+import "IFormLayout.idl";
+
 namespace PersonalEventsBuilder.WinRt {
-    enum EventModeGroup {
-        Arrival = 0,
-        Departure = 1,
-        StatusChange = 2,
-    };
-    enum EventModeSet {
-        Base = 0,
-        Extended = 1,
-    };
-    enum FormGroupId {
-        Primary = 0,
-        SourcePlace = 1,
-        DestinationPlace = 2,
-        EventPlace = 3,
-        ArrivalDate = 4,
-        DepartureTerm = 5,
-        StatusChangeDate = 6,
-    };
-    struct EventModeDefinition {
-        String Id;
-        EventModeGroup Group;
-        EventModeSet Set;
-    };
-    enum FormPlacement {
-        Primary = 0,
-        Absolute = 1,
-        Left = 2,
-        Right = 3,
-        BelowField = 4,
-    };
-    struct FormGroupTemplate {
-        FormPlacement Placement;
-        FormGroupId Group;
-        String Anchor;
-        String LabelKey;
-        String ItemsSource;
-        Int32 Row;
-        Int32 Column;
-        Boolean Vertical;
-    };
-    struct FormFieldTemplate {
-        UInt32 GroupIndex;
-        String Id;
-        String Field;
-        Int32 Width;
-        Int32 Height;
-    };
-    struct FormPosition {
-        String Id;
-        String LabelKey;
-        FormPlacement Placement;
-        Int32 Column;
-        Int32 Row;
-        Int32 Width;
-        Int32 Height;
-    };
-    interface ICandidateCell {
-        String Text { get; };
-    };
-    interface ICandidateColumn {
-        Int32 Start { get; };
-        Int32 Span { get; };
-        String ColumnId { get; };
-        String FormFieldId { get; };
-        ICandidateCell Header { get; };
-    };
-    interface ICandidateRow {
-        ICandidateCell GetCellAt(UInt32 column);
-    };
-    interface ICandidateTable {
-        Windows.Foundation.Collections.IVectorView<ICandidateColumn> Columns { get; };
-        Windows.Foundation.Collections.IVectorView<ICandidateRow> Rows { get; };
-    };
-    interface IPlacedFormField {
-        String FieldKey { get; };
-        Int32 RemovableDocumentId { get; };
-        FormPosition Position { get; };
-        String Value;
-    };
-    interface IFormLayout {
-        Windows.Foundation.Collections.IVectorView<IPlacedFormField> Fields { get; };
-        ICandidateTable Candidates { get; };
-        Int32 FirstColumn { get; };
-        Int32 LastColumn { get; };
-        Int32 RowCount { get; };
-        Double Center { get; };
-    };
-
-
     runtimeclass EventBuilder {
         EventBuilder();
-        void SetFormTemplate(FormGroupTemplate[] groups, FormFieldTemplate[] fields);
+        void SetFormTemplate(PersonalEventsBuilder.WinRt.Model.FormGroupTemplate[] groups, PersonalEventsBuilder.WinRt.Model.FormFieldTemplate[] fields);
         IFormLayout ResolveFormLayout();
         Boolean CanAddAdditionalDocument { get; };
         Boolean AddAdditionalDocument();

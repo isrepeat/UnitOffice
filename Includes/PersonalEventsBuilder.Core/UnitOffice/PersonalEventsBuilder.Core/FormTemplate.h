@@ -171,7 +171,7 @@ namespace unitoffice::personaleventsbuilder::core {
                     if (group.placement != model::FormPlacement::BelowField) {
                         auto& formColumn = result.mainColumns[column];
                         if (field.width > formColumn.span) {
-                            formColumn = {field.field, field.width};
+                            formColumn = {field.field, field.CaptionResourceKey(), field.width};
                         }
                     }
                     result.firstColumn = result.fields.empty() ? column : std::min(result.firstColumn, column);

@@ -6,9 +6,9 @@ namespace PersonalEventsBuilder.Views.EventFormParts {
     public sealed class EventLayout {
         public int RowCount { get; } = 1;
 
-        public UDK.WinUI.Grid.ColumnExtent ColumnExtent { get; }
+        public WinRt.ITable? Candidates { get; }
 
-        public WinRt.ICandidateTable? Candidates { get; }
+        public UDK.WinUI.Grid.ColumnExtent ColumnExtent { get; }
 
         public IReadOnlyList<PlacedFormField> Fields { get; }
 
@@ -30,12 +30,12 @@ namespace PersonalEventsBuilder.Views.EventFormParts {
     }
 
     public readonly struct PlacedFormField {
-        public readonly WinRt.FormPosition Position;
+        public readonly WinRt.Model.FormPosition Position;
         public readonly UDK.WinUI.Grid.GridArea Bounds;
         public readonly WinRt.IPlacedFormField NativeField;
         internal readonly ICommand RemoveDocumentCommand;
 
-        internal PlacedFormField(WinRt.FormPosition position, WinRt.IPlacedFormField nativeField, UDK.WinUI.Grid.GridArea bounds, ICommand removeDocumentCommand) {
+        internal PlacedFormField(WinRt.Model.FormPosition position, WinRt.IPlacedFormField nativeField, UDK.WinUI.Grid.GridArea bounds, ICommand removeDocumentCommand) {
             this.Position = position;
             this.Bounds = bounds;
             this.NativeField = nativeField;

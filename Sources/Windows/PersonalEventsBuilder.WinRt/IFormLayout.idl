@@ -1,0 +1,13 @@
+import "IPlacedFormField.idl";
+import "ITable.idl";
+
+namespace PersonalEventsBuilder.WinRt {
+    interface IFormLayout {
+        Windows.Foundation.Collections.IVectorView<IPlacedFormField> Fields { get; };
+        ITable Candidates { get; };
+        Int32 FirstColumn { get; };
+        Int32 LastColumn { get; };
+        Int32 RowCount { get; };
+        Double Center { get; };
+    };
+}

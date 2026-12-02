@@ -15,20 +15,20 @@ namespace PersonalEventsBuilder.Views {
             new PropertyMetadata(null, (sender, _) => ((CandidatesTable)sender).UpdateRowCount())
         );
 
-        public IReadOnlyList<WinRt.ICandidateColumn>? PlaceholderColumns {
-            get => (IReadOnlyList<WinRt.ICandidateColumn>?)this.GetValue(PlaceholderColumnsProperty);
+        public IReadOnlyList<WinRt.Model.TableColumn>? PlaceholderColumns {
+            get => (IReadOnlyList<WinRt.Model.TableColumn>?)this.GetValue(PlaceholderColumnsProperty);
             set => this.SetValue(PlaceholderColumnsProperty, value);
         }
         public static readonly DependencyProperty PlaceholderColumnsProperty = DependencyProperty.Register(
-            nameof(PlaceholderColumns), typeof(IReadOnlyList<WinRt.ICandidateColumn>), typeof(CandidatesTable),
+            nameof(PlaceholderColumns), typeof(IReadOnlyList<WinRt.Model.TableColumn>), typeof(CandidatesTable),
             new PropertyMetadata(null, (sender, _) => ((CandidatesTable)sender).UpdateTable()));
 
-        public WinRt.ICandidateTable? Table {
-            get => (WinRt.ICandidateTable?)this.GetValue(TableProperty);
+        public WinRt.ITable? Table {
+            get => (WinRt.ITable?)this.GetValue(TableProperty);
             set => this.SetValue(TableProperty, value);
         }
         public static readonly DependencyProperty TableProperty = DependencyProperty.Register(
-            nameof(Table), typeof(WinRt.ICandidateTable), typeof(CandidatesTable),
+            nameof(Table), typeof(WinRt.ITable), typeof(CandidatesTable),
             new PropertyMetadata(null, (sender, _) => ((CandidatesTable)sender).UpdateTable()));
 
         internal CandidatesTableParts.CandidateTableItem[] TableItems { get; } = [new()];

@@ -1,0 +1,7 @@
+namespace PersonalEventsBuilder.WinRt.Model {
+    struct TableColumn {
+        Int32 Start;
+        Int32 Span;
+        String HeaderResourceKey;
+    };
+}

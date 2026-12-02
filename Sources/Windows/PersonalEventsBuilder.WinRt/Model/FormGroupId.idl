@@ -1,0 +1,11 @@
+namespace PersonalEventsBuilder.WinRt.Model {
+    enum FormGroupId {
+        Primary = 0,
+        SourcePlace = 1,
+        DestinationPlace = 2,
+        EventPlace = 3,
+        ArrivalDate = 4,
+        DepartureTerm = 5,
+        StatusChangeDate = 6,
+    };
+}

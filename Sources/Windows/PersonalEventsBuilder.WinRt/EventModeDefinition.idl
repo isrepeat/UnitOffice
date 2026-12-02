@@ -1,0 +1,10 @@
+import "EventModeGroup.idl";
+import "EventModeSet.idl";
+
+namespace PersonalEventsBuilder.WinRt {
+    struct EventModeDefinition {
+        String Id;
+        EventModeGroup Group;
+        EventModeSet Set;
+    };
+}

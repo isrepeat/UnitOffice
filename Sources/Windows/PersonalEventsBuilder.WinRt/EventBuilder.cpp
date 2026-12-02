@@ -1,100 +1,18 @@
 #include "EventBuilder.h"
 
 #include <UniversalDevKit/Diagnostic/Logging.h>
-#include <winrt/Windows.Foundation.Collections.h>
 
 #include "EventBuilder.g.cpp"
-#include "CandidateTable.h"
+#include "FormLayout.h"
 
 namespace winrt::PersonalEventsBuilder::WinRt::implementation {
     namespace core = ::unitoffice::personaleventsbuilder::core;
 
-    struct PlacedFormField : winrt::implements<PlacedFormField, WinRt::IPlacedFormField> {
-        PlacedFormField(const core::model::PlacedField& placedField, const core::model::FormGroupTemplate& formGroupTemplate)
-            : removableDocumentId{ placedField.removableDocumentId }
-            , value{ placedField.value } {
-            const auto& area = placedField.area;
-            const auto& field = formGroupTemplate.fields[placedField.fieldIndex];
-            this->fieldKey = field.field;
-            this->position = {winrt::hstring{field.id.empty() ? field.field : field.id}, winrt::hstring{formGroupTemplate.labelKey},
-                static_cast<WinRt::FormPlacement>(formGroupTemplate.placement),
-                area.column, area.row, area.right - area.column, area.bottom - area.row};
-        }
-
-        int RemovableDocumentId() const {
-            return this->removableDocumentId;
-        }
-
-        winrt::hstring FieldKey() const {
-            return this->fieldKey;
-        }
-
-        WinRt::FormPosition Position() const {
-            return this->position;
-        }
-
-        winrt::hstring Value() const {
-            return winrt::hstring{*this->value};
-        }
-
-        void Value(const winrt::hstring& value) {
-            this->value->assign(value);
-        }
-
-    private:
-        int removableDocumentId;
-        winrt::hstring fieldKey;
-        WinRt::FormPosition position;
-        std::shared_ptr<std::wstring> value;
-    };
-
-    struct FormLayout : winrt::implements<FormLayout, WinRt::IFormLayout> {
-        FormLayout(const core::model::ResolvedForm& resolvedForm, const core::FormTemplate& formTemplate, const core::CandidateTable& candidateTable)
-            : rowCount{ resolvedForm.rowCount }
-            , lastColumn{ resolvedForm.lastColumn }
-            , firstColumn{ resolvedForm.firstColumn }
-            , center{ resolvedForm.center } {
-            std::vector<WinRt::IPlacedFormField> items;
-            for (const auto& field : resolvedForm.fields) {
-                items.push_back(winrt::make<PlacedFormField>(field, formTemplate.Group(field.groupIndex)));
-            }
-            this->fields = winrt::single_threaded_vector(std::move(items)).GetView();
-            this->candidates = winrt::make<CandidateTable>(candidateTable, candidateTable.ResolveColumns(resolvedForm.mainColumns));
-        }
-
-        auto Fields() const {
-            return this->fields;
-        }
-        auto Candidates() const {
-            return this->candidates;
-        }
-        int FirstColumn() const {
-            return this->firstColumn;
-        }
-        int LastColumn() const {
-            return this->lastColumn;
-        }
-        int RowCount() const {
-            return this->rowCount;
-        }
-        double Center() const {
-            return this->center;
-        }
-
-    private:
-        int rowCount;
-        int lastColumn;
-        int firstColumn;
-        double center;
-        WinRt::ICandidateTable candidates{nullptr};
-        winrt::Windows::Foundation::Collections::IVectorView<WinRt::IPlacedFormField> fields{nullptr};
-    };
-
     EventBuilder::EventBuilder() = default;
 
     void EventBuilder::SetFormTemplate(
-        winrt::array_view<WinRt::FormGroupTemplate const> groups,
-        winrt::array_view<WinRt::FormFieldTemplate const> fields
+        winrt::array_view<WinRt::Model::FormGroupTemplate const> groups,
+        winrt::array_view<WinRt::Model::FormFieldTemplate const> fields
     ) {
         std::vector<core::model::FormGroupTemplate> definitions;
         for (const auto& group : groups) {
@@ -130,7 +48,8 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation {
 
     WinRt::IFormLayout EventBuilder::ResolveFormLayout() {
         const auto resolvedForm = this->eventBuilder.ResolveFormLayout(this->formTemplate);
-        return winrt::make<FormLayout>(resolvedForm, this->formTemplate, this->eventBuilder.GetCandidateTable());
+        auto candidateTable = this->eventBuilder.BuildCandidateTable(resolvedForm);
+        return winrt::make<FormLayout>(resolvedForm, this->formTemplate, std::move(candidateTable));
     }
 
     static WinRt::EventModeDefinition ProjectMode(const core::EventModeDefinition& definition) {

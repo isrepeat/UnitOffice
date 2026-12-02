@@ -1,29 +1,52 @@
 #include "UnitOffice/PersonalEventsBuilder.Core/EventBuilder.h"
 
 namespace unitoffice::personaleventsbuilder::core {
-    EventBuilder::EventBuilder()
-        : candidateTable{
-            unitoffice::excel::core::Table({
-               unitoffice::excel::core::Table::Row{ .cells = { L"№ документа", L"Дата документа", L"ПІБ", L"Звання" } },
-               unitoffice::excel::core::Table::Row{ .cells = { L"ТЕСТ-001", L"01.12.2026", L"Коваленко Олена Іванівна", L"Сержант" } },
-               unitoffice::excel::core::Table::Row{ .cells = { L"ТЕСТ-002", L"02.12.2026", L"Бондар Андрій Петрович", L"Солдат" } },
-               unitoffice::excel::core::Table::Row{ .cells = { L"ТЕСТ-003", L"03.12.2026", L"Мельник Ірина Олегівна", L"Лейтенант" } }
-            }),
-            {
-                model::CandidateColumnDefinition{ L"document.number", L"document.number" },
-                model::CandidateColumnDefinition{ L"document.date", L"document.date" },
-                model::CandidateColumnDefinition{ L"person.fullName", L"person.fullName" },
-                model::CandidateColumnDefinition{ L"person.rank", L"person.rank" }
+    namespace details {
+        const unitoffice::excel::core::Table& CandidateSource(const EventModeId& eventModeId) {
+            using Table = unitoffice::excel::core::Table;
+            static const Table fromTreatment({
+                {{L"person.fullName", L"document.number", L"person.rank", L"document.date"}},
+                {{L"Коваленко Олена Іванівна", L"ВИП-101", L"Сержант", L"01.12.2026"}},
+                {{L"Бондар Андрій Петрович", L"ВИП-102", L"Солдат", L"02.12.2026"}}
+            });
+            static const Table toTreatment({
+                {{L"person.rank", L"person.fullName", L"document.number", L"document.date"}},
+                {{L"Капітан", L"Левченко Ірина Олегівна", L"НАП-201", L"03.12.2026"}}
+            });
+            static const Table toMedicalLeave({
+                {{L"document.date", L"person.rank", L"document.number", L"person.fullName"}},
+                {{L"04.12.2026", L"Лейтенант", L"ВЛК-301", L"Мельник Ігор Васильович"}},
+                {{L"05.12.2026", L"Солдат", L"ВЛК-302", L"Романюк Марія Іванівна"}},
+                {{L"06.12.2026", L"Сержант", L"ВЛК-303", L"Кравчук Олексій Юрійович"}}
+            });
+            static const Table defaults({
+                {{L"document.number", L"document.date", L"person.fullName", L"person.rank"}},
+                {{L"ТЕСТ-001", L"01.12.2026", L"Коваленко Олена Іванівна", L"Сержант"}},
+                {{L"ТЕСТ-002", L"02.12.2026", L"Бондар Андрій Петрович", L"Солдат"}},
+                {{L"ТЕСТ-003", L"03.12.2026", L"Мельник Ірина Олегівна", L"Лейтенант"}}
+            });
+            if (eventModeId == modes::arrival::FromTreatment) {
+                return fromTreatment;
             }
-        } {
+            if (eventModeId == modes::departure::ToTreatment) {
+                return toTreatment;
+            }
+            if (eventModeId == modes::statuschange::TreatmentToMedicalLeave) {
+                return toMedicalLeave;
+            }
+            return defaults;
+        }
+    }
+
+    EventBuilder::EventBuilder() {
         this->eventForm.ResetAdditionalDocuments(this->SelectedMode().form.additionalDocuments);
     }
 
     //
     // Api
     //
-    const CandidateTable& EventBuilder::GetCandidateTable() const noexcept {
-        return this->candidateTable;
+    CandidateTable EventBuilder::BuildCandidateTable(const model::ResolvedForm& resolvedForm) const {
+        return CandidateTable(resolvedForm.mainColumns, details::CandidateSource(this->selectedMode));
     }
 
     model::ResolvedForm EventBuilder::ResolveFormLayout(const FormTemplate& formTemplate) const {

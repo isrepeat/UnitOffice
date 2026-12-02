@@ -1,0 +1,15 @@
+import "FormGroupId.idl";
+import "FormPlacement.idl";
+
+namespace PersonalEventsBuilder.WinRt.Model {
+    struct FormGroupTemplate {
+        FormPlacement Placement;
+        FormGroupId Group;
+        String Anchor;
+        String LabelKey;
+        String ItemsSource;
+        Int32 Row;
+        Int32 Column;
+        Boolean Vertical;
+    };
+}

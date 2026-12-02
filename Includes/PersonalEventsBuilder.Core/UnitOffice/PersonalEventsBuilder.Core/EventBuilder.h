@@ -11,7 +11,7 @@ namespace unitoffice::personaleventsbuilder::core {
         //
         // Api
         //
-        const CandidateTable& GetCandidateTable() const noexcept;
+        CandidateTable BuildCandidateTable(const model::ResolvedForm& resolvedForm) const;
         model::ResolvedForm ResolveFormLayout(const FormTemplate& formTemplate) const;
         EventModeCatalog& Catalog() noexcept;
         const EventModeDefinition& SelectedMode() const;
@@ -23,7 +23,6 @@ namespace unitoffice::personaleventsbuilder::core {
     private:
         EventForm eventForm;
         EventModeId selectedMode = modes::arrival::FromMedicalLeave;
-        CandidateTable candidateTable;
         EventModeCatalog eventModeCatalog;
     };
 }

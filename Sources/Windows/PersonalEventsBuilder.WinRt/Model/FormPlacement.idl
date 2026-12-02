@@ -1,0 +1,9 @@
+namespace PersonalEventsBuilder.WinRt.Model {
+    enum FormPlacement {
+        Primary = 0,
+        Absolute = 1,
+        Left = 2,
+        Right = 3,
+        BelowField = 4,
+    };
+}

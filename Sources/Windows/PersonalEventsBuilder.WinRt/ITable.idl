@@ -1,0 +1,9 @@
+import "TableColumn.idl";
+
+namespace PersonalEventsBuilder.WinRt {
+    interface ITable {
+        Int32 RowCount { get; };
+        Windows.Foundation.Collections.IVectorView<PersonalEventsBuilder.WinRt.Model.TableColumn> Columns { get; };
+        String GetText(UInt32 row, UInt32 column);
+    };
+}

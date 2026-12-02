@@ -16,11 +16,11 @@ namespace PersonalEventsBuilder.Views.EventFormParts.Scheme {
 
         public string AnchorFieldId { get; set; } = "";
 
-        public WinRt.FormGroupId Group { get; set; }
+        public WinRt.Model.FormGroupId Group { get; set; }
 
         public Orientation Orientation { get; set; } = Orientation.Horizontal;
 
-        public WinRt.FormPlacement Placement { get; set; }
+        public WinRt.Model.FormPlacement Placement { get; set; }
 
         public IList<FormField> Fields { get; } = new List<FormField>();
     }
@@ -45,7 +45,7 @@ namespace PersonalEventsBuilder.Views.EventFormParts.Scheme {
         public IList<FormGroup> Groups { get; } = new List<FormGroup>();
 
         internal void ApplyTemplate(WinRt.EventBuilder eventBuilder) {
-            var groups = this.Groups.Select(group => new WinRt.FormGroupTemplate {
+            var groups = this.Groups.Select(group => new WinRt.Model.FormGroupTemplate {
                 Placement = group.Placement,
                 Group = group.Group,
                 Anchor = group.AnchorFieldId,
@@ -55,7 +55,7 @@ namespace PersonalEventsBuilder.Views.EventFormParts.Scheme {
                 Column = group.Column,
                 Vertical = group.Orientation == Orientation.Vertical
             }).ToArray();
-            var fields = this.Groups.SelectMany((group, index) => group.Fields.Select(field => new WinRt.FormFieldTemplate {
+            var fields = this.Groups.SelectMany((group, index) => group.Fields.Select(field => new WinRt.Model.FormFieldTemplate {
                 GroupIndex = (uint)index,
                 Id = field.Id,
                 Field = field.Field,

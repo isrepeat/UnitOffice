@@ -1,0 +1,6 @@
+namespace PersonalEventsBuilder.WinRt {
+    enum EventModeSet {
+        Base = 0,
+        Extended = 1,
+    };
+}
