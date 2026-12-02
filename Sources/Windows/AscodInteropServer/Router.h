@@ -16,9 +16,12 @@ namespace unitoffice::windows::httppingserver {
 	public:
 		explicit Router(std::string_view accessKey)
 			: accessKey{ accessKey }
-			, webDirectory{ Router::GetWebDirectory() } {
+			, webDirectory{ Router::st_GetWebDirectory() } {
 		}
 
+		//
+		// Api
+		//
 		HttpResponse Route(HANDLE requestQueue, const HTTP_REQUEST& request) {
 			const auto& url = request.CookedUrl;
 			const std::wstring_view path(url.pAbsPath, url.AbsPathLength / sizeof(wchar_t));
@@ -64,72 +67,12 @@ namespace unitoffice::windows::httppingserver {
 		}
 
 	private:
-		struct Asset {
-			std::wstring_view path;
-			const wchar_t* fileName;
-			const char* contentType;
-		};
-
-		static constexpr Asset assets[] = {
-			{L"/chat", L"Chat.html", "text/html; charset=utf-8"},
-			{L"/local", L"Chat.html", "text/html; charset=utf-8"},
-			{L"/sedo", L"Chat.html", "text/html; charset=utf-8"},
-			{L"/test", L"Diagnostics.html", "text/html; charset=utf-8"},
-			{L"/page1", L"Page1.html", "text/html; charset=utf-8"},
-			{L"/page1/card", L"Page1.html", "text/html; charset=utf-8"},
-			{L"/Chat.css", L"Chat.css", "text/css; charset=utf-8"},
-			{L"/Chat.js", L"Chat.js", "text/javascript; charset=utf-8"},
-			{L"/web/chat.css", L"Chat.css", "text/css; charset=utf-8"},
-			{L"/web/chat.js", L"Chat.js", "text/javascript; charset=utf-8"},
-		};
-
-		static std::filesystem::path GetWebDirectory() {
-#if defined(_DEBUG)
-			const auto sourceWeb = std::filesystem::path(__FILE__).parent_path() / L"Web";
-			std::error_code status;
-			if (sourceWeb.is_absolute() && std::filesystem::is_directory(sourceWeb, status)) {
-				return sourceWeb;
-			}
-#endif
-			std::wstring executable(32768, L'\0');
-			const auto length = ::GetModuleFileNameW(nullptr, executable.data(), static_cast<DWORD>(executable.size()));
-			if (length == 0 || length >= executable.size()) {
-				throw std::runtime_error("Could not find the AscodInteropServer executable directory.");
-			}
-			executable.resize(length);
-			return std::filesystem::path(executable).parent_path() / L"Web";
-		}
-
-		static std::optional<std::uint64_t> ParseCursor(const HTTP_COOKED_URL& url) {
-			if (url.QueryStringLength == 0) {
-				return 0;
-			}
-			std::wstring_view query(url.pQueryString, url.QueryStringLength / sizeof(wchar_t));
-			if (!query.starts_with(L"?after=") || query.size() == 7) {
-				return std::nullopt;
-			}
-
-			std::string digits;
-			for (const wchar_t character : query.substr(7)) {
-				if (character < L'0' || character > L'9') {
-					return std::nullopt;
-				}
-				digits += static_cast<char>(character);
-			}
-			std::uint64_t after = 0;
-			const auto parsed = std::from_chars(digits.data(), digits.data() + digits.size(), after);
-			if (parsed.ec != std::errc{} || parsed.ptr != digits.data() + digits.size()) {
-				return std::nullopt;
-			}
-			return after;
-		}
-
 		HttpResponse RouteMessages(HANDLE requestQueue, const HTTP_REQUEST& request) {
 			if (details::Header(request, "X-Chat-Key") != accessKey) {
 				return HttpResponse::Error(401);
 			}
 			if (request.Verb == HttpVerbGET) {
-				const auto after = Router::ParseCursor(request.CookedUrl);
+				const auto after = Router::st_ParseCursor(request.CookedUrl);
 				if (!after) {
 					return HttpResponse::Error(400);
 				}
@@ -225,6 +168,67 @@ namespace unitoffice::windows::httppingserver {
 			}
 			return {200, "accepted"};
 		}
+
+		static std::filesystem::path st_GetWebDirectory() {
+#if defined(_DEBUG)
+			const auto sourceWeb = std::filesystem::path(__FILE__).parent_path() / L"Web";
+			std::error_code status;
+			if (sourceWeb.is_absolute() && std::filesystem::is_directory(sourceWeb, status)) {
+				return sourceWeb;
+			}
+#endif
+			std::wstring executable(32768, L'\0');
+			const auto length = ::GetModuleFileNameW(nullptr, executable.data(), static_cast<DWORD>(executable.size()));
+			if (length == 0 || length >= executable.size()) {
+				throw std::runtime_error("Could not find the AscodInteropServer executable directory.");
+			}
+			executable.resize(length);
+			return std::filesystem::path(executable).parent_path() / L"Web";
+		}
+
+		static std::optional<std::uint64_t> st_ParseCursor(const HTTP_COOKED_URL& url) {
+			if (url.QueryStringLength == 0) {
+				return 0;
+			}
+			std::wstring_view query(url.pQueryString, url.QueryStringLength / sizeof(wchar_t));
+			if (!query.starts_with(L"?after=") || query.size() == 7) {
+				return std::nullopt;
+			}
+
+			std::string digits;
+			for (const wchar_t character : query.substr(7)) {
+				if (character < L'0' || character > L'9') {
+					return std::nullopt;
+				}
+				digits += static_cast<char>(character);
+			}
+			std::uint64_t after = 0;
+			const auto parsed = std::from_chars(digits.data(), digits.data() + digits.size(), after);
+			if (parsed.ec != std::errc{} || parsed.ptr != digits.data() + digits.size()) {
+				return std::nullopt;
+			}
+			return after;
+		}
+
+	private:
+		struct Asset {
+			std::wstring_view path;
+			const wchar_t* fileName;
+			const char* contentType;
+		};
+
+		static constexpr Asset assets[] = {
+			{L"/chat", L"Chat.html", "text/html; charset=utf-8"},
+			{L"/local", L"Chat.html", "text/html; charset=utf-8"},
+			{L"/sedo", L"Chat.html", "text/html; charset=utf-8"},
+			{L"/test", L"Diagnostics.html", "text/html; charset=utf-8"},
+			{L"/page1", L"Page1.html", "text/html; charset=utf-8"},
+			{L"/page1/card", L"Page1.html", "text/html; charset=utf-8"},
+			{L"/Chat.css", L"Chat.css", "text/css; charset=utf-8"},
+			{L"/Chat.js", L"Chat.js", "text/javascript; charset=utf-8"},
+			{L"/web/chat.css", L"Chat.css", "text/css; charset=utf-8"},
+			{L"/web/chat.js", L"Chat.js", "text/javascript; charset=utf-8"},
+		};
 
 		std::string accessKey;
 		std::filesystem::path webDirectory;

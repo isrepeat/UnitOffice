@@ -53,7 +53,7 @@ namespace unitoffice::windows::httppingserver {
 
 		const std::wstring url = (useHttps ? L"https://" : L"http://") + std::wstring(address) + (useHttps ? L":8443/" : L":8080/");
 		Router router(accessKey);
-		HttpServer::Run(url, router);
+		HttpServer::st_Run(url, router);
 	}
 }
 

@@ -11,19 +11,22 @@
 namespace unitoffice::windows::httphosting {
 	class HttpServer {
 	public:
+		//
+		// Api
+		//
 		template<typename Route>
-		static void Run(const std::wstring& url, Route& route) {
+		static void st_Run(const std::wstring& url, Route& route) {
 			HttpServer httpServer;
-			HttpServer::Check(::HttpCreateHttpHandle(&httpServer.requestQueue, 0), "HttpCreateHttpHandle");
-			HttpServer::Check(::HttpAddUrl(httpServer.requestQueue, url.c_str(), nullptr), "HttpAddUrl");
+			HttpServer::st_Check(::HttpCreateHttpHandle(&httpServer.requestQueue, 0), "HttpCreateHttpHandle");
+			HttpServer::st_Check(::HttpAddUrl(httpServer.requestQueue, url.c_str(), nullptr), "HttpAddUrl");
 			httpServer.registeredUrl = url.c_str();
 			UDK_LOG_INFO("HttpHosting", L"Listening on {}", url);
-			HttpServer::Serve(httpServer.requestQueue, route);
+			HttpServer::st_Serve(httpServer.requestQueue, route);
 		}
 
 	private:
 		HttpServer() {
-			HttpServer::Check(::HttpInitialize(HTTPAPI_VERSION_1, HTTP_INITIALIZE_SERVER, nullptr), "HttpInitialize");
+			HttpServer::st_Check(::HttpInitialize(HTTPAPI_VERSION_1, HTTP_INITIALIZE_SERVER, nullptr), "HttpInitialize");
 		}
 
 		~HttpServer() {
@@ -36,18 +39,15 @@ namespace unitoffice::windows::httphosting {
 			::HttpTerminate(HTTP_INITIALIZE_SERVER, nullptr);
 		}
 
-		static void Check(ULONG status, const char* operation) {
+		static void st_Check(ULONG status, const char* operation) {
 			if (status != NO_ERROR) {
 				const auto context = std::string(operation) + " (Win32 error " + std::to_string(status) + ")";
 				throw std::system_error(static_cast<int>(status), std::system_category(), context);
 			}
 		}
 
-		HANDLE requestQueue = nullptr;
-		const wchar_t* registeredUrl = nullptr;
-
 		template<typename Route>
-		static void Serve(HANDLE requestQueue, Route& route) {
+		static void st_Serve(HANDLE requestQueue, Route& route) {
 			constexpr ULONG requestBufferSize = 32768;
 			const auto requestBuffer = std::make_unique<unsigned char[]>(requestBufferSize);
 			auto* request = reinterpret_cast<HTTP_REQUEST*>(requestBuffer.get());
@@ -64,7 +64,7 @@ namespace unitoffice::windows::httphosting {
 					&bytesReceived,
 					nullptr
 				);
-				HttpServer::Check(receiveStatus, "HttpReceiveHttpRequest");
+				HttpServer::st_Check(receiveStatus, "HttpReceiveHttpRequest");
 				auto [statusCode, body, contentType, allowAnyOrigin] = route(requestQueue, *request);
 				const bool sendBody = request->Verb != HttpVerbHEAD;
 				HTTP_DATA_CHUNK chunk{};
@@ -110,5 +110,9 @@ namespace unitoffice::windows::httphosting {
 				}
 			}
 		}
+
+	private:
+		HANDLE requestQueue = nullptr;
+		const wchar_t* registeredUrl = nullptr;
 	};
 }

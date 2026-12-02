@@ -44,6 +44,9 @@ namespace unitoffice::windows::httppingserver {
 
 	class ChatService {
 	public:
+		//
+		// Api
+		//
 		bool Add(std::string_view sender, std::string text, std::string image, std::vector<Attachment> attachments) {
 			std::size_t bytes = text.size() + image.size();
 			for (const auto& attachment : attachments) {
@@ -133,6 +136,7 @@ namespace unitoffice::windows::httppingserver {
 			return message.id > acknowledged;
 		}
 
+	private:
 		static constexpr std::size_t maxMessages = 200;
 		static constexpr std::size_t maxStoredBytes = 96 * 1024 * 1024;
 		std::deque<Message> messages;

@@ -11,18 +11,21 @@
 namespace unitoffice::windows::httppingserver {
 	class HttpServer {
 	public:
-		static void Run(const std::wstring& url, Router& router) {
+		//
+		// Api
+		//
+		static void st_Run(const std::wstring& url, Router& router) {
 			HttpServer httpServer;
-			HttpServer::Check(::HttpCreateHttpHandle(&httpServer.requestQueue, 0), "HttpCreateHttpHandle");
-			HttpServer::Check(::HttpAddUrl(httpServer.requestQueue, url.c_str(), nullptr), "HttpAddUrl");
+			HttpServer::st_Check(::HttpCreateHttpHandle(&httpServer.requestQueue, 0), "HttpCreateHttpHandle");
+			HttpServer::st_Check(::HttpAddUrl(httpServer.requestQueue, url.c_str(), nullptr), "HttpAddUrl");
 			httpServer.registeredUrl = url.c_str();
 			UDK_LOG_INFO("HttpPingServer", L"Listening on {}", url);
-			HttpServer::Serve(httpServer.requestQueue, router);
+			HttpServer::st_Serve(httpServer.requestQueue, router);
 		}
 
 	private:
 		HttpServer() {
-			HttpServer::Check(::HttpInitialize(HTTPAPI_VERSION_1, HTTP_INITIALIZE_SERVER, nullptr), "HttpInitialize");
+			HttpServer::st_Check(::HttpInitialize(HTTPAPI_VERSION_1, HTTP_INITIALIZE_SERVER, nullptr), "HttpInitialize");
 		}
 
 		~HttpServer() {
@@ -35,17 +38,14 @@ namespace unitoffice::windows::httppingserver {
 			::HttpTerminate(HTTP_INITIALIZE_SERVER, nullptr);
 		}
 
-		static void Check(ULONG status, const char* operation) {
+		static void st_Check(ULONG status, const char* operation) {
 			if (status != NO_ERROR) {
 				const auto context = std::string(operation) + " (Win32 error " + std::to_string(status) + ")";
 				throw std::system_error(static_cast<int>(status), std::system_category(), context);
 			}
 		}
 
-		HANDLE requestQueue = nullptr;
-		const wchar_t* registeredUrl = nullptr;
-
-		static void Serve(HANDLE requestQueue, Router& router) {
+		static void st_Serve(HANDLE requestQueue, Router& router) {
 			constexpr ULONG requestBufferSize = 32768;
 			const auto requestBuffer = std::make_unique<unsigned char[]>(requestBufferSize);
 			auto* request = reinterpret_cast<HTTP_REQUEST*>(requestBuffer.get());
@@ -62,7 +62,7 @@ namespace unitoffice::windows::httppingserver {
 					&bytesReceived,
 					nullptr
 				);
-				HttpServer::Check(receiveStatus, "HttpReceiveHttpRequest");
+				HttpServer::st_Check(receiveStatus, "HttpReceiveHttpRequest");
 				auto [statusCode, body, contentType, allowAnyOrigin] = router.Route(requestQueue, *request);
 				const bool sendBody = request->Verb != HttpVerbHEAD;
 				HTTP_DATA_CHUNK chunk{};
@@ -108,5 +108,9 @@ namespace unitoffice::windows::httppingserver {
 				}
 			}
 		}
+
+	private:
+		HANDLE requestQueue = nullptr;
+		const wchar_t* registeredUrl = nullptr;
 	};
 }

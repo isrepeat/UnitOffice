@@ -100,6 +100,9 @@ namespace cursor_generator {
             this->context = baseContext.as<ID2D1DeviceContext5>();
         }
 
+        //
+        // Api
+        //
         std::vector<uint8_t> Render(const fs::path& path, unsigned size) {
             const auto resolution = D2D1::SizeU(size, size);
             const auto viewport = D2D1::SizeF(static_cast<float>(size), static_cast<float>(size));

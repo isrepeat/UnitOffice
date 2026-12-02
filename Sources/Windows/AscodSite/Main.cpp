@@ -68,7 +68,7 @@ int wmain() {
 			return unitoffice::windows::ascodsite::Route(root, request);
 		};
 		UDK_LOG_INFO("AscodSite", "Registry: http://127.0.0.1:8091/page1");
-		unitoffice::windows::httphosting::HttpServer::Run(L"http://127.0.0.1:8091/", route);
+		unitoffice::windows::httphosting::HttpServer::st_Run(L"http://127.0.0.1:8091/", route);
 	} catch (const std::exception& error) {
 		exitCode = 1;
 		if (loggingInitialized) {
