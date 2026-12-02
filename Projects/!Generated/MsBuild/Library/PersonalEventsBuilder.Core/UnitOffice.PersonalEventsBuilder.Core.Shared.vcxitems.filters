@@ -26,7 +26,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Model\FormColumn.h">
       <Filter>Model</Filter>
     </ClInclude>
-    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Model\FormFeature.h">
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Model\FormGroupId.h">
       <Filter>Model</Filter>
     </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Model\FormFieldTemplate.h">

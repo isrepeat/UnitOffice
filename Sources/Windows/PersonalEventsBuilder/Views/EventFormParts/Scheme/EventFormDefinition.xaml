@@ -2,58 +2,32 @@
                        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                        xmlns:scheme="using:PersonalEventsBuilder.Views.EventFormParts.Scheme">
-    <scheme:FormGroup Column="5"
+    <scheme:FormGroup Group="Primary"
+                      Column="5"
                       LabelKey="Tr_FormPrimary"
                       Placement="Primary">
-        <scheme:FormField Field="person.rank" />
-        <scheme:FormField Field="person.fullName" />
-        <scheme:FormField Field="person.taxId" />
-        <scheme:FormField Field="position.code" />
-        <scheme:FormField Field="position.title" />
-        <scheme:FormField Field="report.rank" />
-        <scheme:FormField Field="report.fullName" />
-        <scheme:FormField Field="report.positionCode" />
-        <scheme:FormField Field="incoming.number" />
-        <scheme:FormField Field="incoming.date" />
         <scheme:FormField Id="Ex.document.type"
                           Field="document.type" />
-        <scheme:FormField Field="document.number" />
-        <scheme:FormField Field="document.date" />
     </scheme:FormGroup>
-    <scheme:FormGroup RequiredFeatures="EventPlace"
+    <scheme:FormGroup Group="SourcePlace"
                       LabelKey="Tr_FormExtension"
-                      Placement="Left">
-        <scheme:FormField Field="event.place" />
-    </scheme:FormGroup>
-    <scheme:FormGroup RequiredFeatures="DestinationPlace"
+                      Placement="Left" />
+    <scheme:FormGroup Group="DestinationPlace"
                       LabelKey="Tr_FormExtension"
-                      Placement="Left">
-        <scheme:FormField Field="destinationPlace.name" />
-        <scheme:FormField Field="destinationPlace.shortName" />
-    </scheme:FormGroup>
-    <scheme:FormGroup RequiredFeatures="SourcePlace"
+                      Placement="Left" />
+    <scheme:FormGroup Group="EventPlace"
                       LabelKey="Tr_FormExtension"
-                      Placement="Left">
-        <scheme:FormField Field="sourcePlace.name" />
-        <scheme:FormField Field="sourcePlace.shortName" />
-    </scheme:FormGroup>
-    <scheme:FormGroup RequiredFeatures="ArrivalDate"
+                      Placement="Left" />
+    <scheme:FormGroup Group="ArrivalDate"
                       LabelKey="Tr_FormExtension"
-                      Placement="Right">
-        <scheme:FormField Field="arrival.date" />
-    </scheme:FormGroup>
-    <scheme:FormGroup RequiredFeatures="StatusChangeDate"
+                      Placement="Right" />
+    <scheme:FormGroup Group="StatusChangeDate"
                       LabelKey="Tr_FormExtension"
-                      Placement="Right">
-        <scheme:FormField Field="status.changeDate" />
-    </scheme:FormGroup>
-    <scheme:FormGroup RequiredFeatures="DepartureTerm"
+                      Placement="Right" />
+    <scheme:FormGroup Group="DepartureTerm"
                       LabelKey="Tr_FormExtension"
-                      Placement="Right">
-        <scheme:FormField Field="departure.term" />
-    </scheme:FormGroup>
+                      Placement="Right" />
     <scheme:FormGroupList ItemsSource="AdditionalDocumentsList"
-                          RequiredFeatures="AdditionalDocuments"
                           LabelKey="Tr_FormExtension"
                           Placement="BelowField"
                           AnchorFieldId="Ex.document.type">

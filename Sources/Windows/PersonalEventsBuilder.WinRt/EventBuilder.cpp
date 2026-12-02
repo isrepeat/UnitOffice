@@ -90,6 +90,8 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation {
         winrt::Windows::Foundation::Collections::IVectorView<WinRt::IPlacedFormField> fields{nullptr};
     };
 
+    EventBuilder::EventBuilder() = default;
+
     void EventBuilder::SetFormTemplate(
         winrt::array_view<WinRt::FormGroupTemplate const> groups,
         winrt::array_view<WinRt::FormFieldTemplate const> fields
@@ -98,7 +100,7 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation {
         for (const auto& group : groups) {
             definitions.push_back({
                 static_cast<core::model::FormPlacement>(group.Placement),
-                static_cast<int>(group.RequiredFeatures),
+                static_cast<core::model::FormGroupId>(group.Group),
                 std::wstring(group.Anchor),
                 std::wstring(group.LabelKey),
                 std::wstring(group.ItemsSource),
@@ -136,7 +138,6 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation {
             winrt::hstring{definition.id.value},
             static_cast<WinRt::EventModeGroup>(definition.group),
             static_cast<WinRt::EventModeSet>(definition.set),
-            static_cast<WinRt::FormFeature>(definition.formFeatures)
         };
     }
 
@@ -156,8 +157,6 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation {
     void EventBuilder::SelectMode(winrt::hstring const& id) {
         this->eventBuilder.SelectMode({std::wstring{id}});
     }
-
-    EventBuilder::EventBuilder() = default;
 
     bool EventBuilder::st_InitializeLogging(winrt::hstring const& filePath) {
         universaldevkit::diagnostic::LoggerOptions loggerOptions;

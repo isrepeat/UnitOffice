@@ -21,6 +21,9 @@ namespace unitoffice::excel::core {
             }
         }
 
+        //
+        // Api
+        //
         std::span<const Row> Rows() const & noexcept {
             return this->rows;
         }

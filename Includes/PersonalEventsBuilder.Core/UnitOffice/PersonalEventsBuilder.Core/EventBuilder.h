@@ -4,15 +4,15 @@
 #include "FormTemplate.h"
 
 namespace unitoffice::personaleventsbuilder::core {
-    // Каркас формирования персональных событий.
     class EventBuilder {
     public:
         EventBuilder();
 
+        //
+        // Api
+        //
         const CandidateTable& GetCandidateTable() const noexcept;
-
         model::ResolvedForm ResolveFormLayout(const FormTemplate& formTemplate) const;
-
         EventModeCatalog& Catalog() noexcept;
         const EventModeDefinition& SelectedMode() const;
         bool CanAddAdditionalDocument() const;

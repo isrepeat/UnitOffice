@@ -16,7 +16,7 @@ namespace PersonalEventsBuilder.Views.EventFormParts.Scheme {
 
         public string AnchorFieldId { get; set; } = "";
 
-        public WinRt.FormFeature RequiredFeatures { get; set; }
+        public WinRt.FormGroupId Group { get; set; }
 
         public Orientation Orientation { get; set; } = Orientation.Horizontal;
 
@@ -47,7 +47,7 @@ namespace PersonalEventsBuilder.Views.EventFormParts.Scheme {
         internal void ApplyTemplate(WinRt.EventBuilder eventBuilder) {
             var groups = this.Groups.Select(group => new WinRt.FormGroupTemplate {
                 Placement = group.Placement,
-                RequiredFeatures = group.RequiredFeatures,
+                Group = group.Group,
                 Anchor = group.AnchorFieldId,
                 LabelKey = group.LabelKey,
                 ItemsSource = group is FormGroupList list ? list.ItemsSource : "",

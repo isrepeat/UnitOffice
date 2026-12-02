@@ -16,14 +16,18 @@ namespace unitoffice::personaleventsbuilder::core {
                 model::CandidateColumnDefinition{ L"person.rank", L"person.rank" }
             }
         } {
+        this->eventForm.ResetAdditionalDocuments(this->SelectedMode().form.additionalDocuments);
     }
 
+    //
+    // Api
+    //
     const CandidateTable& EventBuilder::GetCandidateTable() const noexcept {
         return this->candidateTable;
     }
 
     model::ResolvedForm EventBuilder::ResolveFormLayout(const FormTemplate& formTemplate) const {
-        return formTemplate.Resolve(this->eventForm, this->SelectedMode().formFeatures);
+        return formTemplate.Resolve(this->eventForm, this->SelectedMode().form);
     }
 
     EventModeCatalog& EventBuilder::Catalog() noexcept {
@@ -35,7 +39,7 @@ namespace unitoffice::personaleventsbuilder::core {
     }
 
     bool EventBuilder::CanAddAdditionalDocument() const {
-        return (this->SelectedMode().formFeatures & model::FormFeature::AdditionalDocuments) != 0;
+        return this->SelectedMode().form.additionalDocuments.has_value();
     }
 
     bool EventBuilder::AddAdditionalDocument() {
@@ -53,7 +57,7 @@ namespace unitoffice::personaleventsbuilder::core {
     void EventBuilder::SelectMode(const EventModeId& eventModeId) {
         const auto& eventModeDefinition = this->eventModeCatalog.Find(eventModeId);
         if (this->selectedMode != eventModeDefinition.id) {
-            this->eventForm.ResetAdditionalDocuments((eventModeDefinition.formFeatures & model::FormFeature::AdditionalDocuments) != 0);
+            this->eventForm.ResetAdditionalDocuments(eventModeDefinition.form.additionalDocuments);
         }
         this->selectedMode = eventModeDefinition.id;
     }

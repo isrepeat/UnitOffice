@@ -8,21 +8,19 @@ namespace PersonalEventsBuilder.WinRt {
         Base = 0,
         Extended = 1,
     };
-    [flags] enum FormFeature {
-        None = 0,
+    enum FormGroupId {
+        Primary = 0,
         SourcePlace = 1,
         DestinationPlace = 2,
-        EventPlace = 4,
-        ArrivalDate = 8,
-        DepartureTerm = 16,
-        StatusChangeDate = 32,
-        AdditionalDocuments = 64,
+        EventPlace = 3,
+        ArrivalDate = 4,
+        DepartureTerm = 5,
+        StatusChangeDate = 6,
     };
     struct EventModeDefinition {
         String Id;
         EventModeGroup Group;
         EventModeSet Set;
-        FormFeature FormFeatures;
     };
     enum FormPlacement {
         Primary = 0,
@@ -33,7 +31,7 @@ namespace PersonalEventsBuilder.WinRt {
     };
     struct FormGroupTemplate {
         FormPlacement Placement;
-        FormFeature RequiredFeatures;
+        FormGroupId Group;
         String Anchor;
         String LabelKey;
         String ItemsSource;

@@ -13,6 +13,9 @@ namespace unitoffice::excel::core {
 
         HeaderTableView(const Table&&) = delete;
 
+        //
+        // Api
+        //
         const Table::Row& Header() const noexcept {
             return this->rows.front();
         }

@@ -1,6 +1,7 @@
 #pragma once
 #include "Model/FormGroupTemplate.h"
 #include "Model/ResolvedForm.h"
+#include "EventModeCatalog.h"
 #include "EventForm.h"
 
 #include <algorithm>
@@ -18,13 +19,39 @@ namespace unitoffice::personaleventsbuilder::core {
     public:
         explicit FormTemplate(std::vector<model::FormGroupTemplate> groups)
             : groups{ std::move(groups) } {
+            for (auto& group : this->groups) {
+                if (!group.itemsSource.empty()) {
+                    if (group.itemsSource != L"AdditionalDocumentsList") {
+                        throw std::invalid_argument("Unknown document list");
+                    }
+                    continue;
+                }
+                const auto& keys = EventForm::st_GetGroupFields(group.group);
+                auto overrides = std::move(group.fields);
+                group.fields.clear();
+                for (const auto& key : keys) {
+                    auto field = std::ranges::find(overrides, key, &model::FormFieldTemplate::field);
+                    if (field == overrides.end()) {
+                        group.fields.push_back({ {}, key, 1, 2, });
+                    } else {
+                        group.fields.push_back(std::move(*field));
+                        overrides.erase(field);
+                    }
+                }
+                if (!overrides.empty()) {
+                    throw std::invalid_argument("Unknown or duplicate field override");
+                }
+            }
         }
 
+        //
+        // Api
+        //
         const model::FormGroupTemplate& Group(size_t index) const {
             return this->groups.at(index);
         }
 
-        model::ResolvedForm Resolve(const EventForm& eventForm, int features) const {
+        model::ResolvedForm Resolve(const EventForm& eventForm, const EventFormDefinition& form) const {
             model::ResolvedForm result;
             if (this->groups.empty()) {
                 return result;
@@ -45,14 +72,20 @@ namespace unitoffice::personaleventsbuilder::core {
                         throw std::invalid_argument("Multiple primary groups");
                     }
                     primary = index;
-                } else if ((features & group.requiredFeatures) == group.requiredFeatures) {
+                } else {
                     if (group.itemsSource.empty()) {
-                        order.emplace_back(index, nullptr, 0);
+                        if (std::ranges::find(form.additionalGroups, group.group) != form.additionalGroups.end()) {
+                            order.emplace_back(index, nullptr, 0);
+                        }
                     } else {
                         if (group.placement != model::FormPlacement::BelowField) {
                             throw std::invalid_argument("Repeated form groups require BelowField placement");
                         }
-                        for (const auto& [documentId, documentFields] : eventForm.GetDocumentList(group.itemsSource)) {
+                        const auto& documentList = eventForm.GetDocumentList(group.itemsSource);
+                        if (!documentList) {
+                            continue;
+                        }
+                        for (const auto& [documentId, documentFields] : *documentList) {
                             order.emplace_back(index, &documentFields, documentId);
                         }
                     }
@@ -64,6 +97,11 @@ namespace unitoffice::personaleventsbuilder::core {
             std::stable_partition(order.begin(), order.end(), [&](const GroupInstance& instance) {
                 return this->groups[instance.groupIndex].placement != model::FormPlacement::BelowField;
             });
+            // Левые группы размещаются от основной влево, сохраняя на экране порядок XAML.
+            const auto leftEnd = std::stable_partition(order.begin(), order.end(), [&](const GroupInstance& instance) {
+                return this->groups[instance.groupIndex].placement == model::FormPlacement::Left;
+            });
+            std::reverse(order.begin(), leftEnd);
             order.insert(order.begin(), {primary, nullptr, 0});
 
             std::set<std::wstring> ids;
@@ -139,7 +177,7 @@ namespace unitoffice::personaleventsbuilder::core {
                     result.firstColumn = result.fields.empty() ? column : std::min(result.firstColumn, column);
                     result.rowCount = std::max(result.rowCount, area.bottom);
                     result.lastColumn = std::max(result.lastColumn, area.right);
-                    const auto& value = documentFields ? documentFields->at(field.field) : eventForm.GetField(field.field, features);
+                    const auto& value = documentFields ? documentFields->at(field.field) : eventForm.GetField(field.field);
                     const int removableDocumentId = i + 1 == group.fields.size() ? documentId : 0;
                     result.fields.push_back({index, i, area, value, removableDocumentId});
                     if (group.vertical) {
@@ -173,6 +211,7 @@ namespace unitoffice::personaleventsbuilder::core {
             return {width, height};
         }
 
+    private:
         std::vector<model::FormGroupTemplate> groups;
     };
 }

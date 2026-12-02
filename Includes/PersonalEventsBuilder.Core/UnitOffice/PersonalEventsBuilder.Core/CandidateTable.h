@@ -33,6 +33,9 @@ namespace unitoffice::personaleventsbuilder::core {
             }
         }
 
+        //
+        // Api
+        //
         const model::CandidateColumnDefinition& Column(size_t index) const {
             return this->candidateColumnDefinitions.at(index);
         }
