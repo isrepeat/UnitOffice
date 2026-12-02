@@ -20,6 +20,7 @@
                       StrokeThickness="1"
                       IsHitTestVisible="False" />
                 <Canvas x:Name="Targets" />
+                <Canvas x:Name="RegionOverlays" />
                 <Canvas x:Name="Labels"
                         IsHitTestVisible="False" />
             </Canvas>

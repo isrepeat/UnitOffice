@@ -23,6 +23,14 @@ namespace PersonalEventsBuilder.Views {
             nameof(Layout), typeof(EventFormParts.EventLayout), typeof(EventForm),
             new PropertyMetadata(null, (sender, _) => ((EventForm)sender).UpdateGridSize()));
 
+        public System.Windows.Input.ICommand? AddDocumentCommand {
+            get => (System.Windows.Input.ICommand?)this.GetValue(AddDocumentCommandProperty);
+            set => this.SetValue(AddDocumentCommandProperty, value);
+        }
+
+        public static readonly DependencyProperty AddDocumentCommandProperty = DependencyProperty.Register(
+            nameof(AddDocumentCommand), typeof(System.Windows.Input.ICommand), typeof(EventForm), new PropertyMetadata(null));
+
         public EventForm() {
             this.InitializeComponent();
         }

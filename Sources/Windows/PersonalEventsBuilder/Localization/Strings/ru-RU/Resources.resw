@@ -99,8 +99,30 @@
   <data name="Tr_ModeTreatmentToMedicalLeave.Content" xml:space="preserve"><value>Лечение → отпуск для лечения</value></data>
   <data name="Tr_ModeMedicalLeaveToHospital.Content" xml:space="preserve"><value>Отпуск для лечения → лечение в больнице</value></data>
   <data name="Tr_ModeAbsenceToAssignment.Content" xml:space="preserve"><value>СЗЧ → Командировка</value></data>
-  <data name="Tr_Field_person_fullName" xml:space="preserve"><value>ФИО</value></data>
   <data name="Tr_Field_person_rank" xml:space="preserve"><value>Звание</value></data>
-  <data name="Tr_Field_document_number" xml:space="preserve"><value>№ документа</value></data>
-  <data name="Tr_Field_document_date" xml:space="preserve"><value>Дата документа</value></data>
+  <data name="Tr_Field_person_fullName" xml:space="preserve"><value>ФИО</value></data>
+  <data name="Tr_Field_person_taxId" xml:space="preserve"><value>ИНН</value></data>
+  <data name="Tr_Field_position_code" xml:space="preserve"><value>Код должности</value></data>
+  <data name="Tr_Field_position_title" xml:space="preserve"><value>Должность</value></data>
+  <data name="Tr_Field_report_rank" xml:space="preserve"><value>Рапорт.Звание</value></data>
+  <data name="Tr_Field_report_fullName" xml:space="preserve"><value>Рапорт.ФИО</value></data>
+  <data name="Tr_Field_report_positionCode" xml:space="preserve"><value>Рапорт.Код должности</value></data>
+  <data name="Tr_Field_incoming_number" xml:space="preserve"><value>Вх.№</value></data>
+  <data name="Tr_Field_incoming_date" xml:space="preserve"><value>Вх.Дата</value></data>
+  <data name="Tr_Field_document_type" xml:space="preserve"><value>Документ</value></data>
+  <data name="Tr_Field_document_number" xml:space="preserve"><value>Документ.№</value></data>
+  <data name="Tr_Field_document_date" xml:space="preserve"><value>Документ.Дата</value></data>
+  <data name="Tr_Field_event_place" xml:space="preserve"><value>Место</value></data>
+  <data name="Tr_Field_destinationPlace_name" xml:space="preserve"><value>Куда</value></data>
+  <data name="Tr_Field_destinationPlace_shortName" xml:space="preserve"><value>Куда. Краткое название</value></data>
+  <data name="Tr_Field_sourcePlace_name" xml:space="preserve"><value>Откуда</value></data>
+  <data name="Tr_Field_sourcePlace_shortName" xml:space="preserve"><value>Откуда. Краткое название</value></data>
+  <data name="Tr_Field_arrival_date" xml:space="preserve"><value>Прибытие.Дата</value></data>
+  <data name="Tr_Field_status_changeDate" xml:space="preserve"><value>Дата смены статуса</value></data>
+  <data name="Tr_Field_departure_term" xml:space="preserve"><value>Выбытие.Срок</value></data>
+  <data name="Tr_Field_type" xml:space="preserve"><value>Документ</value></data>
+  <data name="Tr_Field_number" xml:space="preserve"><value>Документ.№</value></data>
+  <data name="Tr_Field_date" xml:space="preserve"><value>Документ.Дата</value></data>
+  <data name="Tr_AddAdditionalDocument.Content" xml:space="preserve"><value>Добавить документ</value></data>
+  <data name="Tr_RemoveAdditionalDocument.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Удалить документ</value></data>
 </root>

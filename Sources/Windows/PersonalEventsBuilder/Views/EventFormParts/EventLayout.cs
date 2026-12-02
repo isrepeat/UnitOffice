@@ -1,5 +1,6 @@
 using System.Linq;
 using System.Collections.Generic;
+using System.Windows.Input;
 
 namespace PersonalEventsBuilder.Views.EventFormParts {
     public sealed class EventLayout {
@@ -16,14 +17,14 @@ namespace PersonalEventsBuilder.Views.EventFormParts {
             this.ColumnExtent = new(0, 0, 0);
         }
 
-        internal EventLayout(WinRt.IFormLayout layout) {
+        internal EventLayout(WinRt.IFormLayout layout, ICommand removeDocumentCommand) {
             this.RowCount = layout.RowCount;
             this.ColumnExtent = new(layout.FirstColumn, layout.LastColumn, layout.Center);
             this.Candidates = layout.Candidates;
             this.Fields = layout.Fields.Select(field => {
                 var position = field.Position;
                 return new PlacedFormField(position, field,
-                    new(position.Column, position.Row, position.Width, position.Height));
+                    new(position.Column, position.Row, position.Width, position.Height), removeDocumentCommand);
             }).ToArray();
         }
     }
@@ -32,11 +33,13 @@ namespace PersonalEventsBuilder.Views.EventFormParts {
         public readonly WinRt.FormPosition Position;
         public readonly UDK.WinUI.Grid.GridArea Bounds;
         public readonly WinRt.IPlacedFormField NativeField;
+        internal readonly ICommand RemoveDocumentCommand;
 
-        internal PlacedFormField(WinRt.FormPosition position, WinRt.IPlacedFormField nativeField, UDK.WinUI.Grid.GridArea bounds) {
+        internal PlacedFormField(WinRt.FormPosition position, WinRt.IPlacedFormField nativeField, UDK.WinUI.Grid.GridArea bounds, ICommand removeDocumentCommand) {
             this.Position = position;
             this.Bounds = bounds;
             this.NativeField = nativeField;
+            this.RemoveDocumentCommand = removeDocumentCommand;
         }
     }
 }

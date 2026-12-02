@@ -15,6 +15,9 @@ namespace unitoffice::personaleventsbuilder::core {
 
         EventModeCatalog& Catalog() noexcept;
         const EventModeDefinition& SelectedMode() const;
+        bool CanAddAdditionalDocument() const;
+        bool AddAdditionalDocument();
+        bool RemoveAdditionalDocument(int documentId);
         void SelectMode(const EventModeId& eventModeId);
 
     private:

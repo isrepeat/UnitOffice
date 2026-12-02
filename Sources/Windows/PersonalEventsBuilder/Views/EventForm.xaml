@@ -4,8 +4,14 @@
              xmlns:udkGridControls="using:UDK.WinUI.Grid.Controls"
              xmlns:eventFormControls="using:PersonalEventsBuilder.Views.EventFormParts.Controls">
     <Grid RowDefinitions="Auto,*">
-        <TextBlock Foreground="{StaticResource SectionTabTextBrush}"
-                   Text="Форма события" />
+        <Grid ColumnDefinitions="*,Auto">
+            <TextBlock VerticalAlignment="Center"
+                       Foreground="{StaticResource SectionTabTextBrush}"
+                       Text="Форма события" />
+            <Button Grid.Column="1"
+                    x:Uid="Tr_AddAdditionalDocument"
+                    Command="{x:Bind AddDocumentCommand, Mode=OneWay}" />
+        </Grid>
         <udkGridControls:GridCanvas Grid.Row="1"
                                     GridLayout="{x:Bind GridLayout, Mode=OneWay}"
                                     GridLinesVisibility="Visible"

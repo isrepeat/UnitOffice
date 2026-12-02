@@ -15,6 +15,10 @@ namespace PersonalEventsBuilder.Pages.ViewModels {
 
         internal string SelectedModeId => this.eventBuilder.SelectedMode.Id;
 
+        public XamlUICommand AddAdditionalDocumentCommand { get; } = new();
+
+        private XamlUICommand RemoveAdditionalDocumentCommand { get; } = new();
+
         public XamlUICommand SelectModeCommand { get; } = new();
 
         public UDK.WinUI.Grid.GridNavigation EventNavigation { get; } = new();
@@ -34,6 +38,18 @@ namespace PersonalEventsBuilder.Pages.ViewModels {
         private Views.EventFormParts.EventLayout eventLayout = new();
 
         public WorkspacePageViewModel() {
+            this.AddAdditionalDocumentCommand.CanExecuteRequested += (_, args) =>
+                args.CanExecute = this.eventBuilder.CanAddAdditionalDocument;
+            this.AddAdditionalDocumentCommand.ExecuteRequested += (_, _) => {
+                if (this.eventBuilder.AddAdditionalDocument()) {
+                    this.RebuildLayout();
+                }
+            };
+            this.RemoveAdditionalDocumentCommand.ExecuteRequested += (_, args) => {
+                if (args.Parameter is int documentId && this.eventBuilder.RemoveAdditionalDocument(documentId)) {
+                    this.RebuildLayout();
+                }
+            };
             this.SelectModeCommand.ExecuteRequested += (_, args) => this.SelectMode(args.Parameter as string);
         }
 
@@ -45,7 +61,8 @@ namespace PersonalEventsBuilder.Pages.ViewModels {
         }
 
         private void RebuildLayout() {
-            this.EventLayout = new(this.eventBuilder.ResolveFormLayout());
+            this.AddAdditionalDocumentCommand.NotifyCanExecuteChanged();
+            this.EventLayout = new(this.eventBuilder.ResolveFormLayout(), this.RemoveAdditionalDocumentCommand);
             this.IsTestTableAvailable = this.SelectedModeId == "unitoffice.arrival.from-annual-leave";
         }
     }

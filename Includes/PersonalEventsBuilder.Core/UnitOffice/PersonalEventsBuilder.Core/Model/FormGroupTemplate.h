@@ -11,6 +11,7 @@ namespace unitoffice::personaleventsbuilder::core::model {
         int requiredFeatures;
         std::wstring anchor;
         std::wstring labelKey;
+        std::wstring itemsSource;
         int row;
         int column;
         bool vertical;

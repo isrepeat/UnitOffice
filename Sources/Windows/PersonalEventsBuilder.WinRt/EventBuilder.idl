@@ -2,16 +2,21 @@ namespace PersonalEventsBuilder.WinRt {
     enum EventModeGroup {
         Arrival = 0,
         Departure = 1,
-        StatusChange = 2
+        StatusChange = 2,
     };
     enum EventModeSet {
         Base = 0,
-        Extended = 1
+        Extended = 1,
     };
     [flags] enum FormFeature {
         None = 0,
-        Document = 1,
-        Treatment = 2
+        SourcePlace = 1,
+        DestinationPlace = 2,
+        EventPlace = 4,
+        ArrivalDate = 8,
+        DepartureTerm = 16,
+        StatusChangeDate = 32,
+        AdditionalDocuments = 64,
     };
     struct EventModeDefinition {
         String Id;
@@ -24,13 +29,14 @@ namespace PersonalEventsBuilder.WinRt {
         Absolute = 1,
         Left = 2,
         Right = 3,
-        BelowField = 4
+        BelowField = 4,
     };
     struct FormGroupTemplate {
         FormPlacement Placement;
         FormFeature RequiredFeatures;
         String Anchor;
         String LabelKey;
+        String ItemsSource;
         Int32 Row;
         Int32 Column;
         Boolean Vertical;
@@ -70,6 +76,7 @@ namespace PersonalEventsBuilder.WinRt {
     };
     interface IPlacedFormField {
         String FieldKey { get; };
+        Int32 RemovableDocumentId { get; };
         FormPosition Position { get; };
         String Value;
     };
@@ -87,6 +94,9 @@ namespace PersonalEventsBuilder.WinRt {
         EventBuilder();
         void SetFormTemplate(FormGroupTemplate[] groups, FormFieldTemplate[] fields);
         IFormLayout ResolveFormLayout();
+        Boolean CanAddAdditionalDocument { get; };
+        Boolean AddAdditionalDocument();
+        Boolean RemoveAdditionalDocument(Int32 documentId);
         EventModeDefinition SelectedMode { get; };
         EventModeDefinition[] GetModes();
         void SelectMode(String id);

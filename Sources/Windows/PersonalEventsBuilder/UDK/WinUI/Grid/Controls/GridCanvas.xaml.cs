@@ -189,8 +189,12 @@ namespace UDK.WinUI.Grid.Controls {
                 }
             }
             this.regions.Clear();
+            this.RegionOverlays.Children.Clear();
             foreach (var region in replacements) {
                 this.regions.Add((IGridNavigationTarget)region);
+                if (region is IGridRegionOverlay { EndOverlay: { } overlay }) {
+                    this.RegionOverlays.Children.Add(overlay);
+                }
                 if (!this.Targets.Children.Contains(region)) {
                     if (region is INotifyGridRegionChanged notifying) {
                         notifying.RegionChanged += this.OnRegionChanged;
@@ -459,6 +463,10 @@ namespace UDK.WinUI.Grid.Controls {
             var visible = this.VisibleArea;
             foreach (var region in this.regions) {
                 this.Place((FrameworkElement)region, region.Bounds, columns.Step, rows.Step);
+                if (region is IGridRegionOverlay { EndOverlay: { } overlay }) {
+                    Canvas.SetLeft(overlay, this.drawingBounds.X + (region.Bounds.Right - this.displayColumn) * columns.Step);
+                    Canvas.SetTop(overlay, (region.Bounds.Row - this.displayRow) * rows.Step);
+                }
                 if (region is IGridViewportContent content) {
                     content.ArrangeCells(visible.Intersect(region.Bounds), columns.Step, rows.Step);
                 }

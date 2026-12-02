@@ -4,7 +4,8 @@
              xmlns:controls="using:PersonalEventsBuilder.Controls"
              IsTabStop="False"
              UseSystemFocusVisuals="False">
-    <Grid Margin="3"
+    <Grid x:Name="FieldContent"
+          Margin="3"
           Background="Transparent"
           RowDefinitions="Auto,*">
         <VisualStateManager.VisualStateGroups>
@@ -44,6 +45,32 @@
                        TextTrimming="CharacterEllipsis"
                        TextWrapping="Wrap" />
         </Border>
+        <Button x:Name="RemoveDocumentButton"
+                x:Uid="Tr_RemoveAdditionalDocument"
+                Width="34"
+                Height="34"
+                Background="#342F2A"
+                BorderBrush="{StaticResource GridLineBrush}"
+                BorderThickness="1"
+                CornerRadius="0"
+                FontSize="14"
+                Foreground="{StaticResource SectionTabTextBrush}"
+                Padding="0"
+                Margin="1,3,0,0"
+                VerticalAlignment="Top"
+                Command="{x:Bind RemoveDocumentCommand}"
+                CommandParameter="{x:Bind DocumentId}"
+                Content="×"
+                Visibility="{x:Bind RemoveDocumentVisibility}">
+            <Button.Resources>
+                <SolidColorBrush x:Key="ButtonBackgroundPointerOver"
+                                 Color="#3A352F" />
+                <StaticResource x:Key="ButtonForegroundPointerOver"
+                                ResourceKey="SectionTabTextBrush" />
+                <StaticResource x:Key="ButtonBorderBrushPointerOver"
+                                ResourceKey="GridLineBrush" />
+            </Button.Resources>
+        </Button>
         <TextBox x:Name="Editor"
                  Grid.Row="1"
                  AcceptsReturn="True"

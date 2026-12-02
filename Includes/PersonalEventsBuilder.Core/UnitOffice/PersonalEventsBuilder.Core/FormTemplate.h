@@ -31,32 +31,46 @@ namespace unitoffice::personaleventsbuilder::core {
             }
 
             // Сначала размещаем основную группу, затем боковые и в конце привязанные к полям.
-            std::vector<size_t> order;
+            struct GroupInstance {
+                size_t groupIndex;
+                const EventForm::DocumentFields* documentFields;
+                int documentId;
+            };
+            std::vector<GroupInstance> order;
             size_t primary = this->groups.size();
             for (size_t index = 0; index < this->groups.size(); ++index) {
                 const auto& group = this->groups[index];
                 if (group.placement == model::FormPlacement::Primary) {
-                    if (primary != this->groups.size()) {
+                    if (!group.itemsSource.empty() || primary != this->groups.size()) {
                         throw std::invalid_argument("Multiple primary groups");
                     }
                     primary = index;
                 } else if ((features & group.requiredFeatures) == group.requiredFeatures) {
-                    order.push_back(index);
+                    if (group.itemsSource.empty()) {
+                        order.emplace_back(index, nullptr, 0);
+                    } else {
+                        if (group.placement != model::FormPlacement::BelowField) {
+                            throw std::invalid_argument("Repeated form groups require BelowField placement");
+                        }
+                        for (const auto& [documentId, documentFields] : eventForm.GetDocumentList(group.itemsSource)) {
+                            order.emplace_back(index, &documentFields, documentId);
+                        }
+                    }
                 }
             }
             if (primary == this->groups.size()) {
                 throw std::invalid_argument("Missing primary group");
             }
-            std::stable_partition(order.begin(), order.end(), [&](size_t index) {
-                return this->groups[index].placement != model::FormPlacement::BelowField;
+            std::stable_partition(order.begin(), order.end(), [&](const GroupInstance& instance) {
+                return this->groups[instance.groupIndex].placement != model::FormPlacement::BelowField;
             });
-            order.insert(order.begin(), primary);
+            order.insert(order.begin(), {primary, nullptr, 0});
 
             std::set<std::wstring> ids;
             std::map<std::wstring, model::FormArea> anchors;
             int left = this->groups[primary].column;
             int right = left;
-            for (auto index : order) {
+            for (const auto& [index, documentFields, documentId] : order) {
                 const auto& group = this->groups[index];
                 const auto [width, height] = FormTemplate::st_Measure(group);
                 int column = group.column;
@@ -105,7 +119,7 @@ namespace unitoffice::personaleventsbuilder::core {
                 for (size_t i = 0; i < group.fields.size(); ++i) {
                     const auto& field = group.fields[i];
                     model::FormArea area{column, row, FormTemplate::st_End(column, field.width), FormTemplate::st_End(row, field.height)};
-                    if (!field.id.empty() && !ids.insert(field.id).second) {
+                    if (documentFields == nullptr && !field.id.empty() && !ids.insert(field.id).second) {
                         throw std::invalid_argument("Duplicate form element ID");
                     }
                     for (const auto& placed : result.fields) {
@@ -125,7 +139,9 @@ namespace unitoffice::personaleventsbuilder::core {
                     result.firstColumn = result.fields.empty() ? column : std::min(result.firstColumn, column);
                     result.rowCount = std::max(result.rowCount, area.bottom);
                     result.lastColumn = std::max(result.lastColumn, area.right);
-                    result.fields.push_back({index, i, area, eventForm.GetField(field.field, features)});
+                    const auto& value = documentFields ? documentFields->at(field.field) : eventForm.GetField(field.field, features);
+                    const int removableDocumentId = i + 1 == group.fields.size() ? documentId : 0;
+                    result.fields.push_back({index, i, area, value, removableDocumentId});
                     if (group.vertical) {
                         row = area.bottom;
                     } else {

@@ -11,6 +11,9 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation {
             winrt::array_view<WinRt::FormFieldTemplate const> fields
         );
         WinRt::IFormLayout ResolveFormLayout();
+        bool CanAddAdditionalDocument();
+        bool AddAdditionalDocument();
+        bool RemoveAdditionalDocument(int documentId);
         WinRt::EventModeDefinition SelectedMode();
         winrt::com_array<WinRt::EventModeDefinition> GetModes();
         void SelectMode(winrt::hstring const& id);

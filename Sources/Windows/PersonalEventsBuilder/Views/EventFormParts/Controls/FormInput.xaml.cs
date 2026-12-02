@@ -3,7 +3,7 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Automation;
 
 namespace PersonalEventsBuilder.Views.EventFormParts.Controls {
-    public sealed partial class FormInput : UserControl, UDK.WinUI.Grid.IGridNavigationTarget {
+    public sealed partial class FormInput : UserControl, UDK.WinUI.Grid.IGridNavigationTarget, UDK.WinUI.Grid.IGridRegionOverlay {
         //
         // IGridNavigationTarget
         //
@@ -22,10 +22,21 @@ namespace PersonalEventsBuilder.Views.EventFormParts.Controls {
             VisualStateManager.GoToState(this.Editor, editing ? "EditText" : "QuickInput", false);
         }
 
+        public System.Windows.Input.ICommand? RemoveDocumentCommand => this.Item.RemoveDocumentCommand;
+
+        public object DocumentId => this.Item.NativeField?.RemovableDocumentId ?? 0;
+
+        public Visibility RemoveDocumentVisibility => this.Item.NativeField?.RemovableDocumentId > 0
+            ? Visibility.Visible : Visibility.Collapsed;
+
+        FrameworkElement? UDK.WinUI.Grid.IGridRegionOverlay.EndOverlay =>
+            this.RemoveDocumentVisibility == Visibility.Visible ? this.RemoveDocumentButton : null;
+
         private PlacedFormField Item => this.DataContext is PlacedFormField item ? item : default;
 
         public FormInput() {
             this.InitializeComponent();
+            this.FieldContent.Children.Remove(this.RemoveDocumentButton);
             this.Editor.GotFocus += (_, _) => this.activeField = this.Item.NativeField;
             this.Editor.LostFocus += (_, _) => {
                 this.ApplyInput();

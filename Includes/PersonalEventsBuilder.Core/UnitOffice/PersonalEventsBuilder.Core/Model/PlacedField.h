@@ -11,5 +11,6 @@ namespace unitoffice::personaleventsbuilder::core::model {
         std::size_t fieldIndex;
         FormArea area;
         std::shared_ptr<std::wstring> value;
+        int removableDocumentId = 0;
     };
 }

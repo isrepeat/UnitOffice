@@ -11,13 +11,18 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation {
 
     struct PlacedFormField : winrt::implements<PlacedFormField, WinRt::IPlacedFormField> {
         PlacedFormField(const core::model::PlacedField& placedField, const core::model::FormGroupTemplate& formGroupTemplate)
-            : value{ placedField.value } {
+            : removableDocumentId{ placedField.removableDocumentId }
+            , value{ placedField.value } {
             const auto& area = placedField.area;
             const auto& field = formGroupTemplate.fields[placedField.fieldIndex];
             this->fieldKey = field.field;
             this->position = {winrt::hstring{field.id.empty() ? field.field : field.id}, winrt::hstring{formGroupTemplate.labelKey},
                 static_cast<WinRt::FormPlacement>(formGroupTemplate.placement),
                 area.column, area.row, area.right - area.column, area.bottom - area.row};
+        }
+
+        int RemovableDocumentId() const {
+            return this->removableDocumentId;
         }
 
         winrt::hstring FieldKey() const {
@@ -37,6 +42,7 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation {
         }
 
     private:
+        int removableDocumentId;
         winrt::hstring fieldKey;
         WinRt::FormPosition position;
         std::shared_ptr<std::wstring> value;
@@ -95,6 +101,7 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation {
                 static_cast<int>(group.RequiredFeatures),
                 std::wstring(group.Anchor),
                 std::wstring(group.LabelKey),
+                std::wstring(group.ItemsSource),
                 group.Row,
                 group.Column,
                 group.Vertical,
@@ -105,6 +112,18 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation {
             definitions.at(field.GroupIndex).fields.push_back({std::wstring(field.Id), std::wstring(field.Field), field.Width, field.Height});
         }
         this->formTemplate = core::FormTemplate(std::move(definitions));
+    }
+
+    bool EventBuilder::CanAddAdditionalDocument() {
+        return this->eventBuilder.CanAddAdditionalDocument();
+    }
+
+    bool EventBuilder::AddAdditionalDocument() {
+        return this->eventBuilder.AddAdditionalDocument();
+    }
+
+    bool EventBuilder::RemoveAdditionalDocument(int documentId) {
+        return this->eventBuilder.RemoveAdditionalDocument(documentId);
     }
 
     WinRt::IFormLayout EventBuilder::ResolveFormLayout() {

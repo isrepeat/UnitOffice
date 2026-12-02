@@ -34,7 +34,27 @@ namespace unitoffice::personaleventsbuilder::core {
         return this->eventModeCatalog.Find(this->selectedMode);
     }
 
+    bool EventBuilder::CanAddAdditionalDocument() const {
+        return (this->SelectedMode().formFeatures & model::FormFeature::AdditionalDocuments) != 0;
+    }
+
+    bool EventBuilder::AddAdditionalDocument() {
+        if (!this->CanAddAdditionalDocument()) {
+            return false;
+        }
+        this->eventForm.AddAdditionalDocument(L"");
+        return true;
+    }
+
+    bool EventBuilder::RemoveAdditionalDocument(int documentId) {
+        return this->CanAddAdditionalDocument() && this->eventForm.RemoveAdditionalDocument(documentId);
+    }
+
     void EventBuilder::SelectMode(const EventModeId& eventModeId) {
-        this->selectedMode = this->eventModeCatalog.Find(eventModeId).id;
+        const auto& eventModeDefinition = this->eventModeCatalog.Find(eventModeId);
+        if (this->selectedMode != eventModeDefinition.id) {
+            this->eventForm.ResetAdditionalDocuments((eventModeDefinition.formFeatures & model::FormFeature::AdditionalDocuments) != 0);
+        }
+        this->selectedMode = eventModeDefinition.id;
     }
 }

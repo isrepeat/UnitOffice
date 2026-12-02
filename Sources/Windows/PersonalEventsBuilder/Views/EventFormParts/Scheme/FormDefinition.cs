@@ -7,7 +7,7 @@ using Microsoft.UI.Xaml.Controls;
 
 namespace PersonalEventsBuilder.Views.EventFormParts.Scheme {
     [ContentProperty(Name = nameof(Fields))]
-    public sealed class FormGroup : DependencyObject {
+    public class FormGroup : DependencyObject {
         public int Row { get; set; }
 
         public int Column { get; set; }
@@ -23,6 +23,11 @@ namespace PersonalEventsBuilder.Views.EventFormParts.Scheme {
         public WinRt.FormPlacement Placement { get; set; }
 
         public IList<FormField> Fields { get; } = new List<FormField>();
+    }
+
+    [ContentProperty(Name = nameof(Fields))]
+    public sealed class FormGroupList : FormGroup {
+        public string ItemsSource { get; set; } = "";
     }
 
     public sealed class FormField : DependencyObject {
@@ -45,6 +50,7 @@ namespace PersonalEventsBuilder.Views.EventFormParts.Scheme {
                 RequiredFeatures = group.RequiredFeatures,
                 Anchor = group.AnchorFieldId,
                 LabelKey = group.LabelKey,
+                ItemsSource = group is FormGroupList list ? list.ItemsSource : "",
                 Row = group.Row,
                 Column = group.Column,
                 Vertical = group.Orientation == Orientation.Vertical
