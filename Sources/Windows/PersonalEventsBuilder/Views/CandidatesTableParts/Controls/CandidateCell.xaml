@@ -21,7 +21,8 @@
                        Foreground="{StaticResource WorkspaceTextBrush}"
                        Text="{Binding Value}"
                        Visibility="{Binding DataVisibility, Source={StaticResource WorkspaceContentMode}}"
-                       TextTrimming="CharacterEllipsis" />
+                       TextTrimming="CharacterEllipsis"
+                       TextWrapping="Wrap" />
         </Grid>
     </Border>
 </UserControl>

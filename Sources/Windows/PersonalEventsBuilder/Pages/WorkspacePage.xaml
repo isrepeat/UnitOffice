@@ -27,7 +27,7 @@
                                     Columns="{StaticResource EventColumns}"
                                     Navigation="{x:Bind WorkspacePageViewModel.EventNavigation}">
                     <udkGrid:GridLayout.Rows>
-                        <udkGrid:GridAxis Step="40" />
+                        <udkGrid:GridAxis Step="52" />
                     </udkGrid:GridLayout.Rows>
                 </udkGrid:GridLayout>
                 <udkGrid:GridLayout x:Key="CandidatesGrid"
@@ -35,7 +35,7 @@
                                     Navigation="{x:Bind WorkspacePageViewModel.EventNavigation}"
                                     NavigationOrder="1">
                     <udkGrid:GridLayout.Rows>
-                        <udkGrid:GridAxis Step="28" />
+                        <udkGrid:GridAxis Step="40" />
                     </udkGrid:GridLayout.Rows>
                 </udkGrid:GridLayout>
                 <udkGrid:GridLayout x:Key="TestCandidatesGrid"
@@ -43,7 +43,7 @@
                                     Navigation="{x:Bind WorkspacePageViewModel.EventNavigation}"
                                     NavigationOrder="2">
                     <udkGrid:GridLayout.Rows>
-                        <udkGrid:GridAxis Step="28" />
+                        <udkGrid:GridAxis Step="40" />
                     </udkGrid:GridLayout.Rows>
                 </udkGrid:GridLayout>
                 <udkGrid:GridLayout x:Key="AdditionalCandidatesGrid"
@@ -51,7 +51,7 @@
                                     Navigation="{x:Bind WorkspacePageViewModel.EventNavigation}"
                                     NavigationOrder="3">
                     <udkGrid:GridLayout.Rows>
-                        <udkGrid:GridAxis Step="28" />
+                        <udkGrid:GridAxis Step="40" />
                     </udkGrid:GridLayout.Rows>
                 </udkGrid:GridLayout>
                 <Style BasedOn="{StaticResource ZoneSplitterStyle}"

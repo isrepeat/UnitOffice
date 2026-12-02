@@ -37,15 +37,20 @@ namespace PersonalEventsBuilder.Pages {
                 }
                 return;
             }
-            if (args.Key is not (VirtualKey.Tab or VirtualKey.Left or VirtualKey.Right or VirtualKey.Up or VirtualKey.Down or VirtualKey.F2 or VirtualKey.Enter) || HasNavigationModifier()) {
+            if (args.Key == VirtualKey.Enter && UDK.WinUI.Navigation.KeyRepeatDispatcher.IsDown(VirtualKey.Menu)) {
+                this.FocusedNavigationArea(out var activeField);
+                args.Handled = activeField?.InsertLineBreak() == true;
+                return;
+            }
+            if (args.Key is not (VirtualKey.Tab or VirtualKey.Left or VirtualKey.Right or VirtualKey.Up or VirtualKey.Down or VirtualKey.F2 or VirtualKey.Enter or VirtualKey.Escape) || HasNavigationModifier()) {
                 return;
             }
             var area = this.FocusedNavigationArea(out var field);
-            if (args.Key is VirtualKey.F2 or VirtualKey.Enter) {
+            if (args.Key is VirtualKey.F2 or VirtualKey.Enter or VirtualKey.Escape) {
                 args.Handled = field?.HandleEditKey(args.Key) == true;
                 return;
             }
-            if (field?.IsEditing == true && args.Key is VirtualKey.Left or VirtualKey.Right) {
+            if (field?.IsEditing == true && args.Key is VirtualKey.Left or VirtualKey.Right or VirtualKey.Up or VirtualKey.Down) {
                 return;
             }
             if (args.Key == VirtualKey.Tab) {

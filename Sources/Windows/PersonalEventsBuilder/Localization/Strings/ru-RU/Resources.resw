@@ -99,4 +99,8 @@
   <data name="Tr_ModeTreatmentToMedicalLeave.Content" xml:space="preserve"><value>Лечение → отпуск для лечения</value></data>
   <data name="Tr_ModeMedicalLeaveToHospital.Content" xml:space="preserve"><value>Отпуск для лечения → лечение в больнице</value></data>
   <data name="Tr_ModeAbsenceToAssignment.Content" xml:space="preserve"><value>СЗЧ → Командировка</value></data>
+  <data name="Tr_Field_person_fullName" xml:space="preserve"><value>ФИО</value></data>
+  <data name="Tr_Field_person_rank" xml:space="preserve"><value>Звание</value></data>
+  <data name="Tr_Field_document_number" xml:space="preserve"><value>№ документа</value></data>
+  <data name="Tr_Field_document_date" xml:space="preserve"><value>Дата документа</value></data>
 </root>

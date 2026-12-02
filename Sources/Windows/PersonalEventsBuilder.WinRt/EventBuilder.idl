@@ -69,6 +69,7 @@ namespace PersonalEventsBuilder.WinRt {
         Windows.Foundation.Collections.IVectorView<ICandidateRow> Rows { get; };
     };
     interface IPlacedFormField {
+        String FieldKey { get; };
         FormPosition Position { get; };
         String Value;
     };

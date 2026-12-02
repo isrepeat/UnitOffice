@@ -4,7 +4,9 @@
              xmlns:controls="using:PersonalEventsBuilder.Controls"
              IsTabStop="False"
              UseSystemFocusVisuals="False">
-    <Grid Margin="3" Background="Transparent">
+    <Grid Margin="3"
+          Background="Transparent"
+          RowDefinitions="Auto,*">
         <VisualStateManager.VisualStateGroups>
             <VisualStateGroup>
                 <VisualState x:Name="Primary">
@@ -27,7 +29,24 @@
                 </VisualState>
             </VisualStateGroup>
         </VisualStateManager.VisualStateGroups>
+        <Border Height="34"
+                Background="#3A352F"
+                BorderBrush="{StaticResource GridLineBrush}"
+                BorderThickness="1,1,1,0"
+                Padding="7,0">
+            <TextBlock x:Name="Caption"
+                       VerticalAlignment="Center"
+                       FontSize="12"
+                       Foreground="{StaticResource SectionTabTextBrush}"
+                       LineHeight="16"
+                       MaxLines="2"
+                       TextAlignment="Center"
+                       TextTrimming="CharacterEllipsis"
+                       TextWrapping="Wrap" />
+        </Border>
         <TextBox x:Name="Editor"
+                 Grid.Row="1"
+                 AcceptsReturn="True"
                  IsHitTestVisible="False"
                  Background="{StaticResource LowerFieldBrush}"
                  Foreground="{StaticResource SectionTabTextBrush}"
@@ -40,7 +59,7 @@
                  Padding="8,0"
                  UseSystemFocusVisuals="False"
                  VerticalContentAlignment="Center"
-                 Text="{x:Bind Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
+                 TextWrapping="Wrap">
             <TextBox.Template>
                 <ControlTemplate TargetType="TextBox">
                     <Grid Background="{TemplateBinding Background}"
@@ -65,16 +84,18 @@
                                        Margin="{TemplateBinding Padding}"
                                        VerticalAlignment="Center"
                                        Foreground="{TemplateBinding Foreground}"
-                                       Text="{TemplateBinding Text}" />
+                                       Text="{TemplateBinding Text}"
+                                       TextWrapping="Wrap"
+                                       TextTrimming="CharacterEllipsis" />
                         </Grid>
                         <ScrollViewer x:Name="ContentElement"
                                       Opacity="0"
                                       Visibility="{Binding DataVisibility, Source={StaticResource WorkspaceContentMode}}"
                                       Padding="{TemplateBinding Padding}"
-                                      VerticalAlignment="Center"
-                                      HorizontalScrollMode="Auto"
-                                      HorizontalScrollBarVisibility="Hidden"
-                                      VerticalScrollBarVisibility="Disabled"
+                                      HorizontalScrollMode="Disabled"
+                                      HorizontalScrollBarVisibility="Disabled"
+                                      VerticalScrollMode="Auto"
+                                      VerticalScrollBarVisibility="Hidden"
                                       IsTabStop="False"
                                       ZoomMode="Disabled" />
                     </Grid>
@@ -82,6 +103,7 @@
             </TextBox.Template>
         </TextBox>
         <Border x:Name="HoverLayer"
+                Grid.Row="1"
                 Style="{StaticResource HoverLayerStyle}"
                 OpacityTransition="{StaticResource HoverTransition}" />
     </Grid>

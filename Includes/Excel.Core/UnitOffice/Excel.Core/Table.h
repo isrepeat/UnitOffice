@@ -13,7 +13,7 @@ namespace unitoffice::excel::core {
         };
 
         explicit Table(std::vector<Row> rows)
-            : rows(std::move(rows)) {
+            : rows{ std::move(rows) } {
             for (const auto& row : this->rows) {
                 if (row.cells.size() != this->rows.front().cells.size()) {
                     throw std::invalid_argument("Table rows must have equal width");

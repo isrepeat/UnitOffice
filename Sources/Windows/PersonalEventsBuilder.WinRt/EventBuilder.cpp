@@ -14,9 +14,14 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation {
             : value{ placedField.value } {
             const auto& area = placedField.area;
             const auto& field = formGroupTemplate.fields[placedField.fieldIndex];
+            this->fieldKey = field.field;
             this->position = {winrt::hstring{field.id.empty() ? field.field : field.id}, winrt::hstring{formGroupTemplate.labelKey},
                 static_cast<WinRt::FormPlacement>(formGroupTemplate.placement),
                 area.column, area.row, area.right - area.column, area.bottom - area.row};
+        }
+
+        winrt::hstring FieldKey() const {
+            return this->fieldKey;
         }
 
         WinRt::FormPosition Position() const {
@@ -32,6 +37,7 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation {
         }
 
     private:
+        winrt::hstring fieldKey;
         WinRt::FormPosition position;
         std::shared_ptr<std::wstring> value;
     };

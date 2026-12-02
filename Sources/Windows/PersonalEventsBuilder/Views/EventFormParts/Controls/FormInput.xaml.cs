@@ -13,14 +13,7 @@ namespace PersonalEventsBuilder.Views.EventFormParts.Controls {
 
         public bool IsPrimary => this.Item.NativeField is not null && this.Item.Position.Placement == WinRt.FormPlacement.Primary;
 
-        public string Value {
-            get => this.Item.NativeField?.Value ?? "";
-            set {
-                if (this.Item.NativeField is { } nativeField) {
-                    nativeField.Value = value;
-                }
-            }
-        }
+        private WinRt.IPlacedFormField? activeField;
 
         internal bool IsEditing { get; private set; }
 
@@ -33,11 +26,18 @@ namespace PersonalEventsBuilder.Views.EventFormParts.Controls {
 
         public FormInput() {
             this.InitializeComponent();
-            this.Editor.LostFocus += (_, _) => this.SetEditing(false);
+            this.Editor.GotFocus += (_, _) => this.activeField = this.Item.NativeField;
+            this.Editor.LostFocus += (_, _) => {
+                this.ApplyInput();
+                this.activeField = null;
+            };
             this.DataContextChanged += (_, args) => {
+                this.activeField = this.Editor.FocusState == FocusState.Unfocused ? null : this.Item.NativeField;
+                this.Editor.Text = this.Item.NativeField?.Value ?? "";
                 this.Bindings.Update();
                 if (args.NewValue is PlacedFormField item) {
-                    string name = $"{Localization.UiStrings.Get(item.Position.LabelKey)} {item.Position.Id}";
+                    string name = Localization.UiStrings.GetFieldCaption(item.NativeField.FieldKey);
+                    this.Caption.Text = name;
                     AutomationProperties.SetName(this, name);
                     AutomationProperties.SetName(this.Editor, name);
                 }
@@ -49,6 +49,16 @@ namespace PersonalEventsBuilder.Views.EventFormParts.Controls {
         //
         // IGridNavigationTarget
         //
+        internal bool InsertLineBreak() {
+            if (!this.IsEditing || this.Editor.IsReadOnly) {
+                return false;
+            }
+            int caret = this.Editor.SelectionStart;
+            this.Editor.SelectedText = "\r";
+            this.Editor.Select(caret + 1, 0);
+            return true;
+        }
+
         internal bool HandleEditKey(Windows.System.VirtualKey key) {
             if (key == Windows.System.VirtualKey.F2 && !this.Editor.IsReadOnly) {
                 if (!this.IsEditing) {
@@ -57,11 +67,24 @@ namespace PersonalEventsBuilder.Views.EventFormParts.Controls {
                 }
                 return true;
             }
-            if (this.IsEditing && key == Windows.System.VirtualKey.Enter) {
+            if (key == Windows.System.VirtualKey.Escape && this.activeField is { } field) {
+                this.Editor.Text = field.Value;
                 this.SetEditing(false);
+                this.Editor.SelectAll();
+                return true;
+            }
+            if (key == Windows.System.VirtualKey.Enter) {
+                this.ApplyInput();
                 return true;
             }
             return false;
+        }
+
+        private void ApplyInput() {
+            if (this.activeField is { } field && !this.Editor.IsReadOnly) {
+                field.Value = this.Editor.Text;
+            }
+            this.SetEditing(false);
         }
 
         public void SetActiveAddress(UDK.WinUI.Grid.GridAddress? address) {
