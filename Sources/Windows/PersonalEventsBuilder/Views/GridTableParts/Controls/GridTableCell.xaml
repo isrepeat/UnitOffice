@@ -1,8 +1,9 @@
 <UserControl x:Class="PersonalEventsBuilder.Views.GridTableParts.Controls.GridTableCell"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Name="Cell">
     <TextBlock Margin="4,0"
                VerticalAlignment="Center"
-               Text="{Binding Path=DataContext, RelativeSource={RelativeSource Self}}"
+               Text="{Binding Path=Text, ElementName=Cell}"
                TextTrimming="CharacterEllipsis" />
 </UserControl>

@@ -99,7 +99,7 @@ namespace PersonalEventsBuilder.Views.GridTableParts.Controls {
                         this.Cells.Children.Add(new GridTableCell());
                     }
                     var cell = (GridTableCell)this.Cells.Children[index++];
-                    cell.DataContext = row == 0
+                    cell.Text = row == 0
                         ? nt_table.GetColumn(column).Title
                         : nt_values[(row - firstDataRow) * gridArea.Width + column - gridArea.Column];
                 }

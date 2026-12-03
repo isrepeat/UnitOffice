@@ -3,8 +3,9 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:udkGridControls="using:UDK.WinUI.Grid.Controls"
              xmlns:gridTableControls="using:PersonalEventsBuilder.Views.GridTableParts.Controls">
-    <udkGridControls:GridCanvas ItemsSource="{x:Bind Regions, Mode=OneWay}"
-                                GridLayout="{x:Bind Layout}"
+    <udkGridControls:GridCanvas DataContext="{x:Bind}"
+                                GridLayout="{Binding Layout}"
+                                ItemsSource="{Binding Regions}"
                                 GridLinesVisibility="Visible">
         <udkGridControls:GridCanvas.ItemTemplate>
             <DataTemplate>

@@ -87,7 +87,7 @@
                                         Title="Кандидати"
                                         Size="Auto">
                             <views:GridTable MaxHeight="384"
-                                             Table="{x:Bind WorkspacePageViewModel.CandidateTable}"
+                                             Table="{Binding CandidateTable}"
                                              ColumnWidth="160" />
                         </udkLayout:Zone>
                     </udkLayout:Zone>
