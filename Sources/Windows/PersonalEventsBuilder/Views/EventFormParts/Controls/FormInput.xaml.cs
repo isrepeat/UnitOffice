@@ -1,9 +1,19 @@
+using System.ComponentModel;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Automation;
 
 namespace PersonalEventsBuilder.Views.EventFormParts.Controls {
-    public sealed partial class FormInput : UserControl, UDK.WinUI.Grid.IGridNavigationTarget, UDK.WinUI.Grid.IGridRegionOverlay {
+    public sealed partial class FormInput :
+        UserControl,
+        INotifyPropertyChanged,
+        UDK.WinUI.Grid.IGridNavigationTarget,
+        UDK.WinUI.Grid.IGridRegionOverlay {
+        //
+        // INotifyPropertyChanged
+        //
+        public event PropertyChangedEventHandler? PropertyChanged;
+
         //
         // IGridNavigationTarget
         //
@@ -45,7 +55,7 @@ namespace PersonalEventsBuilder.Views.EventFormParts.Controls {
             this.DataContextChanged += (_, args) => {
                 this.nt_activeField = this.Editor.FocusState == FocusState.Unfocused ? null : this.Item.nt_placedFormField;
                 this.Editor.Text = this.Item.nt_placedFormField?.Value ?? "";
-                this.Bindings.Update();
+                this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(string.Empty));
                 if (args.NewValue is PlacedFormField item) {
                     string name = Localization.UiStrings.Get(item.nt_placedFormField.CaptionResourceKey);
                     this.Caption.Text = name;

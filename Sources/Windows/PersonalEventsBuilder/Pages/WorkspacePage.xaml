@@ -78,8 +78,8 @@
                                         Title="Форма події"
                                         Size="Auto">
                             <views:EventForm GridLayout="{StaticResource FormGrid}"
-                                             Layout="{x:Bind WorkspacePageViewModel.EventLayout, Mode=OneWay}"
-                                             AddDocumentCommand="{x:Bind WorkspacePageViewModel.AddAdditionalDocumentCommand}" />
+                                             Layout="{Binding EventLayout}"
+                                             AddDocumentCommand="{Binding AddAdditionalDocumentCommand}" />
                         </udkLayout:Zone>
                         <udkLayout:Splitter Thickness="{StaticResource MainSplitterThickness}"
                                             HitTestSize="{StaticResource MainSplitterHitTestSize}" />

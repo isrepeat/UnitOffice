@@ -3,7 +3,8 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:controls="using:PersonalEventsBuilder.Controls"
              IsTabStop="False">
-    <Grid Margin="7"
+    <Grid DataContext="{x:Bind}"
+          Margin="7"
           RowSpacing="4"
           RowDefinitions="Auto,*">
         <TextBlock x:Uid="Tr_WordPreviewHeading"
@@ -19,7 +20,7 @@
                 <controls:PlaceholderLines VerticalAlignment="Top"
                                            LineWidths="30,55"
                                            Visibility="{Binding PlaceholderVisibility, Source={StaticResource WorkspaceContentMode}}" />
-                <TextBlock Text="{x:Bind PreviewText, Mode=OneWay}"
+                <TextBlock Text="{Binding PreviewText}"
                            Foreground="{StaticResource WorkspaceTextBrush}"
                            TextWrapping="Wrap"
                            Visibility="{Binding DataVisibility, Source={StaticResource WorkspaceContentMode}}" />

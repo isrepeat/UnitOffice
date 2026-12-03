@@ -3,19 +3,20 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:udkGridControls="using:UDK.WinUI.Grid.Controls"
              xmlns:eventFormControls="using:PersonalEventsBuilder.Views.EventFormParts.Controls">
-    <Grid RowDefinitions="Auto,*">
+    <Grid DataContext="{x:Bind}"
+          RowDefinitions="Auto,*">
         <Grid ColumnDefinitions="*,Auto">
             <TextBlock VerticalAlignment="Center"
                        Foreground="{StaticResource SectionTabTextBrush}"
                        Text="Форма события" />
             <Button Grid.Column="1"
                     x:Uid="Tr_AddAdditionalDocument"
-                    Command="{x:Bind AddDocumentCommand, Mode=OneWay}" />
+                    Command="{Binding AddDocumentCommand}" />
         </Grid>
         <udkGridControls:GridCanvas Grid.Row="1"
-                                    GridLayout="{x:Bind GridLayout, Mode=OneWay}"
+                                    GridLayout="{Binding GridLayout}"
                                     GridLinesVisibility="Visible"
-                                    ItemsSource="{x:Bind Layout.Fields, Mode=OneWay}"
+                                    ItemsSource="{Binding Layout.Fields}"
                                     KeepHorizontalNavigationInRow="True">
             <udkGridControls:GridCanvas.ItemTemplate>
                 <DataTemplate>
