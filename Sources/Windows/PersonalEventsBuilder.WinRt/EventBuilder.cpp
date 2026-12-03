@@ -4,6 +4,7 @@
 
 #include "EventBuilder.g.cpp"
 #include "FormLayout.h"
+#include "Table.h"
 
 namespace winrt::PersonalEventsBuilder::WinRt::implementation {
     namespace core = ::unitoffice::personaleventsbuilder::core;
@@ -49,6 +50,10 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation {
     WinRt::IFormLayout EventBuilder::ResolveFormLayout() {
         const auto resolvedForm = this->eventBuilder.ResolveFormLayout(this->formTemplate);
         return winrt::make<FormLayout>(resolvedForm, this->formTemplate);
+    }
+
+    WinRt::ITable EventBuilder::GetCandidateTable() {
+        return winrt::make<Table>(this->eventBuilder.GetCandidateTable());
     }
 
     static WinRt::EventModeDefinition ProjectMode(const core::EventModeDefinition& definition) {

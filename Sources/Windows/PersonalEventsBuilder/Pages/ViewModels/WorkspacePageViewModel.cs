@@ -8,13 +8,15 @@ namespace PersonalEventsBuilder.Pages.ViewModels {
         //
         public event PropertyChangedEventHandler? PropertyChanged;
 
-        internal string SelectedModeId => this.eventBuilder.SelectedMode.Id;
+        internal string SelectedModeId => this.nt_eventBuilder.SelectedMode.Id;
+
+        public WinRt.ITable CandidateTable { get; }
+
+        public XamlUICommand SelectModeCommand { get; } = new();
 
         public XamlUICommand AddAdditionalDocumentCommand { get; } = new();
 
         private XamlUICommand RemoveAdditionalDocumentCommand { get; } = new();
-
-        public XamlUICommand SelectModeCommand { get; } = new();
 
         public UDK.WinUI.Grid.GridNavigation EventNavigation { get; } = new();
 
@@ -23,24 +25,20 @@ namespace PersonalEventsBuilder.Pages.ViewModels {
             private set => Helpers.PropertyChange.Set(this, ref this.eventLayout, value, this.PropertyChanged);
         }
 
-        internal void SetFormTemplate(Views.EventFormParts.Scheme.FormDefinition formDefinition) {
-            formDefinition.ApplyTemplate(this.eventBuilder);
-            this.RebuildLayout();
-        }
-
-        private readonly WinRt.EventBuilder eventBuilder = new();
+        private readonly WinRt.EventBuilder nt_eventBuilder = new();
         private Views.EventFormParts.EventLayout eventLayout = new();
 
         public WorkspacePageViewModel() {
+            this.CandidateTable = this.nt_eventBuilder.GetCandidateTable();
             this.AddAdditionalDocumentCommand.CanExecuteRequested += (_, args) =>
-                args.CanExecute = this.eventBuilder.CanAddAdditionalDocument;
+                args.CanExecute = this.nt_eventBuilder.CanAddAdditionalDocument;
             this.AddAdditionalDocumentCommand.ExecuteRequested += (_, _) => {
-                if (this.eventBuilder.AddAdditionalDocument()) {
+                if (this.nt_eventBuilder.AddAdditionalDocument()) {
                     this.RebuildLayout();
                 }
             };
             this.RemoveAdditionalDocumentCommand.ExecuteRequested += (_, args) => {
-                if (args.Parameter is int documentId && this.eventBuilder.RemoveAdditionalDocument(documentId)) {
+                if (args.Parameter is int documentId && this.nt_eventBuilder.RemoveAdditionalDocument(documentId)) {
                     this.RebuildLayout();
                 }
             };
@@ -49,14 +47,19 @@ namespace PersonalEventsBuilder.Pages.ViewModels {
 
         public void SelectMode(string? mode) {
             if (mode is not null && this.SelectedModeId != mode) {
-                this.eventBuilder.SelectMode(mode);
+                this.nt_eventBuilder.SelectMode(mode);
                 this.RebuildLayout();
             }
         }
 
+        internal void SetFormTemplate(Views.EventFormParts.Scheme.FormDefinition formDefinition) {
+            formDefinition.ApplyTemplate(this.nt_eventBuilder);
+            this.RebuildLayout();
+        }
+
         private void RebuildLayout() {
             this.AddAdditionalDocumentCommand.NotifyCanExecuteChanged();
-            this.EventLayout = new(this.eventBuilder.ResolveFormLayout(), this.RemoveAdditionalDocumentCommand);
+            this.EventLayout = new(this.nt_eventBuilder.ResolveFormLayout(), this.RemoveAdditionalDocumentCommand);
         }
     }
 }

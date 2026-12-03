@@ -9,11 +9,11 @@ namespace PersonalEventsBuilder.Views.EventFormParts.Controls {
         //
         public UDK.WinUI.Grid.GridArea Bounds => this.Item.Bounds;
 
-        public bool IsSide => this.Item.NativeField is not null && this.Item.Position.Placement is WinRt.Model.FormPlacement.Left or WinRt.Model.FormPlacement.Right;
+        public bool IsSide => this.Item.nt_placedFormField is not null && this.Item.nt_position.Placement is WinRt.Model.FormPlacement.Left or WinRt.Model.FormPlacement.Right;
 
-        public bool IsPrimary => this.Item.NativeField is not null && this.Item.Position.Placement == WinRt.Model.FormPlacement.Primary;
+        public bool IsPrimary => this.Item.nt_placedFormField is not null && this.Item.nt_position.Placement == WinRt.Model.FormPlacement.Primary;
 
-        private WinRt.IPlacedFormField? activeField;
+        private WinRt.IPlacedFormField? nt_activeField;
 
         internal bool IsEditing { get; private set; }
 
@@ -24,9 +24,9 @@ namespace PersonalEventsBuilder.Views.EventFormParts.Controls {
 
         public System.Windows.Input.ICommand? RemoveDocumentCommand => this.Item.RemoveDocumentCommand;
 
-        public object DocumentId => this.Item.NativeField?.RemovableDocumentId ?? 0;
+        public object DocumentId => this.Item.nt_placedFormField?.RemovableDocumentId ?? 0;
 
-        public Visibility RemoveDocumentVisibility => this.Item.NativeField?.RemovableDocumentId > 0
+        public Visibility RemoveDocumentVisibility => this.Item.nt_placedFormField?.RemovableDocumentId > 0
             ? Visibility.Visible : Visibility.Collapsed;
 
         FrameworkElement? UDK.WinUI.Grid.IGridRegionOverlay.EndOverlay =>
@@ -37,17 +37,17 @@ namespace PersonalEventsBuilder.Views.EventFormParts.Controls {
         public FormInput() {
             this.InitializeComponent();
             this.FieldContent.Children.Remove(this.RemoveDocumentButton);
-            this.Editor.GotFocus += (_, _) => this.activeField = this.Item.NativeField;
+            this.Editor.GotFocus += (_, _) => this.nt_activeField = this.Item.nt_placedFormField;
             this.Editor.LostFocus += (_, _) => {
                 this.ApplyInput();
-                this.activeField = null;
+                this.nt_activeField = null;
             };
             this.DataContextChanged += (_, args) => {
-                this.activeField = this.Editor.FocusState == FocusState.Unfocused ? null : this.Item.NativeField;
-                this.Editor.Text = this.Item.NativeField?.Value ?? "";
+                this.nt_activeField = this.Editor.FocusState == FocusState.Unfocused ? null : this.Item.nt_placedFormField;
+                this.Editor.Text = this.Item.nt_placedFormField?.Value ?? "";
                 this.Bindings.Update();
                 if (args.NewValue is PlacedFormField item) {
-                    string name = Localization.UiStrings.Get(item.NativeField.CaptionResourceKey);
+                    string name = Localization.UiStrings.Get(item.nt_placedFormField.CaptionResourceKey);
                     this.Caption.Text = name;
                     AutomationProperties.SetName(this, name);
                     AutomationProperties.SetName(this.Editor, name);
@@ -78,8 +78,8 @@ namespace PersonalEventsBuilder.Views.EventFormParts.Controls {
                 }
                 return true;
             }
-            if (key == Windows.System.VirtualKey.Escape && this.activeField is { } field) {
-                this.Editor.Text = field.Value;
+            if (key == Windows.System.VirtualKey.Escape && this.nt_activeField is { } nt_field) {
+                this.Editor.Text = nt_field.Value;
                 this.SetEditing(false);
                 this.Editor.SelectAll();
                 return true;
@@ -92,8 +92,8 @@ namespace PersonalEventsBuilder.Views.EventFormParts.Controls {
         }
 
         private void ApplyInput() {
-            if (this.activeField is { } field && !this.Editor.IsReadOnly) {
-                field.Value = this.Editor.Text;
+            if (this.nt_activeField is { } nt_field && !this.Editor.IsReadOnly) {
+                nt_field.Value = this.Editor.Text;
             }
             this.SetEditing(false);
         }

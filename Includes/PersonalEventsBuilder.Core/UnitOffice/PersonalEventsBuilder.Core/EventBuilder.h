@@ -1,4 +1,6 @@
 #pragma once
+#include <UnitOffice/Excel.Core/Table.h>
+
 #include "EventModeCatalog.h"
 #include "FormTemplate.h"
 
@@ -11,6 +13,7 @@ namespace unitoffice::personaleventsbuilder::core {
         // Api
         //
         model::ResolvedForm ResolveFormLayout(const FormTemplate& formTemplate) const;
+        unitoffice::excel::core::Table<std::wstring> GetCandidateTable() const;
         EventModeCatalog& Catalog() noexcept;
         const EventModeDefinition& SelectedMode() const;
         bool CanAddAdditionalDocument() const;

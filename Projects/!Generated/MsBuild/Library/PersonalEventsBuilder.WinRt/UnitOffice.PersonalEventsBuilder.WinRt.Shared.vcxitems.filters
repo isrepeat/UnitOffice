@@ -8,6 +8,7 @@
   <ItemGroup>
     <ClCompile Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Windows\PersonalEventsBuilder.WinRt\EventBuilder.cpp" />
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Projects\!Generated\Includes\UnitOffice\PersonalEventsBuilder.WinRt\Export.g.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Windows\PersonalEventsBuilder.WinRt\Table.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Windows\PersonalEventsBuilder.WinRt\PlacedFormField.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Windows\PersonalEventsBuilder.WinRt\FormLayout.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Windows\PersonalEventsBuilder.WinRt\EventBuilder.h" />
@@ -38,5 +39,6 @@
     </Midl>
     <Midl Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Windows\PersonalEventsBuilder.WinRt\IFormLayout.idl" />
     <Midl Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Windows\PersonalEventsBuilder.WinRt\IPlacedFormField.idl" />
+    <Midl Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Windows\PersonalEventsBuilder.WinRt\ITable.idl" />
   </ItemGroup>
 </Project>

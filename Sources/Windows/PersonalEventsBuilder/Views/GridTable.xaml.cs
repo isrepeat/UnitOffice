@@ -1,5 +1,5 @@
-using System;
 using System.ComponentModel;
+using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 
 namespace PersonalEventsBuilder.Views {
@@ -9,27 +9,36 @@ namespace PersonalEventsBuilder.Views {
         //
         public event PropertyChangedEventHandler? PropertyChanged;
 
+        public WinRt.ITable? Table {
+            get => (WinRt.ITable?)this.GetValue(TableProperty);
+            set => this.SetValue(TableProperty, value);
+        }
+        public static readonly DependencyProperty TableProperty = DependencyProperty.Register(
+            nameof(Table),
+            typeof(WinRt.ITable),
+            typeof(GridTable),
+            new PropertyMetadata(null, (sender, args) => ((GridTable)sender).UpdateTable((WinRt.ITable?)args.NewValue))
+        );
+
+        public double ColumnWidth {
+            get => this.Layout.Columns.Step;
+            set => this.Layout.Columns.Step = value;
+        }
+
         public UDK.WinUI.Grid.GridLayout Layout { get; } = new();
-        public GridTableParts.CellValue[] Cells { get; private set; } = [];
+        public GridTableParts.TableRegionData[] Regions { get; private set; } = [];
 
         public GridTable() {
             this.InitializeComponent();
         }
 
-        public void SetCells(string?[,] values) {
-            ArgumentNullException.ThrowIfNull(values);
-            int rows = values.GetLength(0);
-            int columns = values.GetLength(1);
-            var cells = new GridTableParts.CellValue[values.Length];
-            for (int row = 0; row < rows; row++) {
-                for (int column = 0; column < columns; column++) {
-                    cells[row * columns + column] = new(new(column, row, 1, 1), values[row, column] ?? string.Empty);
-                }
-            }
+        private void UpdateTable(WinRt.ITable? nt_table) {
+            int columns = nt_table?.ColumnCount ?? 0;
+            int rows = nt_table is null || columns == 0 ? 0 : checked(nt_table.RowCount + 1);
+            this.Regions = nt_table is null || columns == 0 ? [] : [new(nt_table, new(0, 0, columns, rows))];
+            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(this.Regions)));
             this.Layout.Rows.Count = rows;
             this.Layout.Columns.Count = columns;
-            this.Cells = cells;
-            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(this.Cells)));
         }
     }
 }

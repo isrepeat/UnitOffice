@@ -103,7 +103,7 @@
                                 <DataTemplate>
                                     <TextBlock FontSize="12"
                                                Foreground="{StaticResource SectionTabTextBrush}"
-                                               Text="{Binding}"
+                                               Text="{Binding Path=DataContext, RelativeSource={RelativeSource Self}}"
                                                TextWrapping="Wrap" />
                                 </DataTemplate>
                             </Button.ContentTemplate>

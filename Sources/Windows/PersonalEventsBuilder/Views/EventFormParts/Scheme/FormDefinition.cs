@@ -44,8 +44,8 @@ namespace PersonalEventsBuilder.Views.EventFormParts.Scheme {
     public class FormDefinition : DependencyObject {
         public IList<FormGroup> Groups { get; } = new List<FormGroup>();
 
-        internal void ApplyTemplate(WinRt.EventBuilder eventBuilder) {
-            var groups = this.Groups.Select(group => new WinRt.Model.FormGroupTemplate {
+        internal void ApplyTemplate(WinRt.EventBuilder nt_eventBuilder) {
+            var nt_groups = this.Groups.Select(group => new WinRt.Model.FormGroupTemplate {
                 Placement = group.Placement,
                 Group = group.Group,
                 Anchor = group.AnchorFieldId,
@@ -55,14 +55,14 @@ namespace PersonalEventsBuilder.Views.EventFormParts.Scheme {
                 Column = group.Column,
                 Vertical = group.Orientation == Orientation.Vertical
             }).ToArray();
-            var fields = this.Groups.SelectMany((group, index) => group.Fields.Select(field => new WinRt.Model.FormFieldTemplate {
+            var nt_fields = this.Groups.SelectMany((group, index) => group.Fields.Select(field => new WinRt.Model.FormFieldTemplate {
                 GroupIndex = (uint)index,
                 Id = field.Id,
                 Field = field.Field,
                 Width = field.Width,
                 Height = field.Height
             })).ToArray();
-            eventBuilder.SetFormTemplate(groups, fields);
+            nt_eventBuilder.SetFormTemplate(nt_groups, nt_fields);
         }
     }
 }

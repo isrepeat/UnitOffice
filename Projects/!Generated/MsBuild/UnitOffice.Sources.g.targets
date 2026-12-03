@@ -18,7 +18,7 @@
   </ItemGroup>
   <PropertyGroup>
     <__HasUniversalDevKitExcel.Core>false</__HasUniversalDevKitExcel.Core>
-    <__HasUniversalDevKitExcel.Core Condition="$([System.String]::Copy(';$(UniversalDevKitComponents);').Contains(';Excel.Core;'))">true</__HasUniversalDevKitExcel.Core>
+    <__HasUniversalDevKitExcel.Core Condition="$([System.String]::Copy(';$(UniversalDevKitComponents);').Contains(';Excel.Core;')) Or $([System.String]::Copy(';$(UniversalDevKitComponents);').Contains(';PersonalEventsBuilder.Core;')) Or $([System.String]::Copy(';$(UniversalDevKitComponents);').Contains(';PersonalEventsBuilder.WinRt;'))">true</__HasUniversalDevKitExcel.Core>
     <__HasUniversalDevKitHttpHosting>false</__HasUniversalDevKitHttpHosting>
     <__HasUniversalDevKitHttpHosting Condition="$([System.String]::Copy(';$(UniversalDevKitComponents);').Contains(';HttpHosting;'))">true</__HasUniversalDevKitHttpHosting>
     <__HasUniversalDevKitPersonalEventsBuilder.Core>false</__HasUniversalDevKitPersonalEventsBuilder.Core>
@@ -39,12 +39,12 @@
           Condition="'$(__HasUniversalDevKitPersonalEventsBuilder.WinRt)' == 'true'"
           Label="Shared" />
   <Import Project="UniversalDevKit.Runtime.targets" />
-  <ItemGroup Condition="$([System.String]::Copy(';$(UniversalDevKitComponents);').Contains(';Excel.Core;'))">
+  <ItemGroup Condition="$([System.String]::Copy(';$(UniversalDevKitComponents);').Contains(';Excel.Core;')) Or $([System.String]::Copy(';$(UniversalDevKitComponents);').Contains(';PersonalEventsBuilder.Core;')) Or $([System.String]::Copy(';$(UniversalDevKitComponents);').Contains(';PersonalEventsBuilder.WinRt;'))">
     <__UniversalDevKitCompileRequirement Include="Excel.Core">
       <MinimumStandard>20</MinimumStandard>
     </__UniversalDevKitCompileRequirement>
   </ItemGroup>
-  <ItemGroup Condition="$([System.String]::Copy(';$(UniversalDevKitComponents);').Contains(';Excel.Core;'))">
+  <ItemGroup Condition="$([System.String]::Copy(';$(UniversalDevKitComponents);').Contains(';Excel.Core;')) Or $([System.String]::Copy(';$(UniversalDevKitComponents);').Contains(';PersonalEventsBuilder.Core;')) Or $([System.String]::Copy(';$(UniversalDevKitComponents);').Contains(';PersonalEventsBuilder.WinRt;'))">
   </ItemGroup>
   <ItemGroup Condition="$([System.String]::Copy(';$(UniversalDevKitComponents);').Contains(';HttpHosting;'))">
     <__UniversalDevKitCompileRequirement Include="HttpHosting">

@@ -81,6 +81,15 @@
                                              Layout="{x:Bind WorkspacePageViewModel.EventLayout, Mode=OneWay}"
                                              AddDocumentCommand="{x:Bind WorkspacePageViewModel.AddAdditionalDocumentCommand}" />
                         </udkLayout:Zone>
+                        <udkLayout:Splitter Thickness="{StaticResource MainSplitterThickness}"
+                                            HitTestSize="{StaticResource MainSplitterHitTestSize}" />
+                        <udkLayout:Zone Style="{StaticResource ZonePanelStyle}"
+                                        Title="Кандидати"
+                                        Size="Auto">
+                            <views:GridTable MaxHeight="384"
+                                             Table="{x:Bind WorkspacePageViewModel.CandidateTable}"
+                                             ColumnWidth="160" />
+                        </udkLayout:Zone>
                     </udkLayout:Zone>
                 </udkLayout:Zone>
                 <udkLayout:Splitter Thickness="{StaticResource MainSplitterThickness}"

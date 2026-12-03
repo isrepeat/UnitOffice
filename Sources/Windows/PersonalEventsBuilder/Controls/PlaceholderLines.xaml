@@ -10,7 +10,7 @@
         <DataTemplate x:Key="LineTemplate">
             <Grid ColumnDefinitions="*,*">
                 <Rectangle Height="3"
-                           Fill="{Binding}" />
+                           Fill="{Binding Path=DataContext, RelativeSource={RelativeSource Self}}" />
             </Grid>
         </DataTemplate>
     </UserControl.Resources>

@@ -3,6 +3,6 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <TextBlock Margin="4,0"
                VerticalAlignment="Center"
-               Text="{Binding Text}"
+               Text="{Binding Path=DataContext, RelativeSource={RelativeSource Self}}"
                TextTrimming="CharacterEllipsis" />
 </UserControl>

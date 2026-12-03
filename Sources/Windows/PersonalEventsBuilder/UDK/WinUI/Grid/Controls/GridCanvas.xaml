@@ -8,7 +8,7 @@
               Background="Transparent">
             <Grid.Resources>
                 <DataTemplate x:Key="ColumnLabelTemplate">
-                    <TextBlock Text="{Binding}" />
+                    <TextBlock Text="{Binding Path=DataContext, RelativeSource={RelativeSource Self}}" />
                 </DataTemplate>
             </Grid.Resources>
             <Canvas>

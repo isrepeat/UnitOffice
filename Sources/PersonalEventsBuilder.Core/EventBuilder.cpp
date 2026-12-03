@@ -12,6 +12,16 @@ namespace unitoffice::personaleventsbuilder::core {
         return formTemplate.Resolve(this->eventForm, this->SelectedMode().form);
     }
 
+    unitoffice::excel::core::Table<std::wstring> EventBuilder::GetCandidateTable() const {
+        return unitoffice::excel::core::Table<std::wstring>::st_FromRows(
+            {L"Name", L"Rank"},
+            {
+                {L"Olena Kovalenko", L"Sergeant"},
+                {L"Andrii Bondar", L"Private"},
+            }
+        );
+    }
+
     EventModeCatalog& EventBuilder::Catalog() noexcept {
         return this->eventModeCatalog;
     }
