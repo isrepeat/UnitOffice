@@ -9,12 +9,11 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\EventBuilder.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\EventForm.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\EventModeCatalog.cpp" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\CandidateTable.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\EventBuilder.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\EventForm.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\EventModeCatalog.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\FormTemplate.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Model\CandidateColumn.h">
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Model\EventColumnMetadata.h">
       <Filter>Model</Filter>
     </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Model\FormArea.h">

@@ -3,15 +3,23 @@
 #include <winrt/PersonalEventsBuilder.WinRt.Model.h>
 #include <winrt/PersonalEventsBuilder.WinRt.h>
 
-#include <UnitOffice/PersonalEventsBuilder.Core/CandidateTable.h>
+#include <UnitOffice/PersonalEventsBuilder.Core/Model/EventColumnMetadata.h>
+#include <UnitOffice/PersonalEventsBuilder.Core/Model/FormColumn.h>
+#include <UnitOffice/Excel.Core/Table.h>
+
+#include <map>
 
 namespace winrt::PersonalEventsBuilder::WinRt::implementation {
     struct Table : winrt::implements<Table, WinRt::ITable> {
-        explicit Table(unitoffice::personaleventsbuilder::core::CandidateTable candidateTable)
-            : candidateTable{ std::move(candidateTable) } {
+        Table(
+            unitoffice::excel::core::Table<unitoffice::personaleventsbuilder::core::model::EventColumnMetadata> eventTable,
+            const std::map<int, unitoffice::personaleventsbuilder::core::model::FormColumn>& formColumns
+        )
+            : eventTable{ std::move(eventTable) } {
             std::vector<WinRt::Model::TableColumn> items;
-            for (const auto& column : this->candidateTable.Columns()) {
-                items.push_back({column.start, column.span, winrt::hstring{column.headerResourceKey}});
+            for (const auto& [start, formColumn] : formColumns) {
+                const auto& metadata = this->eventTable.ColumnAt(items.size()).Metadata();
+                items.push_back({ start, formColumn.span, winrt::hstring{ metadata.captionResourceKey } });
             }
             this->columns = winrt::single_threaded_vector(std::move(items)).GetView();
         }
@@ -21,19 +29,18 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation {
         }
 
         int RowCount() const {
-            return static_cast<int>(this->candidateTable.Rows().size());
+            return static_cast<int>(this->eventTable.RowCount());
         }
 
         winrt::hstring GetText(uint32_t row, uint32_t column) const {
-            const auto rows = this->candidateTable.Rows();
-            if (row >= rows.size() || column >= rows[row].cells.size()) {
+            if (row >= this->eventTable.RowCount() || column >= this->eventTable.ColumnCount()) {
                 throw winrt::hresult_out_of_bounds();
             }
-            return winrt::hstring{rows[row].cells[column]};
+            return winrt::hstring{ this->eventTable.RowAt(row)[column] };
         }
 
     private:
-        unitoffice::personaleventsbuilder::core::CandidateTable candidateTable;
+        unitoffice::excel::core::Table<unitoffice::personaleventsbuilder::core::model::EventColumnMetadata> eventTable;
         winrt::Windows::Foundation::Collections::IVectorView<WinRt::Model::TableColumn> columns{nullptr};
     };
 }

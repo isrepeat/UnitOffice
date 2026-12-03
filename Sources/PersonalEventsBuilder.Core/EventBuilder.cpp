@@ -1,30 +1,74 @@
 #include "UnitOffice/PersonalEventsBuilder.Core/EventBuilder.h"
 
+#include <map>
+
 namespace unitoffice::personaleventsbuilder::core {
     namespace details {
-        const unitoffice::excel::core::Table& CandidateSource(const EventModeId& eventModeId) {
-            using Table = unitoffice::excel::core::Table;
-            static const Table fromTreatment({
-                {{L"person.fullName", L"document.number", L"person.rank", L"document.date"}},
-                {{L"Коваленко Олена Іванівна", L"ВИП-101", L"Сержант", L"01.12.2026"}},
-                {{L"Бондар Андрій Петрович", L"ВИП-102", L"Солдат", L"02.12.2026"}}
-            });
-            static const Table toTreatment({
-                {{L"person.rank", L"person.fullName", L"document.number", L"document.date"}},
-                {{L"Капітан", L"Левченко Ірина Олегівна", L"НАП-201", L"03.12.2026"}}
-            });
-            static const Table toMedicalLeave({
-                {{L"document.date", L"person.rank", L"document.number", L"person.fullName"}},
-                {{L"04.12.2026", L"Лейтенант", L"ВЛК-301", L"Мельник Ігор Васильович"}},
-                {{L"05.12.2026", L"Солдат", L"ВЛК-302", L"Романюк Марія Іванівна"}},
-                {{L"06.12.2026", L"Сержант", L"ВЛК-303", L"Кравчук Олексій Юрійович"}}
-            });
-            static const Table defaults({
-                {{L"document.number", L"document.date", L"person.fullName", L"person.rank"}},
-                {{L"ТЕСТ-001", L"01.12.2026", L"Коваленко Олена Іванівна", L"Сержант"}},
-                {{L"ТЕСТ-002", L"02.12.2026", L"Бондар Андрій Петрович", L"Солдат"}},
-                {{L"ТЕСТ-003", L"03.12.2026", L"Мельник Ірина Олегівна", L"Лейтенант"}}
-            });
+        using CandidateRecord = std::map<std::wstring, std::wstring>;
+
+        const std::vector<CandidateRecord>& CandidateSource(const EventModeId& eventModeId) {
+            static const std::vector<CandidateRecord> fromTreatment{
+                {
+                    { L"person.fullName", L"Коваленко Олена Іванівна" },
+                    { L"document.number", L"ВИП-101" },
+                    { L"person.rank", L"Сержант" },
+                    { L"document.date", L"01.12.2026" }
+                },
+                {
+                    { L"person.fullName", L"Бондар Андрій Петрович" },
+                    { L"document.number", L"ВИП-102" },
+                    { L"person.rank", L"Солдат" },
+                    { L"document.date", L"02.12.2026" }
+                }
+            };
+            static const std::vector<CandidateRecord> toTreatment{
+                {
+                    { L"person.rank", L"Капітан" },
+                    { L"person.fullName", L"Левченко Ірина Олегівна" },
+                    { L"document.number", L"НАП-201" },
+                    { L"document.date", L"03.12.2026" }
+                }
+            };
+            static const std::vector<CandidateRecord> toMedicalLeave{
+                {
+                    { L"document.date", L"04.12.2026" },
+                    { L"person.rank", L"Лейтенант" },
+                    { L"document.number", L"ВЛК-301" },
+                    { L"person.fullName", L"Мельник Ігор Васильович" }
+                },
+                {
+                    { L"document.date", L"05.12.2026" },
+                    { L"person.rank", L"Солдат" },
+                    { L"document.number", L"ВЛК-302" },
+                    { L"person.fullName", L"Романюк Марія Іванівна" }
+                },
+                {
+                    { L"document.date", L"06.12.2026" },
+                    { L"person.rank", L"Сержант" },
+                    { L"document.number", L"ВЛК-303" },
+                    { L"person.fullName", L"Кравчук Олексій Юрійович" }
+                }
+            };
+            static const std::vector<CandidateRecord> defaults{
+                {
+                    { L"document.number", L"ТЕСТ-001" },
+                    { L"document.date", L"01.12.2026" },
+                    { L"person.fullName", L"Коваленко Олена Іванівна" },
+                    { L"person.rank", L"Сержант" }
+                },
+                {
+                    { L"document.number", L"ТЕСТ-002" },
+                    { L"document.date", L"02.12.2026" },
+                    { L"person.fullName", L"Бондар Андрій Петрович" },
+                    { L"person.rank", L"Солдат" }
+                },
+                {
+                    { L"document.number", L"ТЕСТ-003" },
+                    { L"document.date", L"03.12.2026" },
+                    { L"person.fullName", L"Мельник Ірина Олегівна" },
+                    { L"person.rank", L"Лейтенант" }
+                }
+            };
             if (eventModeId == modes::arrival::FromTreatment) {
                 return fromTreatment;
             }
@@ -45,8 +89,24 @@ namespace unitoffice::personaleventsbuilder::core {
     //
     // Api
     //
-    CandidateTable EventBuilder::BuildCandidateTable(const model::ResolvedForm& resolvedForm) const {
-        return CandidateTable(resolvedForm.mainColumns, details::CandidateSource(this->selectedMode));
+    unitoffice::excel::core::Table<model::EventColumnMetadata> EventBuilder::BuildCandidateTable(const model::ResolvedForm& resolvedForm) const {
+        // Горизонтальные поля формы задают порядок и подписи колонок.
+        std::vector<model::EventColumnMetadata> columns;
+        for (const auto& [start, formColumn] : resolvedForm.mainColumns) {
+            columns.push_back({ formColumn.fieldId, formColumn.captionResourceKey });
+        }
+
+        // Каждая запись режима даёт одну строку в порядке выбранных полей.
+        std::vector<unitoffice::excel::core::Table<model::EventColumnMetadata>::Row> rows;
+        for (const auto& candidateRecord : details::CandidateSource(this->selectedMode)) {
+            auto& row = rows.emplace_back();
+            row.reserve(columns.size());
+            for (const auto& column : columns) {
+                const auto value = candidateRecord.find(column.fieldId);
+                row.push_back(value == candidateRecord.end() ? L"" : value->second);
+            }
+        }
+        return unitoffice::excel::core::Table<model::EventColumnMetadata>::st_FromRows(std::move(columns), std::move(rows));
     }
 
     model::ResolvedForm EventBuilder::ResolveFormLayout(const FormTemplate& formTemplate) const {

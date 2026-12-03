@@ -9,8 +9,8 @@ using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Automation;
 
-namespace PersonalEventsBuilder.Views.CandidatesTableParts.Controls {
-    internal sealed partial class CandidateGrid :
+namespace PersonalEventsBuilder.Views.TableViewParts.Controls {
+    internal sealed partial class TableGrid :
         UserControl,
         UDK.WinUI.Grid.INotifyGridRegionChanged,
         UDK.WinUI.Grid.IGridNavigationTarget,
@@ -25,17 +25,17 @@ namespace PersonalEventsBuilder.Views.CandidatesTableParts.Controls {
         //
         public UDK.WinUI.Grid.GridArea Bounds { get; private set; }
 
-        public CandidateTableItem? TableItem {
-            get => (CandidateTableItem?)this.GetValue(TableItemProperty);
+        public TableViewItem? TableItem {
+            get => (TableViewItem?)this.GetValue(TableItemProperty);
             set => this.SetValue(TableItemProperty, value);
         }
         public static readonly DependencyProperty TableItemProperty = DependencyProperty.Register(
-            nameof(TableItem), typeof(CandidateTableItem), typeof(CandidateGrid), new PropertyMetadata(null, (sender, args) => {
-                var grid = (CandidateGrid)sender;
-                if (args.OldValue is CandidateTableItem previous) {
+            nameof(TableItem), typeof(TableViewItem), typeof(TableGrid), new PropertyMetadata(null, (sender, args) => {
+                var grid = (TableGrid)sender;
+                if (args.OldValue is TableViewItem previous) {
                     previous.Changed -= grid.OnTableChanged;
                 }
-                if (args.NewValue is CandidateTableItem current) {
+                if (args.NewValue is TableViewItem current) {
                     current.Changed += grid.OnTableChanged;
                 }
                 grid.OnTableChanged(sender, System.EventArgs.Empty);
@@ -49,11 +49,11 @@ namespace PersonalEventsBuilder.Views.CandidatesTableParts.Controls {
         private readonly Stopwatch rowFrameTimer = new();
         private readonly UISettings uiSettings = new();
         private UDK.WinUI.Grid.GridArea visibleArea;
-        private readonly Stack<CandidateCell> recycledCells = new();
+        private readonly Stack<TableCell> recycledCells = new();
         private IReadOnlyList<WinRt.Model.TableColumn> columns = [];
-        private readonly Dictionary<UDK.WinUI.Grid.GridAddress, CandidateCell> visibleCells = [];
+        private readonly Dictionary<UDK.WinUI.Grid.GridAddress, TableCell> visibleCells = [];
 
-        public CandidateGrid() {
+        public TableGrid() {
             this.InitializeComponent();
             this.Unloaded += (_, _) => this.HideRowFrame();
         }
@@ -118,11 +118,11 @@ namespace PersonalEventsBuilder.Views.CandidatesTableParts.Controls {
                     if (!this.visibleCells.TryGetValue(address, out var cell)) {
                         // Загружаем XAML-шаблон только при нехватке готовых ячеек в пуле.
                         cell = this.recycledCells.TryPop(out var recycled) ? recycled
-                            : (CandidateCell)((DataTemplate)this.Resources["CandidateCellTemplate"]).LoadContent();
+                            : (TableCell)((DataTemplate)this.Resources["TableCellTemplate"]).LoadContent();
                         this.visibleCells.Add(address, cell);
                         this.Cells.Children.Add(cell);
                     }
-                    cell.SetContent(this.CellTextAt(address), row == this.Bounds.Row, row - this.Bounds.Row < CandidateTableItem.PlaceholderRows);
+                    cell.SetContent(this.CellTextAt(address), row == this.Bounds.Row, row - this.Bounds.Row < TableViewItem.PlaceholderRows);
                     cell.Width = width * area.Width;
                     cell.Height = height;
                     Canvas.SetLeft(cell, (area.Column - this.Bounds.Column) * width);

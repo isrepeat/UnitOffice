@@ -90,14 +90,14 @@
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Navigation\IKeyboardNavigationArea.cs" Link="UDK\WinUI\Navigation\IKeyboardNavigationArea.cs" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Navigation\KeyRepeatDispatcher.cs" Link="UDK\WinUI\Navigation\KeyRepeatDispatcher.cs" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Navigation\NavigationCoordinator.cs" Link="UDK\WinUI\Navigation\NavigationCoordinator.cs" />
-    <Page Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Views\CandidatesTable.xaml" Link="Views\CandidatesTable.xaml" />
-    <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Views\CandidatesTable.xaml.cs" Link="Views\CandidatesTable.xaml.cs" />
-    <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Views\CandidatesTableParts\CandidateCellContent.cs" Link="Views\CandidatesTableParts\CandidateCellContent.cs" />
-    <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Views\CandidatesTableParts\CandidateTableItem.cs" Link="Views\CandidatesTableParts\CandidateTableItem.cs" />
-    <Page Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Views\CandidatesTableParts\Controls\CandidateCell.xaml" Link="Views\CandidatesTableParts\Controls\CandidateCell.xaml" />
-    <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Views\CandidatesTableParts\Controls\CandidateCell.xaml.cs" Link="Views\CandidatesTableParts\Controls\CandidateCell.xaml.cs" />
-    <Page Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Views\CandidatesTableParts\Controls\CandidateGrid.xaml" Link="Views\CandidatesTableParts\Controls\CandidateGrid.xaml" />
-    <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Views\CandidatesTableParts\Controls\CandidateGrid.xaml.cs" Link="Views\CandidatesTableParts\Controls\CandidateGrid.xaml.cs" />
+    <Page Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Views\TableView.xaml" Link="Views\TableView.xaml" />
+    <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Views\TableView.xaml.cs" Link="Views\TableView.xaml.cs" />
+    <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Views\TableViewParts\TableCellContent.cs" Link="Views\TableViewParts\TableCellContent.cs" />
+    <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Views\TableViewParts\TableViewItem.cs" Link="Views\TableViewParts\TableViewItem.cs" />
+    <Page Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Views\TableViewParts\Controls\TableCell.xaml" Link="Views\TableViewParts\Controls\TableCell.xaml" />
+    <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Views\TableViewParts\Controls\TableCell.xaml.cs" Link="Views\TableViewParts\Controls\TableCell.xaml.cs" />
+    <Page Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Views\TableViewParts\Controls\TableGrid.xaml" Link="Views\TableViewParts\Controls\TableGrid.xaml" />
+    <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Views\TableViewParts\Controls\TableGrid.xaml.cs" Link="Views\TableViewParts\Controls\TableGrid.xaml.cs" />
     <Page Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Views\CommandPanel.xaml" Link="Views\CommandPanel.xaml" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Views\CommandPanel.xaml.cs" Link="Views\CommandPanel.xaml.cs" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Views\CommandPanelParts\CommandGrid.cs" Link="Views\CommandPanelParts\CommandGrid.cs" />

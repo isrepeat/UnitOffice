@@ -111,7 +111,7 @@
                                         Style="{StaticResource ZonePanelStyle}"
                                         Title="Кандидати"
                                         Size="Auto">
-                            <views:CandidatesTable GridLayout="{StaticResource CandidatesGrid}"
+                            <views:TableView GridLayout="{StaticResource CandidatesGrid}"
                                                    Table="{x:Bind WorkspacePageViewModel.EventLayout.Candidates, Mode=OneWay}"
                                                    ShowPlaceholders="{Binding ShowPlaceholders, Source={StaticResource WorkspaceContentMode}}" />
                         </udkLayout:Zone>
@@ -123,7 +123,7 @@
                                         IsAvailable="{x:Bind WorkspacePageViewModel.IsTestTableAvailable, Mode=TwoWay}"
                                         Title="Тестова таблиця"
                                         Size="Auto">
-                            <views:CandidatesTable GridLayout="{StaticResource TestCandidatesGrid}"
+                            <views:TableView GridLayout="{StaticResource TestCandidatesGrid}"
                                                    ShowPlaceholders="{Binding ShowPlaceholders, Source={StaticResource WorkspaceContentMode}}"
                                                    PlaceholderColumns="{x:Bind WorkspacePageViewModel.EventLayout.Candidates.Columns, Mode=OneWay}" />
                         </udkLayout:Zone>
@@ -133,7 +133,7 @@
                                         Style="{StaticResource ZonePanelStyle}"
                                         Title="Додаткові кандидати"
                                         Size="Auto">
-                            <views:CandidatesTable GridLayout="{StaticResource AdditionalCandidatesGrid}"
+                            <views:TableView GridLayout="{StaticResource AdditionalCandidatesGrid}"
                                                    ShowPlaceholders="{Binding ShowPlaceholders, Source={StaticResource WorkspaceContentMode}}"
                                                    PlaceholderColumns="{x:Bind WorkspacePageViewModel.EventLayout.Candidates.Columns, Mode=OneWay}" />
                         </udkLayout:Zone>

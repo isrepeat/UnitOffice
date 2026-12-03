@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 
-namespace PersonalEventsBuilder.Views.CandidatesTableParts {
-    public sealed class CandidateTableItem {
+namespace PersonalEventsBuilder.Views.TableViewParts {
+    public sealed class TableViewItem {
         internal const int PlaceholderRows = 7;
         internal int RowCount { get; private set; }
         internal WinRt.ITable? Table { get; private set; }

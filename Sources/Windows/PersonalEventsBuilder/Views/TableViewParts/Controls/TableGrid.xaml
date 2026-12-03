@@ -1,12 +1,12 @@
-<UserControl x:Class="PersonalEventsBuilder.Views.CandidatesTableParts.Controls.CandidateGrid"
+<UserControl x:Class="PersonalEventsBuilder.Views.TableViewParts.Controls.TableGrid"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:candidatesTableControls="using:PersonalEventsBuilder.Views.CandidatesTableParts.Controls"
+             xmlns:tableViewControls="using:PersonalEventsBuilder.Views.TableViewParts.Controls"
              IsTabStop="False"
              UseSystemFocusVisuals="False">
     <UserControl.Resources>
-        <DataTemplate x:Key="CandidateCellTemplate">
-            <candidatesTableControls:CandidateCell />
+        <DataTemplate x:Key="TableCellTemplate">
+            <tableViewControls:TableCell />
         </DataTemplate>
     </UserControl.Resources>
     <Canvas x:Name="Cells">

@@ -70,7 +70,7 @@
 ```
 
 ```xml
-<views:CandidatesTable GridLayout="{StaticResource CandidatesGrid}" />
+<views:TableView GridLayout="{StaticResource CandidatesGrid}" />
 ```
 
 Горизонтальная прокрутка сдвигает обе сетки. Изменение высоты строки или вертикальная прокрутка внутри таблицы затрагивает только таблицу. Между связанными зонами может находиться сводка или другое представление.
@@ -112,7 +112,7 @@
 ```
 
 ```xml
-<views:CandidatesTable GridLayout="{StaticResource FormGrid}" />
+<views:TableView GridLayout="{StaticResource FormGrid}" />
 ```
 
 Оба представления получают одинаковые шаги, логические размеры и первые видимые индексы. В каждой зоне по-прежнему рисуется только помещающаяся часть сетки.
@@ -156,9 +156,9 @@ Grid (шаблон ScrollingRows)
 │  └─ Grid
 │     ├─ Строка 0 · Auto → Border [ZonePanelStyle] → EventForm
 │     ├─ Строка 1 ·   5 → Thumb
-│     ├─ Строка 2 · Auto → Border [ZonePanelStyle] → CandidatesTable [CandidatesGrid]
+│     ├─ Строка 2 · Auto → Border [ZonePanelStyle] → TableView [CandidatesGrid]
 │     ├─ Строка 3 ·   5 → Border [Gap]
-│     └─ Строка 4 · Auto → Border [ZonePanelStyle] → CandidatesTable [TestCandidatesGrid]
+│     └─ Строка 4 · Auto → Border [ZonePanelStyle] → TableView [TestCandidatesGrid]
 └─ StackPanel
    ├─ Button «Форма события»
    ├─ Button «Кандидати»

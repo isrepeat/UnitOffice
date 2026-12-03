@@ -10,7 +10,11 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation {
     namespace core = ::unitoffice::personaleventsbuilder::core;
 
     struct FormLayout : winrt::implements<FormLayout, WinRt::IFormLayout> {
-        FormLayout(const core::model::ResolvedForm& resolvedForm, const core::FormTemplate& formTemplate, core::CandidateTable candidateTable)
+        FormLayout(
+            const core::model::ResolvedForm& resolvedForm,
+            const core::FormTemplate& formTemplate,
+            unitoffice::excel::core::Table<unitoffice::personaleventsbuilder::core::model::EventColumnMetadata> eventTable
+        )
             : rowCount{ resolvedForm.rowCount }
             , lastColumn{ resolvedForm.lastColumn }
             , firstColumn{ resolvedForm.firstColumn }
@@ -20,7 +24,7 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation {
                 items.push_back(winrt::make<PlacedFormField>(field, formTemplate.Group(field.groupIndex)));
             }
             this->fields = winrt::single_threaded_vector(std::move(items)).GetView();
-            this->candidates = winrt::make<Table>(std::move(candidateTable));
+            this->candidates = winrt::make<Table>(std::move(eventTable), resolvedForm.mainColumns);
         }
 
         auto Fields() const {

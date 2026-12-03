@@ -79,7 +79,7 @@ namespace PersonalEventsBuilder.Pages {
                 if (element == this.Commands) {
                     return this.Commands;
                 }
-                if (element is Views.EventForm or Views.CandidatesTable) {
+                if (element is Views.EventForm or Views.TableView) {
                     return this.WorkspacePageViewModel.EventNavigation;
                 }
                 element = VisualTreeHelper.GetParent(element);

@@ -1,9 +1,9 @@
-namespace PersonalEventsBuilder.Views.CandidatesTableParts {
-    public sealed class CandidateCellContent {
+namespace PersonalEventsBuilder.Views.TableViewParts {
+    public sealed class TableCellContent {
         public bool ShowPlaceholder { get; }
         public string Value { get; }
 
-        public CandidateCellContent(string value, bool showPlaceholder) {
+        public TableCellContent(string value, bool showPlaceholder) {
             this.Value = value;
             this.ShowPlaceholder = showPlaceholder;
         }

@@ -1,9 +1,9 @@
-<UserControl x:Class="PersonalEventsBuilder.Views.CandidatesTable"
+<UserControl x:Class="PersonalEventsBuilder.Views.TableView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:udkGridControls="using:UDK.WinUI.Grid.Controls"
-             xmlns:candidatesTableParts="using:PersonalEventsBuilder.Views.CandidatesTableParts"
-             xmlns:candidatesTableControls="using:PersonalEventsBuilder.Views.CandidatesTableParts.Controls">
+             xmlns:tableViewParts="using:PersonalEventsBuilder.Views.TableViewParts"
+             xmlns:tableViewControls="using:PersonalEventsBuilder.Views.TableViewParts.Controls">
     <Grid Margin="0,6"
           RowSpacing="4"
           RowDefinitions="Auto,*">
@@ -15,8 +15,8 @@
                                     GridLinesVisibility="Visible"
                                     ItemsSource="{x:Bind TableItems, Mode=OneTime}">
             <udkGridControls:GridCanvas.ItemTemplate>
-                <DataTemplate x:DataType="candidatesTableParts:CandidateTableItem">
-                    <candidatesTableControls:CandidateGrid TableItem="{x:Bind}" />
+                <DataTemplate x:DataType="tableViewParts:TableViewItem">
+                    <tableViewControls:TableGrid TableItem="{x:Bind}" />
                 </DataTemplate>
             </udkGridControls:GridCanvas.ItemTemplate>
         </udkGridControls:GridCanvas>
