@@ -8,11 +8,6 @@ namespace PersonalEventsBuilder.Pages.ViewModels {
         //
         public event PropertyChangedEventHandler? PropertyChanged;
 
-        public bool IsTestTableAvailable {
-            get => this.isTestTableAvailable;
-            set => Helpers.PropertyChange.Set(this, ref this.isTestTableAvailable, value, this.PropertyChanged);
-        }
-
         internal string SelectedModeId => this.eventBuilder.SelectedMode.Id;
 
         public XamlUICommand AddAdditionalDocumentCommand { get; } = new();
@@ -33,7 +28,6 @@ namespace PersonalEventsBuilder.Pages.ViewModels {
             this.RebuildLayout();
         }
 
-        private bool isTestTableAvailable;
         private readonly WinRt.EventBuilder eventBuilder = new();
         private Views.EventFormParts.EventLayout eventLayout = new();
 
@@ -63,7 +57,6 @@ namespace PersonalEventsBuilder.Pages.ViewModels {
         private void RebuildLayout() {
             this.AddAdditionalDocumentCommand.NotifyCanExecuteChanged();
             this.EventLayout = new(this.eventBuilder.ResolveFormLayout(), this.RemoveAdditionalDocumentCommand);
-            this.IsTestTableAvailable = this.SelectedModeId == "unitoffice.arrival.from-annual-leave";
         }
     }
 }

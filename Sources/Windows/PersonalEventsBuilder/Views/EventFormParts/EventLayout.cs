@@ -6,8 +6,6 @@ namespace PersonalEventsBuilder.Views.EventFormParts {
     public sealed class EventLayout {
         public int RowCount { get; } = 1;
 
-        public WinRt.ITable? Candidates { get; }
-
         public UDK.WinUI.Grid.ColumnExtent ColumnExtent { get; }
 
         public IReadOnlyList<PlacedFormField> Fields { get; }
@@ -20,7 +18,6 @@ namespace PersonalEventsBuilder.Views.EventFormParts {
         internal EventLayout(WinRt.IFormLayout layout, ICommand removeDocumentCommand) {
             this.RowCount = layout.RowCount;
             this.ColumnExtent = new(layout.FirstColumn, layout.LastColumn, layout.Center);
-            this.Candidates = layout.Candidates;
             this.Fields = layout.Fields.Select(field => {
                 var position = field.Position;
                 return new PlacedFormField(position, field,

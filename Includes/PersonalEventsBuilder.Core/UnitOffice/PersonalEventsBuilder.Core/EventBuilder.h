@@ -1,7 +1,4 @@
 #pragma once
-#include <UnitOffice/Excel.Core/Table.h>
-
-#include "Model/EventColumnMetadata.h"
 #include "EventModeCatalog.h"
 #include "FormTemplate.h"
 
@@ -13,7 +10,6 @@ namespace unitoffice::personaleventsbuilder::core {
         //
         // Api
         //
-        unitoffice::excel::core::Table<model::EventColumnMetadata> BuildCandidateTable(const model::ResolvedForm& resolvedForm) const;
         model::ResolvedForm ResolveFormLayout(const FormTemplate& formTemplate) const;
         EventModeCatalog& Catalog() noexcept;
         const EventModeDefinition& SelectedMode() const;

@@ -4,7 +4,6 @@
 #include <UnitOffice/PersonalEventsBuilder.Core/FormTemplate.h>
 
 #include "PlacedFormField.h"
-#include "Table.h"
 
 namespace winrt::PersonalEventsBuilder::WinRt::implementation {
     namespace core = ::unitoffice::personaleventsbuilder::core;
@@ -12,8 +11,7 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation {
     struct FormLayout : winrt::implements<FormLayout, WinRt::IFormLayout> {
         FormLayout(
             const core::model::ResolvedForm& resolvedForm,
-            const core::FormTemplate& formTemplate,
-            unitoffice::excel::core::Table<unitoffice::personaleventsbuilder::core::model::EventColumnMetadata> eventTable
+            const core::FormTemplate& formTemplate
         )
             : rowCount{ resolvedForm.rowCount }
             , lastColumn{ resolvedForm.lastColumn }
@@ -24,14 +22,10 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation {
                 items.push_back(winrt::make<PlacedFormField>(field, formTemplate.Group(field.groupIndex)));
             }
             this->fields = winrt::single_threaded_vector(std::move(items)).GetView();
-            this->candidates = winrt::make<Table>(std::move(eventTable), resolvedForm.mainColumns);
         }
 
         auto Fields() const {
             return this->fields;
-        }
-        auto Candidates() const {
-            return this->candidates;
         }
         int FirstColumn() const {
             return this->firstColumn;
@@ -51,7 +45,6 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation {
         int lastColumn;
         int firstColumn;
         double center;
-        WinRt::ITable candidates{nullptr};
         winrt::Windows::Foundation::Collections::IVectorView<WinRt::IPlacedFormField> fields{nullptr};
     };
 }

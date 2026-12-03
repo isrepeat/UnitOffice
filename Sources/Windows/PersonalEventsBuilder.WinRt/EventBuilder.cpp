@@ -48,8 +48,7 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation {
 
     WinRt::IFormLayout EventBuilder::ResolveFormLayout() {
         const auto resolvedForm = this->eventBuilder.ResolveFormLayout(this->formTemplate);
-        auto candidateTable = this->eventBuilder.BuildCandidateTable(resolvedForm);
-        return winrt::make<FormLayout>(resolvedForm, this->formTemplate, std::move(candidateTable));
+        return winrt::make<FormLayout>(resolvedForm, this->formTemplate);
     }
 
     static WinRt::EventModeDefinition ProjectMode(const core::EventModeDefinition& definition) {

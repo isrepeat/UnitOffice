@@ -55,7 +55,6 @@
   <data name="Tr_WorkspaceDocumentNumber" xml:space="preserve"><value>№ документа</value></data>
   <data name="Tr_WorkspaceDocumentDate" xml:space="preserve"><value>Дата документа</value></data>
   <data name="Tr_WorkspaceSummaryHeading.Text" xml:space="preserve"><value>Сводка</value></data>
-  <data name="Tr_WorkspaceSummaryPreview" xml:space="preserve"><value>Подтвердите кандидата клавишей Enter.</value></data>
   <data name="Tr_WorkspaceDestination" xml:space="preserve"><value>Место</value></data>
   <data name="Tr_WorkspaceDepartureDate" xml:space="preserve"><value>Дата выезда</value></data>
   <data name="Tr_WorkspaceNotes" xml:space="preserve"><value>Примечание</value></data>
@@ -81,10 +80,7 @@
   <data name="Tr_PaletteGraphite.Content" xml:space="preserve"><value>Нейтральный графит</value></data>
   <data name="Tr_PaletteSlate.Content" xml:space="preserve"><value>Холодный сланец</value></data>
   <data name="Tr_PaletteBrightness.Header" xml:space="preserve"><value>Яркость фона</value></data>
-  <data name="Tr_CandidatesHeading.Text" xml:space="preserve"><value>Кандидаты</value></data>
   <data name="Tr_ToggleFormZone.Content" xml:space="preserve"><value>Форма события</value></data>
-  <data name="Tr_ToggleCandidatesZone.Content" xml:space="preserve"><value>Кандидаты</value></data>
-  <data name="Tr_ToggleTestZone.Content" xml:space="preserve"><value>Тестовая таблица</value></data>
   <data name="Tr_ShowPlaceholders.Content" xml:space="preserve"><value>Заглушки</value></data>
   <data name="Tr_CloseSection.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Закрыть зону</value></data>
   <data name="Tr_ModeArrival1.Content" xml:space="preserve"><value>С лечения</value></data>

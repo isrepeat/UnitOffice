@@ -7,11 +7,6 @@
              target="PersonalEventsBuilder.Core.Native"
              projectGuid="{7A55B9D0-4152-4E52-9336-74F2BB02AB55}">
       <Variants>static</Variants>
-      <Dependencies>
-        <Dependency target="Excel.Core.Native"
-                    visibility="public"
-                    linkage="same" />
-      </Dependencies>
       <Files>
         <Input role="header">Includes/PersonalEventsBuilder.Core/UnitOffice/PersonalEventsBuilder.Core/**/*.h</Input>
         <Input role="source">Sources/PersonalEventsBuilder.Core/**/*.cpp</Input>

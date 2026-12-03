@@ -30,30 +30,6 @@
                         <udkGrid:GridAxis Step="52" />
                     </udkGrid:GridLayout.Rows>
                 </udkGrid:GridLayout>
-                <udkGrid:GridLayout x:Key="CandidatesGrid"
-                                    Columns="{StaticResource EventColumns}"
-                                    Navigation="{x:Bind WorkspacePageViewModel.EventNavigation}"
-                                    NavigationOrder="1">
-                    <udkGrid:GridLayout.Rows>
-                        <udkGrid:GridAxis Step="40" />
-                    </udkGrid:GridLayout.Rows>
-                </udkGrid:GridLayout>
-                <udkGrid:GridLayout x:Key="TestCandidatesGrid"
-                                    Columns="{StaticResource EventColumns}"
-                                    Navigation="{x:Bind WorkspacePageViewModel.EventNavigation}"
-                                    NavigationOrder="2">
-                    <udkGrid:GridLayout.Rows>
-                        <udkGrid:GridAxis Step="40" />
-                    </udkGrid:GridLayout.Rows>
-                </udkGrid:GridLayout>
-                <udkGrid:GridLayout x:Key="AdditionalCandidatesGrid"
-                                    Columns="{StaticResource EventColumns}"
-                                    Navigation="{x:Bind WorkspacePageViewModel.EventNavigation}"
-                                    NavigationOrder="3">
-                    <udkGrid:GridLayout.Rows>
-                        <udkGrid:GridAxis Step="40" />
-                    </udkGrid:GridLayout.Rows>
-                </udkGrid:GridLayout>
                 <Style BasedOn="{StaticResource ZoneSplitterStyle}"
                        TargetType="Thumb" />
                 <Style BasedOn="{StaticResource ZoneLabelStyle}"
@@ -104,38 +80,6 @@
                             <views:EventForm GridLayout="{StaticResource FormGrid}"
                                              Layout="{x:Bind WorkspacePageViewModel.EventLayout, Mode=OneWay}"
                                              AddDocumentCommand="{x:Bind WorkspacePageViewModel.AddAdditionalDocumentCommand}" />
-                        </udkLayout:Zone>
-                        <udkLayout:Splitter Thickness="{StaticResource MainSplitterThickness}"
-                                            HitTestSize="{StaticResource MainSplitterHitTestSize}" />
-                        <udkLayout:Zone x:Name="CandidatesZone"
-                                        Style="{StaticResource ZonePanelStyle}"
-                                        Title="Кандидати"
-                                        Size="Auto">
-                            <views:TableView GridLayout="{StaticResource CandidatesGrid}"
-                                                   Table="{x:Bind WorkspacePageViewModel.EventLayout.Candidates, Mode=OneWay}"
-                                                   ShowPlaceholders="{Binding ShowPlaceholders, Source={StaticResource WorkspaceContentMode}}" />
-                        </udkLayout:Zone>
-                        <udkLayout:Splitter Thickness="{StaticResource MainSplitterThickness}"
-                                            HitTestSize="{StaticResource MainSplitterHitTestSize}" />
-                        <udkLayout:Zone x:Name="TestTableZone"
-                                        Style="{StaticResource ZonePanelStyle}"
-                                        CanClose="True"
-                                        IsAvailable="{x:Bind WorkspacePageViewModel.IsTestTableAvailable, Mode=TwoWay}"
-                                        Title="Тестова таблиця"
-                                        Size="Auto">
-                            <views:TableView GridLayout="{StaticResource TestCandidatesGrid}"
-                                                   ShowPlaceholders="{Binding ShowPlaceholders, Source={StaticResource WorkspaceContentMode}}"
-                                                   PlaceholderColumns="{x:Bind WorkspacePageViewModel.EventLayout.Candidates.Columns, Mode=OneWay}" />
-                        </udkLayout:Zone>
-                        <udkLayout:Splitter Thickness="{StaticResource MainSplitterThickness}"
-                                            HitTestSize="{StaticResource MainSplitterHitTestSize}" />
-                        <udkLayout:Zone x:Name="AdditionalCandidatesZone"
-                                        Style="{StaticResource ZonePanelStyle}"
-                                        Title="Додаткові кандидати"
-                                        Size="Auto">
-                            <views:TableView GridLayout="{StaticResource AdditionalCandidatesGrid}"
-                                                   ShowPlaceholders="{Binding ShowPlaceholders, Source={StaticResource WorkspaceContentMode}}"
-                                                   PlaceholderColumns="{x:Bind WorkspacePageViewModel.EventLayout.Candidates.Columns, Mode=OneWay}" />
                         </udkLayout:Zone>
                     </udkLayout:Zone>
                 </udkLayout:Zone>
