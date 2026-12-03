@@ -1,0 +1,15 @@
+<UserControl x:Class="PersonalEventsBuilder.Views.GridTable"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:udkGridControls="using:UDK.WinUI.Grid.Controls"
+             xmlns:gridTableControls="using:PersonalEventsBuilder.Views.GridTableParts.Controls">
+    <udkGridControls:GridCanvas ItemsSource="{x:Bind Cells, Mode=OneWay}"
+                                GridLayout="{x:Bind Layout}"
+                                GridLinesVisibility="Visible">
+        <udkGridControls:GridCanvas.ItemTemplate>
+            <DataTemplate>
+                <gridTableControls:GridTableCell />
+            </DataTemplate>
+        </udkGridControls:GridCanvas.ItemTemplate>
+    </udkGridControls:GridCanvas>
+</UserControl>
