@@ -142,6 +142,7 @@ namespace UDK.WinUI.Layout.Controls {
             var viewer = (ScrollViewer)container.Children[0];
             var headers = (StackPanel)container.Children[1];
             viewer.Content = grid;
+            st_ConnectScrollBehavior(owner, viewer);
             var sectionHeaders = new WorkspaceHostParts.SectionHeaders(grid, viewer, headers, sections);
             if (owner.NavigationPanel is { } panel) {
                 for (int i = 0; i < sections.Count; i++) {
@@ -158,6 +159,28 @@ namespace UDK.WinUI.Layout.Controls {
                 sectionHeaders.Add(button);
             }
             return container;
+        }
+
+        private static void st_ConnectScrollBehavior(Zone owner, ScrollViewer viewer) {
+            IDisposable? connection = null;
+            long token = 0;
+
+            Action update = () => {
+                connection?.Dispose();
+                connection = owner.ScrollBehavior?.Attach(viewer);
+            };
+
+            viewer.Loaded += (_, _) => {
+                token = owner.RegisterPropertyChangedCallback(Zone.st_ScrollBehaviorProperty, (_, _) => {
+                    update();
+                });
+                update();
+            };
+            viewer.Unloaded += (_, _) => {
+                owner.UnregisterPropertyChangedCallback(Zone.st_ScrollBehaviorProperty, token);
+                connection?.Dispose();
+                connection = null;
+            };
         }
 
         private static void st_AddTrack(XamlGrid grid, bool columns, GridLength size, double min, double max) {

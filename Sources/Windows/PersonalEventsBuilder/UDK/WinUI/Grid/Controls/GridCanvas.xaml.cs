@@ -52,7 +52,9 @@ namespace UDK.WinUI.Grid.Controls {
 
         protected override Size MeasureOverride(Size availableSize) {
             var measured = base.MeasureOverride(availableSize);
-            return new Size(measured.Width, Math.Min(availableSize.Height, (this.GridLayoutData?.RowCount ?? 0) * (this.rowAxis?.Step ?? 0)));
+            double width = (this.GridLayoutData?.ColumnCount ?? 0) * (this.columnAxis?.Step ?? 0);
+            double height = (this.GridLayoutData?.RowCount ?? 0) * (this.rowAxis?.Step ?? 0);
+            return new Size(Math.Min(availableSize.Width, Math.Max(measured.Width, width)), Math.Min(availableSize.Height, height));
         }
 
         private void ObserveAxesDesc() => this.ObserveAxesDesc(this.IsLoaded ? this.GridAxesDesc : null);

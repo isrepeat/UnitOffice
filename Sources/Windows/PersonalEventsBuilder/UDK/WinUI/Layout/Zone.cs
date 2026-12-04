@@ -25,6 +25,13 @@ namespace UDK.WinUI.Layout {
         public static readonly DependencyProperty st_IsAvailableProperty = DependencyProperty.Register(
             nameof(IsAvailable), typeof(bool), typeof(Zone), new PropertyMetadata(true));
 
+        public IScrollBehavior? ScrollBehavior {
+            get => (IScrollBehavior?)this.GetValue(st_ScrollBehaviorProperty);
+            set => this.SetValue(st_ScrollBehaviorProperty, value);
+        }
+        public static readonly DependencyProperty st_ScrollBehaviorProperty = DependencyProperty.Register(
+            nameof(ScrollBehavior), typeof(IScrollBehavior), typeof(Zone), new PropertyMetadata(null));
+
         public bool CanClose { get; set; }
 
         public bool CanCollapse { get; set; } = true;
