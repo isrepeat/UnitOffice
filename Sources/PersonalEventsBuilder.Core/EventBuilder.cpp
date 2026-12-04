@@ -1,6 +1,9 @@
 #include "UnitOffice/PersonalEventsBuilder.Core/EventBuilder.h"
 
 namespace unitoffice::personaleventsbuilder::core {
+    //
+    // Api
+    //
     unitoffice::excel::core::Table<std::wstring> EventBuilder::GetCandidateTable() const {
         return unitoffice::excel::core::Table<std::wstring>::st_FromRows(
             {L"Name", L"Rank"},

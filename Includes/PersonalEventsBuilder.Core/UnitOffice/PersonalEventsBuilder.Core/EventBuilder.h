@@ -6,7 +6,6 @@
 namespace unitoffice::personaleventsbuilder::core {
     class EventBuilder {
     public:
-
         //
         // Api
         //
