@@ -4,7 +4,7 @@ using System.Runtime.CompilerServices;
 
 namespace PersonalEventsBuilder.Helpers {
     internal static class PropertyChange {
-        public static bool Set<T>(
+        public static bool st_Set<T>(
             object sender,
             ref T field,
             T value,

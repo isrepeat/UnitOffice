@@ -29,7 +29,7 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation {
         return winrt::make<GridLayout>(gridSizeParams, std::move(regions));
     }
 
-    static WinRt::EventModeDefinition ProjectMode(const core::EventModeDefinition& definition) {
+    static WinRt::EventModeDefinition st_ProjectMode(const core::EventModeDefinition& definition) {
         return {
             winrt::hstring{definition.id.value},
             static_cast<WinRt::EventModeGroup>(definition.group),
@@ -38,14 +38,14 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation {
     }
 
     WinRt::EventModeDefinition EventBuilder::SelectedMode() {
-        return ProjectMode(this->eventBuilder.SelectedMode());
+        return st_ProjectMode(this->eventBuilder.SelectedMode());
     }
 
     winrt::com_array<WinRt::EventModeDefinition> EventBuilder::GetModes() {
         auto const& modes = this->eventBuilder.Catalog().Modes();
         std::vector<WinRt::EventModeDefinition> definitions;
         for (const auto& mode : modes) {
-            definitions.push_back(ProjectMode(mode));
+            definitions.push_back(st_ProjectMode(mode));
         }
         return winrt::com_array<WinRt::EventModeDefinition>(definitions.begin(), definitions.end());
     }

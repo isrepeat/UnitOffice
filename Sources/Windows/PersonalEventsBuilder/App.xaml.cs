@@ -9,9 +9,9 @@ namespace PersonalEventsBuilder {
         private Window? window;
 
         public App() {
-            InitializeLogging();
-            this.UnhandledException += (_, args) => LogError(args.Exception);
-            Localization.UiLanguage.Initialize();
+            st_InitializeLogging();
+            this.UnhandledException += (_, args) => st_LogError(args.Exception);
+            Localization.UiLanguage.st_Initialize();
             InitializeComponent();
         }
 
@@ -25,7 +25,7 @@ namespace PersonalEventsBuilder {
 
         private static bool st_loggingAvailable;
 
-        private static void InitializeLogging() {
+        private static void st_InitializeLogging() {
             try {
                 string directory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
                     "UnitOffice", "PersonalEventsBuilder", "Logs");
@@ -39,7 +39,7 @@ namespace PersonalEventsBuilder {
             }
         }
 
-        internal static void LogError(Exception exception) {
+        internal static void st_LogError(Exception exception) {
             if (st_loggingAvailable) {
                 WinRt.EventBuilder.st_LogError(exception.ToString());
             } else {

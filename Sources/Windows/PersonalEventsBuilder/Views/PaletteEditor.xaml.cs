@@ -10,27 +10,27 @@ using Microsoft.UI.Xaml.Controls.Primitives;
 namespace PersonalEventsBuilder.Views {
     public sealed partial class PaletteEditor : UserControl {
         private bool updating = true;
-        private const string ActiveKey = "ActivePaletteProfile";
-        private const string SettingsKey = "WorkspacePalette";
-        private const string ProfileFolder = "PaletteProfiles";
-        private const string DefaultPalette = "v2,warm,0,17,18";
+        private const string st_ActiveKey = "ActivePaletteProfile";
+        private const string st_SettingsKey = "WorkspacePalette";
+        private const string st_ProfileFolder = "PaletteProfiles";
+        private const string st_DefaultPalette = "v2,warm,0,17,18";
         public event EventHandler? CloseRequested;
 
         public PaletteEditor() {
             this.InitializeComponent();
-            var names = Helpers.UserSettings.Names(ProfileFolder);
+            var names = Helpers.UserSettings.st_Names(st_ProfileFolder);
             if (names.Length == 0) {
-                string initial = Localization.UiStrings.Get("Tr_PaletteDefaultName");
-                if (!this.LoadPalette(Helpers.UserSettings.Read(SettingsKey, DefaultPalette))) {
-                    this.LoadPalette(DefaultPalette);
+                string initial = Localization.UiStrings.st_Get("Tr_PaletteDefaultName");
+                if (!this.LoadPalette(Helpers.UserSettings.st_Read(st_SettingsKey, st_DefaultPalette))) {
+                    this.LoadPalette(st_DefaultPalette);
                 }
-                Helpers.UserSettings.Write(ProfileFolder, initial, this.SerializePalette());
+                Helpers.UserSettings.st_Write(st_ProfileFolder, initial, this.SerializePalette());
                 names = [initial];
             }
             foreach (var name in names.OrderBy(name => name, StringComparer.CurrentCultureIgnoreCase)) {
                 this.Profiles.Items.Add(name);
             }
-            var selected = Helpers.UserSettings.Read(ActiveKey, names[0]);
+            var selected = Helpers.UserSettings.st_Read(st_ActiveKey, names[0]);
             this.Profiles.SelectedItem = this.Profiles.Items.Contains(selected) ? selected : names[0];
         }
 
@@ -73,16 +73,16 @@ namespace PersonalEventsBuilder.Views {
 
         private void SaveCurrent() {
             if (this.Profiles.SelectedItem is string name) {
-                Helpers.UserSettings.Write(ProfileFolder, name, this.SerializePalette());
+                Helpers.UserSettings.st_Write(st_ProfileFolder, name, this.SerializePalette());
             }
         }
 
         private void OnProfileChanged(object sender, SelectionChangedEventArgs args) {
             if (this.Profiles.SelectedItem is string name) {
-                if (!this.LoadPalette(Helpers.UserSettings.Read(ProfileFolder, name, DefaultPalette))) {
-                    this.LoadPalette(DefaultPalette);
+                if (!this.LoadPalette(Helpers.UserSettings.st_Read(st_ProfileFolder, name, st_DefaultPalette))) {
+                    this.LoadPalette(st_DefaultPalette);
                 }
-                Helpers.UserSettings.Write(ActiveKey, name);
+                Helpers.UserSettings.st_Write(st_ActiveKey, name);
             }
         }
 
@@ -93,7 +93,7 @@ namespace PersonalEventsBuilder.Views {
 
         private void OnCreate(object sender, RoutedEventArgs args) {
             string name = this.ProfileName.Text.Trim();
-            Helpers.UserSettings.Write(ProfileFolder, name, this.SerializePalette());
+            Helpers.UserSettings.st_Write(st_ProfileFolder, name, this.SerializePalette());
             this.Profiles.Items.Add(name);
             this.Profiles.SelectedItem = name;
             this.ProfileName.Text = "";
@@ -147,7 +147,7 @@ namespace PersonalEventsBuilder.Views {
         }
 
         private void OnReset(object sender, RoutedEventArgs args) {
-            this.LoadPalette(DefaultPalette);
+            this.LoadPalette(st_DefaultPalette);
             this.SaveCurrent();
         }
 

@@ -4,10 +4,10 @@ using Microsoft.UI.Xaml.Controls;
 namespace PersonalEventsBuilder.Views.GridTableParts.Controls {
     public sealed partial class GridTableCell : UserControl {
         public string Text {
-            get => (string)this.GetValue(TextProperty);
-            set => this.SetValue(TextProperty, value);
+            get => (string)this.GetValue(st_TextProperty);
+            set => this.SetValue(st_TextProperty, value);
         }
-        public static readonly DependencyProperty TextProperty = DependencyProperty.Register(
+        public static readonly DependencyProperty st_TextProperty = DependencyProperty.Register(
             nameof(Text),
             typeof(string),
             typeof(GridTableCell),

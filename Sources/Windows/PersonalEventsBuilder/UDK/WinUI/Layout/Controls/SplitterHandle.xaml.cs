@@ -10,8 +10,8 @@ namespace UDK.WinUI.Layout.Controls {
         internal event Action? ResizeStarted;
         internal event Action? ResetRequested;
         internal event Action<double>? ResizeDelta;
-        private static readonly Microsoft.UI.Input.InputCursor st_horizontalSplitterCursor = LayoutCursors.Load(CursorName.HorizontalSplitter, Microsoft.UI.Input.InputSystemCursorShape.SizeNorthSouth);
-        private static readonly Microsoft.UI.Input.InputCursor st_verticalSplitterCursor = LayoutCursors.Load(CursorName.VerticalSplitter, Microsoft.UI.Input.InputSystemCursorShape.SizeWestEast);
+        private static readonly Microsoft.UI.Input.InputCursor st_horizontalSplitterCursor = LayoutCursors.st_Load(CursorName.HorizontalSplitter, Microsoft.UI.Input.InputSystemCursorShape.SizeNorthSouth);
+        private static readonly Microsoft.UI.Input.InputCursor st_verticalSplitterCursor = LayoutCursors.st_Load(CursorName.VerticalSplitter, Microsoft.UI.Input.InputSystemCursorShape.SizeWestEast);
 
         public SplitterHandle() {
             this.InitializeComponent();

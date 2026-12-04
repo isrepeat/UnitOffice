@@ -69,7 +69,7 @@ namespace UDK.WinUI.Layout.Controls {
                     if (!double.IsFinite(thickness) || thickness < 0) {
                         throw new ArgumentOutOfRangeException(nameof(Splitter.Thickness));
                     }
-                    AddTrack(grid, columns, new GridLength(thickness), 0, double.PositiveInfinity);
+                    st_AddTrack(grid, columns, new GridLength(thickness), 0, double.PositiveInfinity);
                     FrameworkElement separator;
                     if (pending is null) {
                         separator = this.CreateElement<Border>("Gap");
@@ -99,20 +99,20 @@ namespace UDK.WinUI.Layout.Controls {
                         }
                         pending = null;
                     }
-                    Place(grid, separator, columns, index++);
+                    st_Place(grid, separator, columns, index++);
                 }
 
-                AddTrack(grid, columns, child.Size, child.MinSize, child.MaxSize);
+                st_AddTrack(grid, columns, child.Size, child.MinSize, child.MaxSize);
                 sections.Add((child, index));
                 if (scrollingRows) {
-                    child.RegisterPropertyChangedCallback(Zone.IsAvailableProperty, (_, _) => autoSize.Finish());
-                    child.RegisterPropertyChangedCallback(Zone.IsExpandedProperty, (_, _) => autoSize.Finish());
+                    child.RegisterPropertyChangedCallback(Zone.st_IsAvailableProperty, (_, _) => autoSize.Finish());
+                    child.RegisterPropertyChangedCallback(Zone.st_IsExpandedProperty, (_, _) => autoSize.Finish());
                     var sectionContent = new Border {
                         Child = new WorkspaceHostParts.SectionContent(grid.RowDefinitions[index], this.Build(child))
                     };
-                    Place(grid, new Border { Child = sectionContent }, false, index);
+                    st_Place(grid, new Border { Child = sectionContent }, false, index);
                 } else {
-                    Place(grid, this.Build(child), columns, index);
+                    st_Place(grid, this.Build(child), columns, index);
                 }
             }
             if (pending is not null) {
@@ -120,7 +120,7 @@ namespace UDK.WinUI.Layout.Controls {
             }
             // Добавляем области захвата поверх обеих соседних зон, сохраняя индексы треков.
             foreach (var (handle, track) in hitAreas) {
-                Place(grid, handle, columns, track);
+                st_Place(grid, handle, columns, track);
             }
             if (zone.ContentOverlay is { } overlay) {
                 XamlGrid.SetColumnSpan(overlay, Math.Max(1, grid.ColumnDefinitions.Count));
@@ -160,7 +160,7 @@ namespace UDK.WinUI.Layout.Controls {
             return container;
         }
 
-        private static void AddTrack(XamlGrid grid, bool columns, GridLength size, double min, double max) {
+        private static void st_AddTrack(XamlGrid grid, bool columns, GridLength size, double min, double max) {
             if (columns) {
                 grid.ColumnDefinitions.Add(new ColumnDefinition { Width = size, MinWidth = min, MaxWidth = max });
             } else {
@@ -168,7 +168,7 @@ namespace UDK.WinUI.Layout.Controls {
             }
         }
 
-        private static void Place(XamlGrid grid, FrameworkElement element, bool columns, int index) {
+        private static void st_Place(XamlGrid grid, FrameworkElement element, bool columns, int index) {
             if (columns) {
                 XamlGrid.SetColumn(element, index);
             } else {
@@ -184,7 +184,7 @@ namespace UDK.WinUI.Layout.Controls {
             var handle = this.CreateElement<SplitterHandle>("DragHandle");
             handle.SetDirection(columns);
             if (scrollingRows) {
-                ConfigureScrollingSplitter(handle, grid, index, sections, autoSize);
+                st_ConfigureScrollingSplitter(handle, grid, index, sections, autoSize);
                 return handle;
             }
             double[] initial = [];
@@ -234,7 +234,7 @@ namespace UDK.WinUI.Layout.Controls {
             return handle;
         }
 
-        private static void ConfigureScrollingSplitter(SplitterHandle handle, XamlGrid grid, int index,
+        private static void st_ConfigureScrollingSplitter(SplitterHandle handle, XamlGrid grid, int index,
             List<(Zone Zone, int Track)> sections, WorkspaceHostParts.AutoSizeTransition autoSize) {
             // После сворачивания между разделителем и ближайшей раскрытой зоной могут остаться скрытые строки.
             (Zone Zone, int Track) UpperSection() => sections.LastOrDefault(s => s.Track < index && s.Zone.IsShown);

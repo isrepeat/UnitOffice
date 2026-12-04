@@ -5,65 +5,65 @@
 
 namespace unitoffice::personaleventsbuilder::core {
     namespace details {
-        static std::vector<EventModeDefinition> CreateDefaultModes() {
+        static std::vector<EventModeDefinition> st_CreateDefaultModes() {
             return {
                 {
-                    .id = modes::arrival::FromTreatment,
+                    .id = modes::arrival::st_FromTreatment,
                     .set = EventModeSet::Base,
                     .group = EventModeGroup::Arrival,
                 },
                 {
-                    .id = modes::arrival::FromAnnualLeave,
+                    .id = modes::arrival::st_FromAnnualLeave,
                     .set = EventModeSet::Base,
                     .group = EventModeGroup::Arrival,
                 },
                 {
-                    .id = modes::arrival::FromFamilyLeave,
+                    .id = modes::arrival::st_FromFamilyLeave,
                     .set = EventModeSet::Base,
                     .group = EventModeGroup::Arrival,
                 },
                 {
-                    .id = modes::arrival::FromMedicalLeave,
+                    .id = modes::arrival::st_FromMedicalLeave,
                     .set = EventModeSet::Base,
                     .group = EventModeGroup::Arrival,
                 },
                 {
-                    .id = modes::departure::ToTreatment,
+                    .id = modes::departure::st_ToTreatment,
                     .set = EventModeSet::Base,
                     .group = EventModeGroup::Departure,
                 },
                 {
-                    .id = modes::departure::ToAnnualLeave,
+                    .id = modes::departure::st_ToAnnualLeave,
                     .set = EventModeSet::Base,
                     .group = EventModeGroup::Departure,
                 },
                 {
-                    .id = modes::departure::ToFamilyLeave,
+                    .id = modes::departure::st_ToFamilyLeave,
                     .set = EventModeSet::Base,
                     .group = EventModeGroup::Departure,
                 },
                 {
-                    .id = modes::departure::ToMedicalLeave,
+                    .id = modes::departure::st_ToMedicalLeave,
                     .set = EventModeSet::Base,
                     .group = EventModeGroup::Departure,
                 },
                 {
-                    .id = modes::statuschange::AwolToBusinessTrip,
+                    .id = modes::statuschange::st_AwolToBusinessTrip,
                     .set = EventModeSet::Base,
                     .group = EventModeGroup::StatusChange,
                 },
                 {
-                    .id = modes::statuschange::MedicalLeaveToHospital,
+                    .id = modes::statuschange::st_MedicalLeaveToHospital,
                     .set = EventModeSet::Base,
                     .group = EventModeGroup::StatusChange,
                 },
                 {
-                    .id = modes::statuschange::TreatmentToMedicalLeave,
+                    .id = modes::statuschange::st_TreatmentToMedicalLeave,
                     .set = EventModeSet::Base,
                     .group = EventModeGroup::StatusChange,
                 },
                 {
-                    .id = modes::statuschange::MedicalLeaveToTreatment,
+                    .id = modes::statuschange::st_MedicalLeaveToTreatment,
                     .set = EventModeSet::Base,
                     .group = EventModeGroup::StatusChange,
                 },
@@ -72,7 +72,7 @@ namespace unitoffice::personaleventsbuilder::core {
     } // namespace details
 
     EventModeCatalog::EventModeCatalog()
-        : modes{ details::CreateDefaultModes() } {
+        : modes{ details::st_CreateDefaultModes() } {
     }
 
     //

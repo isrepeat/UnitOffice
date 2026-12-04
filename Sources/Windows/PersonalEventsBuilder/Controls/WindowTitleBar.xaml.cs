@@ -11,7 +11,7 @@ using Color = Windows.UI.Color;
 
 namespace PersonalEventsBuilder.Controls {
     public sealed partial class WindowTitleBar : UserControl {
-        private static Navigation.PageManager PageManager => States.AppData.AppSessionState.PageManager;
+        private static Navigation.PageManager st_PageManager => States.AppData.st_AppSessionState.PageManager;
 
         internal event Action? CloseRequested;
 
@@ -55,24 +55,24 @@ namespace PersonalEventsBuilder.Controls {
         }
 
         private void UpdateLanguageSelection() {
-            var language = Localization.UiLanguage.Current;
-            this.UkrainianLanguageItem.IsChecked = language == Localization.UiLanguage.Ukrainian;
-            this.RussianLanguageItem.IsChecked = language == Localization.UiLanguage.Russian;
+            var language = Localization.UiLanguage.st_Current;
+            this.UkrainianLanguageItem.IsChecked = language == Localization.UiLanguage.st_Ukrainian;
+            this.RussianLanguageItem.IsChecked = language == Localization.UiLanguage.st_Russian;
         }
 
         private async void OnLanguageClick(object sender, RoutedEventArgs args) {
             this.UpdateLanguageSelection();
             if (sender is not RadioMenuFlyoutItem { Tag: string language }
-                || !Localization.UiLanguage.IsSupported(language) || language == Localization.UiLanguage.Current) {
+                || !Localization.UiLanguage.st_IsSupported(language) || language == Localization.UiLanguage.st_Current) {
                 return;
             }
 
             var dialog = new ContentDialog {
                 XamlRoot = this.XamlRoot,
-                Title = Localization.UiStrings.Get("Tr_LanguageRestartTitle"),
-                Content = Localization.UiStrings.Get("Tr_LanguageRestartMessage"),
-                PrimaryButtonText = Localization.UiStrings.Get("Tr_LanguageRestart"),
-                CloseButtonText = Localization.UiStrings.Get("Tr_LanguageCancel"),
+                Title = Localization.UiStrings.st_Get("Tr_LanguageRestartTitle"),
+                Content = Localization.UiStrings.st_Get("Tr_LanguageRestartMessage"),
+                PrimaryButtonText = Localization.UiStrings.st_Get("Tr_LanguageRestart"),
+                CloseButtonText = Localization.UiStrings.st_Get("Tr_LanguageCancel"),
                 DefaultButton = ContentDialogButton.Close,
             };
             if (await dialog.ShowAsync() != ContentDialogResult.Primary) {
@@ -80,27 +80,27 @@ namespace PersonalEventsBuilder.Controls {
             }
 
             try {
-                Localization.UiLanguage.Save(language);
+                Localization.UiLanguage.st_Save(language);
                 AppInstance.Restart("");
-                Localization.UiLanguage.Save(Localization.UiLanguage.Current);
+                Localization.UiLanguage.st_Save(Localization.UiLanguage.st_Current);
             } catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or SecurityException) {
             }
 
             var error = new ContentDialog {
                 XamlRoot = this.XamlRoot,
-                Title = Localization.UiStrings.Get("Tr_LanguageErrorTitle"),
-                Content = Localization.UiStrings.Get("Tr_LanguageErrorMessage"),
-                CloseButtonText = Localization.UiStrings.Get("Tr_LanguageDismiss"),
+                Title = Localization.UiStrings.st_Get("Tr_LanguageErrorTitle"),
+                Content = Localization.UiStrings.st_Get("Tr_LanguageErrorMessage"),
+                CloseButtonText = Localization.UiStrings.st_Get("Tr_LanguageDismiss"),
             };
             await error.ShowAsync();
         }
 
         private void OnSettingsClick(object sender, RoutedEventArgs args) {
-            WindowTitleBar.PageManager.Navigate<Pages.SettingsPage>();
+            WindowTitleBar.st_PageManager.Navigate<Pages.SettingsPage>();
         }
 
         private void OnBackRequested(TitleBar sender, object args) {
-            WindowTitleBar.PageManager.GoBack();
+            WindowTitleBar.st_PageManager.GoBack();
         }
 
         private void OnCloseWindowClick(object sender, RoutedEventArgs args) {

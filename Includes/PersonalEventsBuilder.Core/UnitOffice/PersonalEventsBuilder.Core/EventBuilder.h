@@ -15,7 +15,7 @@ namespace unitoffice::personaleventsbuilder::core {
         void SelectMode(const EventModeId& eventModeId);
 
     private:
-        EventModeId selectedMode = modes::arrival::FromMedicalLeave;
+        EventModeId selectedMode = modes::arrival::st_FromMedicalLeave;
         EventModeCatalog eventModeCatalog;
     };
 }

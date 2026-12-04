@@ -7,10 +7,10 @@ using Microsoft.UI.Xaml.Controls;
 namespace UDK.WinUI.Grid.Controls {
     public sealed partial class GridCanvas : UserControl {
         public GridAxesDesc? GridAxesDesc {
-            get => (GridAxesDesc?)this.GetValue(GridAxesDescProperty);
-            set => this.SetValue(GridAxesDescProperty, value);
+            get => (GridAxesDesc?)this.GetValue(st_GridAxesDescProperty);
+            set => this.SetValue(st_GridAxesDescProperty, value);
         }
-        public static readonly DependencyProperty GridAxesDescProperty = DependencyProperty.Register(
+        public static readonly DependencyProperty st_GridAxesDescProperty = DependencyProperty.Register(
             nameof(GridAxesDesc),
             typeof(GridAxesDesc),
             typeof(GridCanvas),
@@ -18,18 +18,18 @@ namespace UDK.WinUI.Grid.Controls {
         );
 
         public GridLayoutData? GridLayoutData {
-            get => (GridLayoutData?)this.GetValue(GridLayoutDataProperty);
-            set => this.SetValue(GridLayoutDataProperty, value);
+            get => (GridLayoutData?)this.GetValue(st_GridLayoutDataProperty);
+            set => this.SetValue(st_GridLayoutDataProperty, value);
         }
-        public static readonly DependencyProperty GridLayoutDataProperty = DependencyProperty.Register(
+        public static readonly DependencyProperty st_GridLayoutDataProperty = DependencyProperty.Register(
             nameof(GridLayoutData), typeof(GridLayoutData), typeof(GridCanvas),
             new PropertyMetadata(null, (sender, _) => ((GridCanvas)sender).RebuildRegions()));
 
         public DataTemplate? RegionTemplate {
-            get => (DataTemplate?)this.GetValue(RegionTemplateProperty);
-            set => this.SetValue(RegionTemplateProperty, value);
+            get => (DataTemplate?)this.GetValue(st_RegionTemplateProperty);
+            set => this.SetValue(st_RegionTemplateProperty, value);
         }
-        public static readonly DependencyProperty RegionTemplateProperty = DependencyProperty.Register(
+        public static readonly DependencyProperty st_RegionTemplateProperty = DependencyProperty.Register(
             nameof(RegionTemplate), typeof(DataTemplate), typeof(GridCanvas),
             new PropertyMetadata(null, (sender, _) => ((GridCanvas)sender).RebuildRegions()));
 

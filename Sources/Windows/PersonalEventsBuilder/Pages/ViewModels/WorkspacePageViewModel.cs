@@ -28,7 +28,7 @@ namespace PersonalEventsBuilder.Pages.ViewModels {
                     this.nt_eventBuilder.SelectMode(mode);
                 }
             };
-            this.CandidateLayoutData = this.nt_eventBuilder.ResolveCandidateLayout().ex_ToWinUI();
+            this.CandidateLayoutData = this.nt_eventBuilder.ResolveCandidateLayout().st_ex_ToWinUI();
         }
     }
 }

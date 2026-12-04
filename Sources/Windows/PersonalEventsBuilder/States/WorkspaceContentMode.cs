@@ -15,7 +15,7 @@ namespace PersonalEventsBuilder.States {
         public bool ShowPlaceholders {
             get => this.showPlaceholders;
             set {
-                if (Helpers.PropertyChange.Set(this, ref this.showPlaceholders, value, this.PropertyChanged)) {
+                if (Helpers.PropertyChange.st_Set(this, ref this.showPlaceholders, value, this.PropertyChanged)) {
                     this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(DataVisibility)));
                     this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(PlaceholderVisibility)));
                 }

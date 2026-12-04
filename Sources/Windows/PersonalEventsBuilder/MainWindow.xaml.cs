@@ -8,21 +8,21 @@ using Microsoft.UI.Windowing;
 
 namespace PersonalEventsBuilder {
     public sealed partial class MainWindow : Window {
-        private static Navigation.PageManager PageManager => States.AppData.AppSessionState.PageManager;
+        private static Navigation.PageManager st_PageManager => States.AppData.st_AppSessionState.PageManager;
 
         private bool wasMaximized;
         private SizeInt32 restoredSize;
-        private const string WindowWidthValue = "WindowWidth";
-        private const string WindowHeightValue = "WindowHeight";
-        private const string WindowMaximizedValue = "WindowMaximized";
+        private const string st_WindowWidthValue = "WindowWidth";
+        private const string st_WindowHeightValue = "WindowHeight";
+        private const string st_WindowMaximizedValue = "WindowMaximized";
 
         public MainWindow() {
             this.InitializeComponent();
-            States.AppData.AppSessionState.InitializeNavigation(this.PageFrame);
-            this.Title = Localization.UiStrings.Get("Tr_AppTitle");
+            States.AppData.st_AppSessionState.InitializeNavigation(this.PageFrame);
+            this.Title = Localization.UiStrings.st_Get("Tr_AppTitle");
             this.WindowTitleBar.CloseRequested += this.Close;
             this.WindowTitleBar.AttachTo(this);
-            MainWindow.PageManager.Navigate<Pages.WorkspacePage>();
+            MainWindow.st_PageManager.Navigate<Pages.WorkspacePage>();
             this.RestoreWindowState();
             this.AppWindow.Changed += this.OnAppWindowChanged;
             this.Closed += this.OnClosed;
@@ -31,14 +31,14 @@ namespace PersonalEventsBuilder {
         private void RestoreWindowState() {
             var appWindow = this.AppWindow;
             this.restoredSize = appWindow.Size;
-            var width = Helpers.UserSettings.Read(WindowWidthValue, 0);
-            var height = Helpers.UserSettings.Read(WindowHeightValue, 0);
+            var width = Helpers.UserSettings.st_Read(st_WindowWidthValue, 0);
+            var height = Helpers.UserSettings.st_Read(st_WindowHeightValue, 0);
             if (width > 0 && height > 0) {
                 appWindow.Resize(new SizeInt32 { Width = width, Height = height });
                 this.restoredSize = appWindow.Size;
             }
 
-            if (Helpers.UserSettings.Read(WindowMaximizedValue, 0) == 1
+            if (Helpers.UserSettings.st_Read(st_WindowMaximizedValue, 0) == 1
                 && appWindow.Presenter is OverlappedPresenter presenter) {
                 this.wasMaximized = true;
                 presenter.Maximize();
@@ -63,16 +63,16 @@ namespace PersonalEventsBuilder {
 
         private void OnClosed(object sender, WindowEventArgs args) {
             try {
-                Helpers.UserSettings.Write(WindowWidthValue, this.restoredSize.Width);
-                Helpers.UserSettings.Write(WindowHeightValue, this.restoredSize.Height);
-                Helpers.UserSettings.Write(WindowMaximizedValue, this.wasMaximized ? 1 : 0);
+                Helpers.UserSettings.st_Write(st_WindowWidthValue, this.restoredSize.Width);
+                Helpers.UserSettings.st_Write(st_WindowHeightValue, this.restoredSize.Height);
+                Helpers.UserSettings.st_Write(st_WindowMaximizedValue, this.wasMaximized ? 1 : 0);
             } catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or SecurityException) {
-                App.LogError(exception);
+                App.st_LogError(exception);
             }
         }
 
         private void OnPageNavigated(object sender, NavigationEventArgs args) {
-            var pageManager = MainWindow.PageManager;
+            var pageManager = MainWindow.st_PageManager;
             this.WindowTitleBar.UpdateNavigationState(pageManager.CurrentWorkspace is not null, pageManager.CanGoBack);
         }
     }

@@ -50,8 +50,8 @@ namespace UDK.WinUI.Layout.Controls.WorkspaceHostParts {
                 label.Opacity = zone.IsExpanded || !zone.CanCollapse ? 1 : 0.55;
                 ((FontIcon)toggle.Content).Glyph = zone.IsExpanded ? "\uE70D" : "\uE76C";
             }
-            zone.RegisterPropertyChangedCallback(Zone.IsAvailableProperty, (_, _) => UpdateTab());
-            zone.RegisterPropertyChangedCallback(Zone.IsExpandedProperty, (_, _) => UpdateTab());
+            zone.RegisterPropertyChangedCallback(Zone.st_IsAvailableProperty, (_, _) => UpdateTab());
+            zone.RegisterPropertyChangedCallback(Zone.st_IsExpandedProperty, (_, _) => UpdateTab());
             UpdateTab();
             panel.Children.Add(tab);
         }

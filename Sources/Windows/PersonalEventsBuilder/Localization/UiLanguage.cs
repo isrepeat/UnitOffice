@@ -2,21 +2,21 @@ using Microsoft.Windows.Globalization;
 
 namespace PersonalEventsBuilder.Localization {
     internal static class UiLanguage {
-        public static string Current => ApplicationLanguages.PrimaryLanguageOverride;
+        public static string st_Current => ApplicationLanguages.PrimaryLanguageOverride;
 
-        public const string Russian = "ru-RU";
-        public const string Ukrainian = "uk-UA";
-        private const string LanguageValue = "Language";
+        public const string st_Russian = "ru-RU";
+        public const string st_Ukrainian = "uk-UA";
+        private const string st_LanguageValue = "Language";
 
-        public static bool IsSupported(string language) => language is Ukrainian or Russian;
+        public static bool st_IsSupported(string language) => language is st_Ukrainian or st_Russian;
 
-        public static void Initialize() {
-            var stored = Helpers.UserSettings.Read(LanguageValue, Ukrainian);
-            ApplicationLanguages.PrimaryLanguageOverride = stored is Russian ? Russian : Ukrainian;
+        public static void st_Initialize() {
+            var stored = Helpers.UserSettings.st_Read(st_LanguageValue, st_Ukrainian);
+            ApplicationLanguages.PrimaryLanguageOverride = stored is st_Russian ? st_Russian : st_Ukrainian;
         }
 
-        public static void Save(string language) {
-            Helpers.UserSettings.Write(LanguageValue, language);
+        public static void st_Save(string language) {
+            Helpers.UserSettings.st_Write(st_LanguageValue, language);
         }
     }
 }
