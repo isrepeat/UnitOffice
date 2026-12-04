@@ -1,17 +1,10 @@
 import "EventModeDefinition.idl";
-import "FormFieldTemplate.idl";
-import "FormGroupTemplate.idl";
 import "IGridLayout.idl";
 
 namespace PersonalEventsBuilder.WinRt {
     runtimeclass EventBuilder {
         EventBuilder();
-        void SetFormTemplate(PersonalEventsBuilder.WinRt.Model.FormGroupTemplate[] groups, PersonalEventsBuilder.WinRt.Model.FormFieldTemplate[] fields);
-        IGridLayout ResolveFormLayout();
         IGridLayout ResolveCandidateLayout();
-        Boolean CanAddAdditionalDocument { get; };
-        Boolean AddAdditionalDocument();
-        Boolean RemoveAdditionalDocument(Int32 documentId);
         EventModeDefinition SelectedMode { get; };
         EventModeDefinition[] GetModes();
         void SelectMode(String id);

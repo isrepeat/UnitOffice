@@ -1,7 +1,4 @@
 #pragma once
-#include "Model/FormGroupId.h"
-
-#include <optional>
 #include <string>
 #include <vector>
 
@@ -44,25 +41,10 @@ namespace unitoffice::personaleventsbuilder::core {
         Extended = 1
     };
 
-    enum class DocumentKind {
-        MedicalBoardCertificate,
-        MedicalCard,
-    };
-
-    struct AdditionalDocumentsDefinition {
-        std::vector<DocumentKind> initialDocuments;
-    };
-
-    struct EventFormDefinition {
-        std::vector<model::FormGroupId> additionalGroups;
-        std::optional<AdditionalDocumentsDefinition> additionalDocuments;
-    };
-
     struct EventModeDefinition {
         EventModeId id;
         EventModeSet set;
         EventModeGroup group;
-        EventFormDefinition form;
     };
 
     class EventModeCatalog {

@@ -22,12 +22,13 @@
                 <x:Double x:Key="MainSplitterHitTestSize">18</x:Double>
                 <udkGrid:GridAxis x:Key="EventColumns"
                                   Step="90"
-                                  Extent="{x:Bind WorkspacePageViewModel.EventLayout.ColumnExtent, Mode=OneWay}" />
+                                  Count="6" />
                 <udkGrid:GridLayout x:Key="FormGrid"
                                     Columns="{StaticResource EventColumns}"
                                     Navigation="{x:Bind WorkspacePageViewModel.EventNavigation}">
                     <udkGrid:GridLayout.Rows>
-                        <udkGrid:GridAxis Step="52" />
+                        <udkGrid:GridAxis Count="3"
+                                         Step="52" />
                     </udkGrid:GridLayout.Rows>
                 </udkGrid:GridLayout>
                 <Style BasedOn="{StaticResource ZoneSplitterStyle}"
@@ -77,9 +78,7 @@
                                         CanCollapse="False"
                                         Title="Форма події"
                                         Size="Auto">
-                            <views:EventForm GridLayout="{StaticResource FormGrid}"
-                                             Layout="{Binding EventLayout}"
-                                             AddDocumentCommand="{Binding AddAdditionalDocumentCommand}" />
+                            <views:EventForm GridLayout="{StaticResource FormGrid}" />
                         </udkLayout:Zone>
                         <udkLayout:Splitter Thickness="{StaticResource MainSplitterThickness}"
                                             HitTestSize="{StaticResource MainSplitterHitTestSize}" />

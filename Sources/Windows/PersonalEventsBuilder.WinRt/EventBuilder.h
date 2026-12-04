@@ -6,15 +6,7 @@
 namespace winrt::PersonalEventsBuilder::WinRt::implementation {
     struct EventBuilder : EventBuilderT<EventBuilder> {
         EventBuilder();
-        void SetFormTemplate(
-            winrt::array_view<WinRt::Model::FormGroupTemplate const> groups,
-            winrt::array_view<WinRt::Model::FormFieldTemplate const> fields
-        );
-        WinRt::IGridLayout ResolveFormLayout();
         WinRt::IGridLayout ResolveCandidateLayout();
-        bool CanAddAdditionalDocument();
-        bool AddAdditionalDocument();
-        bool RemoveAdditionalDocument(int documentId);
         WinRt::EventModeDefinition SelectedMode();
         winrt::com_array<WinRt::EventModeDefinition> GetModes();
         void SelectMode(winrt::hstring const& id);
@@ -25,7 +17,6 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation {
 
     private:
         ::unitoffice::personaleventsbuilder::core::EventBuilder eventBuilder;
-        ::unitoffice::personaleventsbuilder::core::FormTemplate formTemplate{{}};
     };
 }
 

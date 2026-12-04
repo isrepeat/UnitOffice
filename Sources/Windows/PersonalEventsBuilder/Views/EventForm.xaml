@@ -2,27 +2,18 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:udkGridControls="using:UDK.WinUI.Grid.Controls"
-             xmlns:eventFormControls="using:PersonalEventsBuilder.Views.EventFormParts.Controls">
-    <Grid DataContext="{x:Bind}"
-          RowDefinitions="Auto,*">
-        <Grid ColumnDefinitions="*,Auto">
-            <TextBlock VerticalAlignment="Center"
-                       Foreground="{StaticResource SectionTabTextBrush}"
-                       Text="Форма события" />
-            <Button Grid.Column="1"
-                    x:Uid="Tr_AddAdditionalDocument"
-                    Command="{Binding AddDocumentCommand}" />
-        </Grid>
-        <udkGridControls:GridCanvas Grid.Row="1"
-                                    GridLayout="{Binding GridLayout}"
-                                    GridLinesVisibility="Visible"
-                                    ItemsSource="{Binding Layout.Fields}"
-                                    KeepHorizontalNavigationInRow="True">
-            <udkGridControls:GridCanvas.ItemTemplate>
-                <DataTemplate>
-                    <eventFormControls:FormInput />
-                </DataTemplate>
-            </udkGridControls:GridCanvas.ItemTemplate>
-        </udkGridControls:GridCanvas>
-    </Grid>
+             xmlns:views="using:PersonalEventsBuilder.Views">
+    <udkGridControls:GridCanvas DataContext="{x:Bind}"
+                                GridLayout="{Binding GridLayout}"
+                                GridLinesVisibility="Visible"
+                                ItemsSource="{Binding Rectangles}">
+        <udkGridControls:GridCanvas.ItemTemplate>
+            <DataTemplate>
+                <views:FormRectangle>
+                    <Rectangle Margin="2"
+                               Fill="{ThemeResource AccentFillColorDefaultBrush}" />
+                </views:FormRectangle>
+            </DataTemplate>
+        </udkGridControls:GridCanvas.ItemTemplate>
+    </udkGridControls:GridCanvas>
 </UserControl>

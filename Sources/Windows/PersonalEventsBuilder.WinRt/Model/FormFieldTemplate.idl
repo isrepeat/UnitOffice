@@ -1,9 +1,0 @@
-namespace PersonalEventsBuilder.WinRt.Model {
-    struct FormFieldTemplate {
-        UInt32 GroupIndex;
-        String Id;
-        String Field;
-        Int32 Width;
-        Int32 Height;
-    };
-}

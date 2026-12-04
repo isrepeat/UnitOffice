@@ -11,34 +11,17 @@ namespace PersonalEventsBuilder.Views {
             nameof(GridLayout),
             typeof(UDK.WinUI.Grid.GridLayout),
             typeof(EventForm),
-            new PropertyMetadata(null, (sender, _) => ((EventForm)sender).UpdateGridSize())
+            new PropertyMetadata(null)
         );
 
-        public EventFormParts.EventLayout? Layout {
-            get => (EventFormParts.EventLayout?)this.GetValue(LayoutProperty);
-            set => this.SetValue(LayoutProperty, value);
-        }
-
-        public static readonly DependencyProperty LayoutProperty = DependencyProperty.Register(
-            nameof(Layout), typeof(EventFormParts.EventLayout), typeof(EventForm),
-            new PropertyMetadata(null, (sender, _) => ((EventForm)sender).UpdateGridSize()));
-
-        public System.Windows.Input.ICommand? AddDocumentCommand {
-            get => (System.Windows.Input.ICommand?)this.GetValue(AddDocumentCommandProperty);
-            set => this.SetValue(AddDocumentCommandProperty, value);
-        }
-
-        public static readonly DependencyProperty AddDocumentCommandProperty = DependencyProperty.Register(
-            nameof(AddDocumentCommand), typeof(System.Windows.Input.ICommand), typeof(EventForm), new PropertyMetadata(null));
+        public UDK.WinUI.Grid.GridArea[] Rectangles { get; } = [
+            new(0, 0, 2, 1),
+            new(3, 0, 1, 2),
+            new(1, 2, 3, 1),
+        ];
 
         public EventForm() {
             this.InitializeComponent();
-        }
-
-        private void UpdateGridSize() {
-            if (this.GridLayout is { } layout) {
-                layout.Rows.Count = this.Layout?.RowCount ?? 1;
-            }
         }
     }
 }
