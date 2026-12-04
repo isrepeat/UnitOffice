@@ -1,10 +1,12 @@
-import "FormPosition.idl";
+import "FormPlacement.idl";
 
 namespace PersonalEventsBuilder.WinRt {
     interface IPlacedFormField {
         String CaptionResourceKey { get; };
         Int32 RemovableDocumentId { get; };
-        PersonalEventsBuilder.WinRt.Model.FormPosition Position { get; };
+        String Id { get; };
+        String LabelKey { get; };
+        PersonalEventsBuilder.WinRt.Model.FormPlacement Placement { get; };
         String Value;
     };
 }

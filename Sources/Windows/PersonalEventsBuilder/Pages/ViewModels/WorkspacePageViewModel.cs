@@ -10,7 +10,7 @@ namespace PersonalEventsBuilder.Pages.ViewModels {
 
         internal string SelectedModeId => this.nt_eventBuilder.SelectedMode.Id;
 
-        public WinRt.ITable CandidateTable { get; }
+        public WinRt.IGridLayout CandidateLayout { get; }
 
         public XamlUICommand SelectModeCommand { get; } = new();
 
@@ -47,7 +47,7 @@ namespace PersonalEventsBuilder.Pages.ViewModels {
             };
             var (nt_groups, nt_fields) = Views.EventFormParts.FormTemplateMapper.Map(formScheme);
             this.nt_eventBuilder.SetFormTemplate(nt_groups, nt_fields);
-            this.CandidateTable = this.nt_eventBuilder.GetCandidateTable();
+            this.CandidateLayout = this.nt_eventBuilder.ResolveCandidateLayout();
             this.RebuildLayout();
         }
 

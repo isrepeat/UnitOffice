@@ -10,8 +10,8 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation {
             winrt::array_view<WinRt::Model::FormGroupTemplate const> groups,
             winrt::array_view<WinRt::Model::FormFieldTemplate const> fields
         );
-        WinRt::IFormLayout ResolveFormLayout();
-        WinRt::ITable GetCandidateTable();
+        WinRt::IGridLayout ResolveFormLayout();
+        WinRt::IGridLayout ResolveCandidateLayout();
         bool CanAddAdditionalDocument();
         bool AddAdditionalDocument();
         bool RemoveAdditionalDocument(int documentId);

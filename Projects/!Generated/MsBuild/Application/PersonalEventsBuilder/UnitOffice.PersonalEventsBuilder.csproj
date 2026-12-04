@@ -108,6 +108,7 @@
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Views\EventFormParts\Scheme\FormScheme.cs" Link="Views\EventFormParts\Scheme\FormScheme.cs" />
     <Page Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Views\GridTable.xaml" Link="Views\GridTable.xaml" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Views\GridTable.xaml.cs" Link="Views\GridTable.xaml.cs" />
+    <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Views\GridLayoutMapper.cs" Link="Views\GridLayoutMapper.cs" />
     <Page Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Views\GridTableParts\Controls\GridTableCell.xaml" Link="Views\GridTableParts\Controls\GridTableCell.xaml" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Views\GridTableParts\Controls\GridTableCell.xaml.cs" Link="Views\GridTableParts\Controls\GridTableCell.xaml.cs" />
     <Page Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Views\GridTableParts\Controls\GridTableRegion.xaml" Link="Views\GridTableParts\Controls\GridTableRegion.xaml" />

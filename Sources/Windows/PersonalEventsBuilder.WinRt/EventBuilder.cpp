@@ -2,9 +2,12 @@
 
 #include <UniversalDevKit/Diagnostic/Logging.h>
 
+#include "PlacedFormField.h"
 #include "EventBuilder.g.cpp"
-#include "FormLayout.h"
+#include "GridLayout.h"
 #include "Table.h"
+
+#include <limits>
 
 namespace winrt::PersonalEventsBuilder::WinRt::implementation {
     namespace core = ::unitoffice::personaleventsbuilder::core;
@@ -47,13 +50,38 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation {
         return this->eventBuilder.RemoveAdditionalDocument(documentId);
     }
 
-    WinRt::IFormLayout EventBuilder::ResolveFormLayout() {
+    WinRt::IGridLayout EventBuilder::ResolveFormLayout() {
         const auto resolvedForm = this->eventBuilder.ResolveFormLayout(this->formTemplate);
-        return winrt::make<FormLayout>(resolvedForm, this->formTemplate);
+        WinRt::GridExtent gridExtent{
+            resolvedForm.rowCount, resolvedForm.lastColumn, resolvedForm.firstColumn, resolvedForm.center, true,
+        };
+        std::vector<WinRt::IGridRegion> regions;
+        regions.reserve(resolvedForm.fields.size());
+        for (const auto& field : resolvedForm.fields) {
+            const auto& area = field.area;
+            WinRt::GridArea gridArea{area.column, area.row, area.right - area.column, area.bottom - area.row};
+            regions.push_back(winrt::make<GridRegion>(
+                gridArea,
+                winrt::make<PlacedFormField>(field, this->formTemplate.Group(field.groupIndex))
+            ));
+        }
+        return winrt::make<GridLayout>(gridExtent, std::move(regions));
     }
 
-    WinRt::ITable EventBuilder::GetCandidateTable() {
-        return winrt::make<Table>(this->eventBuilder.GetCandidateTable());
+    WinRt::IGridLayout EventBuilder::ResolveCandidateLayout() {
+        const auto table = winrt::make<Table>(this->eventBuilder.GetCandidateTable());
+        const int columnCount = table.ColumnCount();
+        WinRt::GridExtent gridExtent{};
+        std::vector<WinRt::IGridRegion> regions;
+        if (columnCount > 0) {
+            if (table.RowCount() == std::numeric_limits<int>::max()) {
+                throw winrt::hresult_out_of_bounds();
+            }
+            const int rowCount = table.RowCount() + 1;
+            gridExtent = {rowCount, columnCount, 0, 0, false};
+            regions.push_back(winrt::make<GridRegion>(WinRt::GridArea{0, 0, columnCount, rowCount}, table));
+        }
+        return winrt::make<GridLayout>(gridExtent, std::move(regions));
     }
 
     static WinRt::EventModeDefinition ProjectMode(const core::EventModeDefinition& definition) {

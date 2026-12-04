@@ -67,7 +67,15 @@ namespace PersonalEventsBuilder.Views.GridTableParts.Controls {
             }
 
             if (this.visibleArea != gridArea) {
-                this.UpdateVisibleCells(tableRegionData.Table, gridArea);
+                this.UpdateVisibleCells(
+                    tableRegionData.Table,
+                    new UDK.WinUI.Grid.GridArea(
+                        gridArea.Column - this.Bounds.Column,
+                        gridArea.Row - this.Bounds.Row,
+                        gridArea.Width,
+                        gridArea.Height
+                    )
+                );
                 this.visibleArea = gridArea;
             }
 
@@ -77,8 +85,8 @@ namespace PersonalEventsBuilder.Views.GridTableParts.Controls {
                     var cell = (GridTableCell)this.Cells.Children[index++];
                     cell.Width = width;
                     cell.Height = height;
-                    Canvas.SetLeft(cell, column * width);
-                    Canvas.SetTop(cell, row * height);
+                    Canvas.SetLeft(cell, (column - this.Bounds.Column) * width);
+                    Canvas.SetTop(cell, (row - this.Bounds.Row) * height);
                 }
             }
         }

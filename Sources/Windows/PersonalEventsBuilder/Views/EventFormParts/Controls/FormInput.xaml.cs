@@ -19,9 +19,9 @@ namespace PersonalEventsBuilder.Views.EventFormParts.Controls {
         //
         public UDK.WinUI.Grid.GridArea Bounds => this.Item.Bounds;
 
-        public bool IsSide => this.Item.nt_placedFormField is not null && this.Item.nt_position.Placement is WinRt.Model.FormPlacement.Left or WinRt.Model.FormPlacement.Right;
+        public bool IsSide => this.Item.nt_placedFormField?.Placement is WinRt.Model.FormPlacement.Left or WinRt.Model.FormPlacement.Right;
 
-        public bool IsPrimary => this.Item.nt_placedFormField is not null && this.Item.nt_position.Placement == WinRt.Model.FormPlacement.Primary;
+        public bool IsPrimary => this.Item.nt_placedFormField?.Placement == WinRt.Model.FormPlacement.Primary;
 
         private WinRt.IPlacedFormField? nt_activeField;
 

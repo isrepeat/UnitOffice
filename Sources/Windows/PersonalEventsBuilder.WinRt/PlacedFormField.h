@@ -12,12 +12,11 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation {
         PlacedFormField(const core::model::PlacedField& placedField, const core::model::FormGroupTemplate& formGroupTemplate)
             : removableDocumentId{ placedField.removableDocumentId }
             , value{ placedField.value } {
-            const auto& area = placedField.area;
             const auto& field = formGroupTemplate.fields[placedField.fieldIndex];
             this->captionResourceKey = field.CaptionResourceKey();
-            this->position = {winrt::hstring{field.id.empty() ? field.field : field.id}, winrt::hstring{formGroupTemplate.labelKey},
-                static_cast<WinRt::Model::FormPlacement>(formGroupTemplate.placement),
-                area.column, area.row, area.right - area.column, area.bottom - area.row};
+            this->id = winrt::hstring{field.id.empty() ? field.field : field.id};
+            this->labelKey = winrt::hstring{formGroupTemplate.labelKey};
+            this->placement = static_cast<WinRt::Model::FormPlacement>(formGroupTemplate.placement);
         }
 
         int RemovableDocumentId() const {
@@ -28,8 +27,16 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation {
             return this->captionResourceKey;
         }
 
-        WinRt::Model::FormPosition Position() const {
-            return this->position;
+        winrt::hstring Id() const {
+            return this->id;
+        }
+
+        winrt::hstring LabelKey() const {
+            return this->labelKey;
+        }
+
+        WinRt::Model::FormPlacement Placement() const {
+            return this->placement;
         }
 
         winrt::hstring Value() const {
@@ -43,7 +50,9 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation {
     private:
         int removableDocumentId;
         winrt::hstring captionResourceKey;
-        WinRt::Model::FormPosition position;
+        winrt::hstring id;
+        winrt::hstring labelKey;
+        WinRt::Model::FormPlacement placement;
         std::shared_ptr<std::wstring> value;
     };
 }

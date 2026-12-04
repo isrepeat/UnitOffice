@@ -1,15 +1,14 @@
 import "EventModeDefinition.idl";
 import "FormFieldTemplate.idl";
 import "FormGroupTemplate.idl";
-import "IFormLayout.idl";
-import "ITable.idl";
+import "IGridLayout.idl";
 
 namespace PersonalEventsBuilder.WinRt {
     runtimeclass EventBuilder {
         EventBuilder();
         void SetFormTemplate(PersonalEventsBuilder.WinRt.Model.FormGroupTemplate[] groups, PersonalEventsBuilder.WinRt.Model.FormFieldTemplate[] fields);
-        IFormLayout ResolveFormLayout();
-        ITable GetCandidateTable();
+        IGridLayout ResolveFormLayout();
+        IGridLayout ResolveCandidateLayout();
         Boolean CanAddAdditionalDocument { get; };
         Boolean AddAdditionalDocument();
         Boolean RemoveAdditionalDocument(Int32 documentId);

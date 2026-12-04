@@ -6,22 +6,25 @@ namespace PersonalEventsBuilder.Views.EventFormParts {
     public sealed class EventLayout {
         public int RowCount { get; } = 1;
 
-        public UDK.WinUI.Grid.ColumnExtent ColumnExtent { get; }
+        public UDK.WinUI.Grid.ColumnExtent? ColumnExtent { get; }
 
         public IReadOnlyList<PlacedFormField> Fields { get; }
 
         internal EventLayout() {
             this.Fields = [];
-            this.ColumnExtent = new(0, 0, 0);
+            this.ColumnExtent = new UDK.WinUI.Grid.ColumnExtent(0, 0, 0);
         }
 
-        internal EventLayout(WinRt.IFormLayout nt_layout, ICommand removeDocumentCommand) {
-            this.RowCount = nt_layout.RowCount;
-            this.ColumnExtent = new(nt_layout.FirstColumn, nt_layout.LastColumn, nt_layout.Center);
-            this.Fields = nt_layout.Fields.Select(nt_field => {
-                var nt_position = nt_field.Position;
-                return new PlacedFormField(nt_position, nt_field,
-                    new(nt_position.Column, nt_position.Row, nt_position.Width, nt_position.Height), removeDocumentCommand);
+        internal EventLayout(WinRt.IGridLayout nt_layout, ICommand removeDocumentCommand) {
+            var nt_extent = nt_layout.Extent;
+            this.RowCount = nt_extent.RowCount;
+            this.ColumnExtent = GridLayoutMapper.MapColumnExtent(nt_extent);
+            this.Fields = nt_layout.Regions.Select(nt_region => {
+                return new PlacedFormField(
+                    (WinRt.IPlacedFormField)nt_region.Content,
+                    GridLayoutMapper.MapBounds(nt_region.Bounds),
+                    removeDocumentCommand
+                );
             }).ToArray();
         }
     }
