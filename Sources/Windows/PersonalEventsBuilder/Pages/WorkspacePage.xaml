@@ -21,12 +21,12 @@
                 <x:Double x:Key="MainSplitterHitTestSize">18</x:Double>
                 <udkGrid:GridAxis x:Key="EventColumns"
                                   Step="90" />
-                <udkGrid:GridLayout x:Key="FormGrid"
+                <udkGrid:GridAxesDesc x:Key="FormGrid"
                                     ColumnAxis="{StaticResource EventColumns}">
-                    <udkGrid:GridLayout.RowAxis>
+                    <udkGrid:GridAxesDesc.RowAxis>
                         <udkGrid:GridAxis Step="52" />
-                    </udkGrid:GridLayout.RowAxis>
-                </udkGrid:GridLayout>
+                    </udkGrid:GridAxesDesc.RowAxis>
+                </udkGrid:GridAxesDesc>
                 <Style BasedOn="{StaticResource ZoneSplitterStyle}"
                        TargetType="Thumb" />
                 <Style BasedOn="{StaticResource ZoneLabelStyle}"
@@ -66,7 +66,7 @@
                                         CanCollapse="False"
                                         Title="Форма події"
                                         Size="Auto">
-                            <views:EventForm GridLayout="{StaticResource FormGrid}" />
+                            <views:EventForm GridAxesDesc="{StaticResource FormGrid}" />
                         </udkLayout:Zone>
                         <udkLayout:Splitter Thickness="{StaticResource MainSplitterThickness}"
                                             HitTestSize="{StaticResource MainSplitterHitTestSize}" />

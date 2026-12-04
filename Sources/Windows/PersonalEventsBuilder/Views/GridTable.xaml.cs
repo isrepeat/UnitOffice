@@ -15,11 +15,11 @@ namespace PersonalEventsBuilder.Views {
         );
 
         public double ColumnWidth {
-            get => this.Layout.ColumnAxis.Step;
-            set => this.Layout.ColumnAxis.Step = value;
+            get => this.GridAxesDesc.ColumnAxis.Step;
+            set => this.GridAxesDesc.ColumnAxis.Step = value;
         }
 
-        public UDK.WinUI.Grid.GridLayout Layout { get; } = new();
+        public UDK.WinUI.Grid.GridAxesDesc GridAxesDesc { get; } = new();
 
         public GridTable() {
             this.InitializeComponent();

@@ -6,15 +6,15 @@ using Microsoft.UI.Xaml.Controls;
 
 namespace UDK.WinUI.Grid.Controls {
     public sealed partial class GridCanvas : UserControl {
-        public GridLayout? GridLayout {
-            get => (GridLayout?)this.GetValue(GridLayoutProperty);
-            set => this.SetValue(GridLayoutProperty, value);
+        public GridAxesDesc? GridAxesDesc {
+            get => (GridAxesDesc?)this.GetValue(GridAxesDescProperty);
+            set => this.SetValue(GridAxesDescProperty, value);
         }
-        public static readonly DependencyProperty GridLayoutProperty = DependencyProperty.Register(
-            nameof(GridLayout),
-            typeof(GridLayout),
+        public static readonly DependencyProperty GridAxesDescProperty = DependencyProperty.Register(
+            nameof(GridAxesDesc),
+            typeof(GridAxesDesc),
             typeof(GridCanvas),
-            new PropertyMetadata(null, (sender, _) => ((GridCanvas)sender).ObserveLayout())
+            new PropertyMetadata(null, (sender, _) => ((GridCanvas)sender).ObserveAxesDesc())
         );
 
         public GridLayoutData? GridLayoutData {
@@ -38,16 +38,16 @@ namespace UDK.WinUI.Grid.Controls {
             set => this.Lines.Visibility = value;
         }
 
-        private GridLayout? observedLayout;
+        private GridAxesDesc? observedAxesDesc;
         private GridAxis? rowAxis;
         private GridAxis? columnAxis;
 
         public GridCanvas() {
             this.InitializeComponent();
-            this.Loaded += (_, _) => this.ObserveLayout();
-            this.Unloaded += (_, _) => this.ObserveLayout(null);
+            this.Loaded += (_, _) => this.ObserveAxesDesc();
+            this.Unloaded += (_, _) => this.ObserveAxesDesc(null);
             this.Surface.SizeChanged += (_, _) => this.Draw();
-            this.GridLayout = new GridLayout();
+            this.GridAxesDesc = new GridAxesDesc();
         }
 
         protected override Size MeasureOverride(Size availableSize) {
@@ -55,15 +55,15 @@ namespace UDK.WinUI.Grid.Controls {
             return new Size(measured.Width, Math.Min(availableSize.Height, (this.GridLayoutData?.RowCount ?? 0) * (this.rowAxis?.Step ?? 0)));
         }
 
-        private void ObserveLayout() => this.ObserveLayout(this.IsLoaded ? this.GridLayout : null);
+        private void ObserveAxesDesc() => this.ObserveAxesDesc(this.IsLoaded ? this.GridAxesDesc : null);
 
-        private void ObserveLayout(GridLayout? layout) {
-            if (this.observedLayout is { } previous) {
+        private void ObserveAxesDesc(GridAxesDesc? axesDesc) {
+            if (this.observedAxesDesc is { } previous) {
                 previous.AxesChanged -= this.ObserveAxes;
             }
-            this.observedLayout = layout;
-            if (layout is not null) {
-                layout.AxesChanged += this.ObserveAxes;
+            this.observedAxesDesc = axesDesc;
+            if (axesDesc is not null) {
+                axesDesc.AxesChanged += this.ObserveAxes;
             }
             this.ObserveAxes();
         }
@@ -73,8 +73,8 @@ namespace UDK.WinUI.Grid.Controls {
                 this.rowAxis.Changed -= this.UpdateLayoutSize;
                 this.columnAxis.Changed -= this.UpdateLayoutSize;
             }
-            this.rowAxis = this.observedLayout?.RowAxis;
-            this.columnAxis = this.observedLayout?.ColumnAxis;
+            this.rowAxis = this.observedAxesDesc?.RowAxis;
+            this.columnAxis = this.observedAxesDesc?.ColumnAxis;
             if (this.rowAxis is not null && this.columnAxis is not null) {
                 this.rowAxis.Changed += this.UpdateLayoutSize;
                 this.columnAxis.Changed += this.UpdateLayoutSize;
@@ -105,7 +105,7 @@ namespace UDK.WinUI.Grid.Controls {
             double height = this.Surface.ActualHeight;
             this.SurfaceClip.Rect = new Rect(0, 0, width, height);
             this.Lines.Data = null;
-            this.Targets.Visibility = this.observedLayout is null ? Visibility.Collapsed : Visibility.Visible;
+            this.Targets.Visibility = this.observedAxesDesc is null ? Visibility.Collapsed : Visibility.Visible;
             if (this.GridLayoutData is not { } gridLayoutData || this.rowAxis is null || this.columnAxis is null) {
                 return;
             }

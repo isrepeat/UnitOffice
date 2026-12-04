@@ -7,7 +7,7 @@
 | Компонент | Назначение |
 | --- | --- |
 | `GridCanvas` | Рисует линии, вычисляет число целых ячеек, помещающихся на поверхности, и обрабатывает перетаскивание. |
-| `GridLayout` | Объединяет две оси — `ColumnAxis` и `RowAxis`. |
+| `GridAxesDesc` | Объединяет две оси — `ColumnAxis` и `RowAxis`. |
 | `GridAxis` | Хранит шаг `Step` в логических пикселях WinUI, количество ячеек `Count` и индекс первой видимой ячейки `FirstVisibleIndex` (от нуля). |
 
 Связь задаётся ссылкой на один экземпляр оси. Перетаскивание вертикальной линии меняет шаг колонок, горизонтальной — шаг строк. Поверхности, использующие изменившуюся ось, получают уведомление и заново рассчитывают видимую часть. Одинаковые значения у двух отдельно созданных осей позволяют начать с одинакового шага и дальше менять его независимо.
@@ -20,18 +20,18 @@
 
 ```xml
 <controls:GridCanvas>
-    <controls:GridCanvas.GridLayout>
-        <controls:GridLayout>
-            <controls:GridLayout.ColumnAxis>
+    <controls:GridCanvas.GridAxesDesc>
+        <controls:GridAxesDesc>
+            <controls:GridAxesDesc.ColumnAxis>
                 <controls:GridAxis Step="116"
                                    Count="24" />
-            </controls:GridLayout.ColumnAxis>
-            <controls:GridLayout.RowAxis>
+            </controls:GridAxesDesc.ColumnAxis>
+            <controls:GridAxesDesc.RowAxis>
                 <controls:GridAxis Step="40"
                                    Count="6" />
-            </controls:GridLayout.RowAxis>
-        </controls:GridLayout>
-    </controls:GridCanvas.GridLayout>
+            </controls:GridAxesDesc.RowAxis>
+        </controls:GridAxesDesc>
+    </controls:GridCanvas.GridAxesDesc>
 </controls:GridCanvas>
 ```
 
@@ -46,31 +46,31 @@
                    Step="116"
                    Count="24" />
 
-<controls:GridLayout x:Key="FormGrid"
+<controls:GridAxesDesc x:Key="FormGrid"
                      ColumnAxis="{StaticResource EventColumns}">
-    <controls:GridLayout.RowAxis>
+    <controls:GridAxesDesc.RowAxis>
         <controls:GridAxis Step="40"
                            Count="6" />
-    </controls:GridLayout.RowAxis>
-</controls:GridLayout>
+    </controls:GridAxesDesc.RowAxis>
+</controls:GridAxesDesc>
 
-<controls:GridLayout x:Key="CandidatesGrid"
+<controls:GridAxesDesc x:Key="CandidatesGrid"
                      ColumnAxis="{StaticResource EventColumns}">
-    <controls:GridLayout.RowAxis>
+    <controls:GridAxesDesc.RowAxis>
         <controls:GridAxis Step="28"
                            Count="30" />
-    </controls:GridLayout.RowAxis>
-</controls:GridLayout>
+    </controls:GridAxesDesc.RowAxis>
+</controls:GridAxesDesc>
 ```
 
 В соответствующих зонах разместите представления:
 
 ```xml
-<views:EventForm GridLayout="{StaticResource FormGrid}" />
+<views:EventForm GridAxesDesc="{StaticResource FormGrid}" />
 ```
 
 ```xml
-<views:TableView GridLayout="{StaticResource CandidatesGrid}" />
+<views:TableView GridAxesDesc="{StaticResource CandidatesGrid}" />
 ```
 
 Горизонтальная прокрутка сдвигает обе сетки. Изменение высоты строки или вертикальная прокрутка внутри таблицы затрагивает только таблицу. Между связанными зонами может находиться сводка или другое представление.
@@ -84,35 +84,35 @@
                    Step="28"
                    Count="30" />
 
-<controls:GridLayout x:Key="NamesGrid"
+<controls:GridAxesDesc x:Key="NamesGrid"
                      RowAxis="{StaticResource CandidateRows}">
-    <controls:GridLayout.ColumnAxis>
+    <controls:GridAxesDesc.ColumnAxis>
         <controls:GridAxis Step="180"
                            Count="1" />
-    </controls:GridLayout.ColumnAxis>
-</controls:GridLayout>
+    </controls:GridAxesDesc.ColumnAxis>
+</controls:GridAxesDesc>
 
-<controls:GridLayout x:Key="DetailsGrid"
+<controls:GridAxesDesc x:Key="DetailsGrid"
                      RowAxis="{StaticResource CandidateRows}">
-    <controls:GridLayout.ColumnAxis>
+    <controls:GridAxesDesc.ColumnAxis>
         <controls:GridAxis Step="90"
                            Count="8" />
-    </controls:GridLayout.ColumnAxis>
-</controls:GridLayout>
+    </controls:GridAxesDesc.ColumnAxis>
+</controls:GridAxesDesc>
 ```
 
-Каждому `GridCanvas` передайте свою раскладку через `GridLayout="{StaticResource NamesGrid}"` или `GridLayout="{StaticResource DetailsGrid}"`. Для визуального совпадения горизонтальных линий выровняйте верхние края поверхностей с учётом высоты заголовков.
+Каждому `GridCanvas` передайте свою раскладку через `GridAxesDesc="{StaticResource NamesGrid}"` или `GridAxesDesc="{StaticResource DetailsGrid}"`. Для визуального совпадения горизонтальных линий выровняйте верхние края поверхностей с учётом высоты заголовков.
 
 ## 4. Два представления одной координатной области
 
-Чтобы синхронизировать обе оси, передайте один ресурс `GridLayout` целиком. Например, с ресурсом `FormGrid` из второго примера:
+Чтобы синхронизировать обе оси, передайте один ресурс `GridAxesDesc` целиком. Например, с ресурсом `FormGrid` из второго примера:
 
 ```xml
-<views:EventForm GridLayout="{StaticResource FormGrid}" />
+<views:EventForm GridAxesDesc="{StaticResource FormGrid}" />
 ```
 
 ```xml
-<views:TableView GridLayout="{StaticResource FormGrid}" />
+<views:TableView GridAxesDesc="{StaticResource FormGrid}" />
 ```
 
 Оба представления получают одинаковые шаги, логические размеры и первые видимые индексы. В каждой зоне по-прежнему рисуется только помещающаяся часть сетки.
@@ -122,15 +122,15 @@
 Для трёх связанных поверхностей можно переиспользовать оси `EventColumns` и `CandidateRows` из примеров выше.
 
 ```xml
-<controls:GridLayout x:Key="HeaderGrid"
+<controls:GridAxesDesc x:Key="HeaderGrid"
                      ColumnAxis="{StaticResource EventColumns}">
-    <controls:GridLayout.RowAxis>
+    <controls:GridAxesDesc.RowAxis>
         <controls:GridAxis Step="28"
                            Count="1" />
-    </controls:GridLayout.RowAxis>
-</controls:GridLayout>
+    </controls:GridAxesDesc.RowAxis>
+</controls:GridAxesDesc>
 
-<controls:GridLayout x:Key="BodyGrid"
+<controls:GridAxesDesc x:Key="BodyGrid"
                      ColumnAxis="{StaticResource EventColumns}"
                      RowAxis="{StaticResource CandidateRows}" />
 ```

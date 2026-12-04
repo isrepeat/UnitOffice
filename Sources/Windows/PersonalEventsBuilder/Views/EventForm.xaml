@@ -3,7 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:udkGridControls="using:UDK.WinUI.Grid.Controls">
     <udkGridControls:GridCanvas DataContext="{x:Bind}"
-                                GridLayout="{Binding GridLayout}"
+                                GridAxesDesc="{Binding GridAxesDesc}"
                                 GridLayoutData="{x:Bind FormLayoutData}"
                                 GridLinesVisibility="Visible">
         <udkGridControls:GridCanvas.RegionTemplate>

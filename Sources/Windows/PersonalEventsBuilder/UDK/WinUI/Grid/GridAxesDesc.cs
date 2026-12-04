@@ -2,7 +2,7 @@ using System;
 using Microsoft.UI.Xaml;
 
 namespace UDK.WinUI.Grid {
-    public sealed class GridLayout : DependencyObject {
+    public sealed class GridAxesDesc : DependencyObject {
         private GridAxis rowAxis = new();
         public GridAxis RowAxis {
             get => this.rowAxis;

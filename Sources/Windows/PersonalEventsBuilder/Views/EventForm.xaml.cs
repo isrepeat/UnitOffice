@@ -3,13 +3,13 @@ using Microsoft.UI.Xaml.Controls;
 
 namespace PersonalEventsBuilder.Views {
     public sealed partial class EventForm : UserControl {
-        public UDK.WinUI.Grid.GridLayout? GridLayout {
-            get => (UDK.WinUI.Grid.GridLayout?)this.GetValue(GridLayoutProperty);
-            set => this.SetValue(GridLayoutProperty, value);
+        public UDK.WinUI.Grid.GridAxesDesc? GridAxesDesc {
+            get => (UDK.WinUI.Grid.GridAxesDesc?)this.GetValue(GridAxesDescProperty);
+            set => this.SetValue(GridAxesDescProperty, value);
         }
-        public static readonly DependencyProperty GridLayoutProperty = DependencyProperty.Register(
-            nameof(GridLayout),
-            typeof(UDK.WinUI.Grid.GridLayout),
+        public static readonly DependencyProperty GridAxesDescProperty = DependencyProperty.Register(
+            nameof(GridAxesDesc),
+            typeof(UDK.WinUI.Grid.GridAxesDesc),
             typeof(EventForm),
             new PropertyMetadata(null)
         );

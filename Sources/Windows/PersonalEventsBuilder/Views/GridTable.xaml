@@ -4,7 +4,7 @@
              xmlns:udkGridControls="using:UDK.WinUI.Grid.Controls"
              xmlns:gridTableControls="using:PersonalEventsBuilder.Views.GridTableParts.Controls">
     <udkGridControls:GridCanvas DataContext="{x:Bind}"
-                                GridLayout="{Binding Layout}"
+                                GridAxesDesc="{Binding GridAxesDesc}"
                                 GridLayoutData="{Binding TableLayout}"
                                 GridLinesVisibility="Visible">
         <udkGridControls:GridCanvas.RegionTemplate>
