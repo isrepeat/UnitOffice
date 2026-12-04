@@ -1,4 +1,4 @@
-<scheme:FormDefinition x:Class="PersonalEventsBuilder.Views.EventFormParts.Scheme.EventFormDefinition"
+<scheme:FormScheme x:Class="PersonalEventsBuilder.Views.EventFormParts.Scheme.EventFormScheme"
                        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                        xmlns:scheme="using:PersonalEventsBuilder.Views.EventFormParts.Scheme">
@@ -35,4 +35,4 @@
         <scheme:FormField Field="number" />
         <scheme:FormField Field="date" />
     </scheme:FormGroupList>
-</scheme:FormDefinition>
+</scheme:FormScheme>

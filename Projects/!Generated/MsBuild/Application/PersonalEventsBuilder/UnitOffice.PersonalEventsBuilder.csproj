@@ -98,9 +98,14 @@
     <Page Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Views\EventFormParts\Controls\FormInput.xaml" Link="Views\EventFormParts\Controls\FormInput.xaml" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Views\EventFormParts\Controls\FormInput.xaml.cs" Link="Views\EventFormParts\Controls\FormInput.xaml.cs" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Views\EventFormParts\EventLayout.cs" Link="Views\EventFormParts\EventLayout.cs" />
-    <Page Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Views\EventFormParts\Scheme\EventFormDefinition.xaml" Link="Views\EventFormParts\Scheme\EventFormDefinition.xaml" />
-    <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Views\EventFormParts\Scheme\EventFormDefinition.xaml.cs" Link="Views\EventFormParts\Scheme\EventFormDefinition.xaml.cs" />
-    <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Views\EventFormParts\Scheme\FormDefinition.cs" Link="Views\EventFormParts\Scheme\FormDefinition.cs" />
+    <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Views\EventFormParts\FormTemplateMapper.cs" Link="Views\EventFormParts\FormTemplateMapper.cs" />
+    <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Views\EventFormParts\PlacedFormField.cs" Link="Views\EventFormParts\PlacedFormField.cs" />
+    <Page Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Views\EventFormParts\Scheme\EventFormScheme.xaml" Link="Views\EventFormParts\Scheme\EventFormScheme.xaml" />
+    <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Views\EventFormParts\Scheme\EventFormScheme.xaml.cs" Link="Views\EventFormParts\Scheme\EventFormScheme.xaml.cs" />
+    <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Views\EventFormParts\Scheme\FormField.cs" Link="Views\EventFormParts\Scheme\FormField.cs" />
+    <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Views\EventFormParts\Scheme\FormGroup.cs" Link="Views\EventFormParts\Scheme\FormGroup.cs" />
+    <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Views\EventFormParts\Scheme\FormGroupList.cs" Link="Views\EventFormParts\Scheme\FormGroupList.cs" />
+    <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Views\EventFormParts\Scheme\FormScheme.cs" Link="Views\EventFormParts\Scheme\FormScheme.cs" />
     <Page Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Views\GridTable.xaml" Link="Views\GridTable.xaml" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Views\GridTable.xaml.cs" Link="Views\GridTable.xaml.cs" />
     <Page Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Views\GridTableParts\Controls\GridTableCell.xaml" Link="Views\GridTableParts\Controls\GridTableCell.xaml" />

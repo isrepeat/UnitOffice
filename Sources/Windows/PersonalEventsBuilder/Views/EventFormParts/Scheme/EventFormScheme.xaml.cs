@@ -1,6 +1,6 @@
 namespace PersonalEventsBuilder.Views.EventFormParts.Scheme {
-    public sealed partial class EventFormDefinition : FormDefinition {
-        public EventFormDefinition() {
+    public sealed partial class EventFormScheme : FormScheme {
+        public EventFormScheme() {
             this.InitializeComponent();
         }
     }

@@ -7,13 +7,13 @@ using Microsoft.UI.Xaml.Controls;
 
 namespace PersonalEventsBuilder.Pages {
     public sealed partial class WorkspacePage : Page {
-        public ViewModels.WorkspacePageViewModel WorkspacePageViewModel { get; } = new();
+        public ViewModels.WorkspacePageViewModel WorkspacePageViewModel { get; }
 
         private readonly UDK.WinUI.Navigation.KeyRepeatDispatcher keyRepeatDispatcher;
 
         public WorkspacePage() {
             this.InitializeComponent();
-            this.WorkspacePageViewModel.SetFormTemplate(new Views.EventFormParts.Scheme.EventFormDefinition());
+            this.WorkspacePageViewModel = new ViewModels.WorkspacePageViewModel(new Views.EventFormParts.Scheme.EventFormScheme());
             this.DataContext = this.WorkspacePageViewModel;
             this.keyRepeatDispatcher = new UDK.WinUI.Navigation.KeyRepeatDispatcher(this, TimeSpan.FromMilliseconds(200), TimeSpan.FromMilliseconds(50));
             this.PreviewKeyDown += this.OnWorkspaceKeyDown;

@@ -28,10 +28,10 @@ namespace PersonalEventsBuilder.Pages.ViewModels {
         private readonly WinRt.EventBuilder nt_eventBuilder = new();
         private Views.EventFormParts.EventLayout eventLayout = new();
 
-        public WorkspacePageViewModel() {
-            this.CandidateTable = this.nt_eventBuilder.GetCandidateTable();
-            this.AddAdditionalDocumentCommand.CanExecuteRequested += (_, args) =>
+        public WorkspacePageViewModel(Views.EventFormParts.Scheme.FormScheme formScheme) {
+            this.AddAdditionalDocumentCommand.CanExecuteRequested += (_, args) => {
                 args.CanExecute = this.nt_eventBuilder.CanAddAdditionalDocument;
+            };
             this.AddAdditionalDocumentCommand.ExecuteRequested += (_, _) => {
                 if (this.nt_eventBuilder.AddAdditionalDocument()) {
                     this.RebuildLayout();
@@ -42,7 +42,13 @@ namespace PersonalEventsBuilder.Pages.ViewModels {
                     this.RebuildLayout();
                 }
             };
-            this.SelectModeCommand.ExecuteRequested += (_, args) => this.SelectMode(args.Parameter as string);
+            this.SelectModeCommand.ExecuteRequested += (_, args) => {
+                this.SelectMode(args.Parameter as string);
+            };
+            var (nt_groups, nt_fields) = Views.EventFormParts.FormTemplateMapper.Map(formScheme);
+            this.nt_eventBuilder.SetFormTemplate(nt_groups, nt_fields);
+            this.CandidateTable = this.nt_eventBuilder.GetCandidateTable();
+            this.RebuildLayout();
         }
 
         public void SelectMode(string? mode) {
@@ -52,14 +58,9 @@ namespace PersonalEventsBuilder.Pages.ViewModels {
             }
         }
 
-        internal void SetFormTemplate(Views.EventFormParts.Scheme.FormDefinition formDefinition) {
-            formDefinition.ApplyTemplate(this.nt_eventBuilder);
-            this.RebuildLayout();
-        }
-
         private void RebuildLayout() {
             this.AddAdditionalDocumentCommand.NotifyCanExecuteChanged();
-            this.EventLayout = new(this.nt_eventBuilder.ResolveFormLayout(), this.RemoveAdditionalDocumentCommand);
+            this.EventLayout = new Views.EventFormParts.EventLayout(this.nt_eventBuilder.ResolveFormLayout(), this.RemoveAdditionalDocumentCommand);
         }
     }
 }
