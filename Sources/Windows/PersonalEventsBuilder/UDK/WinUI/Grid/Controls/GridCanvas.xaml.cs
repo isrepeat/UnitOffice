@@ -25,12 +25,12 @@ namespace UDK.WinUI.Grid.Controls {
             nameof(GridLayoutData), typeof(GridLayoutData), typeof(GridCanvas),
             new PropertyMetadata(null, (sender, _) => ((GridCanvas)sender).RebuildRegions()));
 
-        public DataTemplate? ItemTemplate {
-            get => (DataTemplate?)this.GetValue(ItemTemplateProperty);
-            set => this.SetValue(ItemTemplateProperty, value);
+        public DataTemplate? RegionTemplate {
+            get => (DataTemplate?)this.GetValue(RegionTemplateProperty);
+            set => this.SetValue(RegionTemplateProperty, value);
         }
-        public static readonly DependencyProperty ItemTemplateProperty = DependencyProperty.Register(
-            nameof(ItemTemplate), typeof(DataTemplate), typeof(GridCanvas),
+        public static readonly DependencyProperty RegionTemplateProperty = DependencyProperty.Register(
+            nameof(RegionTemplate), typeof(DataTemplate), typeof(GridCanvas),
             new PropertyMetadata(null, (sender, _) => ((GridCanvas)sender).RebuildRegions()));
 
         public Visibility GridLinesVisibility {
@@ -84,10 +84,10 @@ namespace UDK.WinUI.Grid.Controls {
 
         private void RebuildRegions() {
             this.Targets.Children.Clear();
-            if (this.GridLayoutData is { } gridLayoutData && this.ItemTemplate is { } template) {
+            if (this.GridLayoutData is { } gridLayoutData && this.RegionTemplate is { } template) {
                 foreach (var region in gridLayoutData.Regions) {
                     var element = template.LoadContent() as FrameworkElement
-                        ?? throw new InvalidOperationException("ItemTemplate must create a FrameworkElement.");
+                        ?? throw new InvalidOperationException("RegionTemplate must create a FrameworkElement.");
                     element.DataContext = region.Content;
                     this.Targets.Children.Add(element);
                 }

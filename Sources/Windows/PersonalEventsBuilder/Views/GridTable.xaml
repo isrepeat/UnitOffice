@@ -7,10 +7,10 @@
                                 GridLayout="{Binding Layout}"
                                 GridLayoutData="{Binding TableLayout}"
                                 GridLinesVisibility="Visible">
-        <udkGridControls:GridCanvas.ItemTemplate>
+        <udkGridControls:GridCanvas.RegionTemplate>
             <DataTemplate>
                 <gridTableControls:GridTableRegion />
             </DataTemplate>
-        </udkGridControls:GridCanvas.ItemTemplate>
+        </udkGridControls:GridCanvas.RegionTemplate>
     </udkGridControls:GridCanvas>
 </UserControl>

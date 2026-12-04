@@ -6,11 +6,11 @@
                                 GridLayout="{Binding GridLayout}"
                                 GridLayoutData="{x:Bind FormLayoutData}"
                                 GridLinesVisibility="Visible">
-        <udkGridControls:GridCanvas.ItemTemplate>
+        <udkGridControls:GridCanvas.RegionTemplate>
             <DataTemplate>
                 <Rectangle Margin="2"
                            Fill="{ThemeResource AccentFillColorDefaultBrush}" />
             </DataTemplate>
-        </udkGridControls:GridCanvas.ItemTemplate>
+        </udkGridControls:GridCanvas.RegionTemplate>
     </udkGridControls:GridCanvas>
 </UserControl>
