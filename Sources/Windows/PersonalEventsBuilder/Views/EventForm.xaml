@@ -4,8 +4,8 @@
              xmlns:udkGridControls="using:UDK.WinUI.Grid.Controls">
     <udkGridControls:GridCanvas DataContext="{x:Bind}"
                                 GridLayout="{Binding GridLayout}"
-                                GridLinesVisibility="Visible"
-                                Source="{x:Bind FormLayout}">
+                                GridLayoutData="{x:Bind FormLayoutData}"
+                                GridLinesVisibility="Visible">
         <udkGridControls:GridCanvas.ItemTemplate>
             <DataTemplate>
                 <Rectangle Margin="2"

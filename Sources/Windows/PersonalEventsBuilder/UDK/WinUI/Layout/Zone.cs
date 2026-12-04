@@ -9,13 +9,6 @@ namespace UDK.WinUI.Layout {
         Columns
     }
 
-    public sealed class Splitter : DependencyObject {
-        public int CollapsePriority { get; set; }
-        public Style? Style { get; set; }
-        public double Thickness { get; set; } = double.NaN;
-        public double HitTestSize { get; set; } = double.NaN;
-    }
-
     [ContentProperty(Name = nameof(Items))]
     public sealed class Zone : DependencyObject {
         public bool IsExpanded {

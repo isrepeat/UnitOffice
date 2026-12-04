@@ -17,12 +17,12 @@ namespace UDK.WinUI.Grid.Controls {
             new PropertyMetadata(null, (sender, _) => ((GridCanvas)sender).ObserveLayout())
         );
 
-        public GridLayoutData? Source {
-            get => (GridLayoutData?)this.GetValue(SourceProperty);
-            set => this.SetValue(SourceProperty, value);
+        public GridLayoutData? GridLayoutData {
+            get => (GridLayoutData?)this.GetValue(GridLayoutDataProperty);
+            set => this.SetValue(GridLayoutDataProperty, value);
         }
-        public static readonly DependencyProperty SourceProperty = DependencyProperty.Register(
-            nameof(Source), typeof(GridLayoutData), typeof(GridCanvas),
+        public static readonly DependencyProperty GridLayoutDataProperty = DependencyProperty.Register(
+            nameof(GridLayoutData), typeof(GridLayoutData), typeof(GridCanvas),
             new PropertyMetadata(null, (sender, _) => ((GridCanvas)sender).RebuildRegions()));
 
         public DataTemplate? ItemTemplate {
@@ -39,8 +39,8 @@ namespace UDK.WinUI.Grid.Controls {
         }
 
         private GridLayout? observedLayout;
-        private GridAxis? rows;
-        private GridAxis? columns;
+        private GridAxis? rowAxis;
+        private GridAxis? columnAxis;
 
         public GridCanvas() {
             this.InitializeComponent();
@@ -52,7 +52,7 @@ namespace UDK.WinUI.Grid.Controls {
 
         protected override Size MeasureOverride(Size availableSize) {
             var measured = base.MeasureOverride(availableSize);
-            return new Size(measured.Width, Math.Min(availableSize.Height, (this.Source?.RowCount ?? 0) * (this.rows?.Step ?? 0)));
+            return new Size(measured.Width, Math.Min(availableSize.Height, (this.GridLayoutData?.RowCount ?? 0) * (this.rowAxis?.Step ?? 0)));
         }
 
         private void ObserveLayout() => this.ObserveLayout(this.IsLoaded ? this.GridLayout : null);
@@ -69,23 +69,23 @@ namespace UDK.WinUI.Grid.Controls {
         }
 
         private void ObserveAxes() {
-            if (this.rows is not null && this.columns is not null) {
-                this.rows.Changed -= this.UpdateLayoutSize;
-                this.columns.Changed -= this.UpdateLayoutSize;
+            if (this.rowAxis is not null && this.columnAxis is not null) {
+                this.rowAxis.Changed -= this.UpdateLayoutSize;
+                this.columnAxis.Changed -= this.UpdateLayoutSize;
             }
-            this.rows = this.observedLayout?.Rows;
-            this.columns = this.observedLayout?.Columns;
-            if (this.rows is not null && this.columns is not null) {
-                this.rows.Changed += this.UpdateLayoutSize;
-                this.columns.Changed += this.UpdateLayoutSize;
+            this.rowAxis = this.observedLayout?.RowAxis;
+            this.columnAxis = this.observedLayout?.ColumnAxis;
+            if (this.rowAxis is not null && this.columnAxis is not null) {
+                this.rowAxis.Changed += this.UpdateLayoutSize;
+                this.columnAxis.Changed += this.UpdateLayoutSize;
             }
             this.UpdateLayoutSize();
         }
 
         private void RebuildRegions() {
             this.Targets.Children.Clear();
-            if (this.Source is { } source && this.ItemTemplate is { } template) {
-                foreach (var region in source.Regions) {
+            if (this.GridLayoutData is { } gridLayoutData && this.ItemTemplate is { } template) {
+                foreach (var region in gridLayoutData.Regions) {
                     var element = template.LoadContent() as FrameworkElement
                         ?? throw new InvalidOperationException("ItemTemplate must create a FrameworkElement.");
                     element.DataContext = region.Content;
@@ -106,17 +106,17 @@ namespace UDK.WinUI.Grid.Controls {
             this.SurfaceClip.Rect = new Rect(0, 0, width, height);
             this.Lines.Data = null;
             this.Targets.Visibility = this.observedLayout is null ? Visibility.Collapsed : Visibility.Visible;
-            if (this.Source is not { } source || this.rows is null || this.columns is null) {
+            if (this.GridLayoutData is not { } gridLayoutData || this.rowAxis is null || this.columnAxis is null) {
                 return;
             }
 
             // Размещаем содержимое регионов по координатам сетки.
-            double dx = this.columns.Step;
-            double dy = this.rows.Step;
-            double left = Math.Max(0, (width - source.ColumnCount * dx) / 2);
+            double dx = this.columnAxis.Step;
+            double dy = this.rowAxis.Step;
+            double left = Math.Max(0, (width - gridLayoutData.ColumnCount * dx) / 2);
             for (int i = 0; i < this.Targets.Children.Count; i++) {
                 var element = (FrameworkElement)this.Targets.Children[i];
-                var bounds = source.Regions[i].Bounds;
+                var bounds = gridLayoutData.Regions[i].Bounds;
                 element.Width = bounds.Width * dx;
                 element.Height = bounds.Height * dy;
                 Canvas.SetLeft(element, left + bounds.Column * dx);
@@ -124,14 +124,14 @@ namespace UDK.WinUI.Grid.Controls {
             }
 
             // Рисуем линии в пределах доступной площади.
-            double right = Math.Min(width, left + source.ColumnCount * dx);
-            double bottom = Math.Min(height, source.RowCount * dy);
+            double right = Math.Min(width, left + gridLayoutData.ColumnCount * dx);
+            double bottom = Math.Min(height, gridLayoutData.RowCount * dy);
             var lines = new GeometryGroup();
-            for (int col = 0; col <= source.ColumnCount && left + col * dx <= right; col++) {
+            for (int col = 0; col <= gridLayoutData.ColumnCount && left + col * dx <= right; col++) {
                 double x = left + col * dx;
                 lines.Children.Add(new LineGeometry { StartPoint = new Point(x, 0), EndPoint = new Point(x, bottom) });
             }
-            for (int row = 0; row <= source.RowCount && row * dy <= bottom; row++) {
+            for (int row = 0; row <= gridLayoutData.RowCount && row * dy <= bottom; row++) {
                 double y = row * dy;
                 lines.Children.Add(new LineGeometry { StartPoint = new Point(left, y), EndPoint = new Point(right, y) });
             }

@@ -3,18 +3,18 @@ using Microsoft.UI.Xaml;
 
 namespace UDK.WinUI.Grid {
     public sealed class GridLayout : DependencyObject {
-        public GridAxis Rows {
-            get => this.rows;
-            set => this.Replace(ref this.rows, value);
+        private GridAxis rowAxis = new();
+        public GridAxis RowAxis {
+            get => this.rowAxis;
+            set => this.Replace(ref this.rowAxis, value);
         }
 
-        public GridAxis Columns {
-            get => this.columns;
-            set => this.Replace(ref this.columns, value);
+        private GridAxis columnAxis = new();
+        public GridAxis ColumnAxis {
+            get => this.columnAxis;
+            set => this.Replace(ref this.columnAxis, value);
         }
 
-        private GridAxis rows = new();
-        private GridAxis columns = new();
         internal event Action? AxesChanged;
 
         private void Replace(ref GridAxis axis, GridAxis value) {

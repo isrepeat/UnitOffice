@@ -5,7 +5,7 @@
              xmlns:gridTableControls="using:PersonalEventsBuilder.Views.GridTableParts.Controls">
     <udkGridControls:GridCanvas DataContext="{x:Bind}"
                                 GridLayout="{Binding Layout}"
-                                Source="{Binding TableLayout}"
+                                GridLayoutData="{Binding TableLayout}"
                                 GridLinesVisibility="Visible">
         <udkGridControls:GridCanvas.ItemTemplate>
             <DataTemplate>

@@ -7,7 +7,7 @@
 | Компонент | Назначение |
 | --- | --- |
 | `GridCanvas` | Рисует линии, вычисляет число целых ячеек, помещающихся на поверхности, и обрабатывает перетаскивание. |
-| `GridLayout` | Объединяет две оси — `Columns` и `Rows`. |
+| `GridLayout` | Объединяет две оси — `ColumnAxis` и `RowAxis`. |
 | `GridAxis` | Хранит шаг `Step` в логических пикселях WinUI, количество ячеек `Count` и индекс первой видимой ячейки `FirstVisibleIndex` (от нуля). |
 
 Связь задаётся ссылкой на один экземпляр оси. Перетаскивание вертикальной линии меняет шаг колонок, горизонтальной — шаг строк. Поверхности, использующие изменившуюся ось, получают уведомление и заново рассчитывают видимую часть. Одинаковые значения у двух отдельно созданных осей позволяют начать с одинакового шага и дальше менять его независимо.
@@ -22,14 +22,14 @@
 <controls:GridCanvas>
     <controls:GridCanvas.GridLayout>
         <controls:GridLayout>
-            <controls:GridLayout.Columns>
+            <controls:GridLayout.ColumnAxis>
                 <controls:GridAxis Step="116"
                                    Count="24" />
-            </controls:GridLayout.Columns>
-            <controls:GridLayout.Rows>
+            </controls:GridLayout.ColumnAxis>
+            <controls:GridLayout.RowAxis>
                 <controls:GridAxis Step="40"
                                    Count="6" />
-            </controls:GridLayout.Rows>
+            </controls:GridLayout.RowAxis>
         </controls:GridLayout>
     </controls:GridCanvas.GridLayout>
 </controls:GridCanvas>
@@ -47,19 +47,19 @@
                    Count="24" />
 
 <controls:GridLayout x:Key="FormGrid"
-                     Columns="{StaticResource EventColumns}">
-    <controls:GridLayout.Rows>
+                     ColumnAxis="{StaticResource EventColumns}">
+    <controls:GridLayout.RowAxis>
         <controls:GridAxis Step="40"
                            Count="6" />
-    </controls:GridLayout.Rows>
+    </controls:GridLayout.RowAxis>
 </controls:GridLayout>
 
 <controls:GridLayout x:Key="CandidatesGrid"
-                     Columns="{StaticResource EventColumns}">
-    <controls:GridLayout.Rows>
+                     ColumnAxis="{StaticResource EventColumns}">
+    <controls:GridLayout.RowAxis>
         <controls:GridAxis Step="28"
                            Count="30" />
-    </controls:GridLayout.Rows>
+    </controls:GridLayout.RowAxis>
 </controls:GridLayout>
 ```
 
@@ -85,19 +85,19 @@
                    Count="30" />
 
 <controls:GridLayout x:Key="NamesGrid"
-                     Rows="{StaticResource CandidateRows}">
-    <controls:GridLayout.Columns>
+                     RowAxis="{StaticResource CandidateRows}">
+    <controls:GridLayout.ColumnAxis>
         <controls:GridAxis Step="180"
                            Count="1" />
-    </controls:GridLayout.Columns>
+    </controls:GridLayout.ColumnAxis>
 </controls:GridLayout>
 
 <controls:GridLayout x:Key="DetailsGrid"
-                     Rows="{StaticResource CandidateRows}">
-    <controls:GridLayout.Columns>
+                     RowAxis="{StaticResource CandidateRows}">
+    <controls:GridLayout.ColumnAxis>
         <controls:GridAxis Step="90"
                            Count="8" />
-    </controls:GridLayout.Columns>
+    </controls:GridLayout.ColumnAxis>
 </controls:GridLayout>
 ```
 
@@ -123,16 +123,16 @@
 
 ```xml
 <controls:GridLayout x:Key="HeaderGrid"
-                     Columns="{StaticResource EventColumns}">
-    <controls:GridLayout.Rows>
+                     ColumnAxis="{StaticResource EventColumns}">
+    <controls:GridLayout.RowAxis>
         <controls:GridAxis Step="28"
                            Count="1" />
-    </controls:GridLayout.Rows>
+    </controls:GridLayout.RowAxis>
 </controls:GridLayout>
 
 <controls:GridLayout x:Key="BodyGrid"
-                     Columns="{StaticResource EventColumns}"
-                     Rows="{StaticResource CandidateRows}" />
+                     ColumnAxis="{StaticResource EventColumns}"
+                     RowAxis="{StaticResource CandidateRows}" />
 ```
 
 Разместите шапку с `HeaderGrid` над основной таблицей с `BodyGrid`, а панель имён с `NamesGrid` из третьего примера — слева от неё. Прокрутка основной таблицы по горизонтали сдвинет шапку, по вертикали — панель имён. Ветви дерева зон могут различаться: связь проходит через ресурс оси.
@@ -165,7 +165,7 @@ Grid (шаблон ScrollingRows)
    └─ Button «Тестовая таблица»
 ```
 
-При размере Auto сетка запрашивает высоту Rows.Count × Rows.Step. Форма определяет число строк по нижней границе полей текущего режима. Таблица использует число строк данных, а в режиме заглушек показывает минимум три строки при наличии колонок. Перетаскивание разделителя вручную фиксирует размеры соседних зон. Вертикальная прокрутка появляется, когда суммарная высота зон с разделителями превышает высоту области просмотра. Кнопки стека изначально скрыты и появляются поверх прокручиваемого содержимого. [Шаблоны WinUI](../../Sources/Windows/PersonalEventsBuilder/UDK/WinUI/Layout/Controls/WorkspaceHost.xaml) · [Построение дерева](../../Sources/Windows/PersonalEventsBuilder/UDK/WinUI/Layout/Controls/WorkspaceHost.xaml.cs)
+При размере Auto сетка запрашивает высоту GridLayoutData.RowCount × RowAxis.Step. Форма определяет число строк по нижней границе полей текущего режима. Таблица использует число строк данных, а в режиме заглушек показывает минимум три строки при наличии колонок. Перетаскивание разделителя вручную фиксирует размеры соседних зон. Вертикальная прокрутка появляется, когда суммарная высота зон с разделителями превышает высоту области просмотра. Кнопки стека изначально скрыты и появляются поверх прокручиваемого содержимого. [Шаблоны WinUI](../../Sources/Windows/PersonalEventsBuilder/UDK/WinUI/Layout/Controls/WorkspaceHost.xaml) · [Построение дерева](../../Sources/Windows/PersonalEventsBuilder/UDK/WinUI/Layout/Controls/WorkspaceHost.xaml.cs)
 
 ### Влияние на видимые ячейки
 

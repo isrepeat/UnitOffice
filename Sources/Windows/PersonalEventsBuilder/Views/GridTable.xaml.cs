@@ -15,8 +15,8 @@ namespace PersonalEventsBuilder.Views {
         );
 
         public double ColumnWidth {
-            get => this.Layout.Columns.Step;
-            set => this.Layout.Columns.Step = value;
+            get => this.Layout.ColumnAxis.Step;
+            set => this.Layout.ColumnAxis.Step = value;
         }
 
         public UDK.WinUI.Grid.GridLayout Layout { get; } = new();

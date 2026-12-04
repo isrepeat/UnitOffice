@@ -11,6 +11,7 @@ namespace PersonalEventsBuilder.States {
         public Visibility DataVisibility => this.ShowPlaceholders ? Visibility.Collapsed : Visibility.Visible;
         public Visibility PlaceholderVisibility => this.ShowPlaceholders ? Visibility.Visible : Visibility.Collapsed;
 
+        private bool showPlaceholders;
         public bool ShowPlaceholders {
             get => this.showPlaceholders;
             set {
@@ -20,7 +21,5 @@ namespace PersonalEventsBuilder.States {
                 }
             }
         }
-
-        private bool showPlaceholders;
     }
 }

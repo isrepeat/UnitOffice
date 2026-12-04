@@ -22,10 +22,10 @@
                 <udkGrid:GridAxis x:Key="EventColumns"
                                   Step="90" />
                 <udkGrid:GridLayout x:Key="FormGrid"
-                                    Columns="{StaticResource EventColumns}">
-                    <udkGrid:GridLayout.Rows>
+                                    ColumnAxis="{StaticResource EventColumns}">
+                    <udkGrid:GridLayout.RowAxis>
                         <udkGrid:GridAxis Step="52" />
-                    </udkGrid:GridLayout.Rows>
+                    </udkGrid:GridLayout.RowAxis>
                 </udkGrid:GridLayout>
                 <Style BasedOn="{StaticResource ZoneSplitterStyle}"
                        TargetType="Thumb" />
