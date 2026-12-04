@@ -3,23 +3,27 @@ using Microsoft.UI.Xaml.Controls;
 
 namespace PersonalEventsBuilder.Views {
     public sealed partial class GridTable : UserControl {
-        public UDK.WinUI.Grid.GridLayoutData? TableLayout {
-            get => (UDK.WinUI.Grid.GridLayoutData?)this.GetValue(TableLayoutProperty);
-            set => this.SetValue(TableLayoutProperty, value);
+        public UDK.WinUI.Grid.GridAxesDesc? GridAxesDesc {
+            get => (UDK.WinUI.Grid.GridAxesDesc?)this.GetValue(GridAxesDescProperty);
+            set => this.SetValue(GridAxesDescProperty, value);
         }
-        public static readonly DependencyProperty TableLayoutProperty = DependencyProperty.Register(
-            nameof(TableLayout),
-            typeof(UDK.WinUI.Grid.GridLayoutData),
+        public static readonly DependencyProperty GridAxesDescProperty = DependencyProperty.Register(
+            nameof(GridAxesDesc),
+            typeof(UDK.WinUI.Grid.GridAxesDesc),
             typeof(GridTable),
             new PropertyMetadata(null)
         );
 
-        public double ColumnWidth {
-            get => this.GridAxesDesc.ColumnAxis.Step;
-            set => this.GridAxesDesc.ColumnAxis.Step = value;
+        public UDK.WinUI.Grid.GridLayoutData? GridLayoutData {
+            get => (UDK.WinUI.Grid.GridLayoutData?)this.GetValue(GridLayoutDataProperty);
+            set => this.SetValue(GridLayoutDataProperty, value);
         }
-
-        public UDK.WinUI.Grid.GridAxesDesc GridAxesDesc { get; } = new();
+        public static readonly DependencyProperty GridLayoutDataProperty = DependencyProperty.Register(
+            nameof(GridLayoutData),
+            typeof(UDK.WinUI.Grid.GridLayoutData),
+            typeof(GridTable),
+            new PropertyMetadata(null)
+        );
 
         public GridTable() {
             this.InitializeComponent();

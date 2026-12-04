@@ -1,6 +1,6 @@
-namespace PersonalEventsBuilder.Views {
-    internal static class GridLayoutMapper {
-        internal static UDK.WinUI.Grid.GridLayoutData FromWinRt(WinRt.IGridLayout nt_layout) {
+namespace PersonalEventsBuilder.Interop.Ex {
+    internal static class GridLayoutDataEx {
+        internal static UDK.WinUI.Grid.GridLayoutData ex_ToWinUI(this WinRt.IGridLayout nt_layout) {
             var nt_regions = nt_layout.Regions;
             var regions = new UDK.WinUI.Grid.GridRegionData[nt_regions.Count];
             for (int index = 0; index < regions.Length; index++) {

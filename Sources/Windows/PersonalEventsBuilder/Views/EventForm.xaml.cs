@@ -14,14 +14,15 @@ namespace PersonalEventsBuilder.Views {
             new PropertyMetadata(null)
         );
 
-        public UDK.WinUI.Grid.GridLayoutData FormLayoutData { get; } = new UDK.WinUI.Grid.GridLayoutData(
-            rowCount: 3,
-            columnCount: 6,
-            regions: new UDK.WinUI.Grid.GridRegionData[] {
-                new UDK.WinUI.Grid.GridRegionData(new UDK.WinUI.Grid.GridArea(0, 0, 2, 1)),
-                new UDK.WinUI.Grid.GridRegionData(new UDK.WinUI.Grid.GridArea(3, 0, 1, 2)),
-                new UDK.WinUI.Grid.GridRegionData(new UDK.WinUI.Grid.GridArea(1, 2, 3, 1)),
-            }
+        public UDK.WinUI.Grid.GridLayoutData? GridLayoutData {
+            get => (UDK.WinUI.Grid.GridLayoutData?)this.GetValue(GridLayoutDataProperty);
+            set => this.SetValue(GridLayoutDataProperty, value);
+        }
+        public static readonly DependencyProperty GridLayoutDataProperty = DependencyProperty.Register(
+            nameof(GridLayoutData),
+            typeof(UDK.WinUI.Grid.GridLayoutData),
+            typeof(EventForm),
+            new PropertyMetadata(null)
         );
 
         public EventForm() {
