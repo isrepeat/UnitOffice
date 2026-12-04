@@ -23,13 +23,13 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation {
     };
 
     struct GridLayout : winrt::implements<GridLayout, WinRt::IGridLayout> {
-        GridLayout(WinRt::GridExtent gridExtent, std::vector<WinRt::IGridRegion> regions)
-            : gridExtent{ gridExtent }
+        GridLayout(WinRt::GridSizeParams gridSizeParams, std::vector<WinRt::IGridRegion> regions)
+            : gridSizeParams{ gridSizeParams }
             , regions{ winrt::single_threaded_vector(std::move(regions)).GetView() } {
         }
 
-        WinRt::GridExtent Extent() const {
-            return this->gridExtent;
+        WinRt::GridSizeParams Extent() const {
+            return this->gridSizeParams;
         }
 
         auto Regions() const {
@@ -37,7 +37,7 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation {
         }
 
     private:
-        WinRt::GridExtent gridExtent;
+        WinRt::GridSizeParams gridSizeParams;
         winrt::Windows::Foundation::Collections::IVectorView<WinRt::IGridRegion> regions;
     };
 }

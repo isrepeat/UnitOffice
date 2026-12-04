@@ -14,11 +14,15 @@ namespace PersonalEventsBuilder.Views {
             new PropertyMetadata(null)
         );
 
-        public UDK.WinUI.Grid.GridArea[] Rectangles { get; } = [
-            new(0, 0, 2, 1),
-            new(3, 0, 1, 2),
-            new(1, 2, 3, 1),
-        ];
+        public UDK.WinUI.Grid.GridLayoutData FormLayout { get; } = new(
+            rowCount: 3,
+            columnCount: 6,
+            regions: (UDK.WinUI.Grid.GridRegionData[])[
+                new(new(0, 0, 2, 1)),
+                new(new(3, 0, 1, 2)),
+                new(new(1, 2, 3, 1)),
+            ]
+        );
 
         public EventForm() {
             this.InitializeComponent();

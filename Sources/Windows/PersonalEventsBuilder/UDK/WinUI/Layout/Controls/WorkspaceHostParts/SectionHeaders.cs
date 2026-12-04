@@ -8,18 +8,16 @@ using XamlGrid = Microsoft.UI.Xaml.Controls.Grid;
 
 namespace UDK.WinUI.Layout.Controls.WorkspaceHostParts {
     internal sealed class SectionHeaders {
-        private readonly bool customHorizontalScroll;
         private readonly XamlGrid grid;
         private readonly StackPanel headers;
         private readonly ScrollViewer viewer;
         private readonly List<(Zone Zone, int Track)> sections;
 
-        internal SectionHeaders(XamlGrid grid, ScrollViewer viewer, StackPanel headers, List<(Zone Zone, int Track)> sections, bool customHorizontalScroll) {
+        internal SectionHeaders(XamlGrid grid, ScrollViewer viewer, StackPanel headers, List<(Zone Zone, int Track)> sections) {
             this.grid = grid;
             this.viewer = viewer;
             this.headers = headers;
             this.sections = sections;
-            this.customHorizontalScroll = customHorizontalScroll;
             viewer.ViewChanged += this.OnViewChanged;
             grid.LayoutUpdated += this.OnLayoutUpdated;
             grid.BringIntoViewRequested += this.OnBringIntoView;
@@ -88,7 +86,7 @@ namespace UDK.WinUI.Layout.Controls.WorkspaceHostParts {
         }
 
         private void OnBringIntoView(UIElement sender, BringIntoViewRequestedEventArgs args) {
-            if (!args.AnimationDesired || !this.customHorizontalScroll && this.viewer.ScrollableWidth > 0) {
+            if (!args.AnimationDesired || this.viewer.ScrollableWidth > 0) {
                 return;
             }
             var bounds = args.TargetElement.TransformToVisual(this.grid).TransformBounds(args.TargetRect);

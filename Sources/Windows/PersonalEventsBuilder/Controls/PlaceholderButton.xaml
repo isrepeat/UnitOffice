@@ -12,8 +12,7 @@
         Background="{StaticResource CommandBrush}"
         Foreground="{StaticResource CommandTextBrush}"
         BorderBrush="{StaticResource ZoneSplitterBrush}"
-        CornerRadius="0"
-        UseSystemFocusVisuals="False">
+        CornerRadius="0">
     <Button.Template>
         <ControlTemplate TargetType="controls:PlaceholderButton">
             <Grid>
@@ -72,9 +71,6 @@
                 <Border x:Name="HoverLayer"
                         Style="{StaticResource HoverLayerStyle}"
                         OpacityTransition="{StaticResource HoverTransition}" />
-                <Border x:Name="FocusFrame"
-                        Style="{StaticResource ActiveEntityFrameStyle}"
-                        Visibility="Collapsed" />
             </Grid>
         </ControlTemplate>
     </Button.Template>

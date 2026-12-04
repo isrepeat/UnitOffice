@@ -6,11 +6,9 @@ namespace PersonalEventsBuilder.Pages.ViewModels {
 
         internal string SelectedModeId => this.nt_eventBuilder.SelectedMode.Id;
 
-        public WinRt.IGridLayout CandidateLayout { get; }
+        public UDK.WinUI.Grid.GridLayoutData CandidateLayout { get; }
 
         public XamlUICommand SelectModeCommand { get; } = new();
-
-        public UDK.WinUI.Grid.GridNavigation EventNavigation { get; } = new();
 
         public WorkspacePageViewModel() {
             this.SelectModeCommand.ExecuteRequested += (_, args) => {
@@ -18,7 +16,7 @@ namespace PersonalEventsBuilder.Pages.ViewModels {
                     this.nt_eventBuilder.SelectMode(mode);
                 }
             };
-            this.CandidateLayout = this.nt_eventBuilder.ResolveCandidateLayout();
+            this.CandidateLayout = Views.GridLayoutMapper.FromWinRt(this.nt_eventBuilder.ResolveCandidateLayout());
         }
     }
 }

@@ -6,12 +6,9 @@ namespace PersonalEventsBuilder.WinRt {
         Int32 Height;
     };
 
-    struct GridExtent {
+    struct GridSizeParams {
         Int32 RowCount;
         Int32 ColumnCount;
-        Int32 FirstColumn;
-        Double Center;
-        Boolean CenterColumns;
     };
 
     interface IGridRegion {
@@ -20,7 +17,7 @@ namespace PersonalEventsBuilder.WinRt {
     };
 
     interface IGridLayout {
-        GridExtent Extent { get; };
+        GridSizeParams Extent { get; };
         Windows.Foundation.Collections.IVectorView<IGridRegion> Regions { get; };
     };
 }

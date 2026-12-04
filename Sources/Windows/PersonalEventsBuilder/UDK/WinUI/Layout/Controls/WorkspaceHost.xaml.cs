@@ -138,23 +138,11 @@ namespace UDK.WinUI.Layout.Controls {
 
         private FrameworkElement CreateScrollingRows(XamlGrid grid, List<(Zone Zone, int Track)> sections, Zone owner,
             WorkspaceHostParts.SectionExpansion[] expansions) {
-            var horizontalBehavior = owner.HorizontalScrollBehavior;
             var container = this.CreateElement<XamlGrid>("ScrollingRows");
             var viewer = (ScrollViewer)container.Children[0];
             var headers = (StackPanel)container.Children[1];
             viewer.Content = grid;
-            if (horizontalBehavior is not null) {
-                viewer.HorizontalScrollMode = ScrollMode.Disabled;
-                viewer.HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled;
-                var context = new ScrollAxisContext((ScrollBar)container.Children[2], grid, container);
-                IDisposable? connection = null;
-                container.Loaded += (_, _) => connection ??= horizontalBehavior.Attach(context);
-                container.Unloaded += (_, _) => {
-                    connection?.Dispose();
-                    connection = null;
-                };
-            }
-            var sectionHeaders = new WorkspaceHostParts.SectionHeaders(grid, viewer, headers, sections, horizontalBehavior is not null);
+            var sectionHeaders = new WorkspaceHostParts.SectionHeaders(grid, viewer, headers, sections);
             if (owner.NavigationPanel is { } panel) {
                 for (int i = 0; i < sections.Count; i++) {
                     var (section, track) = sections[i];

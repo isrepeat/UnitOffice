@@ -1,13 +1,16 @@
 namespace PersonalEventsBuilder.Views {
     internal static class GridLayoutMapper {
-        internal static UDK.WinUI.Grid.GridArea MapBounds(WinRt.GridArea nt_gridArea) {
-            return new UDK.WinUI.Grid.GridArea(nt_gridArea.Column, nt_gridArea.Row, nt_gridArea.Width, nt_gridArea.Height);
-        }
+        internal static UDK.WinUI.Grid.GridLayoutData FromWinRt(WinRt.IGridLayout nt_layout) {
+            var nt_regions = nt_layout.Regions;
+            var regions = new UDK.WinUI.Grid.GridRegionData[nt_regions.Count];
+            for (int index = 0; index < regions.Length; index++) {
+                var nt_region = nt_regions[index];
+                var bounds = nt_region.Bounds;
+                regions[index] = new(new(bounds.Column, bounds.Row, bounds.Width, bounds.Height), nt_region.Content);
+            }
 
-        internal static UDK.WinUI.Grid.ColumnExtent? MapColumnExtent(WinRt.GridExtent nt_gridExtent) {
-            return nt_gridExtent.CenterColumns
-                ? new UDK.WinUI.Grid.ColumnExtent(nt_gridExtent.FirstColumn, nt_gridExtent.ColumnCount, nt_gridExtent.Center)
-                : null;
+            var extent = nt_layout.Extent;
+            return new UDK.WinUI.Grid.GridLayoutData(extent.RowCount, extent.ColumnCount, regions);
         }
     }
 }

@@ -58,7 +58,6 @@ namespace UDK.WinUI.Layout {
 
         public FrameworkElement? ContentOverlay { get; set; }
 
-        public IScrollAxisBehavior? HorizontalScrollBehavior { get; set; }
 
         public IList<DependencyObject> Items { get; } = new List<DependencyObject>();
 

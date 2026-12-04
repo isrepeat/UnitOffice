@@ -4,7 +4,6 @@
       xmlns:views="using:PersonalEventsBuilder.Views"
       xmlns:udkGrid="using:UDK.WinUI.Grid"
       xmlns:udkLayout="using:UDK.WinUI.Layout"
-      xmlns:udkGridControls="using:UDK.WinUI.Grid.Controls"
       xmlns:udkLayoutControls="using:UDK.WinUI.Layout.Controls"
       Style="{StaticResource WorkspacePageStyle}">
     <SplitView x:Name="PaletteDrawer"
@@ -21,14 +20,11 @@
                 <x:Double x:Key="MainSplitterThickness">5</x:Double>
                 <x:Double x:Key="MainSplitterHitTestSize">18</x:Double>
                 <udkGrid:GridAxis x:Key="EventColumns"
-                                  Step="90"
-                                  Count="6" />
+                                  Step="90" />
                 <udkGrid:GridLayout x:Key="FormGrid"
-                                    Columns="{StaticResource EventColumns}"
-                                    Navigation="{x:Bind WorkspacePageViewModel.EventNavigation}">
+                                    Columns="{StaticResource EventColumns}">
                     <udkGrid:GridLayout.Rows>
-                        <udkGrid:GridAxis Count="3"
-                                         Step="52" />
+                        <udkGrid:GridAxis Step="52" />
                     </udkGrid:GridLayout.Rows>
                 </udkGrid:GridLayout>
                 <Style BasedOn="{StaticResource ZoneSplitterStyle}"
@@ -65,14 +61,6 @@
                                     MinSize="96"
                                     NavigationPanel="{x:Bind SectionTabs}"
                                     SequentialScroll="True">
-                        <udkLayout:Zone.HorizontalScrollBehavior>
-                            <udkGrid:GridAxisScroll Axis="{StaticResource EventColumns}" />
-                        </udkLayout:Zone.HorizontalScrollBehavior>
-                        <udkLayout:Zone.ContentOverlay>
-                            <Canvas IsHitTestVisible="False">
-                                <udkGridControls:GridFocusFrame Navigation="{x:Bind WorkspacePageViewModel.EventNavigation}" />
-                            </Canvas>
-                        </udkLayout:Zone.ContentOverlay>
                         <udkLayout:Zone x:Name="FormZone"
                                         Style="{StaticResource ZonePanelStyle}"
                                         CanCollapse="False"

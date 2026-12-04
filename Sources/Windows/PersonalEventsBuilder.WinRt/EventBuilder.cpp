@@ -16,17 +16,17 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation {
     WinRt::IGridLayout EventBuilder::ResolveCandidateLayout() {
         const auto table = winrt::make<Table>(this->eventBuilder.GetCandidateTable());
         const int columnCount = table.ColumnCount();
-        WinRt::GridExtent gridExtent{};
+        WinRt::GridSizeParams gridSizeParams{};
         std::vector<WinRt::IGridRegion> regions;
         if (columnCount > 0) {
             if (table.RowCount() == std::numeric_limits<int>::max()) {
                 throw winrt::hresult_out_of_bounds();
             }
             const int rowCount = table.RowCount() + 1;
-            gridExtent = {rowCount, columnCount, 0, 0, false};
+            gridSizeParams = {rowCount, columnCount};
             regions.push_back(winrt::make<GridRegion>(WinRt::GridArea{0, 0, columnCount, rowCount}, table));
         }
-        return winrt::make<GridLayout>(gridExtent, std::move(regions));
+        return winrt::make<GridLayout>(gridSizeParams, std::move(regions));
     }
 
     static WinRt::EventModeDefinition ProjectMode(const core::EventModeDefinition& definition) {

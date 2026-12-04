@@ -2,7 +2,6 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:controls="using:PersonalEventsBuilder.Controls"
-             xmlns:commandPanelParts="using:PersonalEventsBuilder.Views.CommandPanelParts"
              IsTabStop="False">
     <Grid Margin="4"
           RowSpacing="3"
@@ -24,7 +23,7 @@
                       HorizontalScrollMode="Disabled"
                       VerticalScrollBarVisibility="Hidden"
                       HorizontalScrollBarVisibility="Disabled">
-            <commandPanelParts:CommandGrid x:Name="Buttons"
+            <Grid x:Name="Buttons"
                                RowSpacing="3"
                                ColumnSpacing="4"
                                RowDefinitions="36,36,36,36"
@@ -101,7 +100,7 @@
                                             x:Uid="Tr_ModeAbsenceToAssignment"
                                             CommandParameter="unitoffice.status.awol-to-business-trip"
                                             PlaceholderLines_LineWidths="33,57" />
-            </commandPanelParts:CommandGrid>
+            </Grid>
         </ScrollViewer>
     </Grid>
 </UserControl>

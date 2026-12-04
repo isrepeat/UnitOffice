@@ -5,11 +5,11 @@
              xmlns:gridTableControls="using:PersonalEventsBuilder.Views.GridTableParts.Controls">
     <udkGridControls:GridCanvas DataContext="{x:Bind}"
                                 GridLayout="{Binding Layout}"
-                                ItemsSource="{Binding Regions}"
+                                Source="{Binding TableLayout}"
                                 GridLinesVisibility="Visible">
         <udkGridControls:GridCanvas.ItemTemplate>
             <DataTemplate>
-                <gridTableControls:GridTableRegion Region="{Binding Path=DataContext, RelativeSource={RelativeSource Self}}" />
+                <gridTableControls:GridTableRegion />
             </DataTemplate>
         </udkGridControls:GridCanvas.ItemTemplate>
     </udkGridControls:GridCanvas>
