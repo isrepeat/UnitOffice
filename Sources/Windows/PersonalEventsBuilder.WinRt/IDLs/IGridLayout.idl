@@ -1,0 +1,9 @@
+import "GridSizeParams.idl";
+import "IGridRegion.idl";
+
+namespace PersonalEventsBuilder.WinRt {
+    interface IGridLayout {
+        GridSizeParams Extent { get; };
+        Windows.Foundation.Collections.IVectorView<IGridRegion> Regions { get; };
+    };
+}

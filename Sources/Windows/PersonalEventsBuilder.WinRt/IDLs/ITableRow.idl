@@ -1,0 +1,5 @@
+namespace PersonalEventsBuilder.WinRt {
+    interface ITableRow {
+        Windows.Foundation.Collections.IVectorView<String> Values { get; };
+    };
+}

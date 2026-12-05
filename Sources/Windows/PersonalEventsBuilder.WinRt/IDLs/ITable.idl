@@ -1,0 +1,12 @@
+import "ITableRow.idl";
+import "ITableColumn.idl";
+
+namespace PersonalEventsBuilder.WinRt {
+    interface ITable {
+        Int32 RowCount { get; };
+        Int32 ColumnCount { get; };
+        ITableRow GetRow(Int32 row);
+        ITableColumn GetColumn(Int32 column);
+        String[] ReadRange(Int32 row, Int32 column, Int32 rowCount, Int32 columnCount);
+    };
+}

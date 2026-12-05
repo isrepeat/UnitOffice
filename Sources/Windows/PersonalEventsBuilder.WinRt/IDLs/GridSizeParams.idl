@@ -1,0 +1,6 @@
+namespace PersonalEventsBuilder.WinRt {
+    struct GridSizeParams {
+        Int32 RowCount;
+        Int32 ColumnCount;
+    };
+}

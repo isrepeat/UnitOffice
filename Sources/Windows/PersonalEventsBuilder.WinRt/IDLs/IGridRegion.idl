@@ -1,0 +1,8 @@
+import "GridArea.idl";
+
+namespace PersonalEventsBuilder.WinRt {
+    interface IGridRegion {
+        GridArea Bounds { get; };
+        Object Content { get; };
+    };
+}
