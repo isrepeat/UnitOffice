@@ -8,15 +8,7 @@ namespace PersonalEventsBuilder.Pages.ViewModels {
 
         internal string SelectedModeId => this.nt_eventBuilder.SelectedMode.Id;
 
-        public UDK.WinUI.Grid.GridLayoutData FormLayoutData { get; } = new UDK.WinUI.Grid.GridLayoutData(
-            rowCount: 3,
-            columnCount: 18,
-            regions: new UDK.WinUI.Grid.GridRegionData[] {
-                new UDK.WinUI.Grid.GridRegionData(new UDK.WinUI.Grid.GridArea(0, 0, 2, 1)),
-                new UDK.WinUI.Grid.GridRegionData(new UDK.WinUI.Grid.GridArea(3, 0, 1, 2)),
-                new UDK.WinUI.Grid.GridRegionData(new UDK.WinUI.Grid.GridArea(1, 2, 3, 1)),
-            }
-        );
+        public UDK.WinUI.Grid.GridLayoutData FormLayoutData { get; }
 
         public UDK.WinUI.Grid.GridLayoutData CandidateLayoutData { get; }
 
@@ -28,7 +20,8 @@ namespace PersonalEventsBuilder.Pages.ViewModels {
                     this.nt_eventBuilder.SelectMode(mode);
                 }
             };
-            this.CandidateLayoutData = this.nt_eventBuilder.ResolveCandidateLayout().st_ex_ToWinUI();
+            this.FormLayoutData = this.nt_eventBuilder.GetFormLayout().st_ex_ToWinUI();
+            this.CandidateLayoutData = this.nt_eventBuilder.GetCandidateLayout().st_ex_ToWinUI();
         }
     }
 }

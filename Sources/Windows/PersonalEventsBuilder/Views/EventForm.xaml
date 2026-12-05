@@ -8,8 +8,10 @@
                                 GridLinesVisibility="Visible">
         <udkGridControls:GridCanvas.RegionTemplate>
             <DataTemplate>
-                <Rectangle Margin="2"
-                           Fill="{ThemeResource AccentFillColorDefaultBrush}" />
+                <Grid Padding="10">
+                    <Rectangle Margin="0"
+                               Fill="{ThemeResource AccentFillColorDefaultBrush}" />
+                </Grid>
             </DataTemplate>
         </udkGridControls:GridCanvas.RegionTemplate>
     </udkGridControls:GridCanvas>

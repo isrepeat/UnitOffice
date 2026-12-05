@@ -4,7 +4,8 @@ import "IGridLayout.idl";
 namespace PersonalEventsBuilder.WinRt {
     runtimeclass EventBuilder {
         EventBuilder();
-        IGridLayout ResolveCandidateLayout();
+        IGridLayout GetCandidateLayout();
+        IGridLayout GetFormLayout();
         EventModeDefinition SelectedMode { get; };
         EventModeDefinition[] GetModes();
         void SelectMode(String id);

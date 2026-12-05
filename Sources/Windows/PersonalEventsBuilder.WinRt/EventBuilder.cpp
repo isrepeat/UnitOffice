@@ -13,7 +13,20 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation {
 
     EventBuilder::EventBuilder() = default;
 
-    WinRt::IGridLayout EventBuilder::ResolveCandidateLayout() {
+    WinRt::IGridLayout EventBuilder::GetFormLayout() {
+        WinRt::GridSizeParams gridSizeParams{
+            .RowCount = 3,
+            .ColumnCount = 18,
+        };
+        std::vector<WinRt::IGridRegion> regions{
+            winrt::make<GridRegion>(WinRt::GridArea{ 0, 0, 2, 1 }, nullptr),
+            winrt::make<GridRegion>(WinRt::GridArea{ 3, 0, 1, 2 }, nullptr),
+            winrt::make<GridRegion>(WinRt::GridArea{ 1, 2, 3, 1 }, nullptr),
+        };
+        return winrt::make<GridLayout>(gridSizeParams, std::move(regions));
+    }
+
+    WinRt::IGridLayout EventBuilder::GetCandidateLayout() {
         const auto table = winrt::make<Table>(this->eventBuilder.GetCandidateTable());
         const int columnCount = table.ColumnCount();
         WinRt::GridSizeParams gridSizeParams{};
@@ -23,8 +36,17 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation {
                 throw winrt::hresult_out_of_bounds();
             }
             const int rowCount = table.RowCount() + 1;
-            gridSizeParams = {rowCount, columnCount};
-            regions.push_back(winrt::make<GridRegion>(WinRt::GridArea{0, 0, columnCount, rowCount}, table));
+            gridSizeParams = {
+                .RowCount = rowCount,
+                .ColumnCount = columnCount,
+            };
+            WinRt::GridArea gridArea{
+                .Column = 0,
+                .Row = 0,
+                .Width = columnCount,
+                .Height = rowCount,
+            };
+            regions.push_back(winrt::make<GridRegion>(gridArea, table));
         }
         return winrt::make<GridLayout>(gridSizeParams, std::move(regions));
     }
