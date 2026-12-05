@@ -1,5 +1,4 @@
 using System;
-
 using Windows.System;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Input;
@@ -37,13 +36,11 @@ namespace UDK.WinUI.Layout {
                     return;
                 }
                 var pointer = args.GetCurrentPoint(this.content).Properties;
-                if (pointer.IsHorizontalMouseWheel) {
-                    return;
-                }
                 // Одно деление колеса (120 единиц) сдвигает содержимое на 48 пикселей XAML.
-                double offset = this.viewer.HorizontalOffset - pointer.MouseWheelDelta * (48.0 / 120);
+                int delta = pointer.IsHorizontalMouseWheel ? pointer.MouseWheelDelta : -pointer.MouseWheelDelta;
+                double offset = this.viewer.HorizontalOffset + delta * (48.0 / 120);
                 offset = Math.Clamp(offset, 0, this.viewer.ScrollableWidth);
-                this.viewer.ChangeView(offset, null, null, true);
+                this.viewer.ChangeView(offset, null, null, disableAnimation: false);
                 args.Handled = true;
             }
         }

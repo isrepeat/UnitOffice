@@ -62,15 +62,18 @@ namespace UDK.WinUI.Grid {
                     ancestor = VisualTreeHelper.GetParent(ancestor);
                 }
             }
-            if (!shared || ancestor is not UIElement container) {
+            if (!shared || ancestor is not FrameworkElement container) {
                 return preferred;
             }
 
-            // Прибавляем смещение поверхности, чтобы округлить координату до ближайшего деления в общем контейнере.
-            // Вычитаем то же смещение, чтобы вернуть результат в координатах поверхности.
+            // У столбцов центральная линия движется вместе с серединой контейнера. Строки отсчитываем от верха.
             var point = surface.TransformToVisual(container).TransformPoint(new Point(0, 0));
             double offset = orientation == Orientation.Horizontal ? point.X : point.Y;
-            return Math.Round((offset + preferred) / this.Step) * this.Step - offset;
+            double origin = orientation == Orientation.Horizontal ? container.ActualWidth / 2 : 0;
+
+            // Выбираем ближайшее к желаемому началу деление и возвращаем его в координатах поверхности.
+            double division = Math.Round((offset + preferred - origin) / this.Step);
+            return origin + division * this.Step - offset;
         }
 
         private static bool st_Contains(DependencyObject ancestor, DependencyObject descendant) {
