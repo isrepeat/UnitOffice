@@ -47,6 +47,7 @@
                                       ZoomMode="Disabled" />
                         <StackPanel VerticalAlignment="Top"
                                     Margin="0,0,16,0" />
+                        <ContentPresenter Grid.Row="1" />
                     </Grid>
                 </DataTemplate>
                 <DataTemplate x:Key="SectionTab">

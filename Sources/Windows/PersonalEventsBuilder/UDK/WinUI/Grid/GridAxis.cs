@@ -20,13 +20,54 @@ namespace UDK.WinUI.Grid {
             nameof(Step),
             typeof(double),
             typeof(GridAxis),
-            new PropertyMetadata(48.0, (sender, _) => ((GridAxis)sender).Changed?.Invoke())
+            new PropertyMetadata(48.0, (sender, _) => {
+                ((GridAxis)sender).Changed?.Invoke();
+            })
         );
 
+        private ColumnRange? columnRange;
+        public ColumnRange? Range {
+            get => this.columnRange;
+            set {
+                if (!Nullable.Equals(this.columnRange, value)) {
+                    this.columnRange = value;
+                    this.Changed?.Invoke();
+                }
+            }
+        }
+
+        internal FrameworkElement? ColumnContainer { get; private set; }
+
+        private double columnOrigin;
         internal event Action? Changed;
 
         private readonly HashSet<FrameworkElement> rows = new HashSet<FrameworkElement>();
         private readonly HashSet<FrameworkElement> columns = new HashSet<FrameworkElement>();
+
+        internal (double Left, double Width) GetColumnViewport(FrameworkElement container) {
+            double first = double.PositiveInfinity;
+            double end = double.NegativeInfinity;
+            foreach (var surface in this.columns) {
+                if (surface.ActualWidth <= 0 || !st_Contains(container, surface)) {
+                    continue;
+                }
+                double left = surface.TransformToVisual(container).TransformPoint(new Point(0, 0)).X;
+                first = Math.Min(first, left);
+                end = Math.Max(end, left + surface.ActualWidth);
+            }
+            if (end > first) {
+                return (first, end - first);
+            }
+            return (0, container.ActualWidth);
+        }
+
+        internal void SetColumnOrigin(FrameworkElement? container, double origin) {
+            if (this.ColumnContainer != container || this.columnOrigin != origin) {
+                this.ColumnContainer = container;
+                this.columnOrigin = origin;
+                this.Changed?.Invoke();
+            }
+        }
 
         internal void Attach(FrameworkElement surface, Orientation orientation) {
             if (orientation == Orientation.Horizontal) {
@@ -45,6 +86,9 @@ namespace UDK.WinUI.Grid {
         }
 
         internal double GetStart(FrameworkElement surface, Orientation orientation, double preferred) {
+            if (orientation == Orientation.Horizontal && this.ColumnContainer is { } host && host.XamlRoot == surface.XamlRoot && surface.IsLoaded) {
+                return this.columnOrigin - surface.TransformToVisual(host).TransformPoint(new Point(0, 0)).X;
+            }
             var participants = orientation == Orientation.Horizontal ? this.columns : this.rows;
             if (participants.Count < 2) {
                 return preferred;

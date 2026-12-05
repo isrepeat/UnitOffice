@@ -60,6 +60,10 @@ namespace UDK.WinUI.Grid.Controls {
         protected override Size MeasureOverride(Size availableSize) {
             var measured = base.MeasureOverride(availableSize);
             double width = (this.GridLayoutData?.ColumnCount ?? 0) * (this.columnAxis?.Step ?? 0);
+            if (this.columnAxis?.ColumnContainer is not null) {
+                // При прокрутке по столбцам ширину окна задаёт зона, а содержимое обрезается внутри окна.
+                width = 0;
+            }
             double height = (this.GridLayoutData?.RowCount ?? 0) * (this.rowAxis?.Step ?? 0);
             return new Size(Math.Min(availableSize.Width, Math.Max(measured.Width, width)), Math.Min(availableSize.Height, height));
         }
@@ -143,6 +147,12 @@ namespace UDK.WinUI.Grid.Controls {
             double dy = this.rowAxis.Step;
             double left = this.origin.X;
             double top = this.origin.Y;
+            if (this.columnAxis.ColumnContainer is not null) {
+                // На границах поверхности оставляем только полные деления общей оси.
+                double first = left + Math.Ceiling(-left / dx) * dx;
+                double end = left + Math.Floor((width - left) / dx) * dx;
+                this.SurfaceClip.Rect = new Rect(first, 0, Math.Max(0, end - first), height);
+            }
             for (int i = 0; i < this.Targets.Children.Count; i++) {
                 var element = (FrameworkElement)this.Targets.Children[i];
                 var bounds = gridLayoutData.Regions[i].Bounds;

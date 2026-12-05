@@ -31,6 +31,8 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation {
         const WinRt::GridSizeParams gridSizeParams{
             .RowCount = gridLayout.rowCount,
             .ColumnCount = gridLayout.columnCount,
+            .CenterColumn = gridLayout.centerColumn,
+            .CenterWidth = gridLayout.centerWidth,
         };
         std::vector<WinRt::IGridRegion> regions;
         regions.reserve(gridLayout.regions.size());
