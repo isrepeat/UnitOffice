@@ -1,51 +1,15 @@
 #pragma once
 #include <winrt/Windows.Foundation.Collections.h>
+#include <winrt/PersonalEventsBuilder.WinRt.h>
 
-#include <UnitOffice/Excel.Core/Table.h>
+#include "TableColumn.h"
+#include "NativeTable.h"
+#include "TableRow.h"
 
+#include <utility>
 #include <memory>
 
 namespace winrt::PersonalEventsBuilder::WinRt::implementation {
-    using NativeTable = unitoffice::excel::core::Table<std::wstring>;
-
-    struct TableRow : winrt::implements<TableRow, WinRt::ITableRow> {
-        TableRow(std::shared_ptr<const NativeTable> table, std::size_t row)
-            : table{ std::move(table) }
-            , row{ row } {
-        }
-
-        auto Values() const {
-            const auto rowView = this->table->RowAt(this->row);
-            std::vector<winrt::hstring> values(rowView.begin(), rowView.end());
-            return winrt::single_threaded_vector(std::move(values)).GetView();
-        }
-
-    private:
-        std::shared_ptr<const NativeTable> table;
-        std::size_t row;
-    };
-
-    struct TableColumn : winrt::implements<TableColumn, WinRt::ITableColumn> {
-        TableColumn(std::shared_ptr<const NativeTable> table, std::size_t column)
-            : table{ std::move(table) }
-            , column{ column } {
-        }
-
-        winrt::hstring Title() const {
-            return winrt::hstring{this->table->ColumnAt(this->column).Metadata()};
-        }
-
-        auto Values() const {
-            const auto columnView = this->table->ColumnAt(this->column);
-            std::vector<winrt::hstring> values(columnView.begin(), columnView.end());
-            return winrt::single_threaded_vector(std::move(values)).GetView();
-        }
-
-    private:
-        std::shared_ptr<const NativeTable> table;
-        std::size_t column;
-    };
-
     struct Table : winrt::implements<Table, WinRt::ITable> {
         explicit Table(NativeTable nativeTable)
             : table{ std::make_shared<const NativeTable>(std::move(nativeTable)) } {

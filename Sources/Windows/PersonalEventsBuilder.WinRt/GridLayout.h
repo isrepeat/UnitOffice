@@ -2,26 +2,10 @@
 #include <winrt/Windows.Foundation.Collections.h>
 #include <winrt/PersonalEventsBuilder.WinRt.h>
 
+#include <utility>
+#include <vector>
+
 namespace winrt::PersonalEventsBuilder::WinRt::implementation {
-    struct GridRegion : winrt::implements<GridRegion, WinRt::IGridRegion> {
-        GridRegion(WinRt::GridArea gridArea, winrt::Windows::Foundation::IInspectable content)
-            : gridArea{ gridArea }
-            , content{ std::move(content) } {
-        }
-
-        WinRt::GridArea Bounds() const {
-            return this->gridArea;
-        }
-
-        winrt::Windows::Foundation::IInspectable Content() const {
-            return this->content;
-        }
-
-    private:
-        WinRt::GridArea gridArea;
-        winrt::Windows::Foundation::IInspectable content;
-    };
-
     struct GridLayout : winrt::implements<GridLayout, WinRt::IGridLayout> {
         GridLayout(WinRt::GridSizeParams gridSizeParams, std::vector<WinRt::IGridRegion> regions)
             : gridSizeParams{ gridSizeParams }

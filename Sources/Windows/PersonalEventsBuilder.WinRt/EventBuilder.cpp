@@ -3,6 +3,7 @@
 #include <UniversalDevKit/Diagnostic/Logging.h>
 
 #include "EventBuilder.g.cpp"
+#include "GridRegion.h"
 #include "GridLayout.h"
 #include "Table.h"
 
