@@ -1,9 +1,12 @@
 <UserControl x:Class="PersonalEventsBuilder.Views.GridTableParts.Controls.GridTableCell"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <TextBlock DataContext="{x:Bind}"
-               Margin="4,0"
-               VerticalAlignment="Center"
-               Text="{Binding Text}"
-               TextTrimming="CharacterEllipsis" />
+    <Border BorderBrush="{StaticResource GridLineBrush}"
+            BorderThickness="0.5">
+        <TextBlock DataContext="{x:Bind}"
+                   Margin="4,0"
+                   VerticalAlignment="Center"
+                   Text="{Binding Text}"
+                   TextTrimming="CharacterEllipsis" />
+    </Border>
 </UserControl>

@@ -1,0 +1,9 @@
+import "ITable.idl";
+
+namespace PersonalEventsBuilder.WinRt {
+    interface IPresentedTable {
+        ITable Data { get; };
+        Windows.Foundation.Collections.IVectorView<Int32> ColumnWidthsInGridUnits { get; };
+        Windows.Foundation.Collections.IVectorView<Int32> RowHeightsInGridUnits { get; };
+    };
+}

@@ -2,6 +2,7 @@
 #include <UnitOffice/Excel.Core/Table.h>
 
 #include "EventModeCatalog.h"
+#include "GridLayout.h"
 
 namespace unitoffice::personaleventsbuilder::core {
     class EventBuilder {
@@ -10,6 +11,8 @@ namespace unitoffice::personaleventsbuilder::core {
         // Api
         //
         unitoffice::excel::core::Table<std::wstring> GetCandidateTable() const;
+        GridLayout GetFormLayout() const;
+        GridLayout GetCandidateLayout() const;
         EventModeCatalog& Catalog() noexcept;
         const EventModeDefinition& SelectedMode() const;
         void SelectMode(const EventModeId& eventModeId);

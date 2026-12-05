@@ -12,7 +12,7 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation {
             , regions{ winrt::single_threaded_vector(std::move(regions)).GetView() } {
         }
 
-        WinRt::GridSizeParams Extent() const {
+        WinRt::GridSizeParams Size() const {
             return this->gridSizeParams;
         }
 

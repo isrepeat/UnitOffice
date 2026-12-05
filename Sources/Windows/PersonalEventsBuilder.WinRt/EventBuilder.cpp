@@ -3,53 +3,57 @@
 #include <UniversalDevKit/Diagnostic/Logging.h>
 
 #include "EventBuilder.g.cpp"
+#include "PresentedTable.h"
 #include "GridRegion.h"
 #include "GridLayout.h"
-#include "Table.h"
 
-#include <limits>
+#include <utility>
+#include <variant>
 
 namespace winrt::PersonalEventsBuilder::WinRt::implementation {
     namespace core = ::unitoffice::personaleventsbuilder::core;
 
     EventBuilder::EventBuilder() = default;
 
-    WinRt::IGridLayout EventBuilder::GetFormLayout() {
-        WinRt::GridSizeParams gridSizeParams{
-            .RowCount = 3,
-            .ColumnCount = 18,
+    struct GridContentProjection {
+        winrt::Windows::Foundation::IInspectable operator()(std::monostate) const {
+            return nullptr;
+        }
+
+        winrt::Windows::Foundation::IInspectable operator()(core::PresentedTable&& presentedTable) const {
+            return winrt::make<PresentedTable>(std::move(presentedTable));
+        }
+    };
+
+    static WinRt::IGridLayout st_ProjectLayout(core::GridLayout gridLayout) {
+        const WinRt::GridSizeParams gridSizeParams{
+            .RowCount = gridLayout.rowCount,
+            .ColumnCount = gridLayout.columnCount,
         };
-        std::vector<WinRt::IGridRegion> regions{
-            winrt::make<GridRegion>(WinRt::GridArea{ 0, 0, 2, 1 }, nullptr),
-            winrt::make<GridRegion>(WinRt::GridArea{ 3, 0, 1, 2 }, nullptr),
-            winrt::make<GridRegion>(WinRt::GridArea{ 1, 2, 3, 1 }, nullptr),
-        };
+        std::vector<WinRt::IGridRegion> regions;
+        regions.reserve(gridLayout.regions.size());
+        for (auto& region : gridLayout.regions) {
+            const WinRt::GridArea gridArea{
+                .Column = region.bounds.column,
+                .Row = region.bounds.row,
+                .Width = region.bounds.width,
+                .Height = region.bounds.height,
+            };
+            const WinRt::GridPresentationParams gridPresentationParams{
+                .ShowBackgroundGridLines = region.presentation.showBackgroundGridLines,
+            };
+            auto content = std::visit(GridContentProjection{}, std::move(region.content));
+            regions.push_back(winrt::make<GridRegion>(gridArea, std::move(content), gridPresentationParams));
+        }
         return winrt::make<GridLayout>(gridSizeParams, std::move(regions));
     }
 
+    WinRt::IGridLayout EventBuilder::GetFormLayout() {
+        return st_ProjectLayout(this->eventBuilder.GetFormLayout());
+    }
+
     WinRt::IGridLayout EventBuilder::GetCandidateLayout() {
-        const auto table = winrt::make<Table>(this->eventBuilder.GetCandidateTable());
-        const int columnCount = table.ColumnCount();
-        WinRt::GridSizeParams gridSizeParams{};
-        std::vector<WinRt::IGridRegion> regions;
-        if (columnCount > 0) {
-            if (table.RowCount() == std::numeric_limits<int>::max()) {
-                throw winrt::hresult_out_of_bounds();
-            }
-            const int rowCount = table.RowCount() + 1;
-            gridSizeParams = {
-                .RowCount = rowCount,
-                .ColumnCount = columnCount,
-            };
-            WinRt::GridArea gridArea{
-                .Column = 0,
-                .Row = 0,
-                .Width = columnCount,
-                .Height = rowCount,
-            };
-            regions.push_back(winrt::make<GridRegion>(gridArea, table));
-        }
-        return winrt::make<GridLayout>(gridSizeParams, std::move(regions));
+        return st_ProjectLayout(this->eventBuilder.GetCandidateLayout());
     }
 
     static WinRt::EventModeDefinition st_ProjectMode(const core::EventModeDefinition& definition) {

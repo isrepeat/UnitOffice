@@ -2,10 +2,12 @@ namespace UDK.WinUI.Grid {
     public readonly struct GridRegionData {
         public object? Content { get; }
         public GridArea Bounds { get; }
+        public bool ShowBackgroundGridLines { get; }
 
-        public GridRegionData(GridArea bounds, object? content = null) {
+        public GridRegionData(GridArea bounds, object? content = null, bool showBackgroundGridLines = true) {
             this.Bounds = bounds;
             this.Content = content;
+            this.ShowBackgroundGridLines = showBackgroundGridLines;
         }
     }
 }

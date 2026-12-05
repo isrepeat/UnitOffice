@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Windows.Foundation;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Media;
@@ -155,16 +156,62 @@ namespace UDK.WinUI.Grid.Controls {
             double right = Math.Min(width, left + gridLayoutData.ColumnCount * dx);
             double bottom = Math.Min(height, top + gridLayoutData.RowCount * dy);
             var lines = new GeometryGroup();
+            var hidden = new List<Rect>();
+            foreach (var region in gridLayoutData.Regions) {
+                if (!region.ShowBackgroundGridLines && !region.Bounds.IsEmpty) {
+                    var area = region.Bounds;
+                    hidden.Add(new Rect(left + area.Column * dx, top + area.Row * dy, area.Width * dx, area.Height * dy));
+                }
+            }
+            hidden.Sort((first, second) => {
+                return first.Top.CompareTo(second.Top);
+            });
             for (int col = 0; col <= gridLayoutData.ColumnCount && left + col * dx <= right; col++) {
                 double x = left + col * dx;
-                lines.Children.Add(new LineGeometry { StartPoint = new Point(x, top), EndPoint = new Point(x, bottom) });
+                st_AddVisibleLine(lines, hidden, Orientation.Vertical, x, top, bottom);
             }
+            hidden.Sort((first, second) => {
+                return first.Left.CompareTo(second.Left);
+            });
             for (int row = 0; row <= gridLayoutData.RowCount && top + row * dy <= bottom; row++) {
                 double y = top + row * dy;
-                lines.Children.Add(new LineGeometry { StartPoint = new Point(left, y), EndPoint = new Point(right, y) });
+                st_AddVisibleLine(lines, hidden, Orientation.Horizontal, y, left, right);
             }
             this.Lines.Data = lines;
         }
 
+        // Добавляет видимые части одной фоновой линии. Прямоугольники в hidden должны идти
+        // по ходу линии: сверху вниз для вертикали, слева направо для горизонтали.
+        private static void st_AddVisibleLine(GeometryGroup lines, List<Rect> hidden, Orientation orientation, double position, double start, double end) {
+            bool vertical = orientation == Orientation.Vertical;
+            // start отмечает начало ещё не обработанной части линии.
+            foreach (var area in hidden) {
+                if (position < (vertical ? area.Left : area.Top) || position > (vertical ? area.Right : area.Bottom)) {
+                    continue;
+                }
+                double before = Math.Min(end, vertical ? area.Top : area.Left);
+                if (before > start) {
+                    st_AddSegment(lines, orientation, position, start, before);
+                }
+                // Пропускаем скрытый участок. При перекрытии регионов start движется только вперёд.
+                start = Math.Max(start, vertical ? area.Bottom : area.Right);
+                if (start >= end) {
+                    return;
+                }
+            }
+            if (start < end) {
+                st_AddSegment(lines, orientation, position, start, end);
+            }
+        }
+
+        // Добавляет один отрезок в геометрию сетки. У вертикали position задаёт X, а start и end — координаты Y.
+        // У горизонтали фиксирована Y, а начало и конец задаются по X.
+        private static void st_AddSegment(GeometryGroup lines, Orientation orientation, double position, double start, double end) {
+            bool vertical = orientation == Orientation.Vertical;
+            lines.Children.Add(new LineGeometry {
+                StartPoint = vertical ? new Point(position, start) : new Point(start, position),
+                EndPoint = vertical ? new Point(position, end) : new Point(end, position),
+            });
+        }
     }
 }

@@ -1,0 +1,5 @@
+namespace PersonalEventsBuilder.WinRt {
+    struct GridPresentationParams {
+        Boolean ShowBackgroundGridLines;
+    };
+}
