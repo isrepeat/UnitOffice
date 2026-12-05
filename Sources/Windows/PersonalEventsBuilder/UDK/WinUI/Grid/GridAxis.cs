@@ -1,5 +1,9 @@
 using System;
+using System.Collections.Generic;
+using Windows.Foundation;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Media;
+using Microsoft.UI.Xaml.Controls;
 
 namespace UDK.WinUI.Grid {
     public sealed class GridAxis : DependencyObject {
@@ -20,5 +24,62 @@ namespace UDK.WinUI.Grid {
         );
 
         internal event Action? Changed;
+
+        private readonly HashSet<FrameworkElement> rows = new HashSet<FrameworkElement>();
+        private readonly HashSet<FrameworkElement> columns = new HashSet<FrameworkElement>();
+
+        internal void Attach(FrameworkElement surface, Orientation orientation) {
+            if (orientation == Orientation.Horizontal) {
+                this.columns.Add(surface);
+            } else {
+                this.rows.Add(surface);
+            }
+        }
+
+        internal void Detach(FrameworkElement surface, Orientation orientation) {
+            if (orientation == Orientation.Horizontal) {
+                this.columns.Remove(surface);
+            } else {
+                this.rows.Remove(surface);
+            }
+        }
+
+        internal double GetStart(FrameworkElement surface, Orientation orientation, double preferred) {
+            var participants = orientation == Orientation.Horizontal ? this.columns : this.rows;
+            if (participants.Count < 2) {
+                return preferred;
+            }
+
+            // Находим общий визуальный контейнер участников этой оси в текущем окне.
+            DependencyObject? ancestor = surface;
+            bool shared = false;
+            foreach (var other in participants) {
+                if (other == surface || other.XamlRoot != surface.XamlRoot || other.XamlRoot is null) {
+                    continue;
+                }
+                shared = true;
+                while (ancestor is not null && !st_Contains(ancestor, other)) {
+                    ancestor = VisualTreeHelper.GetParent(ancestor);
+                }
+            }
+            if (!shared || ancestor is not UIElement container) {
+                return preferred;
+            }
+
+            // Прибавляем смещение поверхности, чтобы округлить координату до ближайшего деления в общем контейнере.
+            // Вычитаем то же смещение, чтобы вернуть результат в координатах поверхности.
+            var point = surface.TransformToVisual(container).TransformPoint(new Point(0, 0));
+            double offset = orientation == Orientation.Horizontal ? point.X : point.Y;
+            return Math.Round((offset + preferred) / this.Step) * this.Step - offset;
+        }
+
+        private static bool st_Contains(DependencyObject ancestor, DependencyObject descendant) {
+            for (DependencyObject? node = descendant; node is not null; node = VisualTreeHelper.GetParent(node)) {
+                if (node == ancestor) {
+                    return true;
+                }
+            }
+            return false;
+        }
     }
 }

@@ -10,7 +10,7 @@ namespace PersonalEventsBuilder.Pages.ViewModels {
 
         public UDK.WinUI.Grid.GridLayoutData FormLayoutData { get; } = new UDK.WinUI.Grid.GridLayoutData(
             rowCount: 3,
-            columnCount: 6,
+            columnCount: 18,
             regions: new UDK.WinUI.Grid.GridRegionData[] {
                 new UDK.WinUI.Grid.GridRegionData(new UDK.WinUI.Grid.GridArea(0, 0, 2, 1)),
                 new UDK.WinUI.Grid.GridRegionData(new UDK.WinUI.Grid.GridArea(3, 0, 1, 2)),
