@@ -6,7 +6,7 @@
 #include <string>
 #include <vector>
 
-namespace unitoffice::personaleventsbuilder::core {
+namespace unitoffice::personaleventsbuilder::core::presentation::tables {
     struct PresentedTable {
         PresentedTable(unitoffice::excel::core::Table<std::wstring> table, const TablePresentation& tablePresentation);
 

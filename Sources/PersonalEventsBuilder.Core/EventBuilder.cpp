@@ -1,6 +1,6 @@
 #include "UnitOffice/PersonalEventsBuilder.Core/EventBuilder.h"
 
-#include <utility>
+#include "UnitOffice/PersonalEventsBuilder.Core/Presentation/Workspace/WorkspacePresentation.h"
 
 namespace unitoffice::personaleventsbuilder::core {
     //
@@ -16,50 +16,12 @@ namespace unitoffice::personaleventsbuilder::core {
         );
     }
 
-    GridLayout EventBuilder::GetFormLayout() const {
-        return {
-            .rowCount = 3,
-            .columnCount = 18,
-            .regions = {
-                { .bounds = { .column = 0, .row = 0, .width = 2, .height = 1 } },
-                { .bounds = { .column = 3, .row = 0, .width = 1, .height = 2 } },
-                { .bounds = { .column = 1, .row = 2, .width = 3, .height = 1 } },
-            },
-        };
+    presentation::grid::GridLayout<std::variant<std::monostate, presentation::tables::PresentedTable>> EventBuilder::GetFormLayout() const {
+        return presentation::workspace::WorkspacePresentation::st_CreateFormLayout();
     }
 
-    GridLayout EventBuilder::GetCandidateLayout() const {
-        auto table = this->GetCandidateTable();
-        if (table.ColumnCount() == 0) {
-            return {};
-        }
-        const TablePresentation tablePresentation{
-            .columns = {
-                { .index = 0, .units = 2 },
-                { .index = 1, .units = 4 },
-            },
-            .rows = {
-                { .index = 0, .units = 2 },
-            },
-        };
-        PresentedTable presentedTable(std::move(table), tablePresentation);
-        GridLayout gridLayout{
-            .rowCount = presentedTable.height,
-            .columnCount = presentedTable.width,
-        };
-        gridLayout.regions.push_back({
-            .bounds = {
-                .column = 0,
-                .row = 0,
-                .width = presentedTable.width,
-                .height = presentedTable.height,
-            },
-            .content = std::move(presentedTable),
-            .presentation = {
-                .showBackgroundGridLines = false,
-            },
-        });
-        return gridLayout;
+    presentation::grid::GridLayout<std::variant<std::monostate, presentation::tables::PresentedTable>> EventBuilder::GetCandidateLayout() const {
+        return presentation::workspace::WorkspacePresentation::st_CreateCandidateLayout(this->GetCandidateTable());
     }
 
     EventModeCatalog& EventBuilder::Catalog() noexcept {

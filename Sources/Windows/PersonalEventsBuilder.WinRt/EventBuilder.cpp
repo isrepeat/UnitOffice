@@ -20,12 +20,14 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation {
             return nullptr;
         }
 
-        winrt::Windows::Foundation::IInspectable operator()(core::PresentedTable&& presentedTable) const {
+        winrt::Windows::Foundation::IInspectable operator()(core::presentation::tables::PresentedTable&& presentedTable) const {
             return winrt::make<PresentedTable>(std::move(presentedTable));
         }
     };
 
-    static WinRt::IGridLayout st_ProjectLayout(core::GridLayout gridLayout) {
+    static WinRt::IGridLayout st_ProjectLayout(
+            core::presentation::grid::GridLayout<std::variant<std::monostate, core::presentation::tables::PresentedTable>> gridLayout
+        ) {
         const WinRt::GridSizeParams gridSizeParams{
             .RowCount = gridLayout.rowCount,
             .ColumnCount = gridLayout.columnCount,

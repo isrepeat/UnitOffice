@@ -1,8 +1,11 @@
 #pragma once
 #include <UnitOffice/Excel.Core/Table.h>
 
+#include "Presentation/Tables/PresentedTable.h"
+#include "Presentation/Grid/GridLayout.h"
 #include "EventModeCatalog.h"
-#include "GridLayout.h"
+
+#include <variant>
 
 namespace unitoffice::personaleventsbuilder::core {
     class EventBuilder {
@@ -11,8 +14,8 @@ namespace unitoffice::personaleventsbuilder::core {
         // Api
         //
         unitoffice::excel::core::Table<std::wstring> GetCandidateTable() const;
-        GridLayout GetFormLayout() const;
-        GridLayout GetCandidateLayout() const;
+        presentation::grid::GridLayout<std::variant<std::monostate, presentation::tables::PresentedTable>> GetFormLayout() const;
+        presentation::grid::GridLayout<std::variant<std::monostate, presentation::tables::PresentedTable>> GetCandidateLayout() const;
         EventModeCatalog& Catalog() noexcept;
         const EventModeDefinition& SelectedMode() const;
         void SelectMode(const EventModeId& eventModeId);

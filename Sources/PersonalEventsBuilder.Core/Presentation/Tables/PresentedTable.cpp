@@ -1,10 +1,10 @@
-#include "UnitOffice/PersonalEventsBuilder.Core/PresentedTable.h"
+#include "UnitOffice/PersonalEventsBuilder.Core/Presentation/Tables/PresentedTable.h"
 
 #include <stdexcept>
 #include <utility>
 #include <limits>
 
-namespace unitoffice::personaleventsbuilder::core {
+namespace unitoffice::personaleventsbuilder::core::presentation::tables {
     static std::vector<int> st_SizeTracks(std::size_t count, const std::vector<TrackSizeRule>& rules, int& total) {
         if (count > std::numeric_limits<int>::max()) {
             throw std::out_of_range("Grid dimension exceeds the supported range");

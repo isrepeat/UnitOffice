@@ -1,12 +1,12 @@
 #pragma once
 #include "GridPresentationParams.h"
-#include "GridContent.h"
 #include "GridArea.h"
 
-namespace unitoffice::personaleventsbuilder::core {
+namespace unitoffice::personaleventsbuilder::core::presentation::grid {
+    template<typename TContent>
     struct GridRegion {
         GridArea bounds{};
-        GridContent content{};
+        TContent content{};
         GridPresentationParams presentation{};
     };
 }
