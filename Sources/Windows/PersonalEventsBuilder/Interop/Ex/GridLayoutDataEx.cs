@@ -18,16 +18,17 @@ namespace PersonalEventsBuilder.Interop.Ex {
             var regions = new UDK.WinUI.Grid.GridRegionData[sourceRegions.Count];
             for (int index = 0; index < regions.Length; index++) {
                 var nt_region = sourceRegions[index];
-                var nt_bounds = nt_region.Bounds;
                 regions[index] = new UDK.WinUI.Grid.GridRegionData(
-                    new UDK.WinUI.Grid.GridArea(nt_bounds.X, nt_bounds.Y, nt_bounds.Width, nt_bounds.Height),
+                    nt_region.Bounds.ex_ToWinUI(),
                     nt_region.Content,
                     nt_region.Presentation.ShowBackgroundGridLines
                 );
             }
+            return new UDK.WinUI.Grid.GridLayoutData(nt_layout.GridBounds.ex_ToWinUI(), nt_layout.ContentBounds.ex_ToWinUI(), regions);
+        }
 
-            var area = nt_layout.Bounds;
-            return new UDK.WinUI.Grid.GridLayoutData(new UDK.WinUI.Grid.GridArea(area.X, area.Y, area.Width, area.Height), regions);
+        private static UDK.WinUI.Grid.GridArea ex_ToWinUI(this WinRt.GridArea area) {
+            return new UDK.WinUI.Grid.GridArea(area.X, area.Y, area.Width, area.Height);
         }
     }
 }

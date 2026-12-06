@@ -61,11 +61,11 @@ namespace UDK.WinUI.Grid.Controls {
         }
 
         protected override Size MeasureOverride(Size availableSize) {
-            var measured = base.MeasureOverride(availableSize);
-            var bounds = this.GridLayoutData?.Bounds ?? default;
+            base.MeasureOverride(availableSize);
+            var bounds = this.GridLayoutData?.ContentBounds ?? default;
             double width = bounds.Width * (this.columnAxis?.Step ?? 0);
-            double height = (bounds.Y + bounds.Height) * (this.rowAxis?.Step ?? 0);
-            return new Size(Math.Min(availableSize.Width, Math.Max(measured.Width, width)), Math.Min(availableSize.Height, height));
+            double height = bounds.Height * (this.rowAxis?.Step ?? 0);
+            return new Size(Math.Min(availableSize.Width, width), Math.Min(availableSize.Height, height));
         }
 
         private void ObserveAxesDesc() => this.ObserveAxesDesc(this.IsLoaded ? this.GridAxesDesc : null);
@@ -129,57 +129,62 @@ namespace UDK.WinUI.Grid.Controls {
             // Размещаем содержимое регионов по координатам сетки.
             double dx = this.columnAxis.Step;
             double dy = this.rowAxis.Step;
-            // Левый край поверхности соответствует первому столбцу раскладки.
-            int firstX = gridLayoutData.Bounds.X;
+            // Начало окна совпадает с верхним левым углом содержимого.
+            var origin = gridLayoutData.ContentBounds.IsEmpty ? gridLayoutData.GridBounds : gridLayoutData.ContentBounds;
+            int firstX = origin.X;
+            int firstY = origin.Y;
             for (int i = 0; i < this.Targets.Children.Count; i++) {
                 var element = (FrameworkElement)this.Targets.Children[i];
                 var bounds = gridLayoutData.Regions[i].Bounds;
                 element.Width = bounds.Width * dx;
                 element.Height = bounds.Height * dy;
                 Canvas.SetLeft(element, (bounds.X - firstX) * dx);
-                Canvas.SetTop(element, bounds.Y * dy);
+                Canvas.SetTop(element, (bounds.Y - firstY) * dy);
             }
 
             // Рисуем линии в пределах доступной площади.
-            int endY = gridLayoutData.Bounds.Y + gridLayoutData.Bounds.Height;
-            double right = Math.Min(width, gridLayoutData.Bounds.Width * dx);
-            double bottom = Math.Min(height, endY * dy);
+            var grid = gridLayoutData.GridBounds;
+            int startColumn = Math.Max(0, grid.X - firstX);
+            int startRow = Math.Max(0, grid.Y - firstY);
+            double left = startColumn * dx;
+            double top = startRow * dy;
+            double right = Math.Min(width, (grid.X - firstX + grid.Width) * dx);
+            double bottom = Math.Min(height, (grid.Y - firstY + grid.Height) * dy);
+            if (right <= left || bottom <= top) {
+                return;
+            }
             var lines = new GeometryGroup();
             var hidden = new List<Rect>();
             foreach (var region in gridLayoutData.Regions) {
                 if (!region.ShowBackgroundGridLines && !region.Bounds.IsEmpty) {
                     var area = region.Bounds;
-                    hidden.Add(new Rect((area.X - firstX) * dx, area.Y * dy, area.Width * dx, area.Height * dy));
+                    hidden.Add(new Rect((area.X - firstX) * dx, (area.Y - firstY) * dy, area.Width * dx, area.Height * dy));
                 }
             }
             hidden.Sort((first, second) => {
                 return first.Top.CompareTo(second.Top);
             });
-            for (int col = 0; col <= gridLayoutData.Bounds.Width && col * dx <= right; col++) {
+            for (int col = startColumn; col * dx <= right; col++) {
                 double x = col * dx;
-                st_AddVisibleLine(lines, hidden, Orientation.Vertical, x, gridLayoutData.Bounds.Y * dy, bottom);
+                st_AddVisibleLine(lines, hidden, Orientation.Vertical, x, top, bottom);
             }
             hidden.Sort((first, second) => {
                 return first.Left.CompareTo(second.Left);
             });
-            for (int row = gridLayoutData.Bounds.Y; row <= endY && row * dy <= bottom; row++) {
+            for (int row = startRow; row * dy <= bottom; row++) {
                 double y = row * dy;
-                st_AddVisibleLine(lines, hidden, Orientation.Horizontal, y, 0, right);
+                st_AddVisibleLine(lines, hidden, Orientation.Horizontal, y, left, right);
             }
             this.Lines.Data = lines;
 #if DEBUG
             if (this.ShowDebugLayer) {
-                this.DrawDebugOverlay(gridLayoutData, dx, dy, right, bottom);
+                this.DrawDebugOverlay(gridLayoutData, origin, dx, dy, new Rect(left, top, right - left, bottom - top));
             }
 #endif
         }
 
 #if DEBUG
-        private void DrawDebugOverlay(GridLayoutData layout, double dx, double dy, double right, double bottom) {
-            var bounds = layout.Bounds;
-            if (bounds.IsEmpty || right <= 0 || bottom <= bounds.Y * dy) {
-                return;
-            }
+        private void DrawDebugOverlay(GridLayoutData layout, GridArea origin, double dx, double dy, Rect visibleGrid) {
             foreach (var region in layout.Regions) {
                 var area = region.Bounds;
                 if (area.IsEmpty) {
@@ -190,18 +195,34 @@ namespace UDK.WinUI.Grid.Controls {
                     Height = area.Height * dy,
                     StrokeDashArray = new DoubleCollection { 3, 3 },
                 };
-                Canvas.SetLeft(highlight, (area.X - bounds.X) * dx);
-                Canvas.SetTop(highlight, area.Y * dy);
+                Canvas.SetLeft(highlight, (area.X - origin.X) * dx);
+                Canvas.SetTop(highlight, (area.Y - origin.Y) * dy);
                 this.DebugOverlay.Children.Add(highlight);
             }
 
-            // В общей угловой ячейке обеих осей достаточно одной подписи.
-            this.AddCoordinateLabel($"({bounds.X};{bounds.Y})", 0, bounds.Y * dy);
-            for (int col = 1; col * dx < right; col++) {
-                this.AddCoordinateLabel((bounds.X + col).ToString(), col * dx, bounds.Y * dy);
+            var contentBounds = layout.ContentBounds;
+            if (!contentBounds.IsEmpty) {
+                var outline = new Rectangle {
+                    Width = contentBounds.Width * dx,
+                    Height = contentBounds.Height * dy,
+                    Stroke = new SolidColorBrush(Microsoft.UI.Colors.Red),
+                    StrokeThickness = 2,
+                    StrokeDashArray = new DoubleCollection { 4, 3 },
+                };
+                Canvas.SetLeft(outline, (contentBounds.X - origin.X) * dx);
+                Canvas.SetTop(outline, (contentBounds.Y - origin.Y) * dy);
+                this.DebugOverlay.Children.Add(outline);
             }
-            for (int row = bounds.Y + 1; row * dy < bottom; row++) {
-                this.AddCoordinateLabel(row.ToString(), 0, row * dy);
+
+            // В общей угловой ячейке обеих осей достаточно одной подписи.
+            int firstX = Math.Max(origin.X, layout.GridBounds.X);
+            int firstY = Math.Max(origin.Y, layout.GridBounds.Y);
+            this.AddCoordinateLabel($"({firstX};{firstY})", visibleGrid.Left, visibleGrid.Top);
+            for (int col = 1; visibleGrid.Left + col * dx < visibleGrid.Right; col++) {
+                this.AddCoordinateLabel((firstX + col).ToString(), visibleGrid.Left + col * dx, visibleGrid.Top);
+            }
+            for (int row = 1; visibleGrid.Top + row * dy < visibleGrid.Bottom; row++) {
+                this.AddCoordinateLabel((firstY + row).ToString(), visibleGrid.Left, visibleGrid.Top + row * dy);
             }
         }
 

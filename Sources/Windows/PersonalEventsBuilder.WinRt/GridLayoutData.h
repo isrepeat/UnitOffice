@@ -7,13 +7,18 @@
 
 namespace winrt::PersonalEventsBuilder::WinRt::implementation {
     struct GridLayoutData : winrt::implements<GridLayoutData, WinRt::IGridLayoutData> {
-        GridLayoutData(WinRt::GridArea bounds, std::vector<WinRt::IGridRegion> regions)
-            : bounds{ bounds }
+        GridLayoutData(WinRt::GridArea gridBounds, WinRt::GridArea contentBounds, std::vector<WinRt::IGridRegion> regions)
+            : gridBounds{ gridBounds }
+            , contentBounds{ contentBounds }
             , regions{ winrt::single_threaded_vector(std::move(regions)).GetView() } {
         }
 
-        WinRt::GridArea Bounds() const {
-            return this->bounds;
+        WinRt::GridArea GridBounds() const {
+            return this->gridBounds;
+        }
+
+        WinRt::GridArea ContentBounds() const {
+            return this->contentBounds;
         }
 
         auto Regions() const {
@@ -21,7 +26,8 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation {
         }
 
     private:
-        WinRt::GridArea bounds;
+        WinRt::GridArea gridBounds;
+        WinRt::GridArea contentBounds;
         winrt::Windows::Foundation::Collections::IVectorView<WinRt::IGridRegion> regions;
     };
 }
