@@ -4,6 +4,7 @@
              xmlns:udkGridControls="using:UDK.WinUI.Grid.Controls">
     <udkGridControls:GridCanvas DataContext="{x:Bind}"
                                 GridAxesDesc="{Binding GridAxesDesc}"
+                                ShowDebugLayer="{Binding ShowGridDebugLayer, Source={StaticResource WorkspaceContentMode}}"
                                 GridLayoutData="{Binding GridLayoutData}"
                                 GridLinesVisibility="Visible">
         <udkGridControls:GridCanvas.RegionTemplate>

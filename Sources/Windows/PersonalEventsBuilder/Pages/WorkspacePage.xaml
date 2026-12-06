@@ -89,7 +89,7 @@
                                 Direction="Rows">
                     <udkLayout:Zone Style="{StaticResource ZonePanelStyle}"
                                     Size="3*">
-                        <Grid RowDefinitions="Auto,Auto">
+                        <Grid RowDefinitions="Auto,Auto,Auto">
                             <Button x:Uid="Tr_PaletteOpen"
                                     x:Name="PaletteButton"
                                     Margin="6"
@@ -100,6 +100,12 @@
                                           Margin="6,0,6,6"
                                           HorizontalAlignment="Right"
                                           IsChecked="{Binding ShowPlaceholders, Mode=TwoWay, Source={StaticResource WorkspaceContentMode}}" />
+                            <ToggleButton Grid.Row="2"
+                                          x:Uid="Tr_GridDebugLayer"
+                                          Margin="6,0,6,6"
+                                          HorizontalAlignment="Right"
+                                          Visibility="{Binding DebugControlsVisibility, Source={StaticResource WorkspaceContentMode}}"
+                                          IsChecked="{Binding ShowGridDebugLayer, Mode=TwoWay, Source={StaticResource WorkspaceContentMode}}" />
                         </Grid>
                     </udkLayout:Zone>
                     <udkLayout:Splitter Thickness="{StaticResource MainSplitterThickness}"

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Windows.Foundation;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Media;
+using Microsoft.UI.Xaml.Shapes;
 using Microsoft.UI.Xaml.Controls;
 
 namespace UDK.WinUI.Grid.Controls {
@@ -38,6 +39,14 @@ namespace UDK.WinUI.Grid.Controls {
             get => this.Lines.Visibility;
             set => this.Lines.Visibility = value;
         }
+
+        public bool ShowDebugLayer {
+            get => (bool)this.GetValue(st_ShowDebugLayerProperty);
+            set => this.SetValue(st_ShowDebugLayerProperty, value);
+        }
+        public static readonly DependencyProperty st_ShowDebugLayerProperty = DependencyProperty.Register(
+            nameof(ShowDebugLayer), typeof(bool), typeof(GridCanvas),
+            new PropertyMetadata(false, (sender, _) => ((GridCanvas)sender).Draw()));
 
         private GridAxesDesc? observedAxesDesc;
         private GridAxis? rowAxis;
@@ -109,6 +118,9 @@ namespace UDK.WinUI.Grid.Controls {
             double height = this.Surface.ActualHeight;
             this.SurfaceClip.Rect = new Rect(0, 0, width, height);
             this.Lines.Data = null;
+#if DEBUG
+            this.DebugOverlay.Children.Clear();
+#endif
             this.Targets.Visibility = this.observedAxesDesc is null ? Visibility.Collapsed : Visibility.Visible;
             if (this.GridLayoutData is not { } gridLayoutData || this.rowAxis is null || this.columnAxis is null) {
                 return;
@@ -155,7 +167,53 @@ namespace UDK.WinUI.Grid.Controls {
                 st_AddVisibleLine(lines, hidden, Orientation.Horizontal, y, 0, right);
             }
             this.Lines.Data = lines;
+#if DEBUG
+            if (this.ShowDebugLayer) {
+                this.DrawDebugOverlay(gridLayoutData, dx, dy, right, bottom);
+            }
+#endif
         }
+
+#if DEBUG
+        private void DrawDebugOverlay(GridLayoutData layout, double dx, double dy, double right, double bottom) {
+            var bounds = layout.Bounds;
+            if (bounds.IsEmpty || right <= 0 || bottom <= bounds.Y * dy) {
+                return;
+            }
+            foreach (var region in layout.Regions) {
+                var area = region.Bounds;
+                if (area.IsEmpty) {
+                    continue;
+                }
+                var highlight = new Rectangle {
+                    Width = area.Width * dx,
+                    Height = area.Height * dy,
+                    StrokeDashArray = new DoubleCollection { 3, 3 },
+                };
+                Canvas.SetLeft(highlight, (area.X - bounds.X) * dx);
+                Canvas.SetTop(highlight, area.Y * dy);
+                this.DebugOverlay.Children.Add(highlight);
+            }
+
+            // В общей угловой ячейке обеих осей достаточно одной подписи.
+            this.AddCoordinateLabel($"({bounds.X};{bounds.Y})", 0, bounds.Y * dy);
+            for (int col = 1; col * dx < right; col++) {
+                this.AddCoordinateLabel((bounds.X + col).ToString(), col * dx, bounds.Y * dy);
+            }
+            for (int row = bounds.Y + 1; row * dy < bottom; row++) {
+                this.AddCoordinateLabel(row.ToString(), 0, row * dy);
+            }
+        }
+
+        private void AddCoordinateLabel(string text, double left, double top) {
+            var label = new TextBlock {
+                Text = text,
+            };
+            Canvas.SetLeft(label, left + 3);
+            Canvas.SetTop(label, top + 1);
+            this.DebugOverlay.Children.Add(label);
+        }
+#endif
 
         // Добавляет видимые части одной фоновой линии. Прямоугольники в hidden должны идти
         // по ходу линии: сверху вниз для вертикали, слева направо для горизонтали.

@@ -11,5 +11,17 @@
               StrokeThickness="1"
               IsHitTestVisible="False" />
         <Canvas x:Name="Targets" />
+        <Canvas x:Name="DebugOverlay" IsHitTestVisible="False">
+            <Canvas.Resources>
+                <Style TargetType="Rectangle">
+                    <Setter Property="Stroke" Value="#BBA982C9" />
+                    <Setter Property="StrokeThickness" Value="1" />
+                </Style>
+                <Style TargetType="TextBlock">
+                    <Setter Property="FontSize" Value="10" />
+                    <Setter Property="Foreground" Value="White" />
+                </Style>
+            </Canvas.Resources>
+        </Canvas>
     </Canvas>
 </UserControl>

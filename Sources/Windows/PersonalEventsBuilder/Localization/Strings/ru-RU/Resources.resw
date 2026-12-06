@@ -82,6 +82,7 @@
   <data name="Tr_PaletteBrightness.Header" xml:space="preserve"><value>Яркость фона</value></data>
   <data name="Tr_ToggleFormZone.Content" xml:space="preserve"><value>Форма события</value></data>
   <data name="Tr_ShowPlaceholders.Content" xml:space="preserve"><value>Заглушки</value></data>
+  <data name="Tr_GridDebugLayer.Content" xml:space="preserve"><value>Границы и координаты</value></data>
   <data name="Tr_CloseSection.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Закрыть зону</value></data>
   <data name="Tr_ModeArrival1.Content" xml:space="preserve"><value>С лечения</value></data>
   <data name="Tr_ModeArrival2.Content" xml:space="preserve"><value>Из ежегодного отпуска</value></data>

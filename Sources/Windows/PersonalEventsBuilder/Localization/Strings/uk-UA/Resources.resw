@@ -82,6 +82,7 @@
   <data name="Tr_PaletteBrightness.Header" xml:space="preserve"><value>Яскравість тла</value></data>
   <data name="Tr_ToggleFormZone.Content" xml:space="preserve"><value>Форма події</value></data>
   <data name="Tr_ShowPlaceholders.Content" xml:space="preserve"><value>Заглушки</value></data>
+  <data name="Tr_GridDebugLayer.Content" xml:space="preserve"><value>Межі й координати</value></data>
   <data name="Tr_CloseSection.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Закрити зону</value></data>
   <data name="Tr_ModeArrival1.Content" xml:space="preserve"><value>З лікування</value></data>
   <data name="Tr_ModeArrival2.Content" xml:space="preserve"><value>З щорічної відпустки</value></data>
