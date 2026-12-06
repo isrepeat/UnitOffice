@@ -38,8 +38,8 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation::interop {
     WinRt::IGridLayoutData st_ToWinRt(core::presentation::grid::GridLayoutData<TContent> gridLayoutData) {
         const WinRt::GridSizeParams gridSizeParams{
             .Bounds = {
-                .Column = gridLayoutData.bounds.column,
-                .Row = gridLayoutData.bounds.row,
+                .X = gridLayoutData.bounds.x,
+                .Y = gridLayoutData.bounds.y,
                 .Width = gridLayoutData.bounds.width,
                 .Height = gridLayoutData.bounds.height,
             },
@@ -50,8 +50,8 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation::interop {
         regions.reserve(gridLayoutData.regions.size());
         for (auto& region : gridLayoutData.regions) {
             const WinRt::GridArea gridArea{
-                .Column = region.bounds.column,
-                .Row = region.bounds.row,
+                .X = region.bounds.x,
+                .Y = region.bounds.y,
                 .Width = region.bounds.width,
                 .Height = region.bounds.height,
             };

@@ -1,7 +1,7 @@
 namespace PersonalEventsBuilder.WinRt {
     struct GridArea {
-        Int32 Column;
-        Int32 Row;
+        Int32 X;
+        Int32 Y;
         Int32 Width;
         Int32 Height;
     };

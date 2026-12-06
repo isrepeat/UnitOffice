@@ -38,8 +38,10 @@ namespace PersonalEventsBuilder.Pages.ViewModels {
             var nt_form = this.nt_eventBuilder.GetFormLayout();
             var nt_size = nt_form.Size;
             this.FormLayoutData = nt_form.ex_ToWinUI();
-            int first = Math.Min(this.FormLayoutData.Bounds.Column, this.CandidateLayoutData.Bounds.Column);
-            int end = Math.Max(this.FormLayoutData.Bounds.Right, this.CandidateLayoutData.Bounds.Right);
+            var form = this.FormLayoutData.Bounds;
+            var candidates = this.CandidateLayoutData.Bounds;
+            int first = Math.Min(form.X, candidates.X);
+            int end = Math.Max(form.X + form.Width, candidates.X + candidates.Width);
             this.Columns = new UDK.WinUI.Grid.ColumnRange(end - first, nt_size.CenterColumn, nt_size.CenterWidth, first);
             this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(this.Columns)));
             this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(this.FormLayoutData)));

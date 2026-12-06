@@ -20,14 +20,14 @@ namespace PersonalEventsBuilder.Interop.Ex {
                 var nt_region = sourceRegions[index];
                 var nt_bounds = nt_region.Bounds;
                 regions[index] = new UDK.WinUI.Grid.GridRegionData(
-                    new UDK.WinUI.Grid.GridArea(nt_bounds.Column, nt_bounds.Row, nt_bounds.Width, nt_bounds.Height),
+                    new UDK.WinUI.Grid.GridArea(nt_bounds.X, nt_bounds.Y, nt_bounds.Width, nt_bounds.Height),
                     nt_region.Content,
                     nt_region.Presentation.ShowBackgroundGridLines
                 );
             }
 
             var area = nt_layout.Size.Bounds;
-            return new UDK.WinUI.Grid.GridLayoutData(new UDK.WinUI.Grid.GridArea(area.Column, area.Row, area.Width, area.Height), regions);
+            return new UDK.WinUI.Grid.GridLayoutData(new UDK.WinUI.Grid.GridArea(area.X, area.Y, area.Width, area.Height), regions);
         }
     }
 }

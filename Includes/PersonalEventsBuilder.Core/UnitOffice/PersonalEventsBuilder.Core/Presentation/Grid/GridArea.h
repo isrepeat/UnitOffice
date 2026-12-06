@@ -2,8 +2,8 @@
 
 namespace unitoffice::personaleventsbuilder::core::presentation::grid {
     struct GridArea {
-        int column;
-        int row;
+        int x;
+        int y;
         int width;
         int height;
     };
