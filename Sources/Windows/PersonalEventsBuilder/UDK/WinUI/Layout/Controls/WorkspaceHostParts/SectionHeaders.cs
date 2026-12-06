@@ -45,14 +45,14 @@ namespace UDK.WinUI.Layout.Controls.WorkspaceHostParts {
             toggle.Visibility = zone.CanCollapse ? Visibility.Visible : Visibility.Collapsed;
             toggle.Click += (_, _) => zone.IsExpanded = !zone.IsExpanded;
             Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(toggle, zone.Title);
-            void UpdateTab() {
+            Action updateTab = () => {
                 tab.Visibility = zone.IsAvailable ? Visibility.Visible : Visibility.Collapsed;
                 label.Opacity = zone.IsExpanded || !zone.CanCollapse ? 1 : 0.55;
                 ((FontIcon)toggle.Content).Glyph = zone.IsExpanded ? "\uE70D" : "\uE76C";
-            }
-            zone.RegisterPropertyChangedCallback(Zone.st_IsAvailableProperty, (_, _) => UpdateTab());
-            zone.RegisterPropertyChangedCallback(Zone.st_IsExpandedProperty, (_, _) => UpdateTab());
-            UpdateTab();
+            };
+            zone.RegisterPropertyChangedCallback(Zone.st_IsAvailableProperty, (_, _) => updateTab());
+            zone.RegisterPropertyChangedCallback(Zone.st_IsExpandedProperty, (_, _) => updateTab());
+            updateTab();
             panel.Children.Add(tab);
         }
 

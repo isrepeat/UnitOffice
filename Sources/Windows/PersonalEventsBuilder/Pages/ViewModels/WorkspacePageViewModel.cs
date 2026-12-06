@@ -1,4 +1,3 @@
-using System;
 using System.ComponentModel;
 using Microsoft.UI.Xaml.Input;
 
@@ -14,8 +13,6 @@ namespace PersonalEventsBuilder.Pages.ViewModels {
         internal string SelectedModeId => this.nt_eventBuilder.SelectedMode.Id;
 
         public XamlUICommand SelectModeCommand { get; } = new XamlUICommand();
-
-        public UDK.WinUI.Grid.ColumnRange Columns { get; private set; }
 
         public UDK.WinUI.Grid.GridLayoutData FormLayoutData { get; private set; } = null!;
 
@@ -35,15 +32,7 @@ namespace PersonalEventsBuilder.Pages.ViewModels {
         }
 
         private void UpdateForm() {
-            var nt_form = this.nt_eventBuilder.GetFormLayout();
-            var nt_size = nt_form.Size;
-            this.FormLayoutData = nt_form.ex_ToWinUI();
-            var form = this.FormLayoutData.Bounds;
-            var candidates = this.CandidateLayoutData.Bounds;
-            int first = Math.Min(form.X, candidates.X);
-            int end = Math.Max(form.X + form.Width, candidates.X + candidates.Width);
-            this.Columns = new UDK.WinUI.Grid.ColumnRange(end - first, nt_size.CenterColumn, nt_size.CenterWidth, first);
-            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(this.Columns)));
+            this.FormLayoutData = this.nt_eventBuilder.GetFormLayout().ex_ToWinUI();
             this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(this.FormLayoutData)));
         }
     }

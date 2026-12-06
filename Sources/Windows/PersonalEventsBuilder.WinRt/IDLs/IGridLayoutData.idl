@@ -1,9 +1,9 @@
-import "GridSizeParams.idl";
+import "GridArea.idl";
 import "IGridRegion.idl";
 
 namespace PersonalEventsBuilder.WinRt {
     interface IGridLayoutData {
-        GridSizeParams Size { get; };
+        GridArea Bounds { get; };
         Windows.Foundation.Collections.IVectorView<IGridRegion> Regions { get; };
     };
 }

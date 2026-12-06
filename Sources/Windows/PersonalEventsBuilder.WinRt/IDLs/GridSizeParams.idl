@@ -1,9 +1,0 @@
-import "GridArea.idl";
-
-namespace PersonalEventsBuilder.WinRt {
-    struct GridSizeParams {
-        GridArea Bounds;
-        Int32 CenterColumn;
-        Int32 CenterWidth;
-    };
-}

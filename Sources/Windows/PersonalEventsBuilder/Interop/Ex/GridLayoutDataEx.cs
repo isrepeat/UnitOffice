@@ -26,7 +26,7 @@ namespace PersonalEventsBuilder.Interop.Ex {
                 );
             }
 
-            var area = nt_layout.Size.Bounds;
+            var area = nt_layout.Bounds;
             return new UDK.WinUI.Grid.GridLayoutData(new UDK.WinUI.Grid.GridArea(area.X, area.Y, area.Width, area.Height), regions);
         }
     }

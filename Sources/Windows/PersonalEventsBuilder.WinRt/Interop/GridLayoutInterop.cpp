@@ -36,15 +36,11 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation::interop {
 
     template<typename TContent>
     WinRt::IGridLayoutData st_ToWinRt(core::presentation::grid::GridLayoutData<TContent> gridLayoutData) {
-        const WinRt::GridSizeParams gridSizeParams{
-            .Bounds = {
-                .X = gridLayoutData.bounds.x,
-                .Y = gridLayoutData.bounds.y,
-                .Width = gridLayoutData.bounds.width,
-                .Height = gridLayoutData.bounds.height,
-            },
-            .CenterColumn = gridLayoutData.centerColumn,
-            .CenterWidth = gridLayoutData.centerWidth,
+        const WinRt::GridArea bounds{
+            .X = gridLayoutData.bounds.x,
+            .Y = gridLayoutData.bounds.y,
+            .Width = gridLayoutData.bounds.width,
+            .Height = gridLayoutData.bounds.height,
         };
         std::vector<WinRt::IGridRegion> regions;
         regions.reserve(gridLayoutData.regions.size());
@@ -61,7 +57,7 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation::interop {
             auto content = details::st_BoxRegionContent(std::move(region.content));
             regions.push_back(winrt::make<GridRegion>(gridArea, std::move(content), gridPresentationParams));
         }
-        return winrt::make<GridLayoutData>(gridSizeParams, std::move(regions));
+        return winrt::make<GridLayoutData>(bounds, std::move(regions));
     }
 
     template WinRt::IGridLayoutData st_ToWinRt(core::presentation::grid::GridLayoutData<core::enums::FormFieldId>);

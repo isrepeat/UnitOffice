@@ -54,9 +54,6 @@
     <Midl Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Windows\PersonalEventsBuilder.WinRt\IDLs\Enums\FormFieldId.idl">
       <Filter>IDLs\Enums</Filter>
     </Midl>
-    <Midl Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Windows\PersonalEventsBuilder.WinRt\IDLs\GridSizeParams.idl">
-      <Filter>IDLs</Filter>
-    </Midl>
     <Midl Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Windows\PersonalEventsBuilder.WinRt\IDLs\IGridLayoutData.idl">
       <Filter>IDLs</Filter>
     </Midl>

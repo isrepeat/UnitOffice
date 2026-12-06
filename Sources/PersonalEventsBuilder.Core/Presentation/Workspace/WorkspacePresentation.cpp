@@ -39,8 +39,7 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
                 for (auto& region : layout.regions) {
                     region.bounds.x += layout.bounds.x;
                 }
-                FormComposition::st_AppendGroup(layout, this->primary, layout.centerColumn, 0);
-                layout.centerWidth = layout.bounds.x + layout.bounds.width;
+                FormComposition::st_AppendGroup(layout, this->primary, 0, 0);
                 this->AppendExtensions(layout, groups, enums::Placement::Right);
 
                 // Привязанные группы размещаем после полей, на которые они ссылаются.

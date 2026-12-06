@@ -42,29 +42,20 @@ namespace UDK.WinUI.Grid.Controls {
         private GridAxesDesc? observedAxesDesc;
         private GridAxis? rowAxis;
         private GridAxis? columnAxis;
-        private Point origin;
 
         public GridCanvas() {
             this.InitializeComponent();
             this.Loaded += (_, _) => this.ObserveAxesDesc();
             this.Unloaded += (_, _) => this.ObserveAxesDesc(null);
             this.Surface.SizeChanged += (_, _) => this.Draw();
-            this.Surface.LayoutUpdated += (_, _) => {
-                if (this.IsLoaded && this.GetOrigin() != this.origin) {
-                    this.Draw();
-                }
-            };
             this.GridAxesDesc = new GridAxesDesc();
         }
 
         protected override Size MeasureOverride(Size availableSize) {
             var measured = base.MeasureOverride(availableSize);
-            double width = (this.GridLayoutData?.ColumnCount ?? 0) * (this.columnAxis?.Step ?? 0);
-            if (this.columnAxis?.ColumnContainer is not null) {
-                // При прокрутке по столбцам ширину окна задаёт зона, а содержимое обрезается внутри окна.
-                width = 0;
-            }
-            double height = (this.GridLayoutData?.RowCount ?? 0) * (this.rowAxis?.Step ?? 0);
+            var bounds = this.GridLayoutData?.Bounds ?? default;
+            double width = (bounds.X + bounds.Width) * (this.columnAxis?.Step ?? 0);
+            double height = (bounds.Y + bounds.Height) * (this.rowAxis?.Step ?? 0);
             return new Size(Math.Min(availableSize.Width, Math.Max(measured.Width, width)), Math.Min(availableSize.Height, height));
         }
 
@@ -85,16 +76,12 @@ namespace UDK.WinUI.Grid.Controls {
             if (this.rowAxis is not null && this.columnAxis is not null) {
                 this.rowAxis.Changed -= this.UpdateLayoutSize;
                 this.columnAxis.Changed -= this.UpdateLayoutSize;
-                this.rowAxis.Detach(this.Surface, Orientation.Vertical);
-                this.columnAxis.Detach(this.Surface, Orientation.Horizontal);
             }
             this.rowAxis = this.observedAxesDesc?.RowAxis;
             this.columnAxis = this.observedAxesDesc?.ColumnAxis;
             if (this.rowAxis is not null && this.columnAxis is not null) {
                 this.rowAxis.Changed += this.UpdateLayoutSize;
                 this.columnAxis.Changed += this.UpdateLayoutSize;
-                this.rowAxis.Attach(this.Surface, Orientation.Vertical);
-                this.columnAxis.Attach(this.Surface, Orientation.Horizontal);
             }
             this.UpdateLayoutSize();
         }
@@ -117,22 +104,7 @@ namespace UDK.WinUI.Grid.Controls {
             this.Draw();
         }
 
-        private Point GetOrigin() {
-            if (this.GridLayoutData is not { } data || this.columnAxis is null || this.rowAxis is null) {
-                return new Point(0, 0);
-            }
-
-            // Для центрирования делим свободную ширину поровну между левым и правым полями.
-            // Если сетка шире поверхности, исходный отступ слева равен нулю.
-            double left = Math.Max(0, (this.Surface.ActualWidth - data.ColumnCount * this.columnAxis.Step) / 2);
-
-            // По вертикали отсчитываем строки от верхнего края. Общая ось уточняет начало по своему шагу.
-            return new Point(this.columnAxis.GetStart(this.Surface, Orientation.Horizontal, left - data.Bounds.X * this.columnAxis.Step),
-                             this.rowAxis.GetStart(this.Surface, Orientation.Vertical, -data.Bounds.Y * this.rowAxis.Step));
-        }
-
         private void Draw() {
-            this.origin = this.GetOrigin();
             double width = this.Surface.ActualWidth;
             double height = this.Surface.ActualHeight;
             this.SurfaceClip.Rect = new Rect(0, 0, width, height);
@@ -145,49 +117,41 @@ namespace UDK.WinUI.Grid.Controls {
             // Размещаем содержимое регионов по координатам сетки.
             double dx = this.columnAxis.Step;
             double dy = this.rowAxis.Step;
-            double left = this.origin.X;
-            double top = this.origin.Y;
-            if (this.columnAxis.ColumnContainer is not null) {
-                // На границах поверхности оставляем только полные деления общей оси.
-                double first = left + Math.Ceiling(-left / dx) * dx;
-                double end = left + Math.Floor((width - left) / dx) * dx;
-                this.SurfaceClip.Rect = new Rect(first, 0, Math.Max(0, end - first), height);
-            }
             for (int i = 0; i < this.Targets.Children.Count; i++) {
                 var element = (FrameworkElement)this.Targets.Children[i];
                 var bounds = gridLayoutData.Regions[i].Bounds;
                 element.Width = bounds.Width * dx;
                 element.Height = bounds.Height * dy;
-                Canvas.SetLeft(element, left + bounds.X * dx);
-                Canvas.SetTop(element, top + bounds.Y * dy);
+                Canvas.SetLeft(element, bounds.X * dx);
+                Canvas.SetTop(element, bounds.Y * dy);
             }
 
             // Рисуем линии в пределах доступной площади.
             int endX = gridLayoutData.Bounds.X + gridLayoutData.Bounds.Width;
             int endY = gridLayoutData.Bounds.Y + gridLayoutData.Bounds.Height;
-            double right = Math.Min(width, left + endX * dx);
-            double bottom = Math.Min(height, top + endY * dy);
+            double right = Math.Min(width, endX * dx);
+            double bottom = Math.Min(height, endY * dy);
             var lines = new GeometryGroup();
             var hidden = new List<Rect>();
             foreach (var region in gridLayoutData.Regions) {
                 if (!region.ShowBackgroundGridLines && !region.Bounds.IsEmpty) {
                     var area = region.Bounds;
-                    hidden.Add(new Rect(left + area.X * dx, top + area.Y * dy, area.Width * dx, area.Height * dy));
+                    hidden.Add(new Rect(area.X * dx, area.Y * dy, area.Width * dx, area.Height * dy));
                 }
             }
             hidden.Sort((first, second) => {
                 return first.Top.CompareTo(second.Top);
             });
-            for (int col = gridLayoutData.Bounds.X; col <= endX && left + col * dx <= right; col++) {
-                double x = left + col * dx;
-                st_AddVisibleLine(lines, hidden, Orientation.Vertical, x, top + gridLayoutData.Bounds.Y * dy, bottom);
+            for (int col = gridLayoutData.Bounds.X; col <= endX && col * dx <= right; col++) {
+                double x = col * dx;
+                st_AddVisibleLine(lines, hidden, Orientation.Vertical, x, gridLayoutData.Bounds.Y * dy, bottom);
             }
             hidden.Sort((first, second) => {
                 return first.Left.CompareTo(second.Left);
             });
-            for (int row = gridLayoutData.Bounds.Y; row <= endY && top + row * dy <= bottom; row++) {
-                double y = top + row * dy;
-                st_AddVisibleLine(lines, hidden, Orientation.Horizontal, y, left + gridLayoutData.Bounds.X * dx, right);
+            for (int row = gridLayoutData.Bounds.Y; row <= endY && row * dy <= bottom; row++) {
+                double y = row * dy;
+                st_AddVisibleLine(lines, hidden, Orientation.Horizontal, y, gridLayoutData.Bounds.X * dx, right);
             }
             this.Lines.Data = lines;
         }
