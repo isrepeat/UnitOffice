@@ -54,7 +54,7 @@ namespace UDK.WinUI.Grid.Controls {
         protected override Size MeasureOverride(Size availableSize) {
             var measured = base.MeasureOverride(availableSize);
             var bounds = this.GridLayoutData?.Bounds ?? default;
-            double width = (bounds.X + bounds.Width) * (this.columnAxis?.Step ?? 0);
+            double width = bounds.Width * (this.columnAxis?.Step ?? 0);
             double height = (bounds.Y + bounds.Height) * (this.rowAxis?.Step ?? 0);
             return new Size(Math.Min(availableSize.Width, Math.Max(measured.Width, width)), Math.Min(availableSize.Height, height));
         }
@@ -117,32 +117,33 @@ namespace UDK.WinUI.Grid.Controls {
             // Размещаем содержимое регионов по координатам сетки.
             double dx = this.columnAxis.Step;
             double dy = this.rowAxis.Step;
+            // Левый край поверхности соответствует первому столбцу раскладки.
+            int firstX = gridLayoutData.Bounds.X;
             for (int i = 0; i < this.Targets.Children.Count; i++) {
                 var element = (FrameworkElement)this.Targets.Children[i];
                 var bounds = gridLayoutData.Regions[i].Bounds;
                 element.Width = bounds.Width * dx;
                 element.Height = bounds.Height * dy;
-                Canvas.SetLeft(element, bounds.X * dx);
+                Canvas.SetLeft(element, (bounds.X - firstX) * dx);
                 Canvas.SetTop(element, bounds.Y * dy);
             }
 
             // Рисуем линии в пределах доступной площади.
-            int endX = gridLayoutData.Bounds.X + gridLayoutData.Bounds.Width;
             int endY = gridLayoutData.Bounds.Y + gridLayoutData.Bounds.Height;
-            double right = Math.Min(width, endX * dx);
+            double right = Math.Min(width, gridLayoutData.Bounds.Width * dx);
             double bottom = Math.Min(height, endY * dy);
             var lines = new GeometryGroup();
             var hidden = new List<Rect>();
             foreach (var region in gridLayoutData.Regions) {
                 if (!region.ShowBackgroundGridLines && !region.Bounds.IsEmpty) {
                     var area = region.Bounds;
-                    hidden.Add(new Rect(area.X * dx, area.Y * dy, area.Width * dx, area.Height * dy));
+                    hidden.Add(new Rect((area.X - firstX) * dx, area.Y * dy, area.Width * dx, area.Height * dy));
                 }
             }
             hidden.Sort((first, second) => {
                 return first.Top.CompareTo(second.Top);
             });
-            for (int col = gridLayoutData.Bounds.X; col <= endX && col * dx <= right; col++) {
+            for (int col = 0; col <= gridLayoutData.Bounds.Width && col * dx <= right; col++) {
                 double x = col * dx;
                 st_AddVisibleLine(lines, hidden, Orientation.Vertical, x, gridLayoutData.Bounds.Y * dy, bottom);
             }
@@ -151,7 +152,7 @@ namespace UDK.WinUI.Grid.Controls {
             });
             for (int row = gridLayoutData.Bounds.Y; row <= endY && row * dy <= bottom; row++) {
                 double y = row * dy;
-                st_AddVisibleLine(lines, hidden, Orientation.Horizontal, y, gridLayoutData.Bounds.X * dx, right);
+                st_AddVisibleLine(lines, hidden, Orientation.Horizontal, y, 0, right);
             }
             this.Lines.Data = lines;
         }
