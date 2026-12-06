@@ -8,6 +8,8 @@ namespace unitoffice::personaleventsbuilder::core::presentation::grid {
     struct GridLayout {
         int rowCount;
         int columnCount;
+        int centerColumn = 0;
+        int centerWidth = 0;
         std::vector<GridRegion<TContent>> regions;
     };
 }

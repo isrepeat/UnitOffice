@@ -2,5 +2,7 @@ namespace PersonalEventsBuilder.WinRt {
     struct GridSizeParams {
         Int32 RowCount;
         Int32 ColumnCount;
+        Int32 CenterColumn;
+        Int32 CenterWidth;
     };
 }
