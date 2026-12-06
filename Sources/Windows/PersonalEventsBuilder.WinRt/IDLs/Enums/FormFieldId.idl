@@ -1,0 +1,7 @@
+#include "../../../../../Includes/PersonalEventsBuilder.Core/UnitOffice/PersonalEventsBuilder.Core/Enums/FormFieldIdMembers.h"
+
+namespace PersonalEventsBuilder.WinRt.enums {
+    enum FormFieldId {
+        UNITOFFICE_FORM_FIELD_ID_MEMBERS
+    };
+}

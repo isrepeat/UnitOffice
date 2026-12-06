@@ -1,4 +1,8 @@
 #pragma once
+#include "Enums/EventModeGroup.h"
+#include "Enums/EventModeSet.h"
+#include "Enums/FormGroupId.h"
+
 #include <string>
 #include <vector>
 
@@ -31,20 +35,11 @@ namespace unitoffice::personaleventsbuilder::core {
         } // namespace statuschange
     } // namespace modes
 
-    enum class EventModeGroup {
-        Arrival = 0,
-        Departure = 1,
-        StatusChange = 2
-    };
-    enum class EventModeSet {
-        Base = 0,
-        Extended = 1
-    };
-
     struct EventModeDefinition {
         EventModeId id;
-        EventModeSet set;
-        EventModeGroup group;
+        enums::EventModeSet set;
+        enums::EventModeGroup group;
+        std::vector<enums::FormGroupId> formGroups;
     };
 
     class EventModeCatalog {

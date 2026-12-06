@@ -4,11 +4,6 @@ using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Markup;
 
 namespace UDK.WinUI.Layout {
-    public enum ZoneDirection {
-        Rows,
-        Columns
-    }
-
     [ContentProperty(Name = nameof(Items))]
     public sealed class Zone : DependencyObject {
         public bool IsExpanded {
@@ -54,7 +49,7 @@ namespace UDK.WinUI.Layout {
 
         public GridLength Size { get; set; } = new(1, GridUnitType.Star);
 
-        public ZoneDirection Direction { get; set; }
+        public enums.ZoneDirection Direction { get; set; }
 
         public FrameworkElement? ContentOverlay { get; set; }
 

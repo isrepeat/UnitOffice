@@ -3,6 +3,7 @@
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
     <Filter Include="Build" />
+    <Filter Include="IDLs\Enums" />
     <Filter Include="IDLs" />
   </ItemGroup>
   <ItemGroup>
@@ -28,14 +29,17 @@
     <Midl Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Windows\PersonalEventsBuilder.WinRt\IDLs\EventModeDefinition.idl">
       <Filter>IDLs</Filter>
     </Midl>
-    <Midl Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Windows\PersonalEventsBuilder.WinRt\IDLs\EventModeGroup.idl">
-      <Filter>IDLs</Filter>
+    <Midl Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Windows\PersonalEventsBuilder.WinRt\IDLs\Enums\EventModeGroup.idl">
+      <Filter>IDLs\Enums</Filter>
     </Midl>
-    <Midl Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Windows\PersonalEventsBuilder.WinRt\IDLs\EventModeSet.idl">
-      <Filter>IDLs</Filter>
+    <Midl Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Windows\PersonalEventsBuilder.WinRt\IDLs\Enums\EventModeSet.idl">
+      <Filter>IDLs\Enums</Filter>
     </Midl>
     <Midl Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Windows\PersonalEventsBuilder.WinRt\IDLs\GridArea.idl">
       <Filter>IDLs</Filter>
+    </Midl>
+    <Midl Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Windows\PersonalEventsBuilder.WinRt\IDLs\Enums\FormFieldId.idl">
+      <Filter>IDLs\Enums</Filter>
     </Midl>
     <Midl Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Windows\PersonalEventsBuilder.WinRt\IDLs\GridSizeParams.idl">
       <Filter>IDLs</Filter>

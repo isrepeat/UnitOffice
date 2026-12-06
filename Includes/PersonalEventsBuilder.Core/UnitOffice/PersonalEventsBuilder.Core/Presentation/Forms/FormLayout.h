@@ -1,0 +1,21 @@
+#pragma once
+#include "../../Enums/FormFieldId.h"
+#include "../Grid/GridLayout.h"
+
+#include <cstddef>
+
+namespace unitoffice::personaleventsbuilder::core::presentation::forms {
+    struct FormLayout : grid::GridLayout<enums::FormFieldId> {
+        const grid::GridRegion<enums::FormFieldId>* FindRegion(enums::FormFieldId id, std::size_t occurrence = 0) const {
+            for (const auto& region : this->regions) {
+                if (region.content == id) {
+                    if (occurrence == 0) {
+                        return &region;
+                    }
+                    --occurrence;
+                }
+            }
+            return nullptr;
+        }
+    };
+}

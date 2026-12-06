@@ -1,8 +1,10 @@
 #pragma once
+#include "../../Enums/FormGroupId.h"
 #include "../Tables/PresentedTable.h"
-#include "../Grid/GridLayout.h"
+#include "../Forms/FormLayout.h"
 
 #include <variant>
+#include <span>
 
 namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
     class WorkspacePresentation {
@@ -10,7 +12,7 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
         //
         // Api
         //
-        static grid::GridLayout<std::variant<std::monostate, tables::PresentedTable>> st_CreateFormLayout(bool showRightGroup);
+        static forms::FormLayout st_CreateFormLayout(std::span<const enums::FormGroupId> groups);
         static grid::GridLayout<std::variant<std::monostate, tables::PresentedTable>> st_CreateCandidateLayout(
             unitoffice::excel::core::Table<std::wstring> table
         );

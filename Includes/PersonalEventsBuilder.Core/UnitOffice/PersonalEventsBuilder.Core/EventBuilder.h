@@ -2,7 +2,7 @@
 #include <UnitOffice/Excel.Core/Table.h>
 
 #include "Presentation/Tables/PresentedTable.h"
-#include "Presentation/Grid/GridLayout.h"
+#include "Presentation/Forms/FormLayout.h"
 #include "EventModeCatalog.h"
 
 #include <variant>
@@ -14,7 +14,7 @@ namespace unitoffice::personaleventsbuilder::core {
         // Api
         //
         unitoffice::excel::core::Table<std::wstring> GetCandidateTable() const;
-        presentation::grid::GridLayout<std::variant<std::monostate, presentation::tables::PresentedTable>> GetFormLayout() const;
+        presentation::forms::FormLayout GetFormLayout() const;
         presentation::grid::GridLayout<std::variant<std::monostate, presentation::tables::PresentedTable>> GetCandidateLayout() const;
         EventModeCatalog& Catalog() noexcept;
         const EventModeDefinition& SelectedMode() const;

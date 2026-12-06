@@ -6,7 +6,7 @@
   </ItemGroup>
   <ItemDefinitionGroup>
     <Midl>
-      <AdditionalIncludeDirectories>$(MSBuildThisFileDirectory)IDLs;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(MSBuildThisFileDirectory)IDLs;$(MSBuildThisFileDirectory)IDLs\Enums;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </Midl>
   </ItemDefinitionGroup>
 </Project>

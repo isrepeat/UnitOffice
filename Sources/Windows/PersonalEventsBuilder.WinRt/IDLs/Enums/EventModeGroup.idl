@@ -1,0 +1,7 @@
+#include "../../../../../Includes/PersonalEventsBuilder.Core/UnitOffice/PersonalEventsBuilder.Core/Enums/EventModeGroupMembers.h"
+
+namespace PersonalEventsBuilder.WinRt.enums {
+    enum EventModeGroup {
+        UNITOFFICE_EVENT_MODE_GROUP_MEMBERS
+    };
+}

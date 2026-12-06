@@ -44,7 +44,7 @@ namespace UDK.WinUI.Layout.Controls {
             }
 
             var grid = this.CreateElement<XamlGrid>("ZoneGrid");
-            var columns = zone.Direction == ZoneDirection.Columns;
+            var columns = zone.Direction == enums.ZoneDirection.Columns;
             var autoSize = new WorkspaceHostParts.AutoSizeTransition(grid, columns);
             bool scrollingRows = zone.SequentialScroll && !columns;
             Splitter? pending = null;

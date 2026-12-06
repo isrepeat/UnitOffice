@@ -1,5 +1,18 @@
 namespace PersonalEventsBuilder.Interop.Ex {
     internal static class GridLayoutDataEx {
+        internal static UDK.WinUI.Grid.GridRegionData? ex_FindField(this UDK.WinUI.Grid.GridLayoutData layout, WinRt.enums.FormFieldId nt_id, int occurrence = 0) {
+            System.ArgumentOutOfRangeException.ThrowIfNegative(occurrence);
+            foreach (var region in layout.Regions) {
+                if (region.Content is WinRt.enums.FormFieldId nt_field && nt_field == nt_id) {
+                    if (occurrence == 0) {
+                        return region;
+                    }
+                    --occurrence;
+                }
+            }
+            return null;
+        }
+
         internal static UDK.WinUI.Grid.GridLayoutData ex_ToWinUI(this WinRt.IGridLayout nt_layout) {
             var sourceRegions = nt_layout.Regions;
             var regions = new UDK.WinUI.Grid.GridRegionData[sourceRegions.Count];

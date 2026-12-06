@@ -9,7 +9,7 @@
       <Files>
         <Input role="header">Sources/Windows/PersonalEventsBuilder.WinRt/**/*.h</Input>
         <Input role="source">Sources/Windows/PersonalEventsBuilder.WinRt/**/*.cpp</Input>
-        <Input role="source">Sources/Windows/PersonalEventsBuilder.WinRt/IDLs/*.idl</Input>
+        <Input role="source">Sources/Windows/PersonalEventsBuilder.WinRt/IDLs/**/*.idl</Input>
         <Group id="BuildFiles">
           <Ref tag="Output" id="ROOT-Dependencies" />
         </Group>

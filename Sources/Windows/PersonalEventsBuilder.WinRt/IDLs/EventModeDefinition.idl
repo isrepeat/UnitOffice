@@ -4,7 +4,7 @@ import "EventModeSet.idl";
 namespace PersonalEventsBuilder.WinRt {
     struct EventModeDefinition {
         String Id;
-        EventModeGroup Group;
-        EventModeSet Set;
+        PersonalEventsBuilder.WinRt.enums.EventModeGroup Group;
+        PersonalEventsBuilder.WinRt.enums.EventModeSet Set;
     };
 }
