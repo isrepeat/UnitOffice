@@ -15,7 +15,7 @@ namespace unitoffice::personaleventsbuilder::core {
         //
         unitoffice::excel::core::Table<std::wstring> GetCandidateTable() const;
         presentation::forms::FormLayout GetFormLayout() const;
-        presentation::grid::GridLayout<std::variant<std::monostate, presentation::tables::PresentedTable>> GetCandidateLayout() const;
+        presentation::grid::GridLayoutData<std::variant<std::monostate, presentation::tables::PresentedTable>> GetCandidateLayout() const;
         EventModeCatalog& Catalog() noexcept;
         const EventModeDefinition& SelectedMode() const;
         void SelectMode(const EventModeId& eventModeId);

@@ -19,16 +19,15 @@
             <udkLayoutControls:WorkspaceHost.Resources>
                 <x:Double x:Key="MainSplitterThickness">5</x:Double>
                 <x:Double x:Key="MainSplitterHitTestSize">18</x:Double>
-                <udkGrid:GridAxis x:Key="EventColumns"
-                                  Step="90"
-                                  Range="{x:Bind WorkspacePageViewModel.Columns, Mode=OneWay}" />
+                <udkGrid:GridAxis x:Key="FormColumns" Step="90" />
+                <udkGrid:GridAxis x:Key="CandidateColumns" Step="90" />
                 <udkGrid:GridAxis x:Key="FormRows" Step="52" />
                 <udkGrid:GridAxis x:Key="CandidateRows" Step="48" />
                 <udkGrid:GridAxesDesc x:Key="FormAxes"
-                                      ColumnAxis="{StaticResource EventColumns}"
+                                      ColumnAxis="{StaticResource FormColumns}"
                                       RowAxis="{StaticResource FormRows}" />
                 <udkGrid:GridAxesDesc x:Key="CandidateAxes"
-                                      ColumnAxis="{StaticResource EventColumns}"
+                                      ColumnAxis="{StaticResource CandidateColumns}"
                                       RowAxis="{StaticResource CandidateRows}" />
                 <Style BasedOn="{StaticResource ZoneSplitterStyle}"
                        TargetType="Thumb" />
@@ -64,9 +63,6 @@
                                     MinSize="96"
                                     NavigationPanel="{x:Bind SectionTabs}"
                                     SequentialScroll="True">
-                        <udkLayout:Zone.ScrollBehavior>
-                            <udkGrid:ColumnScrollBehavior Axis="{StaticResource EventColumns}" />
-                        </udkLayout:Zone.ScrollBehavior>
                         <udkLayout:Zone x:Name="FormZone"
                                         Style="{StaticResource ZonePanelStyle}"
                                         CanCollapse="False"

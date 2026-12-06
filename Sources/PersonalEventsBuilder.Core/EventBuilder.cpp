@@ -20,7 +20,7 @@ namespace unitoffice::personaleventsbuilder::core {
         return presentation::workspace::WorkspacePresentation::st_CreateFormLayout(this->SelectedMode().formGroups);
     }
 
-    presentation::grid::GridLayout<std::variant<std::monostate, presentation::tables::PresentedTable>> EventBuilder::GetCandidateLayout() const {
+    presentation::grid::GridLayoutData<std::variant<std::monostate, presentation::tables::PresentedTable>> EventBuilder::GetCandidateLayout() const {
         return presentation::workspace::WorkspacePresentation::st_CreateCandidateLayout(this->GetCandidateTable());
     }
 

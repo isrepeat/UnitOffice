@@ -13,7 +13,7 @@ namespace PersonalEventsBuilder.Interop.Ex {
             return null;
         }
 
-        internal static UDK.WinUI.Grid.GridLayoutData ex_ToWinUI(this WinRt.IGridLayout nt_layout) {
+        internal static UDK.WinUI.Grid.GridLayoutData ex_ToWinUI(this WinRt.IGridLayoutData nt_layout) {
             var sourceRegions = nt_layout.Regions;
             var regions = new UDK.WinUI.Grid.GridRegionData[sourceRegions.Count];
             for (int index = 0; index < regions.Length; index++) {
@@ -26,8 +26,8 @@ namespace PersonalEventsBuilder.Interop.Ex {
                 );
             }
 
-            var nt_size = nt_layout.Size;
-            return new UDK.WinUI.Grid.GridLayoutData(nt_size.RowCount, nt_size.ColumnCount, regions);
+            var area = nt_layout.Size.Bounds;
+            return new UDK.WinUI.Grid.GridLayoutData(new UDK.WinUI.Grid.GridArea(area.Column, area.Row, area.Width, area.Height), regions);
         }
     }
 }

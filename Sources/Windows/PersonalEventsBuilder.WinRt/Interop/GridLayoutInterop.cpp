@@ -1,7 +1,7 @@
 #include "GridLayoutInterop.h"
 
+#include "../GridLayoutData.h"
 #include "../PresentedTable.h"
-#include "../GridLayout.h"
 #include "../GridRegion.h"
 
 #include <utility>
@@ -35,16 +35,20 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation::interop {
     } // namespace details
 
     template<typename TContent>
-    WinRt::IGridLayout st_ToWinRt(core::presentation::grid::GridLayout<TContent> gridLayout) {
+    WinRt::IGridLayoutData st_ToWinRt(core::presentation::grid::GridLayoutData<TContent> gridLayoutData) {
         const WinRt::GridSizeParams gridSizeParams{
-            .RowCount = gridLayout.rowCount,
-            .ColumnCount = gridLayout.columnCount,
-            .CenterColumn = gridLayout.centerColumn,
-            .CenterWidth = gridLayout.centerWidth,
+            .Bounds = {
+                .Column = gridLayoutData.bounds.column,
+                .Row = gridLayoutData.bounds.row,
+                .Width = gridLayoutData.bounds.width,
+                .Height = gridLayoutData.bounds.height,
+            },
+            .CenterColumn = gridLayoutData.centerColumn,
+            .CenterWidth = gridLayoutData.centerWidth,
         };
         std::vector<WinRt::IGridRegion> regions;
-        regions.reserve(gridLayout.regions.size());
-        for (auto& region : gridLayout.regions) {
+        regions.reserve(gridLayoutData.regions.size());
+        for (auto& region : gridLayoutData.regions) {
             const WinRt::GridArea gridArea{
                 .Column = region.bounds.column,
                 .Row = region.bounds.row,
@@ -57,9 +61,9 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation::interop {
             auto content = details::st_BoxRegionContent(std::move(region.content));
             regions.push_back(winrt::make<GridRegion>(gridArea, std::move(content), gridPresentationParams));
         }
-        return winrt::make<GridLayout>(gridSizeParams, std::move(regions));
+        return winrt::make<GridLayoutData>(gridSizeParams, std::move(regions));
     }
 
-    template WinRt::IGridLayout st_ToWinRt(core::presentation::grid::GridLayout<core::enums::FormFieldId>);
-    template WinRt::IGridLayout st_ToWinRt(core::presentation::grid::GridLayout<std::variant<std::monostate, core::presentation::tables::PresentedTable>>);
+    template WinRt::IGridLayoutData st_ToWinRt(core::presentation::grid::GridLayoutData<core::enums::FormFieldId>);
+    template WinRt::IGridLayoutData st_ToWinRt(core::presentation::grid::GridLayoutData<std::variant<std::monostate, core::presentation::tables::PresentedTable>>);
 }

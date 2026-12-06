@@ -6,8 +6,8 @@
 #include <vector>
 
 namespace winrt::PersonalEventsBuilder::WinRt::implementation {
-    struct GridLayout : winrt::implements<GridLayout, WinRt::IGridLayout> {
-        GridLayout(WinRt::GridSizeParams gridSizeParams, std::vector<WinRt::IGridRegion> regions)
+    struct GridLayoutData : winrt::implements<GridLayoutData, WinRt::IGridLayoutData> {
+        GridLayoutData(WinRt::GridSizeParams gridSizeParams, std::vector<WinRt::IGridRegion> regions)
             : gridSizeParams{ gridSizeParams }
             , regions{ winrt::single_threaded_vector(std::move(regions)).GetView() } {
         }

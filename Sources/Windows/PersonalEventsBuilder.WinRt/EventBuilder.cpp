@@ -11,11 +11,11 @@
 namespace winrt::PersonalEventsBuilder::WinRt::implementation {
     EventBuilder::EventBuilder() = default;
 
-    WinRt::IGridLayout EventBuilder::GetFormLayout() {
+    WinRt::IGridLayoutData EventBuilder::GetFormLayout() {
         return interop::st_ToWinRt(this->eventBuilder.GetFormLayout());
     }
 
-    WinRt::IGridLayout EventBuilder::GetCandidateLayout() {
+    WinRt::IGridLayoutData EventBuilder::GetCandidateLayout() {
         return interop::st_ToWinRt(this->eventBuilder.GetCandidateLayout());
     }
 

@@ -13,7 +13,7 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
         // Api
         //
         static forms::FormLayout st_CreateFormLayout(std::span<const enums::FormGroupId> groups);
-        static grid::GridLayout<std::variant<std::monostate, tables::PresentedTable>> st_CreateCandidateLayout(
+        static grid::GridLayoutData<std::variant<std::monostate, tables::PresentedTable>> st_CreateCandidateLayout(
             unitoffice::excel::core::Table<std::wstring> table
         );
     };

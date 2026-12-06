@@ -20,7 +20,11 @@ namespace UDK.WinUI.Grid {
             //
             // IHorizontalScrollConnection
             //
-            public ScrollBar HorizontalBar { get; } = new ScrollBar { Orientation = Orientation.Horizontal };
+            public ScrollBar HorizontalBar { get; } = new ScrollBar {
+                Orientation = Orientation.Horizontal,
+                IndicatorMode = ScrollingIndicatorMode.MouseIndicator,
+                Visibility = Visibility.Collapsed,
+            };
 
             //
             // IDisposable
@@ -70,15 +74,15 @@ namespace UDK.WinUI.Grid {
 
                 // Нулевое смещение совмещает центр Primary с серединой общего окна.
                 double step = this.gridAxis.Step;
-                double center = range.CenterWidth > 0 ? range.CenterColumn + range.CenterWidth / 2.0 : range.Count / 2.0;
+                double center = range.CenterWidth > 0 ? range.CenterColumn + range.CenterWidth / 2.0 : range.FirstColumn + range.Count / 2.0;
                 var viewport = this.gridAxis.GetColumnViewport(this.content);
                 double halfWindow = viewport.Width / (2 * step);
                 int first = (int)Math.Ceiling(center - halfWindow);
                 int end = (int)Math.Floor(center + halfWindow);
 
                 // Диапазон полосы включает все столбцы обеих секций и исходное положение.
-                int minimum = Math.Min(0, -first);
-                int maximum = Math.Max(0, range.Count - end);
+                int minimum = Math.Min(0, range.FirstColumn - first);
+                int maximum = Math.Max(0, range.FirstColumn + range.Count - end);
                 this.offset = Math.Clamp(this.offset, minimum, maximum);
                 this.HorizontalBar.Minimum = minimum;
                 this.HorizontalBar.Maximum = maximum;

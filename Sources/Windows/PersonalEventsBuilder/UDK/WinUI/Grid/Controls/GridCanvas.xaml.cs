@@ -127,8 +127,8 @@ namespace UDK.WinUI.Grid.Controls {
             double left = Math.Max(0, (this.Surface.ActualWidth - data.ColumnCount * this.columnAxis.Step) / 2);
 
             // По вертикали отсчитываем строки от верхнего края. Общая ось уточняет начало по своему шагу.
-            return new Point(this.columnAxis.GetStart(this.Surface, Orientation.Horizontal, left),
-                             this.rowAxis.GetStart(this.Surface, Orientation.Vertical, 0));
+            return new Point(this.columnAxis.GetStart(this.Surface, Orientation.Horizontal, left - data.Bounds.Column * this.columnAxis.Step),
+                             this.rowAxis.GetStart(this.Surface, Orientation.Vertical, -data.Bounds.Row * this.rowAxis.Step));
         }
 
         private void Draw() {
@@ -163,8 +163,8 @@ namespace UDK.WinUI.Grid.Controls {
             }
 
             // Рисуем линии в пределах доступной площади.
-            double right = Math.Min(width, left + gridLayoutData.ColumnCount * dx);
-            double bottom = Math.Min(height, top + gridLayoutData.RowCount * dy);
+            double right = Math.Min(width, left + gridLayoutData.Bounds.Right * dx);
+            double bottom = Math.Min(height, top + gridLayoutData.Bounds.Bottom * dy);
             var lines = new GeometryGroup();
             var hidden = new List<Rect>();
             foreach (var region in gridLayoutData.Regions) {
@@ -176,16 +176,16 @@ namespace UDK.WinUI.Grid.Controls {
             hidden.Sort((first, second) => {
                 return first.Top.CompareTo(second.Top);
             });
-            for (int col = 0; col <= gridLayoutData.ColumnCount && left + col * dx <= right; col++) {
+            for (int col = gridLayoutData.Bounds.Column; col <= gridLayoutData.Bounds.Right && left + col * dx <= right; col++) {
                 double x = left + col * dx;
-                st_AddVisibleLine(lines, hidden, Orientation.Vertical, x, top, bottom);
+                st_AddVisibleLine(lines, hidden, Orientation.Vertical, x, top + gridLayoutData.Bounds.Row * dy, bottom);
             }
             hidden.Sort((first, second) => {
                 return first.Left.CompareTo(second.Left);
             });
-            for (int row = 0; row <= gridLayoutData.RowCount && top + row * dy <= bottom; row++) {
+            for (int row = gridLayoutData.Bounds.Row; row <= gridLayoutData.Bounds.Bottom && top + row * dy <= bottom; row++) {
                 double y = top + row * dy;
-                st_AddVisibleLine(lines, hidden, Orientation.Horizontal, y, left, right);
+                st_AddVisibleLine(lines, hidden, Orientation.Horizontal, y, left + gridLayoutData.Bounds.Column * dx, right);
             }
             this.Lines.Data = lines;
         }

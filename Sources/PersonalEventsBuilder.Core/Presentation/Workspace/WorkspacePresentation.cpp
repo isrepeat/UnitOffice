@@ -34,9 +34,13 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
                 forms::FormLayout layout{};
                 // Сначала формируем верхний ряд. Координаты во всех группах локальные.
                 this->AppendExtensions(layout, groups, enums::Placement::Left);
-                layout.centerColumn = layout.columnCount;
+                // Переносим левые группы в отрицательные столбцы, сохраняя их порядок.
+                layout.bounds.column = -layout.bounds.width;
+                for (auto& region : layout.regions) {
+                    region.bounds.column += layout.bounds.column;
+                }
                 FormComposition::st_AppendGroup(layout, this->primary, layout.centerColumn, 0);
-                layout.centerWidth = layout.columnCount - layout.centerColumn;
+                layout.centerWidth = layout.bounds.column + layout.bounds.width;
                 this->AppendExtensions(layout, groups, enums::Placement::Right);
 
                 // Привязанные группы размещаем после полей, на которые они ссылаются.
@@ -54,7 +58,7 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
                     const auto& extension = this->FindExtension(id);
                     if (extension.placement == placement) {
                         const bool below = placement == enums::Placement::Below;
-                        int column = layout.columnCount;
+                        int column = layout.bounds.column + layout.bounds.width;
                         int row = 0;
                         if (below) {
                             const auto* anchor = layout.FindRegion(extension.anchor.value());
@@ -122,8 +126,8 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
                         .bounds = bounds,
                         .content = field.id,
                     });
-                    layout.columnCount = std::max(layout.columnCount, bounds.column + bounds.width);
-                    layout.rowCount = std::max(layout.rowCount, bounds.row + bounds.height);
+                    layout.bounds.width = std::max(layout.bounds.width, bounds.column + bounds.width - layout.bounds.column);
+                    layout.bounds.height = std::max(layout.bounds.height, bounds.row + bounds.height);
                 }
             }
         };
@@ -164,7 +168,7 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
         return formComposition.CreateLayout(groups);
     }
 
-    grid::GridLayout<std::variant<std::monostate, tables::PresentedTable>> WorkspacePresentation::st_CreateCandidateLayout(
+    grid::GridLayoutData<std::variant<std::monostate, tables::PresentedTable>> WorkspacePresentation::st_CreateCandidateLayout(
             unitoffice::excel::core::Table<std::wstring> table
         ) {
         if (table.ColumnCount() == 0) {
@@ -180,11 +184,13 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
             },
         };
         tables::PresentedTable presentedTable(std::move(table), tablePresentation);
-        grid::GridLayout<std::variant<std::monostate, tables::PresentedTable>> gridLayout{
-            .rowCount = presentedTable.height,
-            .columnCount = presentedTable.width,
+        grid::GridLayoutData<std::variant<std::monostate, tables::PresentedTable>> gridLayoutData{
+            .bounds = {
+                .width = presentedTable.width,
+                .height = presentedTable.height,
+            },
         };
-        gridLayout.regions.push_back({
+        gridLayoutData.regions.push_back({
             .bounds = {
                 .column = 0,
                 .row = 0,
@@ -196,6 +202,6 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
                 .showBackgroundGridLines = false,
             },
         });
-        return gridLayout;
+        return gridLayoutData;
     }
 }

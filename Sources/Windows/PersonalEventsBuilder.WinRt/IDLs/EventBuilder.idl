@@ -1,11 +1,11 @@
 import "EventModeDefinition.idl";
-import "IGridLayout.idl";
+import "IGridLayoutData.idl";
 
 namespace PersonalEventsBuilder.WinRt {
     runtimeclass EventBuilder {
         EventBuilder();
-        IGridLayout GetCandidateLayout();
-        IGridLayout GetFormLayout();
+        IGridLayoutData GetCandidateLayout();
+        IGridLayoutData GetFormLayout();
         EventModeDefinition SelectedMode { get; };
         EventModeDefinition[] GetModes();
         void SelectMode(String id);
