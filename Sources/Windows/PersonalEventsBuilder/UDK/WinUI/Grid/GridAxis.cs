@@ -2,7 +2,7 @@ using System;
 using Microsoft.UI.Xaml;
 
 namespace UDK.WinUI.Grid {
-    public sealed class GridAxis : DependencyObject {
+    public class GridAxis : DependencyObject {
         public double Step {
             get => (double)this.GetValue(st_StepProperty);
             set {
@@ -17,10 +17,14 @@ namespace UDK.WinUI.Grid {
             typeof(double),
             typeof(GridAxis),
             new PropertyMetadata(48.0, (sender, _) => {
-                ((GridAxis)sender).Changed?.Invoke();
+                ((GridAxis)sender).NotifyChanged();
             })
         );
 
         internal event Action? Changed;
+
+        internal void NotifyChanged() {
+            this.Changed?.Invoke();
+        }
     }
 }

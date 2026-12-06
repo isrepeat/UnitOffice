@@ -65,6 +65,7 @@
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Grid\Controls\GridCanvas.xaml.cs" Link="UDK\WinUI\Grid\Controls\GridCanvas.xaml.cs" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Grid\GridArea.cs" Link="UDK\WinUI\Grid\GridArea.cs" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Grid\GridAxis.cs" Link="UDK\WinUI\Grid\GridAxis.cs" />
+    <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Grid\SharedGridAxis.cs" Link="UDK\WinUI\Grid\SharedGridAxis.cs" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Grid\GridAxesDesc.cs" Link="UDK\WinUI\Grid\GridAxesDesc.cs" />
     <Page Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Layout\Controls\SplitterHandle.xaml" Link="UDK\WinUI\Layout\Controls\SplitterHandle.xaml" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Layout\Controls\SplitterHandle.xaml.cs" Link="UDK\WinUI\Layout\Controls\SplitterHandle.xaml.cs" />
