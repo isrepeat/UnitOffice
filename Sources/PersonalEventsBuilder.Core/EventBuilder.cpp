@@ -53,7 +53,11 @@ namespace unitoffice::personaleventsbuilder::core {
                 },
             },
         };
-        return presentation::workspace::WorkspacePresentation::st_CreateCandidateLayout(this->formLayout, candidates);
+        return presentation::workspace::WorkspacePresentation::st_CreateCandidateLayout(
+            this->formLayout,
+            this->SelectedMode().formGroups,
+            candidates
+        );
     }
 
     EventModeCatalog& EventBuilder::Catalog() noexcept {

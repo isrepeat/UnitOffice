@@ -110,7 +110,6 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
                         int column = layout.contentBounds.x + layout.contentBounds.width;
                         int row = 0;
                         if (below) {
-                            layout.belowGroups.push_back(id);
                             const auto* anchor = layout.FindRegion(extension.anchor.value());
                             if (!anchor) {
                                 throw std::logic_error("Missing form anchor");
@@ -218,6 +217,7 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
 
     grid::GridLayoutData<std::variant<std::monostate, tables::PresentedTable>> WorkspacePresentation::st_CreateCandidateLayout(
         const forms::FormLayout& formLayout,
+        std::span<const enums::FormGroupId> formGroups,
         std::span<const tables::CandidateRecord> candidates
     ) {
         // Берём поля верхней строки в порядке их размещения на общей оси.
@@ -261,7 +261,7 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
             }
             const auto firstDetail = rows.size();
             std::map<enums::FormGroupId, std::size_t> occurrences;
-            for (const auto group : formLayout.belowGroups) {
+            for (const auto group : formGroups) {
                 const auto occurrence = occurrences[group]++;
                 const auto extension = std::ranges::find_if(candidate.extensions, [&](const auto& item) {
                     return item.group == group && item.occurrence == occurrence;
