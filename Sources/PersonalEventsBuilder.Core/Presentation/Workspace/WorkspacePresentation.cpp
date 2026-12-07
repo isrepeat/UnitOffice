@@ -1,19 +1,14 @@
 #include "UnitOffice/PersonalEventsBuilder.Core/Presentation/Workspace/WorkspacePresentation.h"
 
-#include "UnitOffice/PersonalEventsBuilder.Core/Enums/Placement.h"
+#include "FormDescription.internal.h"
 
-#include <initializer_list>
 #include <algorithm>
 #include <stdexcept>
-#include <optional>
 #include <utility>
 #include <span>
 
 namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
     namespace details {
-        constexpr int nameWidth = 2;
-        constexpr int rankWidth = 4;
-
         struct CandidateFieldRule {
             enums::FormGroupId group;
             enums::FormFieldId source;
@@ -21,7 +16,7 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
             const wchar_t* prefix;
         };
 
-        static void st_AppendCandidateExtension(
+        void AppendCandidateExtension(
             std::vector<unitoffice::excel::core::Table<std::wstring>::Row>& rows,
             std::size_t firstDetail,
             std::size_t columnCount,
@@ -66,23 +61,10 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
             }
         }
 
-        struct Field {
-            enums::FormFieldId id;
-            int column;
-            int width;
-        };
-
-        struct Extension {
-            enums::FormGroupId id;
-            enums::Placement placement;
-            std::initializer_list<Field> fields;
-            std::optional<enums::FormFieldId> anchor;
-        };
-
         struct FormComposition {
             grid::GridArea gridBounds;
-            std::span<const Field> primary;
-            std::span<const Extension> extensions;
+            std::span<const form::Field> primary;
+            std::span<const form::Extension> extensions;
 
             forms::FormLayout CreateLayout(std::span<const enums::FormGroupId> groups) const {
                 forms::FormLayout layout{};
@@ -146,18 +128,18 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
                 }
             }
 
-            const Extension& FindExtension(enums::FormGroupId id) const {
-                const auto found = std::ranges::find(this->extensions, id, &Extension::id);
+            const form::Extension& FindExtension(enums::FormGroupId id) const {
+                const auto found = std::ranges::find(this->extensions, id, &form::Extension::formGroupId);
                 if (found == this->extensions.end()) {
                     throw std::invalid_argument("Unknown form group");
                 }
                 return *found;
             }
 
-            static int st_FindFreeRow(const forms::FormLayout& layout, const Extension& extension, const grid::GridArea& anchor) {
+            static int st_FindFreeRow(const forms::FormLayout& layout, const form::Extension& extension, const grid::GridArea& anchor) {
                 // Проверяем занятые ячейки каждого поля, начиная сразу под якорем.
                 for (int row = anchor.y + anchor.height; ; ++row) {
-                    const bool occupied = std::ranges::any_of(extension.fields, [&](const Field& field) {
+                    const bool occupied = std::ranges::any_of(extension.fields, [&](const form::Field& field) {
                         const int left = anchor.x + field.column;
                         return std::ranges::any_of(layout.regions, [&](const auto& region) {
                             const auto& bounds = region.bounds;
@@ -172,7 +154,7 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
 
             static void st_AppendGroup(
                 forms::FormLayout& layout,
-                std::span<const Field> fields,
+                std::span<const form::Field> fields,
                 int startColumn,
                 int startRow
             ) {
@@ -185,7 +167,7 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
                     };
                     layout.regions.push_back({
                         .bounds = bounds,
-                        .content = field.id,
+                        .content = field.formFieldId,
                     });
                     layout.contentBounds.width = std::max(layout.contentBounds.width, bounds.x + bounds.width - layout.contentBounds.x);
                     layout.contentBounds.height = std::max(layout.contentBounds.height, bounds.y + bounds.height);
@@ -198,30 +180,29 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
     // Api
     //
     forms::FormLayout WorkspacePresentation::st_CreateFormLayout(std::span<const enums::FormGroupId> groups) {
-        using enums::FormFieldId;
-        constexpr details::Field primary[] = {
-            { FormFieldId::Name, 0, details::nameWidth },
-            { FormFieldId::Rank, details::nameWidth, details::rankWidth },
-            { FormFieldId::DocumentType, details::nameWidth + details::rankWidth, 3 },
-        };
-        const details::Extension extensions[] = {
-            { enums::FormGroupId::SourcePlace, enums::Placement::Left, { { FormFieldId::SourcePlace, 0, 2 } }, {} },
-            { enums::FormGroupId::DestinationPlace, enums::Placement::Left, { { FormFieldId::DestinationPlace, 0, 2 } }, {} },
-            { enums::FormGroupId::EventPlace, enums::Placement::Left, { { FormFieldId::EventPlace, 0, 2 } }, {} },
-            { enums::FormGroupId::ArrivalDate, enums::Placement::Right, { { FormFieldId::ArrivalDate, 0, 2 } }, {} },
-            { enums::FormGroupId::DepartureTerm, enums::Placement::Right, { { FormFieldId::DepartureTerm, 0, 2 } }, {} },
-            { enums::FormGroupId::StatusChangeDate, enums::Placement::Right, { { FormFieldId::StatusChangeDate, 0, 2 } }, {} },
-            {
-                .id = enums::FormGroupId::Document,
-                .placement = enums::Placement::Below,
-                .fields = {
-                    { FormFieldId::DocumentKind, 0, 2 },
-                    { FormFieldId::DocumentNumber, 2, 3 },
-                    { FormFieldId::DocumentDate, 5, 1 },
-                },
-                .anchor = FormFieldId::DocumentType,
-            },
-        };
+        constexpr auto primary = form::row(
+            form::field(enums::FormFieldId::Name, 2),
+            form::field(enums::FormFieldId::Rank, 4),
+            form::field(enums::FormFieldId::DocumentType, 3)
+        );
+        static constexpr auto extensions = form::extensions(
+            form::left(enums::FormGroupId::SourcePlace, form::field(enums::FormFieldId::SourcePlace, 2)),
+            form::left(enums::FormGroupId::DestinationPlace, form::field(enums::FormFieldId::DestinationPlace, 2)),
+            form::left(enums::FormGroupId::EventPlace, form::field(enums::FormFieldId::EventPlace, 2)),
+            form::right(enums::FormGroupId::ArrivalDate, form::field(enums::FormFieldId::ArrivalDate, 2)),
+            form::right(enums::FormGroupId::DepartureTerm, form::field(enums::FormFieldId::DepartureTerm, 2)),
+            form::right(enums::FormGroupId::StatusChangeDate, form::field(enums::FormFieldId::StatusChangeDate, 2)),
+            form::below(
+                enums::FormGroupId::Document,
+                form::anchor(enums::FormFieldId::DocumentType),
+                form::row(
+                    form::field(enums::FormFieldId::DocumentKind, 2),
+                    form::field(enums::FormFieldId::DocumentNumber, 3),
+                    form::field(enums::FormFieldId::DocumentDate, 1)
+                )
+            )
+        );
+        static constexpr auto extensionViews = extensions.Views();
         const details::FormComposition formComposition{
             .gridBounds = {
                 .x = -4,
@@ -230,7 +211,7 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
                 .height = 5,
             },
             .primary = primary,
-            .extensions = extensions,
+            .extensions = extensionViews,
         };
         return formComposition.CreateLayout(groups);
     }
@@ -286,7 +267,7 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
                     return item.group == group && item.occurrence == occurrence;
                 });
                 if (extension != candidate.extensions.end()) {
-                    details::st_AppendCandidateExtension(rows, firstDetail, columns, columnIndices, *extension);
+                    details::AppendCandidateExtension(rows, firstDetail, columns, columnIndices, *extension);
                 }
             }
         }

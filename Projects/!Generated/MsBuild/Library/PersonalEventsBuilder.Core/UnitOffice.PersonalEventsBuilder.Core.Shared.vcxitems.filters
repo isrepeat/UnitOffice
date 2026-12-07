@@ -76,6 +76,9 @@
       <Filter>Presentation\Workspace</Filter>
     </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Projects\!Generated\Includes\UnitOffice\PersonalEventsBuilder.Core\Export.g.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Presentation\Workspace\FormDescription.internal.h">
+      <Filter>Presentation\Workspace</Filter>
+    </ClInclude>
     <None Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\PersonalEventsBuilder.Core.Packages.props" />
     <None Include="$(MSBuildThisFileDirectory)UnitOffice.PersonalEventsBuilder.Core.Dependencies.g.props">
       <Filter>Build</Filter>
