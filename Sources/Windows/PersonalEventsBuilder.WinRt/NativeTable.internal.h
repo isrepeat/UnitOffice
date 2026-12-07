@@ -4,5 +4,5 @@
 #include <string>
 
 namespace winrt::PersonalEventsBuilder::WinRt::implementation {
-    using NativeTable = unitoffice::excel::core::Table<std::wstring>;
+    using NativeTable_t = unitoffice::excel::core::Table<std::wstring>;
 }

@@ -17,39 +17,39 @@ namespace unitoffice::personaleventsbuilder::core {
     }
 
     presentation::grid::GridLayoutData<std::variant<std::monostate, presentation::tables::PresentedTable>> EventBuilder::GetCandidateLayout() const {
-        using FieldId = enums::FormFieldId;
+        using FieldId_t = enums::FormFieldId;
         // Образцы данных для текущего прототипа рабочего пространства.
         const presentation::tables::CandidateRecord candidates[] = {
             {
                 .values = {
-                    { FieldId::Name, L"Дмитро Бондар" },
-                    { FieldId::Rank, L"солдат" },
+                    { FieldId_t::Name, L"Дмитро Бондар" },
+                    { FieldId_t::Rank, L"солдат" },
                 },
                 .extensions = {
                     {
                         .group = enums::FormGroupId::Document,
                         .occurrence = 0,
                         .values = {
-                            { FieldId::DocumentKind, L"Довідка ВЛК" },
-                            { FieldId::DocumentNumber, L"41" },
-                            { FieldId::DocumentDate, L"05.12" },
+                            { FieldId_t::DocumentKind, L"Довідка ВЛК" },
+                            { FieldId_t::DocumentNumber, L"41" },
+                            { FieldId_t::DocumentDate, L"05.12" },
                         },
                     },
                     {
                         .group = enums::FormGroupId::Document,
                         .occurrence = 1,
                         .values = {
-                            { FieldId::DocumentKind, L"Медична карта" },
-                            { FieldId::DocumentNumber, L"18" },
-                            { FieldId::DocumentDate, L"06.12" },
+                            { FieldId_t::DocumentKind, L"Медична карта" },
+                            { FieldId_t::DocumentNumber, L"18" },
+                            { FieldId_t::DocumentDate, L"06.12" },
                         },
                     },
                 },
             },
             {
                 .values = {
-                    { FieldId::Name, L"Андрій Мельник" },
-                    { FieldId::Rank, L"солдат" },
+                    { FieldId_t::Name, L"Андрій Мельник" },
+                    { FieldId_t::Rank, L"солдат" },
                 },
             },
         };

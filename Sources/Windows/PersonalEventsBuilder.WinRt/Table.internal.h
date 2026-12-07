@@ -11,8 +11,8 @@
 
 namespace winrt::PersonalEventsBuilder::WinRt::implementation {
     struct Table : winrt::implements<Table, WinRt::ITable> {
-        explicit Table(NativeTable nativeTable)
-            : table{ std::make_shared<const NativeTable>(std::move(nativeTable)) } {
+        explicit Table(NativeTable_t nativeTable)
+            : table{ std::make_shared<const NativeTable_t>(std::move(nativeTable)) } {
         }
 
         int32_t RowCount() const {
@@ -61,6 +61,6 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation {
         }
 
     private:
-        std::shared_ptr<const NativeTable> table;
+        std::shared_ptr<const NativeTable_t> table;
     };
 }

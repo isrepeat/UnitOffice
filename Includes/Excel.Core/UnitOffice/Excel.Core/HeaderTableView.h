@@ -16,15 +16,15 @@ namespace unitoffice::excel::core {
         //
         // Api
         //
-        const Table::Row& Header() const noexcept {
+        const Table::Row_t& Header() const noexcept {
             return this->rows.front();
         }
 
-        std::span<const Table::Row> Body() const noexcept {
+        std::span<const Table::Row_t> Body() const noexcept {
             return this->rows.subspan(1);
         }
 
     private:
-        std::span<const Table::Row> rows;
+        std::span<const Table::Row_t> rows;
     };
 }

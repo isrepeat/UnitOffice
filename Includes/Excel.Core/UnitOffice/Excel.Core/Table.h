@@ -13,8 +13,8 @@ namespace unitoffice::excel::core {
     template<class TColumnMetadata>
     class Table {
     public:
-        using Row = std::vector<std::wstring>;
-        using RowView = std::span<const std::wstring>;
+        using Row_t = std::vector<std::wstring>;
+        using RowView_t = std::span<const std::wstring>;
 
         class ColumnView {
         public:
@@ -114,12 +114,12 @@ namespace unitoffice::excel::core {
             return this->columns.size();
         }
 
-        RowView RowAt(std::size_t row) const & {
+        RowView_t RowAt(std::size_t row) const & {
             if (row >= this->rowCount) {
                 throw std::out_of_range("Table row index is out of range");
             }
             const auto width = this->ColumnCount();
-            return RowView{ this->cells }.subspan(row * width, width);
+            return RowView_t{ this->cells }.subspan(row * width, width);
         }
 
         ColumnView ColumnAt(std::size_t column) const & {
@@ -139,18 +139,18 @@ namespace unitoffice::excel::core {
             return std::nullopt;
         }
 
-        RowView RowAt(std::size_t row) const && = delete;
+        RowView_t RowAt(std::size_t row) const && = delete;
         ColumnView ColumnAt(std::size_t column) const && = delete;
 
         template<class TPredicateFn>
         std::optional<ColumnView> FindColumn(TPredicateFn&& predicateFn) const && = delete;
 
-        static Table st_FromRows(std::vector<TColumnMetadata> columns, std::vector<Row> rows) {
+        static Table st_FromRows(std::vector<TColumnMetadata> columns, std::vector<Row_t> rows) {
             return Table{ std::move(columns), std::move(rows) };
         }
 
     private:
-        Table(std::vector<TColumnMetadata> columns, std::vector<Row> rows)
+        Table(std::vector<TColumnMetadata> columns, std::vector<Row_t> rows)
             : columns{ std::move(columns) }
             , rowCount{ rows.size() } {
             // Проверяем прямоугольность и допустимый размер буфера.

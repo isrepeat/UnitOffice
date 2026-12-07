@@ -17,17 +17,17 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
         };
 
         void AppendCandidateExtension(
-            std::vector<unitoffice::excel::core::Table<std::wstring>::Row>& rows,
+            std::vector<unitoffice::excel::core::Table<std::wstring>::Row_t>& rows,
             std::size_t firstDetail,
             std::size_t columnCount,
             const std::map<enums::FormFieldId, int>& columnIndices,
             const tables::CandidateExtension& candidateExtension
         ) {
-            using FieldId = enums::FormFieldId;
+            using FieldId_t = enums::FormFieldId;
             constexpr CandidateFieldRule rules[] = {
-                { enums::FormGroupId::Document, FieldId::DocumentKind, FieldId::DocumentType, L"" },
-                { enums::FormGroupId::Document, FieldId::DocumentNumber, FieldId::DocumentType, L"№ " },
-                { enums::FormGroupId::Document, FieldId::DocumentDate, FieldId::DocumentType, L"" },
+                { enums::FormGroupId::Document, FieldId_t::DocumentKind, FieldId_t::DocumentType, L"" },
+                { enums::FormGroupId::Document, FieldId_t::DocumentNumber, FieldId_t::DocumentType, L"№ " },
+                { enums::FormGroupId::Document, FieldId_t::DocumentDate, FieldId_t::DocumentType, L"" },
             };
 
             // Собираем значения одного экземпляра группы по колонкам таблицы.
@@ -249,9 +249,9 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
         tablePresentation.rows.push_back({ .index = 0, .units = 2 });
 
         // Для каждого кандидата размещаем основную строку и заполненные расширения.
-        using Table = unitoffice::excel::core::Table<std::wstring>;
+        using Table_t = unitoffice::excel::core::Table<std::wstring>;
         const auto columns = tablePresentation.columns.size();
-        std::vector<Table::Row> rows;
+        std::vector<Table_t::Row_t> rows;
         for (const auto& candidate : candidates) {
             auto& mainRow = rows.emplace_back(columns);
             for (const auto& [id, column] : columnIndices) {
@@ -271,7 +271,7 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
                 }
             }
         }
-        auto table = Table::st_FromRows(std::vector<std::wstring>(columns), std::move(rows));
+        auto table = Table_t::st_FromRows(std::vector<std::wstring>(columns), std::move(rows));
         tables::PresentedTable presentedTable(std::move(table), tablePresentation);
         const grid::GridArea tableBounds{
             .x = fields.front().bounds.x,

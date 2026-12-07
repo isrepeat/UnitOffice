@@ -7,16 +7,16 @@
 #include <map>
 
 namespace unitoffice::personaleventsbuilder::core::presentation::tables {
-    using CandidateValues = std::map<enums::FormFieldId, std::wstring>;
+    using CandidateValues_t = std::map<enums::FormFieldId, std::wstring>;
 
     struct CandidateExtension {
         enums::FormGroupId group;
         std::size_t occurrence;
-        CandidateValues values;
+        CandidateValues_t values;
     };
 
     struct CandidateRecord {
-        CandidateValues values;
+        CandidateValues_t values;
         std::vector<CandidateExtension> extensions;
     };
 }
