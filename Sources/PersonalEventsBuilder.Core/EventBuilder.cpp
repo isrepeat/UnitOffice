@@ -17,7 +17,43 @@ namespace unitoffice::personaleventsbuilder::core {
     }
 
     presentation::grid::GridLayoutData<std::variant<std::monostate, presentation::tables::PresentedTable>> EventBuilder::GetCandidateLayout() const {
-        return presentation::workspace::WorkspacePresentation::st_CreateCandidateLayout(this->formLayout);
+        using FieldId = enums::FormFieldId;
+        // Образцы данных для текущего прототипа рабочего пространства.
+        const presentation::tables::CandidateRecord candidates[] = {
+            {
+                .values = {
+                    { FieldId::Name, L"Дмитро Бондар" },
+                    { FieldId::Rank, L"солдат" },
+                },
+                .extensions = {
+                    {
+                        .group = enums::FormGroupId::Document,
+                        .occurrence = 0,
+                        .values = {
+                            { FieldId::DocumentKind, L"Довідка ВЛК" },
+                            { FieldId::DocumentNumber, L"41" },
+                            { FieldId::DocumentDate, L"05.12" },
+                        },
+                    },
+                    {
+                        .group = enums::FormGroupId::Document,
+                        .occurrence = 1,
+                        .values = {
+                            { FieldId::DocumentKind, L"Медична карта" },
+                            { FieldId::DocumentNumber, L"18" },
+                            { FieldId::DocumentDate, L"06.12" },
+                        },
+                    },
+                },
+            },
+            {
+                .values = {
+                    { FieldId::Name, L"Андрій Мельник" },
+                    { FieldId::Rank, L"солдат" },
+                },
+            },
+        };
+        return presentation::workspace::WorkspacePresentation::st_CreateCandidateLayout(this->formLayout, candidates);
     }
 
     EventModeCatalog& EventBuilder::Catalog() noexcept {
