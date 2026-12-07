@@ -11,6 +11,7 @@ namespace unitoffice::personaleventsbuilder::core::presentation::tables {
 
     struct CandidateExtension {
         enums::FormGroupId group;
+        std::size_t occurrence;
         CandidateValues_t values;
     };
 

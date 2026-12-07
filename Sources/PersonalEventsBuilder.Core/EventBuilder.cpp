@@ -28,6 +28,7 @@ namespace unitoffice::personaleventsbuilder::core {
                 .extensions = {
                     {
                         .group = enums::FormGroupId::Document,
+                        .occurrence = 0,
                         .values = {
                             { FieldId_t::DocumentKind, L"Довідка ВЛК" },
                             { FieldId_t::DocumentNumber, L"41" },
@@ -36,6 +37,7 @@ namespace unitoffice::personaleventsbuilder::core {
                     },
                     {
                         .group = enums::FormGroupId::Document,
+                        .occurrence = 1,
                         .values = {
                             { FieldId_t::DocumentKind, L"Медична карта" },
                             { FieldId_t::DocumentNumber, L"18" },
