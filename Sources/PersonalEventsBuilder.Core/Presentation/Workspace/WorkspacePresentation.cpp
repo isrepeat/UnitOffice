@@ -264,14 +264,14 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
                 }
             }
             const auto firstDetail = rows.size();
-            std::map<enums::FormGroupId, std::size_t> occurrences;
+            // Каждая группа последовательно забирает свои записи в порядке объявления кандидата.
+            std::map<enums::FormGroupId, decltype(candidate.extensions.cbegin())> nextByGroup;
             for (const auto group : formGroups) {
-                const auto occurrence = occurrences[group]++;
-                const auto extension = std::ranges::find_if(candidate.extensions, [&](const auto& item) {
-                    return item.group == group && item.occurrence == occurrence;
-                });
-                if (extension != candidate.extensions.end()) {
-                    details::AppendCandidateExtension(rows, firstDetail, columns, columnIndices, *extension);
+                auto& next = nextByGroup.try_emplace(group, candidate.extensions.cbegin()).first->second;
+                next = std::ranges::find(next, candidate.extensions.cend(), group, &tables::CandidateExtension::group);
+                if (next != candidate.extensions.cend()) {
+                    details::AppendCandidateExtension(rows, firstDetail, columns, columnIndices, *next);
+                    ++next;
                 }
             }
         }
