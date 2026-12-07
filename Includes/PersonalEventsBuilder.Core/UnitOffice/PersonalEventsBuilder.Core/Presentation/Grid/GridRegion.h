@@ -5,10 +5,10 @@
 #include <optional>
 
 namespace unitoffice::personaleventsbuilder::core::presentation::grid {
-    template<typename TContent, typename TKey>
+    template<typename TData, typename TKey>
     struct GridRegion {
         GridArea bounds{};
-        TContent content{};
+        TData data{};
         GridPresentationParams presentation{};
         std::optional<TKey> key;
     };

@@ -5,7 +5,7 @@ namespace PersonalEventsBuilder.WinRt {
     interface IGridRegion {
         GridArea Bounds { get; };
         Object Key { get; };
-        Object Content { get; };
+        Object Data { get; };
         GridPresentationParams Presentation { get; };
     };
 }

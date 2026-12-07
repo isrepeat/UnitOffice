@@ -8,14 +8,14 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation {
         GridRegion(
             WinRt::GridArea gridArea,
             winrt::Windows::Foundation::IInspectable key,
-            winrt::Windows::Foundation::IInspectable content,
+            winrt::Windows::Foundation::IInspectable data,
             WinRt::GridPresentationParams gridPresentationParams = {
                 .ShowBackgroundGridLines = true,
             }
         )
             : gridArea{ gridArea }
             , key{ std::move(key) }
-            , content{ std::move(content) }
+            , data{ std::move(data) }
             , gridPresentationParams{ gridPresentationParams } {
         }
 
@@ -27,8 +27,8 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation {
             return this->gridArea;
         }
 
-        winrt::Windows::Foundation::IInspectable Content() const {
-            return this->content;
+        winrt::Windows::Foundation::IInspectable Data() const {
+            return this->data;
         }
 
         WinRt::GridPresentationParams Presentation() const {
@@ -38,7 +38,7 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation {
     private:
         WinRt::GridArea gridArea;
         winrt::Windows::Foundation::IInspectable key;
-        winrt::Windows::Foundation::IInspectable content;
+        winrt::Windows::Foundation::IInspectable data;
         WinRt::GridPresentationParams gridPresentationParams;
     };
 }

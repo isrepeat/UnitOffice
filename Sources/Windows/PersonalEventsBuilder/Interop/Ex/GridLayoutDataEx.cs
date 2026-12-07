@@ -20,7 +20,7 @@ namespace PersonalEventsBuilder.Interop.Ex {
                 var nt_region = sourceRegions[index];
                 regions[index] = new UDK.WinUI.Grid.GridRegionData(
                     nt_region.Bounds.ex_ToWinUI(),
-                    nt_region.Content,
+                    nt_region.Data,
                     nt_region.Presentation.ShowBackgroundGridLines,
                     nt_region.Key
                 );

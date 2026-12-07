@@ -169,7 +169,7 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
                     };
                     layout.regions.push_back({
                         .bounds = bounds,
-                        .content = field.formFieldId,
+                        .data = field.formFieldId,
                         .key = forms::FormFieldKey{ formGroupKey, field.formFieldId },
                     });
                     layout.contentBounds.width = std::max(layout.contentBounds.width, bounds.x + bounds.width - layout.contentBounds.x);
@@ -246,7 +246,7 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
             if (bounds.x > right) {
                 tablePresentation.columns.push_back({ .index = index++, .units = bounds.x - right });
             }
-            columnIndices.emplace(field.content, index);
+            columnIndices.emplace(field.data, index);
             tablePresentation.columns.push_back({ .index = index++, .units = bounds.width });
             right = bounds.x + bounds.width;
         }
@@ -287,7 +287,7 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
         gridLayoutData.contentBounds = tableBounds;
         gridLayoutData.regions.push_back({
             .bounds = tableBounds,
-            .content = std::move(presentedTable),
+            .data = std::move(presentedTable),
             .presentation = {
                 .showBackgroundGridLines = false,
             },

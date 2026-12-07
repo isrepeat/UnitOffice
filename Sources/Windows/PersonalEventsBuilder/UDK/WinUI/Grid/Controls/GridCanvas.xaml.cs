@@ -150,7 +150,7 @@ namespace UDK.WinUI.Grid.Controls {
                 foreach (var region in gridLayoutData.Regions) {
                     var element = template.LoadContent() as FrameworkElement
                         ?? throw new InvalidOperationException("RegionTemplate must create a FrameworkElement.");
-                    element.DataContext = region.Content;
+                    element.DataContext = region.Data;
                     this.Targets.Children.Add(element);
                 }
             }

@@ -10,6 +10,6 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation::interop {
 
     WinRt::enums::FormFieldId st_ToWinRt(core::enums::FormFieldId formFieldId);
 
-    template<typename TContent, typename TKey>
-    WinRt::IGridLayoutData st_ToWinRt(core::presentation::grid::GridLayoutData<TContent, TKey> gridLayoutData);
+    template<typename TData, typename TKey>
+    WinRt::IGridLayoutData st_ToWinRt(core::presentation::grid::GridLayoutData<TData, TKey> gridLayoutData);
 }

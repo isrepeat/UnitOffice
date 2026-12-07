@@ -40,28 +40,28 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation::interop {
             };
         }
 
-        static Windows::Foundation::IInspectable st_BoxRegionContent(core::enums::FormFieldId formFieldId) {
+        static Windows::Foundation::IInspectable st_BoxRegionData(core::enums::FormFieldId formFieldId) {
             return winrt::box_value(interop::st_ToWinRt(formFieldId));
         }
 
-        static Windows::Foundation::IInspectable st_BoxRegionContent(std::monostate) {
+        static Windows::Foundation::IInspectable st_BoxRegionData(std::monostate) {
             return nullptr;
         }
 
-        static Windows::Foundation::IInspectable st_BoxRegionContent(core::presentation::tables::PresentedTable&& presentedTable) {
+        static Windows::Foundation::IInspectable st_BoxRegionData(core::presentation::tables::PresentedTable&& presentedTable) {
             return winrt::make<PresentedTable>(std::move(presentedTable));
         }
 
-        template<typename... TContent>
-        static Windows::Foundation::IInspectable st_BoxRegionContent(std::variant<TContent...>&& content) {
+        template<typename... TData>
+        static Windows::Foundation::IInspectable st_BoxRegionData(std::variant<TData...>&& data) {
             return std::visit([](auto&& value) {
-                return st_BoxRegionContent(std::move(value));
-            }, std::move(content));
+                return st_BoxRegionData(std::move(value));
+            }, std::move(data));
         }
     } // namespace details
 
-    template<typename TContent, typename TKey>
-    WinRt::IGridLayoutData st_ToWinRt(core::presentation::grid::GridLayoutData<TContent, TKey> gridLayoutData) {
+    template<typename TData, typename TKey>
+    WinRt::IGridLayoutData st_ToWinRt(core::presentation::grid::GridLayoutData<TData, TKey> gridLayoutData) {
         std::vector<WinRt::IGridRegion> regions;
         regions.reserve(gridLayoutData.regions.size());
         for (auto& region : gridLayoutData.regions) {
@@ -69,11 +69,11 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation::interop {
             const WinRt::GridPresentationParams gridPresentationParams{
                 .ShowBackgroundGridLines = region.presentation.showBackgroundGridLines,
             };
-            auto content = details::st_BoxRegionContent(std::move(region.content));
+            auto data = details::st_BoxRegionData(std::move(region.data));
             regions.push_back(winrt::make<GridRegion>(
                 gridArea,
                 region.key ? details::BoxRegionKey(*region.key) : nullptr,
-                std::move(content),
+                std::move(data),
                 gridPresentationParams
             ));
         }

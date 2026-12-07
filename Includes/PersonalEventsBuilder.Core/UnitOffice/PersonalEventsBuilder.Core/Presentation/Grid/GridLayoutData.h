@@ -4,11 +4,11 @@
 #include <vector>
 
 namespace unitoffice::personaleventsbuilder::core::presentation::grid {
-    template<typename TContent, typename TKey>
+    template<typename TData, typename TKey>
     struct GridLayoutData {
         GridArea gridBounds{};
         GridArea contentBounds{};
-        using Region_t = GridRegion<TContent, TKey>;
+        using Region_t = GridRegion<TData, TKey>;
         std::vector<Region_t> regions;
 
         const Region_t* FindRegion(const TKey& key) const & {
