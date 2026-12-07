@@ -180,22 +180,40 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
     }
 
     grid::GridLayoutData<std::variant<std::monostate, tables::PresentedTable>> WorkspacePresentation::st_CreateCandidateLayout(
-            unitoffice::excel::core::Table<std::wstring> table
-        ) {
-        if (table.ColumnCount() == 0) {
+        const forms::FormLayout& formLayout
+    ) {
+        // Берём поля верхней строки в порядке их размещения на общей оси.
+        std::vector<grid::GridArea> fields;
+        for (const auto& region : formLayout.regions) {
+            if (region.bounds.y == formLayout.gridBounds.y) {
+                fields.push_back(region.bounds);
+            }
+        }
+        if (fields.empty()) {
             return {};
         }
-        const tables::TablePresentation tablePresentation{
-            .columns = {
-                { .index = 0, .units = details::nameWidth },
-                { .index = 1, .units = details::rankWidth },
-            },
-            .rows = {
-                { .index = 0, .units = 2 },
-            },
-        };
+        std::ranges::sort(fields, {}, &grid::GridArea::x);
+
+        // Сохраняем ширины полей и промежутки между ними.
+        tables::TablePresentation tablePresentation{};
+        int right = fields.front().x;
+        int index = 0;
+        for (const auto& bounds : fields) {
+            if (bounds.x > right) {
+                tablePresentation.columns.push_back({ .index = index++, .units = bounds.x - right });
+            }
+            tablePresentation.columns.push_back({ .index = index++, .units = bounds.width });
+            right = bounds.x + bounds.width;
+        }
+        tablePresentation.rows.push_back({ .index = 0, .units = 2 });
+
+        // Пока сохраняем две пустые строки для кандидатов.
+        using Table = unitoffice::excel::core::Table<std::wstring>;
+        const auto columns = tablePresentation.columns.size();
+        auto table = Table::st_FromRows(std::vector<std::wstring>(columns), std::vector<Table::Row>(2, Table::Row(columns)));
         tables::PresentedTable presentedTable(std::move(table), tablePresentation);
         const grid::GridArea tableBounds{
+            .x = fields.front().x,
             .width = presentedTable.width,
             .height = presentedTable.height,
         };

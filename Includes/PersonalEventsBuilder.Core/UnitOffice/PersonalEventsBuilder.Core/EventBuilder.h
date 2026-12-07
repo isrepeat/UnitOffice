@@ -1,6 +1,4 @@
 #pragma once
-#include <UnitOffice/Excel.Core/Table.h>
-
 #include "Presentation/Tables/PresentedTable.h"
 #include "Presentation/Forms/FormLayout.h"
 #include "EventModeCatalog.h"
@@ -10,11 +8,12 @@
 namespace unitoffice::personaleventsbuilder::core {
     class EventBuilder {
     public:
+        EventBuilder();
+
         //
         // Api
         //
-        unitoffice::excel::core::Table<std::wstring> GetCandidateTable() const;
-        presentation::forms::FormLayout GetFormLayout() const;
+        const presentation::forms::FormLayout& GetFormLayout() const;
         presentation::grid::GridLayoutData<std::variant<std::monostate, presentation::tables::PresentedTable>> GetCandidateLayout() const;
         EventModeCatalog& Catalog() noexcept;
         const EventModeDefinition& SelectedMode() const;
@@ -23,5 +22,6 @@ namespace unitoffice::personaleventsbuilder::core {
     private:
         EventModeId selectedMode = modes::arrival::st_FromMedicalLeave;
         EventModeCatalog eventModeCatalog;
+        presentation::forms::FormLayout formLayout;
     };
 }

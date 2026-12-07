@@ -2,26 +2,22 @@
 
 #include "UnitOffice/PersonalEventsBuilder.Core/Presentation/Workspace/WorkspacePresentation.h"
 
+#include <utility>
+
 namespace unitoffice::personaleventsbuilder::core {
+    EventBuilder::EventBuilder()
+        : formLayout{ presentation::workspace::WorkspacePresentation::st_CreateFormLayout(this->SelectedMode().formGroups) } {
+    }
+
     //
     // Api
     //
-    unitoffice::excel::core::Table<std::wstring> EventBuilder::GetCandidateTable() const {
-        return unitoffice::excel::core::Table<std::wstring>::st_FromRows(
-            {L"Name", L"Rank"},
-            {
-                {L"Olena Kovalenko", L"Sergeant"},
-                {L"Andrii Bondar", L"Private"},
-            }
-        );
-    }
-
-    presentation::forms::FormLayout EventBuilder::GetFormLayout() const {
-        return presentation::workspace::WorkspacePresentation::st_CreateFormLayout(this->SelectedMode().formGroups);
+    const presentation::forms::FormLayout& EventBuilder::GetFormLayout() const {
+        return this->formLayout;
     }
 
     presentation::grid::GridLayoutData<std::variant<std::monostate, presentation::tables::PresentedTable>> EventBuilder::GetCandidateLayout() const {
-        return presentation::workspace::WorkspacePresentation::st_CreateCandidateLayout(this->GetCandidateTable());
+        return presentation::workspace::WorkspacePresentation::st_CreateCandidateLayout(this->formLayout);
     }
 
     EventModeCatalog& EventBuilder::Catalog() noexcept {
@@ -33,6 +29,9 @@ namespace unitoffice::personaleventsbuilder::core {
     }
 
     void EventBuilder::SelectMode(const EventModeId& eventModeId) {
-        this->selectedMode = this->eventModeCatalog.Find(eventModeId).id;
+        const auto& mode = this->eventModeCatalog.Find(eventModeId);
+        auto layout = presentation::workspace::WorkspacePresentation::st_CreateFormLayout(mode.formGroups);
+        this->selectedMode = mode.id;
+        this->formLayout = std::move(layout);
     }
 }

@@ -16,7 +16,7 @@ namespace PersonalEventsBuilder.Pages.ViewModels {
 
         public UDK.WinUI.Grid.GridLayoutData FormLayoutData { get; private set; } = null!;
 
-        public UDK.WinUI.Grid.GridLayoutData CandidateLayoutData { get; }
+        public UDK.WinUI.Grid.GridLayoutData CandidateLayoutData { get; private set; } = null!;
 
         private readonly WinRt.EventBuilder nt_eventBuilder = new WinRt.EventBuilder();
 
@@ -24,16 +24,17 @@ namespace PersonalEventsBuilder.Pages.ViewModels {
             this.SelectModeCommand.ExecuteRequested += (_, args) => {
                 if (args.Parameter is string mode && this.SelectedModeId != mode) {
                     this.nt_eventBuilder.SelectMode(mode);
-                    this.UpdateForm();
+                    this.UpdateLayouts();
                 }
             };
-            this.CandidateLayoutData = this.nt_eventBuilder.GetCandidateLayout().ex_ToWinUI();
-            this.UpdateForm();
+            this.UpdateLayouts();
         }
 
-        private void UpdateForm() {
+        private void UpdateLayouts() {
             this.FormLayoutData = this.nt_eventBuilder.GetFormLayout().ex_ToWinUI();
+            this.CandidateLayoutData = this.nt_eventBuilder.GetCandidateLayout().ex_ToWinUI();
             this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(this.FormLayoutData)));
+            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(this.CandidateLayoutData)));
         }
     }
 }
