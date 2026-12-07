@@ -2,9 +2,9 @@
 #include <winrt/Windows.Foundation.Collections.h>
 #include <winrt/PersonalEventsBuilder.WinRt.h>
 
-#include "TableColumn.h"
-#include "NativeTable.h"
-#include "TableRow.h"
+#include "TableColumn.internal.h"
+#include "NativeTable.internal.h"
+#include "TableRow.internal.h"
 
 #include <utility>
 #include <memory>

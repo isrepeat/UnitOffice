@@ -1,6 +1,6 @@
 #pragma once
-#include "HttpExchange.h"
-#include "ChatService.h"
+#include "HttpExchange.internal.h"
+#include "ChatService.internal.h"
 
 #include <filesystem>
 #include <functional>

@@ -1,4 +1,4 @@
-#include "EventModeInterop.h"
+#include "EventModeInterop.internal.h"
 
 namespace winrt::PersonalEventsBuilder::WinRt::implementation::interop {
     WinRt::EventModeDefinition st_ToWinRt(const ::unitoffice::personaleventsbuilder::core::EventModeDefinition& eventModeDefinition) {

@@ -2,7 +2,7 @@
 #include <winrt/Windows.Foundation.Collections.h>
 #include <winrt/PersonalEventsBuilder.WinRt.h>
 
-#include "NativeTable.h"
+#include "NativeTable.internal.h"
 
 #include <utility>
 #include <memory>

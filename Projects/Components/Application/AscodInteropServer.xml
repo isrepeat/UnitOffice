@@ -7,7 +7,7 @@
              projectGuid="{B582509A-99A0-484D-82ED-D9DC1A4342BF}">
       <Files>
         <Input role="source">Sources/Windows/AscodInteropServer/**/*.cpp</Input>
-        <Input role="header">Sources/Windows/AscodInteropServer/**/*.h</Input>
+        <Input role="header">Sources/Windows/AscodInteropServer/**/*.internal.h</Input>
         <Input role="header">Sources/Windows/AscodInteropServer/Web/**/*.html</Input>
         <Input role="header">Sources/Windows/AscodInteropServer/Web/**/*.css</Input>
         <Input role="header">Sources/Windows/AscodInteropServer/Web/**/*.js</Input>

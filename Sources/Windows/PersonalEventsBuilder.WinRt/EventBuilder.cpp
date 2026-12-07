@@ -1,9 +1,9 @@
-#include "EventBuilder.h"
+#include "EventBuilder.internal.h"
 
 #include <UniversalDevKit/Diagnostic/Logging.h>
 
-#include "Interop/GridLayoutInterop.h"
-#include "Interop/EventModeInterop.h"
+#include "Interop/GridLayoutInterop.internal.h"
+#include "Interop/EventModeInterop.internal.h"
 #include "EventBuilder.g.cpp"
 
 #include <vector>

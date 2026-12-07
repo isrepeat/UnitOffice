@@ -1,8 +1,8 @@
-#include "GridLayoutInterop.h"
+#include "GridLayoutInterop.internal.h"
 
-#include "../GridLayoutData.h"
-#include "../PresentedTable.h"
-#include "../GridRegion.h"
+#include "../GridLayoutData.internal.h"
+#include "../PresentedTable.internal.h"
+#include "../GridRegion.internal.h"
 
 #include <utility>
 #include <variant>

@@ -7,7 +7,7 @@
       <Projection assemblyName="PersonalEventsBuilder.WinRt.Projection"
                   targetFramework="net10.0-windows10.0.26100.0" />
       <Files>
-        <Input role="header">Sources/Windows/PersonalEventsBuilder.WinRt/**/*.h</Input>
+        <Input role="header">Sources/Windows/PersonalEventsBuilder.WinRt/**/*.internal.h</Input>
         <Input role="source">Sources/Windows/PersonalEventsBuilder.WinRt/**/*.cpp</Input>
         <Input role="source">Sources/Windows/PersonalEventsBuilder.WinRt/IDLs/**/*.idl</Input>
         <Group id="BuildFiles">
