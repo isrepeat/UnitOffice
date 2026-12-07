@@ -1,16 +1,16 @@
+using System.Collections.Generic;
+
 namespace PersonalEventsBuilder.Interop.Ex {
     internal static class GridLayoutDataEx {
-        internal static UDK.WinUI.Grid.GridRegionData? ex_FindField(this UDK.WinUI.Grid.GridLayoutData layout, WinRt.enums.FormFieldId nt_id, int occurrence = 0) {
-            System.ArgumentOutOfRangeException.ThrowIfNegative(occurrence);
-            foreach (var region in layout.Regions) {
-                if (region.Content is WinRt.enums.FormFieldId nt_field && nt_field == nt_id) {
-                    if (occurrence == 0) {
-                        return region;
-                    }
-                    --occurrence;
+        internal static IEnumerable<UDK.WinUI.Grid.GridRegionData> ex_GetRegionsInGroup(
+            this UDK.WinUI.Grid.GridLayoutData gridLayoutData,
+            WinRt.FormGroupKey formGroupKey
+        ) {
+            foreach (UDK.WinUI.Grid.GridRegionData gridRegionData in gridLayoutData.Regions) {
+                if (gridRegionData.Key is WinRt.FormFieldKey formFieldKey && formFieldKey.FormGroupKey.Equals(formGroupKey)) {
+                    yield return gridRegionData;
                 }
             }
-            return null;
         }
 
         internal static UDK.WinUI.Grid.GridLayoutData ex_ToWinUI(this WinRt.IGridLayoutData nt_layout) {
@@ -21,7 +21,8 @@ namespace PersonalEventsBuilder.Interop.Ex {
                 regions[index] = new UDK.WinUI.Grid.GridRegionData(
                     nt_region.Bounds.ex_ToWinUI(),
                     nt_region.Content,
-                    nt_region.Presentation.ShowBackgroundGridLines
+                    nt_region.Presentation.ShowBackgroundGridLines,
+                    nt_region.Key
                 );
             }
             return new UDK.WinUI.Grid.GridLayoutData(nt_layout.GridBounds.ex_ToWinUI(), nt_layout.ContentBounds.ex_ToWinUI(), regions);

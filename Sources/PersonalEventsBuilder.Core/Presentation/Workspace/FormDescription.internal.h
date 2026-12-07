@@ -1,5 +1,5 @@
 #pragma once
-#include "UnitOffice/PersonalEventsBuilder.Core/Enums/FormFieldId.h"
+#include "UnitOffice/PersonalEventsBuilder.Core/Presentation/Forms/FormModel.h"
 #include "UnitOffice/PersonalEventsBuilder.Core/Enums/FormGroupId.h"
 #include "UnitOffice/PersonalEventsBuilder.Core/Enums/Placement.h"
 
@@ -56,6 +56,9 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace::form
             }
             next = column + fieldSpec.width;
             for (std::size_t j = 0; j < i; ++j) {
+                if (fields[j].formFieldId == fieldSpec.formFieldId) {
+                    throw "Duplicate field ID in form group";
+                }
                 if (column < fields[j].column + fields[j].width && fields[j].column < next) {
                     throw "Overlapping row fields";
                 }
@@ -69,12 +72,9 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace::form
         return fields;
     }
 
-    struct Anchor {
-        enums::FormFieldId formFieldId;
-    };
-
-    consteval Anchor anchor(enums::FormFieldId formFieldId) {
+    consteval forms::FormFieldKey anchor(enums::FormFieldId formFieldId, forms::FormGroupKey formGroupKey = {}) {
         return {
+            .formGroupKey = formGroupKey,
             .formFieldId = formFieldId,
         };
     }
@@ -83,7 +83,7 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace::form
         enums::Placement placement;
         enums::FormGroupId formGroupId;
         std::span<const Field> fields;
-        std::optional<enums::FormFieldId> anchor;
+        std::optional<forms::FormFieldKey> anchor;
     };
 
     template<std::size_t Size>
@@ -91,7 +91,7 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace::form
         enums::Placement placement;
         enums::FormGroupId formGroupId;
         std::array<Field, Size> fields;
-        std::optional<enums::FormFieldId> anchor;
+        std::optional<forms::FormFieldKey> anchor;
 
         constexpr Extension View() const & {
             return {
@@ -132,13 +132,13 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace::form
         };
     }
 
-    consteval auto below(enums::FormGroupId formGroupId, Anchor anchor, auto content) {
+    consteval auto below(enums::FormGroupId formGroupId, forms::FormFieldKey formFieldKey, auto content) {
         auto fields = form::as_row(content);
         return Group<fields.size()>{
             .placement = enums::Placement::Below,
             .formGroupId = formGroupId,
             .fields = fields,
-            .anchor = anchor.formFieldId,
+            .anchor = formFieldKey,
         };
     }
 

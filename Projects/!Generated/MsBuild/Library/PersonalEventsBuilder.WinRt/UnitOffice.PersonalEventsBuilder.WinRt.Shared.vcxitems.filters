@@ -36,13 +36,25 @@
     <Midl Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Windows\PersonalEventsBuilder.WinRt\IDLs\Enums\EventModeSet.idl">
       <Filter>IDLs\Enums</Filter>
     </Midl>
+    <Midl Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Windows\PersonalEventsBuilder.WinRt\IDLs\Enums\CandidateRegionId.idl">
+      <Filter>IDLs\Enums</Filter>
+    </Midl>
     <Midl Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Windows\PersonalEventsBuilder.WinRt\IDLs\Enums\FormFieldId.idl">
+      <Filter>IDLs\Enums</Filter>
+    </Midl>
+    <Midl Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Windows\PersonalEventsBuilder.WinRt\IDLs\Enums\FormGroupId.idl">
       <Filter>IDLs\Enums</Filter>
     </Midl>
     <Midl Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Windows\PersonalEventsBuilder.WinRt\IDLs\EventBuilder.idl">
       <Filter>IDLs</Filter>
     </Midl>
     <Midl Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Windows\PersonalEventsBuilder.WinRt\IDLs\EventModeDefinition.idl">
+      <Filter>IDLs</Filter>
+    </Midl>
+    <Midl Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Windows\PersonalEventsBuilder.WinRt\IDLs\FormFieldKey.idl">
+      <Filter>IDLs</Filter>
+    </Midl>
+    <Midl Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Windows\PersonalEventsBuilder.WinRt\IDLs\FormGroupKey.idl">
       <Filter>IDLs</Filter>
     </Midl>
     <Midl Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Windows\PersonalEventsBuilder.WinRt\IDLs\GridArea.idl">

@@ -1,0 +1,8 @@
+import "FormGroupId.idl";
+
+namespace PersonalEventsBuilder.WinRt {
+    struct FormGroupKey {
+        PersonalEventsBuilder.WinRt.enums.FormGroupId FormGroupId;
+        UInt64 Occurrence;
+    };
+}

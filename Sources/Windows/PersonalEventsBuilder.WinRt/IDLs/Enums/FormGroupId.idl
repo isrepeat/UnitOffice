@@ -1,0 +1,7 @@
+#include "../../../../../Includes/PersonalEventsBuilder.Core/UnitOffice/PersonalEventsBuilder.Core/Enums/FormGroupIdMembers.h"
+
+namespace PersonalEventsBuilder.WinRt.enums {
+    enum FormGroupId {
+        UNITOFFICE_FORM_GROUP_ID_MEMBERS
+    };
+}

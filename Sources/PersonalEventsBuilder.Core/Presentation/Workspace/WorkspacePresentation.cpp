@@ -66,8 +66,8 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
             std::span<const form::Field> primary;
             std::span<const form::Extension> extensions;
 
-            forms::FormLayout CreateLayout(std::span<const enums::FormGroupId> groups) const {
-                forms::FormLayout layout{};
+            forms::FormLayout_t CreateLayout(std::span<const enums::FormGroupId> groups) const {
+                forms::FormLayout_t layout{};
                 // Сначала формируем верхний ряд. Координаты во всех группах локальные.
                 this->AppendExtensions(layout, groups, enums::Placement::Left);
                 // Переносим левые группы в отрицательные столбцы, сохраняя их порядок.
@@ -75,7 +75,7 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
                 for (auto& region : layout.regions) {
                     region.bounds.x += layout.contentBounds.x;
                 }
-                FormComposition::st_AppendGroup(layout, this->primary, 0, 0);
+                FormComposition::st_AppendGroup(layout, this->primary, {}, 0, 0);
                 this->AppendExtensions(layout, groups, enums::Placement::Right);
 
                 // Привязанные группы размещаем после полей, на которые они ссылаются.
@@ -99,10 +99,11 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
 
         private:
             void AppendExtensions(
-                forms::FormLayout& layout,
+                forms::FormLayout_t& layout,
                 std::span<const enums::FormGroupId> groups,
                 enums::Placement placement
             ) const {
+                std::map<enums::FormGroupId, std::uint64_t> occurrences;
                 for (const auto id : groups) {
                     const auto& extension = this->FindExtension(id);
                     if (extension.placement == placement) {
@@ -120,6 +121,7 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
                         FormComposition::st_AppendGroup(
                             layout,
                             extension.fields,
+                            { id, occurrences[id]++ },
                             column,
                             row
                         );
@@ -135,7 +137,7 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
                 return *found;
             }
 
-            static int st_FindFreeRow(const forms::FormLayout& layout, const form::Extension& extension, const grid::GridArea& anchor) {
+            static int st_FindFreeRow(const forms::FormLayout_t& layout, const form::Extension& extension, const grid::GridArea& anchor) {
                 // Проверяем занятые ячейки каждого поля, начиная сразу под якорем.
                 for (int row = anchor.y + anchor.height; ; ++row) {
                     const bool occupied = std::ranges::any_of(extension.fields, [&](const form::Field& field) {
@@ -152,8 +154,9 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
             }
 
             static void st_AppendGroup(
-                forms::FormLayout& layout,
+                forms::FormLayout_t& layout,
                 std::span<const form::Field> fields,
+                const forms::FormGroupKey& formGroupKey,
                 int startColumn,
                 int startRow
             ) {
@@ -167,6 +170,7 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
                     layout.regions.push_back({
                         .bounds = bounds,
                         .content = field.formFieldId,
+                        .key = forms::FormFieldKey{ formGroupKey, field.formFieldId },
                     });
                     layout.contentBounds.width = std::max(layout.contentBounds.width, bounds.x + bounds.width - layout.contentBounds.x);
                     layout.contentBounds.height = std::max(layout.contentBounds.height, bounds.y + bounds.height);
@@ -178,7 +182,7 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
     //
     // Api
     //
-    forms::FormLayout WorkspacePresentation::st_CreateFormLayout(std::span<const enums::FormGroupId> groups) {
+    forms::FormLayout_t WorkspacePresentation::st_CreateFormLayout(std::span<const enums::FormGroupId> groups) {
         constexpr auto primary = form::row(
             form::field(enums::FormFieldId::Name, 2),
             form::field(enums::FormFieldId::Rank, 4),
@@ -215,13 +219,13 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
         return formComposition.CreateLayout(groups);
     }
 
-    grid::GridLayoutData<std::variant<std::monostate, tables::PresentedTable>> WorkspacePresentation::st_CreateCandidateLayout(
-        const forms::FormLayout& formLayout,
+    grid::GridLayoutData<std::variant<std::monostate, tables::PresentedTable>, enums::CandidateRegionId> WorkspacePresentation::st_CreateCandidateLayout(
+        const forms::FormLayout_t& formLayout,
         std::span<const enums::FormGroupId> formGroups,
         std::span<const tables::CandidateRecord> candidates
     ) {
         // Берём поля верхней строки в порядке их размещения на общей оси.
-        std::vector<grid::GridRegion<enums::FormFieldId>> fields;
+        std::vector<forms::FormLayout_t::Region_t> fields;
         for (const auto& region : formLayout.regions) {
             if (region.bounds.y == formLayout.gridBounds.y) {
                 fields.push_back(region);
@@ -260,14 +264,14 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
                 }
             }
             const auto firstDetail = rows.size();
-            std::map<enums::FormGroupId, std::size_t> occurrences;
+            // Каждая группа последовательно забирает свои записи в порядке объявления кандидата.
+            std::map<enums::FormGroupId, decltype(candidate.extensions.cbegin())> nextByGroup;
             for (const auto group : formGroups) {
-                const auto occurrence = occurrences[group]++;
-                const auto extension = std::ranges::find_if(candidate.extensions, [&](const auto& item) {
-                    return item.group == group && item.occurrence == occurrence;
-                });
-                if (extension != candidate.extensions.end()) {
-                    details::AppendCandidateExtension(rows, firstDetail, columns, columnIndices, *extension);
+                auto& next = nextByGroup.try_emplace(group, candidate.extensions.cbegin()).first->second;
+                next = std::ranges::find(next, candidate.extensions.cend(), group, &tables::CandidateExtension::group);
+                if (next != candidate.extensions.cend()) {
+                    details::AppendCandidateExtension(rows, firstDetail, columns, columnIndices, *next);
+                    ++next;
                 }
             }
         }
@@ -278,7 +282,7 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
             .width = presentedTable.width,
             .height = presentedTable.height,
         };
-        grid::GridLayoutData<std::variant<std::monostate, tables::PresentedTable>> gridLayoutData{};
+        grid::GridLayoutData<std::variant<std::monostate, tables::PresentedTable>, enums::CandidateRegionId> gridLayoutData{};
         gridLayoutData.gridBounds = tableBounds;
         gridLayoutData.contentBounds = tableBounds;
         gridLayoutData.regions.push_back({
@@ -287,6 +291,7 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
             .presentation = {
                 .showBackgroundGridLines = false,
             },
+            .key = enums::CandidateRegionId::Table,
         });
         return gridLayoutData;
     }

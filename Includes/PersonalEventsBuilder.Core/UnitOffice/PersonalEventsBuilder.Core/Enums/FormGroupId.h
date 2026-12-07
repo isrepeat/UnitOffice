@@ -1,13 +1,8 @@
 #pragma once
+#include "FormGroupIdMembers.h"
 
 namespace unitoffice::personaleventsbuilder::core::enums {
     enum class FormGroupId {
-        SourcePlace,
-        DestinationPlace,
-        EventPlace,
-        ArrivalDate,
-        DepartureTerm,
-        StatusChangeDate,
-        Document,
+        UNITOFFICE_FORM_GROUP_ID_MEMBERS
     };
 }

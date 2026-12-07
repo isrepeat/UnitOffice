@@ -12,11 +12,11 @@ namespace unitoffice::personaleventsbuilder::core {
     //
     // Api
     //
-    const presentation::forms::FormLayout& EventBuilder::GetFormLayout() const {
+    const presentation::forms::FormLayout_t& EventBuilder::GetFormLayout() const {
         return this->formLayout;
     }
 
-    presentation::grid::GridLayoutData<std::variant<std::monostate, presentation::tables::PresentedTable>> EventBuilder::GetCandidateLayout() const {
+    presentation::grid::GridLayoutData<std::variant<std::monostate, presentation::tables::PresentedTable>, enums::CandidateRegionId> EventBuilder::GetCandidateLayout() const {
         using FieldId_t = enums::FormFieldId;
         // Образцы данных для текущего прототипа рабочего пространства.
         const presentation::tables::CandidateRecord candidates[] = {
@@ -28,7 +28,6 @@ namespace unitoffice::personaleventsbuilder::core {
                 .extensions = {
                     {
                         .group = enums::FormGroupId::Document,
-                        .occurrence = 0,
                         .values = {
                             { FieldId_t::DocumentKind, L"Довідка ВЛК" },
                             { FieldId_t::DocumentNumber, L"41" },
@@ -37,7 +36,6 @@ namespace unitoffice::personaleventsbuilder::core {
                     },
                     {
                         .group = enums::FormGroupId::Document,
-                        .occurrence = 1,
                         .values = {
                             { FieldId_t::DocumentKind, L"Медична карта" },
                             { FieldId_t::DocumentNumber, L"18" },

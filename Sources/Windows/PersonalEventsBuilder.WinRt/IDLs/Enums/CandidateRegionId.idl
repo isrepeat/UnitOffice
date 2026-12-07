@@ -1,0 +1,7 @@
+#include "../../../../../Includes/PersonalEventsBuilder.Core/UnitOffice/PersonalEventsBuilder.Core/Enums/CandidateRegionIdMembers.h"
+
+namespace PersonalEventsBuilder.WinRt.enums {
+    enum CandidateRegionId {
+        UNITOFFICE_CANDIDATE_REGION_ID_MEMBERS
+    };
+}
