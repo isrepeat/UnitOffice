@@ -19,6 +19,12 @@
                 preserveTree="true">
           <Match>Sources/Windows/PersonalEventsBuilder.WinRt/**/*</Match>
         </Filter>
+        <Filter filter="{Tree:Project}/IDLs">
+          <Match>Sources/Windows/PersonalEventsBuilder.WinRt/IDLs/*.idl</Match>
+        </Filter>
+        <Filter filter="{Tree:Project}/IDLs/Enums">
+          <Match>Sources/Windows/PersonalEventsBuilder.WinRt/IDLs/Enums/*.idl</Match>
+        </Filter>
         <Filter filter="{Tree:Project}/Build">
           <Ref tag="Group" id="BuildFiles" />
         </Filter>
