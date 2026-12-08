@@ -1,0 +1,7 @@
+namespace PersonalEventsBuilder.WinRt.candidates {
+    struct CandidateDocument {
+        String Kind;
+        String Number;
+        String Date;
+    };
+}

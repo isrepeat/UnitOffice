@@ -4,6 +4,7 @@
   <ItemGroup>
     <Filter Include="Build" />
     <Filter Include="IDLs" />
+    <Filter Include="IDLs\Candidates" />
     <Filter Include="IDLs\Enums" />
     <Filter Include="Interop" />
   </ItemGroup>
@@ -77,6 +78,21 @@
     </Midl>
     <Midl Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Windows\PersonalEventsBuilder.WinRt\IDLs\ITableColumn.idl">
       <Filter>IDLs</Filter>
+    </Midl>
+    <Midl Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Windows\PersonalEventsBuilder.WinRt\IDLs\Candidates\CandidateDocument.idl">
+      <Filter>IDLs\Candidates</Filter>
+    </Midl>
+    <Midl Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Windows\PersonalEventsBuilder.WinRt\IDLs\Candidates\ActingDuty.idl">
+      <Filter>IDLs\Candidates</Filter>
+    </Midl>
+    <Midl Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Windows\PersonalEventsBuilder.WinRt\IDLs\Candidates\ReportingPerson.idl">
+      <Filter>IDLs\Candidates</Filter>
+    </Midl>
+    <Midl Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Windows\PersonalEventsBuilder.WinRt\IDLs\Candidates\DeparturePlace.idl">
+      <Filter>IDLs\Candidates</Filter>
+    </Midl>
+    <Midl Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Windows\PersonalEventsBuilder.WinRt\IDLs\Candidates\ICandidateTableRow.idl">
+      <Filter>IDLs\Candidates</Filter>
     </Midl>
     <Midl Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Windows\PersonalEventsBuilder.WinRt\IDLs\ITableRow.idl">
       <Filter>IDLs</Filter>

@@ -1,0 +1,5 @@
+namespace PersonalEventsBuilder.WinRt.candidates {
+    interface ICandidateTableRow {
+        Windows.Foundation.Collections.IVectorView<Object> Extensions { get; };
+    };
+}

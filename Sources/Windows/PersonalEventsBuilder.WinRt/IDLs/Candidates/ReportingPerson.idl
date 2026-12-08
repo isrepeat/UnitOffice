@@ -1,0 +1,6 @@
+namespace PersonalEventsBuilder.WinRt.candidates {
+    struct ReportingPerson {
+        String Name;
+        String Rank;
+    };
+}

@@ -19,19 +19,42 @@
         <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="gridTable:GridTableRowData">
                 <Border>
-                    <ItemsControl ItemsSource="{x:Bind Cells}"
-                                  ItemContainerStyle="{StaticResource TableItemStyle}">
-                        <ItemsControl.ItemsPanel>
-                            <ItemsPanelTemplate>
-                                <gridTable:WeightedStackPanel Orientation="Horizontal" />
-                            </ItemsPanelTemplate>
-                        </ItemsControl.ItemsPanel>
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate x:DataType="gridTable:GridTableCellData">
-                                <gridTableControls:GridTableCell Text="{x:Bind Text}" />
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="{x:Bind ExtensionHeight}" />
+                        </Grid.RowDefinitions>
+                        <ItemsControl ItemsSource="{x:Bind Cells}"
+                                      ItemContainerStyle="{StaticResource TableItemStyle}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <gridTable:WeightedStackPanel Orientation="Horizontal" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="gridTable:GridTableCellData">
+                                    <gridTableControls:GridTableCell Text="{x:Bind Text}" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <ItemsControl Grid.Row="1"
+                                      ItemsSource="{x:Bind Extensions}"
+                                      ItemContainerStyle="{StaticResource TableItemStyle}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <gridTable:WeightedStackPanel Orientation="Vertical" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="x:String">
+                                    <TextBlock Margin="8,0"
+                                               VerticalAlignment="Center"
+                                               Text="{x:Bind}"
+                                               TextTrimming="CharacterEllipsis" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </Grid>
                 </Border>
             </DataTemplate>
         </ItemsControl.ItemTemplate>

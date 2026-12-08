@@ -1,0 +1,5 @@
+namespace PersonalEventsBuilder.WinRt.candidates {
+    struct DeparturePlace {
+        String Name;
+    };
+}
