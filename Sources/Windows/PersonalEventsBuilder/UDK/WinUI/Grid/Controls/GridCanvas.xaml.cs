@@ -204,7 +204,7 @@ namespace UDK.WinUI.Grid.Controls {
             var lines = new GeometryGroup();
             var hidden = new List<Rect>();
             foreach (var region in gridLayoutData.Regions) {
-                if (!region.ShowBackgroundGridLines && !region.Bounds.IsEmpty) {
+                if (!region.Presentation.ShowBackgroundGridLines && !region.Bounds.IsEmpty) {
                     var area = region.Bounds;
                     hidden.Add(new Rect(zeroX + area.X * dx, zeroY + area.Y * dy, area.Width * dx, area.Height * dy));
                 }
