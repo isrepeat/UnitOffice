@@ -1,0 +1,8 @@
+import "GroupId.idl";
+
+namespace PersonalEventsBuilder.WinRt {
+    struct GroupKey {
+        PersonalEventsBuilder.WinRt.enums.GroupId Id;
+        UInt64 Occurrence;
+    };
+}

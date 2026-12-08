@@ -1,6 +1,5 @@
 #pragma once
-#include "../../Enums/CandidateRegionId.h"
-#include "../../Enums/FormGroupId.h"
+#include "../../Enums/GroupId.h"
 #include "../Tables/CandidateRecord.h"
 #include "../Tables/PresentedTable.h"
 #include "../Forms/FormModel.h"
@@ -14,10 +13,10 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
         //
         // Api
         //
-        static forms::FormLayout_t st_CreateFormLayout(std::span<const enums::FormGroupId> groups);
-        static grid::GridLayoutData<std::variant<std::monostate, tables::PresentedTable>, enums::CandidateRegionId> st_CreateCandidateLayout(
+        static forms::FormLayout_t st_CreateFormLayout(std::span<const enums::GroupId> groups);
+        static grid::GridLayoutData<std::variant<std::monostate, tables::PresentedTable>, grid::RegionKey> st_CreateCandidateLayout(
             const forms::FormLayout_t& formLayout,
-            std::span<const enums::FormGroupId> formGroups,
+            std::span<const enums::GroupId> formGroups,
             std::span<const tables::CandidateRecord> candidates
         );
     };

@@ -1,9 +1,0 @@
-import "FormGroupKey.idl";
-import "FormFieldId.idl";
-
-namespace PersonalEventsBuilder.WinRt {
-    struct FormFieldKey {
-        PersonalEventsBuilder.WinRt.FormGroupKey FormGroupKey;
-        PersonalEventsBuilder.WinRt.enums.FormFieldId FormFieldId;
-    };
-}

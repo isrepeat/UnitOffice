@@ -1,0 +1,9 @@
+import "GroupKey.idl";
+import "RegionId.idl";
+
+namespace PersonalEventsBuilder.WinRt {
+    struct RegionKey {
+        PersonalEventsBuilder.WinRt.GroupKey Group;
+        PersonalEventsBuilder.WinRt.enums.RegionId Id;
+    };
+}

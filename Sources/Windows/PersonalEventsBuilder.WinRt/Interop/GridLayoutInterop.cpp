@@ -1,7 +1,6 @@
 #include "GridLayoutInterop.internal.h"
 
 #include <UnitOffice/PersonalEventsBuilder.Core/Presentation/Forms/FormModel.h>
-#include <UnitOffice/PersonalEventsBuilder.Core/Enums/CandidateRegionId.h>
 
 #include "../GridLayoutData.internal.h"
 #include "../PresentedTable.internal.h"
@@ -12,23 +11,19 @@
 #include <vector>
 
 namespace winrt::PersonalEventsBuilder::WinRt::implementation::interop {
-    WinRt::enums::FormFieldId st_ToWinRt(core::enums::FormFieldId formFieldId) {
-        return static_cast<WinRt::enums::FormFieldId>(formFieldId);
+    WinRt::enums::RegionId st_ToWinRt(core::enums::RegionId regionId) {
+        return static_cast<WinRt::enums::RegionId>(regionId);
     }
 
     namespace details {
-        Windows::Foundation::IInspectable BoxRegionKey(const core::presentation::forms::FormFieldKey& formFieldKey) {
-            return winrt::box_value(WinRt::FormFieldKey{
-                .FormGroupKey = {
-                    .FormGroupId = static_cast<WinRt::enums::FormGroupId>(formFieldKey.formGroupKey.formGroupId),
-                    .Occurrence = formFieldKey.formGroupKey.occurrence,
+        WinRt::RegionKey ToWinRtKey(const core::presentation::grid::RegionKey& regionKey) {
+            return {
+                .Group = {
+                    .Id = static_cast<WinRt::enums::GroupId>(regionKey.group.id),
+                    .Occurrence = regionKey.group.occurrence,
                 },
-                .FormFieldId = interop::st_ToWinRt(formFieldKey.formFieldId),
-            });
-        }
-
-        Windows::Foundation::IInspectable BoxRegionKey(core::enums::CandidateRegionId candidateRegionId) {
-            return winrt::box_value(static_cast<WinRt::enums::CandidateRegionId>(candidateRegionId));
+                .Id = interop::st_ToWinRt(regionKey.id),
+            };
         }
 
         static WinRt::GridArea st_ToWinRt(const core::presentation::grid::GridArea& gridArea) {
@@ -40,8 +35,8 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation::interop {
             };
         }
 
-        static Windows::Foundation::IInspectable st_BoxRegionData(core::enums::FormFieldId formFieldId) {
-            return winrt::box_value(interop::st_ToWinRt(formFieldId));
+        static Windows::Foundation::IInspectable st_BoxRegionData(core::enums::RegionId regionId) {
+            return winrt::box_value(interop::st_ToWinRt(regionId));
         }
 
         static Windows::Foundation::IInspectable st_BoxRegionData(std::monostate) {
@@ -60,19 +55,20 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation::interop {
         }
     } // namespace details
 
-    template<typename TData, typename TKey>
-    WinRt::IGridLayoutData st_ToWinRt(core::presentation::grid::GridLayoutData<TData, TKey> gridLayoutData) {
+    template<typename TData>
+    WinRt::IGridLayoutData st_ToWinRt(core::presentation::grid::GridLayoutData<TData, core::presentation::grid::RegionKey> gridLayoutData) {
+        std::vector<Windows::Foundation::IReference<WinRt::RegionKey>> keys;
         std::vector<WinRt::IGridRegion> regions;
-        regions.reserve(gridLayoutData.regions.size());
-        for (auto& region : gridLayoutData.regions) {
+        regions.reserve(gridLayoutData.entries.size());
+        for (auto& [region, key] : gridLayoutData.entries) {
             const auto gridArea = details::st_ToWinRt(region.bounds);
             const WinRt::GridPresentationParams gridPresentationParams{
                 .ShowBackgroundGridLines = region.presentation.showBackgroundGridLines,
             };
             auto data = details::st_BoxRegionData(std::move(region.data));
+            keys.push_back(key ? Windows::Foundation::IReference<WinRt::RegionKey>(details::ToWinRtKey(*key)) : nullptr);
             regions.push_back(winrt::make<GridRegion>(
                 gridArea,
-                region.key ? details::BoxRegionKey(*region.key) : nullptr,
                 std::move(data),
                 gridPresentationParams
             ));
@@ -80,10 +76,11 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation::interop {
         return winrt::make<GridLayoutData>(
             details::st_ToWinRt(gridLayoutData.gridBounds),
             details::st_ToWinRt(gridLayoutData.contentBounds),
-            std::move(regions)
+            std::move(regions),
+            std::move(keys)
         );
     }
 
-    template WinRt::IGridLayoutData st_ToWinRt(core::presentation::grid::GridLayoutData<core::enums::FormFieldId, core::presentation::forms::FormFieldKey>);
-    template WinRt::IGridLayoutData st_ToWinRt(core::presentation::grid::GridLayoutData<std::variant<std::monostate, core::presentation::tables::PresentedTable>, core::enums::CandidateRegionId>);
+    template WinRt::IGridLayoutData st_ToWinRt(core::presentation::grid::GridLayoutData<core::enums::RegionId, core::presentation::grid::RegionKey>);
+    template WinRt::IGridLayoutData st_ToWinRt(core::presentation::grid::GridLayoutData<std::variant<std::monostate, core::presentation::tables::PresentedTable>, core::presentation::grid::RegionKey>);
 }

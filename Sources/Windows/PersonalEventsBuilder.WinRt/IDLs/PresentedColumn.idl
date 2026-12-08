@@ -1,0 +1,7 @@
+namespace PersonalEventsBuilder.WinRt {
+    struct PresentedColumn {
+        Int32 Index;
+        Int32 Start;
+        Int32 Width;
+    };
+}

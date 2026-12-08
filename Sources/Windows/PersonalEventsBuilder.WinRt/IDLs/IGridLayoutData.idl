@@ -1,8 +1,11 @@
 import "GridArea.idl";
+import "RegionKey.idl";
 import "IGridRegion.idl";
 
 namespace PersonalEventsBuilder.WinRt {
     interface IGridLayoutData {
+        Windows.Foundation.IReference<RegionKey> GetRegionKey(UInt32 index);
+        IGridRegion FindRegion(RegionKey key);
         GridArea GridBounds { get; };
         GridArea ContentBounds { get; };
         Windows.Foundation.Collections.IVectorView<IGridRegion> Regions { get; };

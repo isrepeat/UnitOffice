@@ -1,5 +1,4 @@
 #pragma once
-#include "Enums/CandidateRegionId.h"
 #include "Presentation/Tables/PresentedTable.h"
 #include "Presentation/Forms/FormModel.h"
 #include "EventModeCatalog.h"
@@ -15,7 +14,7 @@ namespace unitoffice::personaleventsbuilder::core {
         // Api
         //
         const presentation::forms::FormLayout_t& GetFormLayout() const;
-        presentation::grid::GridLayoutData<std::variant<std::monostate, presentation::tables::PresentedTable>, enums::CandidateRegionId> GetCandidateLayout() const;
+        presentation::grid::GridLayoutData<std::variant<std::monostate, presentation::tables::PresentedTable>, presentation::grid::RegionKey> GetCandidateLayout() const;
         EventModeCatalog& Catalog() noexcept;
         const EventModeDefinition& SelectedMode() const;
         void SelectMode(const EventModeId& eventModeId);

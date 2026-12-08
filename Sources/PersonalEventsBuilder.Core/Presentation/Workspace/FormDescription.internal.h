@@ -1,6 +1,6 @@
 #pragma once
 #include "UnitOffice/PersonalEventsBuilder.Core/Presentation/Forms/FormModel.h"
-#include "UnitOffice/PersonalEventsBuilder.Core/Enums/FormGroupId.h"
+#include "UnitOffice/PersonalEventsBuilder.Core/Enums/GroupId.h"
 #include "UnitOffice/PersonalEventsBuilder.Core/Enums/Placement.h"
 
 #include <optional>
@@ -14,28 +14,28 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace::form
     struct Field {
         int width;
         int column;
-        enums::FormFieldId formFieldId;
+        enums::RegionId regionId;
     };
 
     struct FieldSpec {
         int width;
-        enums::FormFieldId formFieldId;
+        enums::RegionId regionId;
         std::optional<int> column;
     };
 
-    consteval FieldSpec field(enums::FormFieldId formFieldId, int width) {
+    consteval FieldSpec field(enums::RegionId regionId, int width) {
         if (width <= 0) {
             throw "Field width must be positive";
         }
         return {
             .width = width,
-            .formFieldId = formFieldId,
+            .regionId = regionId,
             .column = std::nullopt,
         };
     }
 
-    consteval FieldSpec field_at(enums::FormFieldId formFieldId, int column, int width) {
-        auto fieldSpec = form::field(formFieldId, width);
+    consteval FieldSpec field_at(enums::RegionId regionId, int column, int width) {
+        auto fieldSpec = form::field(regionId, width);
         fieldSpec.column = column;
         return fieldSpec;
     }
@@ -56,7 +56,7 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace::form
             }
             next = column + fieldSpec.width;
             for (std::size_t j = 0; j < i; ++j) {
-                if (fields[j].formFieldId == fieldSpec.formFieldId) {
+                if (fields[j].regionId == fieldSpec.regionId) {
                     throw "Duplicate field ID in form group";
                 }
                 if (column < fields[j].column + fields[j].width && fields[j].column < next) {
@@ -66,37 +66,37 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace::form
             fields[i] = {
                 .width = fieldSpec.width,
                 .column = column,
-                .formFieldId = fieldSpec.formFieldId,
+                .regionId = fieldSpec.regionId,
             };
         }
         return fields;
     }
 
-    consteval forms::FormFieldKey anchor(enums::FormFieldId formFieldId, forms::FormGroupKey formGroupKey = {}) {
+    consteval grid::RegionKey anchor(grid::GroupKey groupKey, enums::RegionId regionId) {
         return {
-            .formGroupKey = formGroupKey,
-            .formFieldId = formFieldId,
+            .group = groupKey,
+            .id = regionId,
         };
     }
 
     struct Extension {
         enums::Placement placement;
-        enums::FormGroupId formGroupId;
+        enums::GroupId groupId;
         std::span<const Field> fields;
-        std::optional<forms::FormFieldKey> anchor;
+        std::optional<grid::RegionKey> anchor;
     };
 
     template<std::size_t Size>
     struct Group {
         enums::Placement placement;
-        enums::FormGroupId formGroupId;
+        enums::GroupId groupId;
         std::array<Field, Size> fields;
-        std::optional<forms::FormFieldKey> anchor;
+        std::optional<grid::RegionKey> anchor;
 
         constexpr Extension View() const & {
             return {
                 .placement = this->placement,
-                .formGroupId = this->formGroupId,
+                .groupId = this->groupId,
                 .fields = this->fields,
                 .anchor = this->anchor,
             };
@@ -112,33 +112,33 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace::form
         return fields;
     }
 
-    consteval auto left(enums::FormGroupId formGroupId, auto content) {
+    consteval auto left(enums::GroupId groupId, auto content) {
         auto fields = form::as_row(content);
         return Group<fields.size()>{
             .placement = enums::Placement::Left,
-            .formGroupId = formGroupId,
+            .groupId = groupId,
             .fields = fields,
             .anchor = std::nullopt,
         };
     }
 
-    consteval auto right(enums::FormGroupId formGroupId, auto content) {
+    consteval auto right(enums::GroupId groupId, auto content) {
         auto fields = form::as_row(content);
         return Group<fields.size()>{
             .placement = enums::Placement::Right,
-            .formGroupId = formGroupId,
+            .groupId = groupId,
             .fields = fields,
             .anchor = std::nullopt,
         };
     }
 
-    consteval auto below(enums::FormGroupId formGroupId, forms::FormFieldKey formFieldKey, auto content) {
+    consteval auto below(enums::GroupId groupId, grid::RegionKey regionKey, auto content) {
         auto fields = form::as_row(content);
         return Group<fields.size()>{
             .placement = enums::Placement::Below,
-            .formGroupId = formGroupId,
+            .groupId = groupId,
             .fields = fields,
-            .anchor = formFieldKey,
+            .anchor = regionKey,
         };
     }
 

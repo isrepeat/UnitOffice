@@ -1,24 +1,9 @@
 #pragma once
-#include "../../Enums/FormFieldId.h"
-#include "../../Enums/FormGroupId.h"
+#include "../../Enums/RegionId.h"
+#include "../../Enums/GroupId.h"
 #include "../Grid/GridLayoutData.h"
-
-#include <cstdint>
+#include "../Grid/RegionKey.h"
 
 namespace unitoffice::personaleventsbuilder::core::presentation::forms {
-    struct FormGroupKey {
-        enums::FormGroupId formGroupId = enums::FormGroupId::Primary;
-        std::uint64_t occurrence = 0;
-
-        bool operator==(const FormGroupKey&) const = default;
-    };
-
-    struct FormFieldKey {
-        FormGroupKey formGroupKey;
-        enums::FormFieldId formFieldId;
-
-        bool operator==(const FormFieldKey&) const = default;
-    };
-
-    using FormLayout_t = grid::GridLayoutData<enums::FormFieldId, FormFieldKey>;
+    using FormLayout_t = grid::GridLayoutData<enums::RegionId, grid::RegionKey>;
 }

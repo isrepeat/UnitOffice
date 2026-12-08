@@ -1,16 +1,16 @@
 #pragma once
-#include "../../Enums/FormFieldId.h"
-#include "../../Enums/FormGroupId.h"
+#include "../../Enums/RegionId.h"
+#include "../../Enums/GroupId.h"
 
 #include <string>
 #include <vector>
 #include <map>
 
 namespace unitoffice::personaleventsbuilder::core::presentation::tables {
-    using CandidateValues_t = std::map<enums::FormFieldId, std::wstring>;
+    using CandidateValues_t = std::map<enums::RegionId, std::wstring>;
 
     struct CandidateExtension {
-        enums::FormGroupId group;
+        enums::GroupId group;
         CandidateValues_t values;
     };
 

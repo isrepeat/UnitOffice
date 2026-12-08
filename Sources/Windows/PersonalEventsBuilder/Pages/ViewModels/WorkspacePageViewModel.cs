@@ -14,9 +14,9 @@ namespace PersonalEventsBuilder.Pages.ViewModels {
 
         public XamlUICommand SelectModeCommand { get; } = new XamlUICommand();
 
-        public UDK.WinUI.Grid.GridLayoutData FormLayoutData { get; private set; } = null!;
+        public UDK.WinUI.Grid.GridLayoutData<WinRt.RegionKey> FormLayoutData { get; private set; } = null!;
 
-        public UDK.WinUI.Grid.GridLayoutData CandidateLayoutData { get; private set; } = null!;
+        public UDK.WinUI.Grid.GridLayoutData<WinRt.RegionKey> CandidateLayoutData { get; private set; } = null!;
 
         private readonly WinRt.EventBuilder nt_eventBuilder = new WinRt.EventBuilder();
 

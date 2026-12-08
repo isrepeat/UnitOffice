@@ -12,7 +12,7 @@ namespace unitoffice::personaleventsbuilder::core {
                     .set = enums::EventModeSet::Base,
                     .group = enums::EventModeGroup::Arrival,
                     .formGroups = {
-                        enums::FormGroupId::SourcePlace,
+                        enums::GroupId::FormSourcePlace,
                     },
                 },
                 {
@@ -20,8 +20,8 @@ namespace unitoffice::personaleventsbuilder::core {
                     .set = enums::EventModeSet::Base,
                     .group = enums::EventModeGroup::Arrival,
                     .formGroups = {
-                        enums::FormGroupId::EventPlace,
-                        enums::FormGroupId::ArrivalDate,
+                        enums::GroupId::FormEventPlace,
+                        enums::GroupId::FormArrivalDate,
                     },
                 },
                 {
@@ -39,8 +39,8 @@ namespace unitoffice::personaleventsbuilder::core {
                     .set = enums::EventModeSet::Base,
                     .group = enums::EventModeGroup::Departure,
                     .formGroups = {
-                        enums::FormGroupId::DestinationPlace,
-                        enums::FormGroupId::DepartureTerm,
+                        enums::GroupId::FormDestinationPlace,
+                        enums::GroupId::FormDepartureTerm,
                     },
                 },
                 {
@@ -48,7 +48,7 @@ namespace unitoffice::personaleventsbuilder::core {
                     .set = enums::EventModeSet::Base,
                     .group = enums::EventModeGroup::Departure,
                     .formGroups = {
-                        enums::FormGroupId::DepartureTerm,
+                        enums::GroupId::FormDepartureTerm,
                     },
                 },
                 {
@@ -71,7 +71,7 @@ namespace unitoffice::personaleventsbuilder::core {
                     .set = enums::EventModeSet::Base,
                     .group = enums::EventModeGroup::StatusChange,
                     .formGroups = {
-                        enums::FormGroupId::Document,
+                        enums::GroupId::FormDocument,
                     },
                 },
                 {
@@ -79,12 +79,12 @@ namespace unitoffice::personaleventsbuilder::core {
                     .set = enums::EventModeSet::Base,
                     .group = enums::EventModeGroup::StatusChange,
                     .formGroups = {
-                        enums::FormGroupId::SourcePlace,
-                        enums::FormGroupId::EventPlace,
-                        enums::FormGroupId::StatusChangeDate,
-                        enums::FormGroupId::DepartureTerm,
-                        enums::FormGroupId::Document,
-                        enums::FormGroupId::Document,
+                        enums::GroupId::FormSourcePlace,
+                        enums::GroupId::FormEventPlace,
+                        enums::GroupId::FormStatusChangeDate,
+                        enums::GroupId::FormDepartureTerm,
+                        enums::GroupId::FormDocument,
+                        enums::GroupId::FormDocument,
                     },
                 },
                 {

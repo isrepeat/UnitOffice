@@ -1,0 +1,5 @@
+namespace PersonalEventsBuilder.WinRt {
+    interface ILookupScope {
+        Object Find(Object key);
+    };
+}

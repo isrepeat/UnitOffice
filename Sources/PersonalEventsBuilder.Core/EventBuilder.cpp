@@ -16,38 +16,37 @@ namespace unitoffice::personaleventsbuilder::core {
         return this->formLayout;
     }
 
-    presentation::grid::GridLayoutData<std::variant<std::monostate, presentation::tables::PresentedTable>, enums::CandidateRegionId> EventBuilder::GetCandidateLayout() const {
-        using FieldId_t = enums::FormFieldId;
+    presentation::grid::GridLayoutData<std::variant<std::monostate, presentation::tables::PresentedTable>, presentation::grid::RegionKey> EventBuilder::GetCandidateLayout() const {
         // Образцы данных для текущего прототипа рабочего пространства.
         const presentation::tables::CandidateRecord candidates[] = {
             {
                 .values = {
-                    { FieldId_t::Name, L"Дмитро Бондар" },
-                    { FieldId_t::Rank, L"солдат" },
+                    { enums::RegionId::FieldName, L"Дмитро Бондар" },
+                    { enums::RegionId::FieldRank, L"солдат" },
                 },
                 .extensions = {
                     {
-                        .group = enums::FormGroupId::Document,
+                        .group = enums::GroupId::FormDocument,
                         .values = {
-                            { FieldId_t::DocumentKind, L"Довідка ВЛК" },
-                            { FieldId_t::DocumentNumber, L"41" },
-                            { FieldId_t::DocumentDate, L"05.12" },
+                            { enums::RegionId::FieldDocumentKind, L"Довідка ВЛК" },
+                            { enums::RegionId::FieldDocumentNumber, L"41" },
+                            { enums::RegionId::FieldDocumentDate, L"05.12" },
                         },
                     },
                     {
-                        .group = enums::FormGroupId::Document,
+                        .group = enums::GroupId::FormDocument,
                         .values = {
-                            { FieldId_t::DocumentKind, L"Медична карта" },
-                            { FieldId_t::DocumentNumber, L"18" },
-                            { FieldId_t::DocumentDate, L"06.12" },
+                            { enums::RegionId::FieldDocumentKind, L"Медична карта" },
+                            { enums::RegionId::FieldDocumentNumber, L"18" },
+                            { enums::RegionId::FieldDocumentDate, L"06.12" },
                         },
                     },
                 },
             },
             {
                 .values = {
-                    { FieldId_t::Name, L"Андрій Мельник" },
-                    { FieldId_t::Rank, L"солдат" },
+                    { enums::RegionId::FieldName, L"Андрій Мельник" },
+                    { enums::RegionId::FieldRank, L"солдат" },
                 },
             },
         };

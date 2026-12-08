@@ -1,7 +1,7 @@
 #pragma once
 #include "Enums/EventModeGroup.h"
 #include "Enums/EventModeSet.h"
-#include "Enums/FormGroupId.h"
+#include "Enums/GroupId.h"
 
 #include <string>
 #include <vector>
@@ -39,7 +39,7 @@ namespace unitoffice::personaleventsbuilder::core {
         EventModeId id;
         enums::EventModeSet set;
         enums::EventModeGroup group;
-        std::vector<enums::FormGroupId> formGroups;
+        std::vector<enums::GroupId> formGroups;
     };
 
     class EventModeCatalog {
