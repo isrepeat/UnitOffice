@@ -14,7 +14,7 @@
       </Dependencies>
       <Files>
         <Input role="header">Includes/PersonalEventsBuilder.Core/UnitOffice/PersonalEventsBuilder.Core/**/*.h</Input>
-        <Input role="header">Sources/PersonalEventsBuilder.Core/**/*.internal.h</Input>
+        <Input role="header">Sources/PersonalEventsBuilder.Core/**/*.p.h</Input>
         <Input role="source">Sources/PersonalEventsBuilder.Core/**/*.cpp</Input>
         <Group id="BuildFiles">
           <Ref tag="Output" id="ROOT-Dependencies" />

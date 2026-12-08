@@ -1,6 +1,6 @@
 #include "UnitOffice/PersonalEventsBuilder.Core/Presentation/Workspace/WorkspacePresentation.h"
 
-#include "FormDescription.internal.h"
+#include "FormDescription.p.h"
 
 #include <algorithm>
 #include <stdexcept>

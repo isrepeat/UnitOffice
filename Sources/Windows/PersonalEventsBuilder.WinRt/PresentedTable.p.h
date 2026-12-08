@@ -4,7 +4,7 @@
 
 #include <UnitOffice/PersonalEventsBuilder.Core/Presentation/Tables/PresentedTable.h>
 
-#include "Table.internal.h"
+#include "Table.p.h"
 
 #include <utility>
 

@@ -3,7 +3,7 @@
 #include <winrt/PersonalEventsBuilder.WinRt.candidates.h>
 #include <winrt/PersonalEventsBuilder.WinRt.h>
 
-#include "NativeTable.internal.h"
+#include "NativeTable.p.h"
 
 #include <utility>
 #include <memory>

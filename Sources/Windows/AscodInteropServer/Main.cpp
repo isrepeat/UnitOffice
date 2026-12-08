@@ -3,7 +3,7 @@
 
 #include <UniversalDevKit/Diagnostic/Logging.h>
 
-#include "HttpServer.internal.h"
+#include "HttpServer.p.h"
 
 #include <string_view>
 #include <filesystem>

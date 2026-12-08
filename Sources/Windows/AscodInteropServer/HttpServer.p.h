@@ -1,7 +1,7 @@
 #pragma once
 #include <UniversalDevKit/Diagnostic/Logging.h>
 
-#include "Router.internal.h"
+#include "Router.p.h"
 
 #include <system_error>
 #include <memory>

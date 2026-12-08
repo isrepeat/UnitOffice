@@ -1,10 +1,10 @@
-#include "GridLayoutInterop.internal.h"
+#include "GridLayoutInterop.p.h"
 
 #include <UnitOffice/PersonalEventsBuilder.Core/Presentation/Forms/FormModel.h>
 
-#include "../GridLayoutData.internal.h"
-#include "../PresentedTable.internal.h"
-#include "../GridRegion.internal.h"
+#include "../GridLayoutData.p.h"
+#include "../PresentedTable.p.h"
+#include "../GridRegion.p.h"
 
 #include <utility>
 #include <variant>
