@@ -9,56 +9,38 @@
 
 namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
     namespace details {
-        struct CandidateFieldRule {
-            enums::GroupId group;
-            enums::RegionId source;
-            enums::RegionId column;
-            const wchar_t* prefix;
+        std::wstring FormatDocument(const CandidateDocument& candidateDocument) {
+            std::wstring text = candidateDocument.kind;
+            if (!candidateDocument.number.empty()) {
+                if (!text.empty()) {
+                    text += L" · ";
+                }
+                text += L"№ " + candidateDocument.number;
+            }
+            if (!candidateDocument.date.empty()) {
+                if (!text.empty()) {
+                    text += L" · ";
+                }
+                text += candidateDocument.date;
+            }
+            return text;
+        }
+
+        struct CandidateColumn {
+            enums::RegionId regionId;
+            std::wstring CandidateRecord::*member;
         };
 
-        void AppendCandidateExtension(
-            std::vector<unitoffice::excel::core::Table<std::wstring>::Row_t>& rows,
-            std::size_t firstDetail,
-            std::size_t columnCount,
-            const std::map<enums::RegionId, int>& columnIndices,
-            const tables::CandidateExtension& candidateExtension
-        ) {
-            constexpr CandidateFieldRule rules[] = {
-                { enums::GroupId::FormDocument, enums::RegionId::FieldDocumentKind, enums::RegionId::FieldDocumentType, L"" },
-                { enums::GroupId::FormDocument, enums::RegionId::FieldDocumentNumber, enums::RegionId::FieldDocumentType, L"№ " },
-                { enums::GroupId::FormDocument, enums::RegionId::FieldDocumentDate, enums::RegionId::FieldDocumentType, L"" },
-            };
-
-            // Собираем значения одного экземпляра группы по колонкам таблицы.
-            std::map<int, std::wstring> cells;
-            for (const auto& rule : rules) {
-                if (rule.group != candidateExtension.group) {
-                    continue;
-                }
-                const auto value = candidateExtension.values.find(rule.source);
-                if (value == candidateExtension.values.end() || value->second.empty()) {
-                    continue;
-                }
-                auto& cell = cells[columnIndices.at(rule.column)];
-                if (!cell.empty()) {
-                    cell += L" · ";
-                }
-                cell += rule.prefix;
-                cell += value->second;
-            }
-            if (cells.empty()) {
-                return;
-            }
-
-            // Занимаем первую подстроку кандидата, в которой помещается вся группа.
-            auto row = std::find_if(rows.begin() + firstDetail, rows.end(), [&](const auto& detail) {
-                return std::ranges::all_of(cells, [&](const auto& cell) { return detail[cell.first].empty(); });
-            });
-            auto& detail = row == rows.end() ? rows.emplace_back(columnCount) : *row;
-            for (auto& [column, value] : cells) {
-                detail[column] = std::move(value);
-            }
-        }
+        constexpr CandidateColumn candidateColumns[] = {
+            { enums::RegionId::FieldName, &CandidateRecord::name },
+            { enums::RegionId::FieldRank, &CandidateRecord::rank },
+            { enums::RegionId::FieldDocumentType, &CandidateRecord::documentType },
+            { enums::RegionId::FieldSourcePlace, &CandidateRecord::sourcePlace },
+            { enums::RegionId::FieldEventPlace, &CandidateRecord::eventPlace },
+            { enums::RegionId::FieldArrivalDate, &CandidateRecord::arrivalDate },
+            { enums::RegionId::FieldDepartureTerm, &CandidateRecord::departureTerm },
+            { enums::RegionId::FieldStatusChangeDate, &CandidateRecord::statusChangeDate },
+        };
 
         struct FormComposition {
             grid::GridArea gridBounds;
@@ -220,7 +202,7 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
     grid::GridLayoutData<std::variant<std::monostate, tables::PresentedTable>, grid::RegionKey> WorkspacePresentation::st_CreateCandidateLayout(
         const forms::FormLayout_t& formLayout,
         std::span<const enums::GroupId> formGroups,
-        std::span<const tables::CandidateRecord> candidates
+        std::span<const CandidateRecord> candidates
     ) {
         // Берём поля верхней строки в порядке их размещения на общей оси.
         std::vector<forms::FormLayout_t::Region_t> fields;
@@ -238,11 +220,15 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
         tables::TablePresentation tablePresentation{};
         int right = fields.front().bounds.x;
         std::map<enums::RegionId, int> columnIndices;
+        std::vector<int> departurePlaceColumns;
         int index = 0;
         for (const auto& field : fields) {
             const auto& bounds = field.bounds;
             if (bounds.x > right) {
                 tablePresentation.columns.push_back({ .index = index++, .units = bounds.x - right });
+            }
+            if (field.data == enums::RegionId::FieldDestinationPlace) {
+                departurePlaceColumns.push_back(index);
             }
             columnIndices.emplace(field.data, index);
             tablePresentation.columns.push_back({ .index = index++, .units = bounds.width });
@@ -254,22 +240,29 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
         using Table_t = unitoffice::excel::core::Table<std::wstring>;
         const auto columns = tablePresentation.columns.size();
         std::vector<Table_t::Row_t> rows;
+        const auto documentSlots = std::ranges::count(formGroups, enums::GroupId::FormDocument);
         for (const auto& candidate : candidates) {
-            auto& mainRow = rows.emplace_back(columns);
-            for (const auto& [id, column] : columnIndices) {
-                if (const auto value = candidate.values.find(id); value != candidate.values.end()) {
-                    mainRow[column] = value->second;
+            const auto mainRow = rows.size();
+            rows.emplace_back(columns);
+            for (const auto& binding : details::candidateColumns) {
+                if (const auto column = columnIndices.find(binding.regionId); column != columnIndices.end()) {
+                    rows[mainRow][column->second] = candidate.*binding.member;
                 }
             }
-            const auto firstDetail = rows.size();
-            // Каждая группа последовательно забирает свои записи в порядке объявления кандидата.
-            std::map<enums::GroupId, decltype(candidate.extensions.cbegin())> nextByGroup;
-            for (const auto group : formGroups) {
-                auto& next = nextByGroup.try_emplace(group, candidate.extensions.cbegin()).first->second;
-                next = std::ranges::find(next, candidate.extensions.cend(), group, &tables::CandidateExtension::group);
-                if (next != candidate.extensions.cend()) {
-                    details::AppendCandidateExtension(rows, firstDetail, columns, columnIndices, *next);
-                    ++next;
+
+            // Экземпляры каждого вида занимают свои места в порядке записи у кандидата.
+            std::size_t placeIndex = 0;
+            auto remainingDocuments = documentSlots;
+            for (const auto& extension : candidate.extensions) {
+                if (const auto* place = std::get_if<DeparturePlace>(&extension); place && placeIndex < departurePlaceColumns.size()) {
+                    rows[mainRow][departurePlaceColumns[placeIndex++]] = place->name;
+                }
+                if (const auto* document = std::get_if<CandidateDocument>(&extension); document && remainingDocuments > 0) {
+                    --remainingDocuments;
+                    auto text = details::FormatDocument(*document);
+                    if (!text.empty()) {
+                        rows.emplace_back(columns)[columnIndices.at(enums::RegionId::FieldDocumentType)] = std::move(text);
+                    }
                 }
             }
         }

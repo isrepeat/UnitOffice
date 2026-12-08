@@ -18,36 +18,18 @@ namespace unitoffice::personaleventsbuilder::core {
 
     presentation::grid::GridLayoutData<std::variant<std::monostate, presentation::tables::PresentedTable>, presentation::grid::RegionKey> EventBuilder::GetCandidateLayout() const {
         // Образцы данных для текущего прототипа рабочего пространства.
-        const presentation::tables::CandidateRecord candidates[] = {
+        const CandidateRecord candidates[] = {
             {
-                .values = {
-                    { enums::RegionId::FieldName, L"Дмитро Бондар" },
-                    { enums::RegionId::FieldRank, L"солдат" },
-                },
+                .name = L"Дмитро Бондар",
+                .rank = L"солдат",
                 .extensions = {
-                    {
-                        .group = enums::GroupId::FormDocument,
-                        .values = {
-                            { enums::RegionId::FieldDocumentKind, L"Довідка ВЛК" },
-                            { enums::RegionId::FieldDocumentNumber, L"41" },
-                            { enums::RegionId::FieldDocumentDate, L"05.12" },
-                        },
-                    },
-                    {
-                        .group = enums::GroupId::FormDocument,
-                        .values = {
-                            { enums::RegionId::FieldDocumentKind, L"Медична карта" },
-                            { enums::RegionId::FieldDocumentNumber, L"18" },
-                            { enums::RegionId::FieldDocumentDate, L"06.12" },
-                        },
-                    },
+                    CandidateDocument{ .kind = L"Довідка ВЛК", .number = L"41", .date = L"05.12" },
+                    CandidateDocument{ .kind = L"Медична карта", .number = L"18", .date = L"06.12" },
                 },
             },
             {
-                .values = {
-                    { enums::RegionId::FieldName, L"Андрій Мельник" },
-                    { enums::RegionId::FieldRank, L"солдат" },
-                },
+                .name = L"Андрій Мельник",
+                .rank = L"солдат",
             },
         };
         return presentation::workspace::WorkspacePresentation::st_CreateCandidateLayout(
