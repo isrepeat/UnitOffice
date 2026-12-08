@@ -1,8 +1,6 @@
 #pragma once
-#include <UnitOffice/Excel.Core/Table.h>
-
-#include <string>
+#include <UnitOffice/PersonalEventsBuilder.Core/Presentation/Tables/PresentedTable.h>
 
 namespace winrt::PersonalEventsBuilder::WinRt::implementation {
-    using NativeTable_t = unitoffice::excel::core::Table<std::wstring>;
+    using NativeTable_t = unitoffice::personaleventsbuilder::core::presentation::tables::CandidateTable;
 }

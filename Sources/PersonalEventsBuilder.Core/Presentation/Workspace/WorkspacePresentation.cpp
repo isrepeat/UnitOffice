@@ -6,40 +6,25 @@
 #include <stdexcept>
 #include <utility>
 #include <span>
+#include <map>
 
 namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
     namespace details {
-        std::wstring FormatDocument(const CandidateDocument& candidateDocument) {
-            std::wstring text = candidateDocument.kind;
-            if (!candidateDocument.number.empty()) {
-                if (!text.empty()) {
-                    text += L" · ";
-                }
-                text += L"№ " + candidateDocument.number;
-            }
-            if (!candidateDocument.date.empty()) {
-                if (!text.empty()) {
-                    text += L" · ";
-                }
-                text += candidateDocument.date;
-            }
-            return text;
-        }
-
         struct CandidateColumn {
-            enums::RegionId regionId;
+            const wchar_t* title;
+            int width;
             std::wstring CandidateRecord::*member;
         };
 
         constexpr CandidateColumn candidateColumns[] = {
-            { enums::RegionId::FieldName, &CandidateRecord::name },
-            { enums::RegionId::FieldRank, &CandidateRecord::rank },
-            { enums::RegionId::FieldDocumentType, &CandidateRecord::documentType },
-            { enums::RegionId::FieldSourcePlace, &CandidateRecord::sourcePlace },
-            { enums::RegionId::FieldEventPlace, &CandidateRecord::eventPlace },
-            { enums::RegionId::FieldArrivalDate, &CandidateRecord::arrivalDate },
-            { enums::RegionId::FieldDepartureTerm, &CandidateRecord::departureTerm },
-            { enums::RegionId::FieldStatusChangeDate, &CandidateRecord::statusChangeDate },
+            { L"Ім’я", 3, &CandidateRecord::name },
+            { L"Звання", 2, &CandidateRecord::rank },
+            { L"Тип документа", 3, &CandidateRecord::documentType },
+            { L"Звідки", 2, &CandidateRecord::sourcePlace },
+            { L"Місце події", 2, &CandidateRecord::eventPlace },
+            { L"Дата прибуття", 2, &CandidateRecord::arrivalDate },
+            { L"Строк вибуття", 2, &CandidateRecord::departureTerm },
+            { L"Дата зміни статусу", 2, &CandidateRecord::statusChangeDate },
         };
 
         struct FormComposition {
@@ -200,76 +185,34 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
     }
 
     grid::GridLayoutData<std::variant<std::monostate, tables::PresentedTable>, grid::RegionKey> WorkspacePresentation::st_CreateCandidateLayout(
-        const forms::FormLayout_t& formLayout,
-        std::span<const enums::GroupId> formGroups,
         std::span<const CandidateRecord> candidates
     ) {
-        // Берём поля верхней строки в порядке их размещения на общей оси.
-        std::vector<forms::FormLayout_t::Region_t> fields;
-        for (const auto& [region, key] : formLayout.entries) {
-            if (region.bounds.y == formLayout.gridBounds.y) {
-                fields.push_back(region);
-            }
-        }
-        if (fields.empty()) {
-            return {};
-        }
-        std::ranges::sort(fields, {}, [](const auto& region) { return region.bounds.x; });
-
-        // Сохраняем ширины полей и промежутки между ними.
+        // Заголовки и размеры задаются схемой самой таблицы.
         tables::TablePresentation tablePresentation{};
-        int right = fields.front().bounds.x;
-        std::map<enums::RegionId, int> columnIndices;
-        std::vector<int> departurePlaceColumns;
-        int index = 0;
-        for (const auto& field : fields) {
-            const auto& bounds = field.bounds;
-            if (bounds.x > right) {
-                tablePresentation.columns.push_back({ .index = index++, .units = bounds.x - right });
-            }
-            if (field.data == enums::RegionId::FieldDestinationPlace) {
-                departurePlaceColumns.push_back(index);
-            }
-            columnIndices.emplace(field.data, index);
-            tablePresentation.columns.push_back({ .index = index++, .units = bounds.width });
-            right = bounds.x + bounds.width;
+        std::vector<std::wstring> titles;
+        for (const auto& column : details::candidateColumns) {
+            tablePresentation.columns.push_back({ .index = static_cast<int>(titles.size()), .units = column.width });
+            titles.emplace_back(column.title);
         }
         tablePresentation.rows.push_back({ .index = 0, .units = 2 });
 
-        // Для каждого кандидата размещаем основную строку и заполненные расширения.
+        // Для каждого кандидата сохраняем строку и её метаданные в одном порядке.
         using Table_t = unitoffice::excel::core::Table<std::wstring>;
-        const auto columns = tablePresentation.columns.size();
         std::vector<Table_t::Row_t> rows;
-        const auto documentSlots = std::ranges::count(formGroups, enums::GroupId::FormDocument);
+        std::vector<std::vector<CandidateExtension_t>> rowExtensions;
         for (const auto& candidate : candidates) {
-            const auto mainRow = rows.size();
-            rows.emplace_back(columns);
-            for (const auto& binding : details::candidateColumns) {
-                if (const auto column = columnIndices.find(binding.regionId); column != columnIndices.end()) {
-                    rows[mainRow][column->second] = candidate.*binding.member;
-                }
-            }
-
-            // Экземпляры каждого вида занимают свои места в порядке записи у кандидата.
-            std::size_t placeIndex = 0;
-            auto remainingDocuments = documentSlots;
-            for (const auto& extension : candidate.extensions) {
-                if (const auto* place = std::get_if<DeparturePlace>(&extension); place && placeIndex < departurePlaceColumns.size()) {
-                    rows[mainRow][departurePlaceColumns[placeIndex++]] = place->name;
-                }
-                if (const auto* document = std::get_if<CandidateDocument>(&extension); document && remainingDocuments > 0) {
-                    --remainingDocuments;
-                    auto text = details::FormatDocument(*document);
-                    if (!text.empty()) {
-                        rows.emplace_back(columns)[columnIndices.at(enums::RegionId::FieldDocumentType)] = std::move(text);
-                    }
-                }
+            auto& row = rows.emplace_back();
+            rowExtensions.push_back(candidate.extensions);
+            for (const auto& column : details::candidateColumns) {
+                row.push_back(candidate.*column.member);
             }
         }
-        auto table = Table_t::st_FromRows(std::vector<std::wstring>(columns), std::move(rows));
-        tables::PresentedTable presentedTable(std::move(table), tablePresentation, columnIndices);
+        tables::CandidateTable table(
+            Table_t::st_FromRows(std::move(titles), std::move(rows)),
+            std::move(rowExtensions)
+        );
+        tables::PresentedTable presentedTable(std::move(table), tablePresentation);
         const grid::GridArea tableBounds{
-            .x = fields.front().bounds.x,
             .width = presentedTable.width,
             .height = presentedTable.height,
         };

@@ -69,9 +69,6 @@
     <Midl Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Windows\PersonalEventsBuilder.WinRt\IDLs\ILookupScope.idl">
       <Filter>IDLs</Filter>
     </Midl>
-    <Midl Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Windows\PersonalEventsBuilder.WinRt\IDLs\PresentedColumn.idl">
-      <Filter>IDLs</Filter>
-    </Midl>
     <Midl Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Windows\PersonalEventsBuilder.WinRt\IDLs\IPresentedTable.idl">
       <Filter>IDLs</Filter>
     </Midl>

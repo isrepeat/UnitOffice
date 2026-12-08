@@ -32,11 +32,7 @@ namespace unitoffice::personaleventsbuilder::core {
                 .rank = L"солдат",
             },
         };
-        return presentation::workspace::WorkspacePresentation::st_CreateCandidateLayout(
-            this->formLayout,
-            this->SelectedMode().formGroups,
-            candidates
-        );
+        return presentation::workspace::WorkspacePresentation::st_CreateCandidateLayout(candidates);
     }
 
     EventModeCatalog& EventBuilder::Catalog() noexcept {

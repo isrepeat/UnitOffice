@@ -27,23 +27,20 @@ namespace unitoffice::personaleventsbuilder::core::presentation::tables {
         return sizes;
     }
 
+    CandidateTable::CandidateTable(unitoffice::excel::core::Table<std::wstring> table, std::vector<std::vector<CandidateExtension_t>> rowExtensions)
+        : unitoffice::excel::core::Table<std::wstring>{ std::move(table) }
+        , rowExtensions{ std::move(rowExtensions) } {
+        if (this->rowExtensions.size() != this->RowCount()) {
+            throw std::invalid_argument("Each candidate row must have an extension list");
+        }
+    }
+
     PresentedTable::PresentedTable(
-        unitoffice::excel::core::Table<std::wstring> table,
-        const TablePresentation& tablePresentation,
-        const std::map<enums::RegionId, int>& columnIndices
+        CandidateTable table,
+        const TablePresentation& tablePresentation
     )
         : table{ std::move(table) } {
         this->columnWidths = st_SizeTracks(this->table.ColumnCount(), tablePresentation.columns, this->width);
-
-        std::vector<int> starts;
-        int start = 0;
-        for (const int width : this->columnWidths) {
-            starts.push_back(start);
-            start += width;
-        }
-        for (const auto& [id, index] : columnIndices) {
-            this->columns.emplace(id, PresentedColumn{ index, starts.at(index), this->columnWidths.at(index) });
-        }
 
         // Нулевая визуальная строка содержит заголовок, за ним идут все строки данных.
         if (this->table.RowCount() >= std::numeric_limits<int>::max()) {

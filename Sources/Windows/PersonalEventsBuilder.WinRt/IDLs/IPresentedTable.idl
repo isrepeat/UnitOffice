@@ -1,5 +1,3 @@
-import "ILookupScope.idl";
-import "PresentedColumn.idl";
 import "ITable.idl";
 
 namespace PersonalEventsBuilder.WinRt {
