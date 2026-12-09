@@ -24,6 +24,8 @@
                              Color="#27221D" />
             <SolidColorBrush x:Key="SideFieldBrush"
                              Color="#49443F" />
+            <SolidColorBrush x:Key="EventFormFieldBrush"
+                             Color="#211F1D" />
             <SolidColorBrush x:Key="CommandBrush"
                              Color="#3E3934" />
             <SolidColorBrush x:Key="CommandTextBrush"

@@ -6,121 +6,107 @@
       xmlns:udkLayout="using:UDK.WinUI.Layout"
       xmlns:udkLayoutControls="using:UDK.WinUI.Layout.Controls"
       Style="{StaticResource WorkspacePageStyle}">
-    <SplitView x:Name="PaletteDrawer"
-               PaneClosed="OnPaletteClosed"
-               DisplayMode="Overlay"
-               PanePlacement="Right"
-               OpenPaneLength="336">
-        <SplitView.Pane>
-            <views:PaletteEditor x:Name="Palette"
-                                 CloseRequested="OnClosePalette" />
-        </SplitView.Pane>
-        <udkLayoutControls:WorkspaceHost x:Name="Workspace">
-            <udkLayoutControls:WorkspaceHost.Resources>
-                <x:Double x:Key="MainSplitterThickness">5</x:Double>
-                <x:Double x:Key="MainSplitterHitTestSize">18</x:Double>
-                <udkGrid:SharedGridAxis x:Key="SharedColumnsAxis"
-                                        Step="90" />
-                <udkGrid:GridAxis x:Key="FormRowsAxis"
-                                  Step="52" />
-                <udkGrid:GridAxis x:Key="CandidateRowsAxis"
-                                  Step="24" />
-                <udkGrid:GridAxesDesc x:Key="FormAxes"
-                                      ColumnAxis="{StaticResource SharedColumnsAxis}"
-                                      RowAxis="{StaticResource FormRowsAxis}" />
-                <udkGrid:GridAxesDesc x:Key="CandidateAxes"
-                                      ColumnAxis="{StaticResource SharedColumnsAxis}"
-                                      RowAxis="{StaticResource CandidateRowsAxis}" />
-                <Style BasedOn="{StaticResource ZoneSplitterStyle}"
-                       TargetType="Thumb" />
-                <Style BasedOn="{StaticResource ZoneLabelStyle}"
-                       TargetType="TextBlock" />
-            </udkLayoutControls:WorkspaceHost.Resources>
-            <udkLayout:Zone Direction="Columns">
-                <udkLayout:Zone Direction="Rows"
-                                Size="91.5*">
-                    <udkLayout:Zone Size="Auto"
-                                    MinSize="48"
-                                    Direction="Columns">
-                        <udkLayout:Zone Style="{StaticResource ZonePanelStyle}"
-                                        Size="54*">
-                            <views:CommandPanel x:Name="Commands" />
-                        </udkLayout:Zone>
-                        <udkLayout:Splitter Thickness="{StaticResource MainSplitterThickness}"
-                                            HitTestSize="{StaticResource MainSplitterHitTestSize}" />
-                        <udkLayout:Zone Style="{StaticResource ZonePanelStyle}"
-                                        Size="9*">
-                            <TextBlock Text="Новое событие" />
-                        </udkLayout:Zone>
-                        <udkLayout:Splitter Thickness="{StaticResource MainSplitterThickness}"
-                                            HitTestSize="{StaticResource MainSplitterHitTestSize}" />
-                        <udkLayout:Zone Style="{StaticResource ZonePanelStyle}"
-                                        Size="37*">
-                            <views:WordPreview />
-                        </udkLayout:Zone>
+    <udkLayoutControls:WorkspaceHost x:Name="Workspace">
+        <udkLayoutControls:WorkspaceHost.Resources>
+            <x:Double x:Key="MainSplitterThickness">5</x:Double>
+            <x:Double x:Key="MainSplitterHitTestSize">18</x:Double>
+            <udkGrid:SharedGridAxis x:Key="SharedColumnsAxis"
+                                    Step="90" />
+            <udkGrid:GridAxis x:Key="FormRowsAxis"
+                              Step="82" />
+            <udkGrid:GridAxis x:Key="CandidateRowsAxis"
+                              Step="24" />
+            <udkGrid:GridAxesDesc x:Key="FormAxes"
+                                  ColumnAxis="{StaticResource SharedColumnsAxis}"
+                                  RowAxis="{StaticResource FormRowsAxis}" />
+            <udkGrid:GridAxesDesc x:Key="CandidateAxes"
+                                  ColumnAxis="{StaticResource SharedColumnsAxis}"
+                                  RowAxis="{StaticResource CandidateRowsAxis}" />
+            <Style BasedOn="{StaticResource ZoneSplitterStyle}"
+                   TargetType="Thumb" />
+            <Style BasedOn="{StaticResource ZoneLabelStyle}"
+                   TargetType="TextBlock" />
+        </udkLayoutControls:WorkspaceHost.Resources>
+        <udkLayout:Zone Direction="Columns">
+            <udkLayout:Zone Direction="Rows"
+                            Size="91.5*">
+                <udkLayout:Zone Size="Auto"
+                                MinSize="48"
+                                Direction="Columns">
+                    <udkLayout:Zone Style="{StaticResource ZonePanelStyle}"
+                                    Size="54*">
+                        <views:CommandPanel x:Name="Commands" />
                     </udkLayout:Zone>
                     <udkLayout:Splitter Thickness="{StaticResource MainSplitterThickness}"
                                         HitTestSize="{StaticResource MainSplitterHitTestSize}" />
-                    <udkLayout:Zone Direction="Rows"
-                                    MinSize="96"
-                                    NavigationPanel="{x:Bind SectionTabs}"
-                                    SequentialScroll="True">
-                        <udkLayout:Zone x:Name="FormZone"
-                                        Style="{StaticResource ZonePanelStyle}"
-                                        CanCollapse="False"
-                                        Title="Форма події"
-                                        Size="Auto">
-                            <views:EventForm GridAxesDesc="{StaticResource FormAxes}"
-                                             GridLayoutData="{Binding FormLayoutData}" />
-                        </udkLayout:Zone>
-                        <udkLayout:Splitter Thickness="{StaticResource MainSplitterThickness}"
-                                            HitTestSize="{StaticResource MainSplitterHitTestSize}" />
-                        <udkLayout:Zone Style="{StaticResource ZonePanelStyle}"
-                                        Title="Кандидати"
-                                        Size="Auto">
-                            <views:GridTable GridAxesDesc="{StaticResource CandidateAxes}"
-                                             GridLayoutData="{Binding CandidateLayoutData}" />
-                        </udkLayout:Zone>
+                    <udkLayout:Zone Style="{StaticResource ZonePanelStyle}"
+                                    Size="9*">
+                        <TextBlock Text="Новое событие" />
+                    </udkLayout:Zone>
+                    <udkLayout:Splitter Thickness="{StaticResource MainSplitterThickness}"
+                                        HitTestSize="{StaticResource MainSplitterHitTestSize}" />
+                    <udkLayout:Zone Style="{StaticResource ZonePanelStyle}"
+                                    Size="37*">
+                        <views:WordPreview />
                     </udkLayout:Zone>
                 </udkLayout:Zone>
                 <udkLayout:Splitter Thickness="{StaticResource MainSplitterThickness}"
                                     HitTestSize="{StaticResource MainSplitterHitTestSize}" />
-                <udkLayout:Zone Size="8.5*"
-                                MinSize="100"
-                                Direction="Rows">
-                    <udkLayout:Zone Style="{StaticResource ZonePanelStyle}"
-                                    Size="3*">
-                        <Grid RowDefinitions="Auto,Auto,Auto">
-                            <Button x:Uid="Tr_PaletteOpen"
-                                    x:Name="PaletteButton"
-                                    Margin="6"
-                                    HorizontalAlignment="Right"
-                                    Click="OnOpenPalette" />
-                            <ToggleButton Grid.Row="1"
-                                          x:Uid="Tr_ShowPlaceholders"
-                                          Margin="6,0,6,6"
-                                          HorizontalAlignment="Right"
-                                          IsChecked="{Binding ShowPlaceholders, Mode=TwoWay, Source={StaticResource WorkspaceContentMode}}" />
-                            <ToggleButton Grid.Row="2"
-                                          x:Uid="Tr_GridDebugLayer"
-                                          Margin="6,0,6,6"
-                                          HorizontalAlignment="Right"
-                                          Visibility="{Binding DebugControlsVisibility, Source={StaticResource WorkspaceContentMode}}"
-                                          IsChecked="{Binding ShowGridDebugLayer, Mode=TwoWay, Source={StaticResource WorkspaceContentMode}}" />
-                        </Grid>
+                <udkLayout:Zone Direction="Rows"
+                                MinSize="96"
+                                NavigationPanel="{x:Bind SectionTabs}"
+                                SequentialScroll="True">
+                    <udkLayout:Zone x:Name="FormZone"
+                                    Style="{StaticResource ZonePanelStyle}"
+                                    CanCollapse="False"
+                                    Title="Форма події"
+                                    Size="Auto">
+                        <views:EventForm GridAxesDesc="{StaticResource FormAxes}"
+                                         GridLayoutData="{Binding FormLayoutData}" />
                     </udkLayout:Zone>
                     <udkLayout:Splitter Thickness="{StaticResource MainSplitterThickness}"
                                         HitTestSize="{StaticResource MainSplitterHitTestSize}" />
                     <udkLayout:Zone Style="{StaticResource ZonePanelStyle}"
-                                    Size="1*">
-                        <ScrollViewer HorizontalContentAlignment="Stretch"
-                                      HorizontalScrollBarVisibility="Disabled"
-                                      VerticalScrollBarVisibility="Auto">
-                            <StackPanel x:Name="SectionTabs" />
-                        </ScrollViewer>
+                                    Title="Кандидати"
+                                    Size="Auto">
+                        <views:GridTable GridAxesDesc="{StaticResource CandidateAxes}"
+                                         GridLayoutData="{Binding CandidateLayoutData}" />
                     </udkLayout:Zone>
                 </udkLayout:Zone>
             </udkLayout:Zone>
-        </udkLayoutControls:WorkspaceHost>
-    </SplitView>
+            <udkLayout:Splitter Thickness="{StaticResource MainSplitterThickness}"
+                                HitTestSize="{StaticResource MainSplitterHitTestSize}" />
+            <udkLayout:Zone Size="8.5*"
+                            MinSize="100"
+                            Direction="Rows">
+                <udkLayout:Zone Style="{StaticResource ZonePanelStyle}"
+                                Size="3*">
+                    <Grid RowDefinitions="Auto,Auto">
+
+                        <ToggleButton
+                                      x:Uid="Tr_ShowPlaceholders"
+                                      Margin="6"
+                                      HorizontalAlignment="Right"
+                                      IsChecked="{Binding ShowPlaceholders, Mode=TwoWay, Source={StaticResource WorkspaceContentMode}}" />
+                        <ToggleButton Grid.Row="1"
+                                      x:Uid="Tr_GridDebugLayer"
+                                      Margin="6,0,6,6"
+                                      HorizontalAlignment="Right"
+                                      Visibility="{Binding DebugControlsVisibility, Source={StaticResource WorkspaceContentMode}}"
+                                      IsChecked="{Binding ShowGridDebugLayer, Mode=TwoWay, Source={StaticResource WorkspaceContentMode}}" />
+                    </Grid>
+                </udkLayout:Zone>
+                <udkLayout:Splitter Thickness="{StaticResource MainSplitterThickness}"
+                                    HitTestSize="{StaticResource MainSplitterHitTestSize}" />
+                <udkLayout:Zone Style="{StaticResource ZonePanelStyle}"
+                                Size="1*">
+                    <ScrollViewer HorizontalContentAlignment="Stretch"
+                                  HorizontalScrollBarVisibility="Disabled"
+                                  VerticalScrollBarVisibility="Auto">
+                        <StackPanel x:Name="SectionTabs" />
+                    </ScrollViewer>
+                </udkLayout:Zone>
+            </udkLayout:Zone>
+        </udkLayout:Zone>
+    </udkLayoutControls:WorkspaceHost>
 </Page>

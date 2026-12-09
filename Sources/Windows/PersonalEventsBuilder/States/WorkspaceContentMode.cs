@@ -13,11 +13,10 @@ namespace PersonalEventsBuilder.States {
 
 #if DEBUG
         public Visibility DebugControlsVisibility => Visibility.Visible;
-        private bool showGridDebugLayer = true;
 #else
         public Visibility DebugControlsVisibility => Visibility.Collapsed;
-        private bool showGridDebugLayer;
 #endif
+        private bool showGridDebugLayer;
         public bool ShowGridDebugLayer {
             get => this.showGridDebugLayer;
             set => Helpers.PropertyChange.st_Set(this, ref this.showGridDebugLayer, value, this.PropertyChanged);
