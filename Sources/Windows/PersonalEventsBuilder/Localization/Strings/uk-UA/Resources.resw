@@ -122,4 +122,9 @@
   <data name="Tr_Field_date" xml:space="preserve"><value>Документ.Дата</value></data>
   <data name="Tr_AddAdditionalDocument.Content" xml:space="preserve"><value>Додати документ</value></data>
   <data name="Tr_RemoveAdditionalDocument.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Видалити документ</value></data>
+  <data name="Tr_CandidateColumnName" xml:space="preserve"><value>Ім’я</value></data>
+  <data name="Tr_CandidateColumnDocumentType" xml:space="preserve"><value>Тип документа</value></data>
+  <data name="Tr_CandidateColumnEventPlace" xml:space="preserve"><value>Місце події</value></data>
+  <data name="Tr_CandidateColumnArrivalDate" xml:space="preserve"><value>Дата прибуття</value></data>
+  <data name="Tr_CandidateColumnDepartureTerm" xml:space="preserve"><value>Строк вибуття</value></data>
 </root>

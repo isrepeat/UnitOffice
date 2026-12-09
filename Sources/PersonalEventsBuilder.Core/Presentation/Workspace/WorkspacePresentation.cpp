@@ -13,20 +13,20 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
     namespace details {
         struct CandidateColumn {
             enums::RegionId field;
-            const wchar_t* title;
+            const wchar_t* titleResourceKey;
             std::wstring CandidateRecord::*member;
         };
 
         constexpr CandidateColumn candidateColumns[] = {
-            { enums::RegionId::FieldName, L"Ім’я", &CandidateRecord::name },
-            { enums::RegionId::FieldRank, L"Звання", &CandidateRecord::rank },
-            { enums::RegionId::FieldDocumentType, L"Тип документа", &CandidateRecord::documentType },
-            { enums::RegionId::FieldSourcePlace, L"Звідки", &CandidateRecord::sourcePlace },
-            { enums::RegionId::FieldDestinationPlace, L"Куди", nullptr },
-            { enums::RegionId::FieldEventPlace, L"Місце події", &CandidateRecord::eventPlace },
-            { enums::RegionId::FieldArrivalDate, L"Дата прибуття", &CandidateRecord::arrivalDate },
-            { enums::RegionId::FieldDepartureTerm, L"Строк вибуття", &CandidateRecord::departureTerm },
-            { enums::RegionId::FieldStatusChangeDate, L"Дата зміни статусу", &CandidateRecord::statusChangeDate },
+            { enums::RegionId::FieldName, L"Tr_CandidateColumnName", &CandidateRecord::name },
+            { enums::RegionId::FieldRank, L"Tr_Field_person_rank", &CandidateRecord::rank },
+            { enums::RegionId::FieldDocumentType, L"Tr_CandidateColumnDocumentType", &CandidateRecord::documentType },
+            { enums::RegionId::FieldSourcePlace, L"Tr_Field_sourcePlace_name", &CandidateRecord::sourcePlace },
+            { enums::RegionId::FieldDestinationPlace, L"Tr_Field_destinationPlace_name", nullptr },
+            { enums::RegionId::FieldEventPlace, L"Tr_CandidateColumnEventPlace", &CandidateRecord::eventPlace },
+            { enums::RegionId::FieldArrivalDate, L"Tr_CandidateColumnArrivalDate", &CandidateRecord::arrivalDate },
+            { enums::RegionId::FieldDepartureTerm, L"Tr_CandidateColumnDepartureTerm", &CandidateRecord::departureTerm },
+            { enums::RegionId::FieldStatusChangeDate, L"Tr_Field_status_changeDate", &CandidateRecord::statusChangeDate },
         };
 
         struct FormComposition {
@@ -213,12 +213,12 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
             return field->bounds.x;
         });
         tables::TablePresentation tablePresentation{};
-        std::vector<std::wstring> titles;
+        std::vector<std::wstring> titleResourceKeys;
         std::vector<std::wstring CandidateRecord::*> members;
         int right = fields.front()->bounds.x;
-        auto appendColumn = [&](int width, const wchar_t* title, std::wstring CandidateRecord::*member) {
-            tablePresentation.columns.push_back({ .index = static_cast<int>(titles.size()), .units = width });
-            titles.emplace_back(title);
+        auto appendColumn = [&](int width, const wchar_t* titleResourceKey, std::wstring CandidateRecord::*member) {
+            tablePresentation.columns.push_back({ .index = static_cast<int>(titleResourceKeys.size()), .units = width });
+            titleResourceKeys.emplace_back(titleResourceKey);
             members.push_back(member);
         };
         for (const auto* field : fields) {
@@ -230,7 +230,7 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
             if (column == std::end(details::candidateColumns)) {
                 appendColumn(bounds.width, L"", nullptr);
             } else {
-                appendColumn(bounds.width, column->title, column->member);
+                appendColumn(bounds.width, column->titleResourceKey, column->member);
             }
             right = bounds.x + bounds.width;
         }
@@ -257,7 +257,7 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
             }
         }
         tables::CandidateTable table(
-            Table_t::st_FromRows(std::move(titles), std::move(rows)),
+            Table_t::st_FromRows(std::move(titleResourceKeys), std::move(rows)),
             std::move(rowExtensions)
         );
         tables::PresentedTable presentedTable(std::move(table), tablePresentation);
