@@ -16,21 +16,11 @@ namespace PersonalEventsBuilder.Views {
                 return Application.Current.Resources[brushKey];
             }
 
-            return value switch {
-                WinRt.enums.RegionId.FieldName => "ПІБ",
-                WinRt.enums.RegionId.FieldRank => "Звання",
-                WinRt.enums.RegionId.FieldDocumentType => "Тип документа",
-                WinRt.enums.RegionId.FieldSourcePlace => "Звідки",
-                WinRt.enums.RegionId.FieldDestinationPlace => "Куди",
-                WinRt.enums.RegionId.FieldEventPlace => "Місце події",
-                WinRt.enums.RegionId.FieldArrivalDate => "Дата прибуття",
-                WinRt.enums.RegionId.FieldDepartureTerm => "Строк вибуття",
-                WinRt.enums.RegionId.FieldStatusChangeDate => "Дата зміни статусу",
-                WinRt.enums.RegionId.FieldDocumentKind => "Документ",
-                WinRt.enums.RegionId.FieldDocumentNumber => "Документ. №",
-                WinRt.enums.RegionId.FieldDocumentDate => "Документ. Дата",
-                _ => string.Empty,
-            };
+            if (value is not WinRt.enums.RegionId regionId) {
+                return string.Empty;
+            }
+            string key = WinRt.EventBuilder.st_GetFormFieldCaptionKey(regionId);
+            return key.Length == 0 ? string.Empty : Localization.UiStrings.st_Get(key);
         }
 
         public object ConvertBack(object value, Type targetType, object parameter, string language) {

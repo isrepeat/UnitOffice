@@ -36,6 +36,11 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation {
         this->eventBuilder.SelectMode({std::wstring{id}});
     }
 
+    winrt::hstring EventBuilder::st_GetFormFieldCaptionKey(WinRt::enums::RegionId regionId) {
+        namespace core = ::unitoffice::personaleventsbuilder::core;
+        return winrt::hstring{ core::presentation::forms::GetCaptionResourceKey(static_cast<core::enums::RegionId>(regionId)) };
+    }
+
     bool EventBuilder::st_InitializeLogging(winrt::hstring const& filePath) {
         universaldevkit::diagnostic::LoggerOptions loggerOptions;
         loggerOptions.filePath = filePath.c_str();
