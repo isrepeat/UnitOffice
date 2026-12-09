@@ -8,7 +8,8 @@
             <ResourceDictionary.MergedDictionaries>
                 <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />
             </ResourceDictionary.MergedDictionaries>
-            <convertors:BoolToVisibilityConverter x:Key="BoolToVisibility" />
+            <convertors:BoolToVisibilityConvertor x:Key="cvrt_BoolToVisibilityConvertor" />
+            <convertors:StringToLocalizedStringConvertor x:Key="cvrt_StringToLocalizedStringConvertor" />
             <states:WorkspaceContentMode x:Key="WorkspaceContentMode" />
             <SolidColorBrush x:Key="WorkspaceBackgroundBrush"
                              Color="#28241F" />

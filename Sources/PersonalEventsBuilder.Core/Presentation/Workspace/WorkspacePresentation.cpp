@@ -43,7 +43,7 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
                 for (auto& [region, key] : layout.entries) {
                     region.bounds.x += layout.contentBounds.x;
                 }
-                FormComposition::st_AppendGroup(layout, this->primary, { enums::GroupId::Form }, 0, 0);
+                FormComposition::st_AppendGroup(layout, this->primary, { enums::GroupId::Form }, 0, 0, enums::Placement::Primary);
                 this->AppendExtensions(layout, groups, enums::Placement::Right);
 
                 // Привязанные группы размещаем после полей, на которые они ссылаются.
@@ -91,7 +91,8 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
                             extension.fields,
                             { id, occurrences[id]++ },
                             column,
-                            row
+                            row,
+                            placement
                         );
                     }
                 }
@@ -126,7 +127,8 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
                 std::span<const form::Field> fields,
                 const grid::GroupKey& groupKey,
                 int startColumn,
-                int startRow
+                int startRow,
+                enums::Placement placement
             ) {
                 for (const auto& field : fields) {
                     const grid::GridArea bounds{
@@ -136,7 +138,14 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
                         .height = 1,
                     };
                     layout.entries.push_back({
-                        .region = { .bounds = bounds, .data = field.regionId },
+                        .region = {
+                            .bounds = bounds,
+                            .data = {
+                                .id = field.regionId,
+                                .captionResourceKey = forms::GetCaptionResourceKey(field.regionId),
+                                .placement = placement,
+                            },
+                        },
                         .key = grid::RegionKey{ groupKey, field.regionId },
                     });
                     layout.contentBounds.width = std::max(layout.contentBounds.width, bounds.x + bounds.width - layout.contentBounds.x);
@@ -217,7 +226,7 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
             if (bounds.x > right) {
                 appendColumn(bounds.x - right, L"", nullptr);
             }
-            const auto column = std::ranges::find(details::candidateColumns, field->data, &details::CandidateColumn::field);
+            const auto column = std::ranges::find(details::candidateColumns, field->data.id, &details::CandidateColumn::field);
             if (column == std::end(details::candidateColumns)) {
                 appendColumn(bounds.width, L"", nullptr);
             } else {

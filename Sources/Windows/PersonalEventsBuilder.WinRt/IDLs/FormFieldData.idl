@@ -1,0 +1,8 @@
+import "Placement.idl";
+
+namespace PersonalEventsBuilder.WinRt {
+    struct FormFieldData {
+        String CaptionResourceKey;
+        PersonalEventsBuilder.WinRt.enums.Placement Placement;
+    };
+}

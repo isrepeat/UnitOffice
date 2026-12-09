@@ -1,6 +1,5 @@
 import "EventModeDefinition.idl";
 import "IGridLayoutData.idl";
-import "RegionId.idl";
 
 namespace PersonalEventsBuilder.WinRt {
     runtimeclass EventBuilder {
@@ -10,7 +9,6 @@ namespace PersonalEventsBuilder.WinRt {
         EventModeDefinition SelectedMode { get; };
         EventModeDefinition[] GetModes();
         void SelectMode(String id);
-        static String st_GetFormFieldCaptionKey(PersonalEventsBuilder.WinRt.enums.RegionId id);
         static Boolean st_InitializeLogging(String filePath);
         static void st_LogInfo(String message);
         static void st_LogError(String message);

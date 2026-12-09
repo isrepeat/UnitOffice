@@ -12,7 +12,6 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation {
         winrt::com_array<WinRt::EventModeDefinition> GetModes();
         void SelectMode(winrt::hstring const& id);
 
-        static winrt::hstring st_GetFormFieldCaptionKey(WinRt::enums::RegionId regionId);
         static void st_LogInfo(winrt::hstring const& message);
         static void st_LogError(winrt::hstring const& message);
         static bool st_InitializeLogging(winrt::hstring const& filePath);

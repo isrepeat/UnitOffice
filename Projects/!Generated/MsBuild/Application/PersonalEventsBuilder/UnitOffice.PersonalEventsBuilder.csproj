@@ -32,6 +32,7 @@
     <CursorNameProjectPath>!Generated\Cursor\CursorName.g.cs</CursorNameProjectPath>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="CommunityToolkit.WinUI.Controls.Primitives" Version="8.2.251219" />
     <PackageReference Include="Microsoft.WindowsAppSDK" Version="1.8.260921001" />
   </ItemGroup>
   <ItemGroup>
@@ -43,7 +44,8 @@
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Controls\PlaceholderLines.xaml.cs" Link="Controls\PlaceholderLines.xaml.cs" />
     <Page Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Controls\WindowTitleBar.xaml" Link="Controls\WindowTitleBar.xaml" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Controls\WindowTitleBar.xaml.cs" Link="Controls\WindowTitleBar.xaml.cs" />
-    <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Convertors\BoolToVisibilityConverter.cs" Link="Convertors\BoolToVisibilityConverter.cs" />
+    <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Convertors\BoolToVisibilityConvertor.cs" Link="Convertors\BoolToVisibilityConvertor.cs" />
+    <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Convertors\StringToLocalizedStringConvertor.cs" Link="Convertors\StringToLocalizedStringConvertor.cs" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Helpers\PropertyChange.cs" Link="Helpers\PropertyChange.cs" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Helpers\UserSettings.cs" Link="Helpers\UserSettings.cs" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Interop\Ex\GridLayoutDataEx.cs" Link="Interop\Ex\GridLayoutDataEx.cs" />
@@ -91,7 +93,6 @@
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Views\EventForm.xaml.cs" Link="Views\EventForm.xaml.cs" />
     <Page Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Views\EventFormParts\Controls\FormFieldEditor.xaml" Link="Views\EventFormParts\Controls\FormFieldEditor.xaml" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Views\EventFormParts\Controls\FormFieldEditor.xaml.cs" Link="Views\EventFormParts\Controls\FormFieldEditor.xaml.cs" />
-    <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Views\EventFormParts\FormFieldAppearanceConverter.cs" Link="Views\EventFormParts\FormFieldAppearanceConverter.cs" />
     <Page Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Views\GridTable.xaml" Link="Views\GridTable.xaml" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Views\GridTable.xaml.cs" Link="Views\GridTable.xaml.cs" />
     <Page Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Views\GridTableParts\Controls\GridTableCell.xaml" Link="Views\GridTableParts\Controls\GridTableCell.xaml" />

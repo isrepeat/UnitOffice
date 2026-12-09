@@ -1,9 +1,8 @@
 #pragma once
+#include "PlacementMembers.h"
 
 namespace unitoffice::personaleventsbuilder::core::enums {
     enum class Placement {
-        Left,
-        Right,
-        Below,
+        UNITOFFICE_PLACEMENT_MEMBERS
     };
 }

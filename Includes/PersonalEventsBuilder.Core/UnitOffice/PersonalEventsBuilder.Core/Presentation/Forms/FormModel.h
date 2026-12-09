@@ -1,11 +1,18 @@
 #pragma once
 #include "../../Enums/RegionId.h"
 #include "../../Enums/GroupId.h"
+#include "../../Enums/Placement.h"
 #include "../Grid/GridLayoutData.h"
 #include "../Grid/RegionKey.h"
 
 namespace unitoffice::personaleventsbuilder::core::presentation::forms {
-    using FormLayout_t = grid::GridLayoutData<enums::RegionId, grid::RegionKey>;
+    struct FormFieldData {
+        enums::RegionId id;
+        const wchar_t* captionResourceKey;
+        enums::Placement placement;
+    };
+
+    using FormLayout_t = grid::GridLayoutData<FormFieldData, grid::RegionKey>;
 
     constexpr const wchar_t* GetCaptionResourceKey(enums::RegionId regionId) {
         switch (regionId) {

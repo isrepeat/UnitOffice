@@ -1,21 +1,35 @@
 <UserControl x:Class="PersonalEventsBuilder.Views.EventForm"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:form="using:PersonalEventsBuilder.Views.EventFormParts"
+             xmlns:enums="using:PersonalEventsBuilder.WinRt.enums"
+             xmlns:winrt="using:PersonalEventsBuilder.WinRt"
+             xmlns:toolkit="using:CommunityToolkit.WinUI.Controls"
+             xmlns:converters="using:CommunityToolkit.WinUI.Converters"
              xmlns:formControls="using:PersonalEventsBuilder.Views.EventFormParts.Controls"
-             xmlns:udkGridControls="using:UDK.WinUI.Grid.Controls">
+             xmlns:udkGridControls="using:UDK.WinUI.Grid.Controls"
+             x:Name="FormRoot">
     <UserControl.Resources>
-        <form:FormFieldAppearanceConverter x:Key="FormFieldAppearance" />
+        <converters:SwitchConverter x:Key="cvrt_SwitchConverter"
+                                    TargetType="enums:Placement">
+            <toolkit:Case Value="Left"
+                          Content="{StaticResource EventFormFieldBrush}" />
+            <toolkit:Case Value="Right"
+                          Content="{StaticResource EventFormFieldBrush}" />
+            <toolkit:Case Value="Below"
+                          Content="{StaticResource LowerFieldBrush}" />
+            <toolkit:Case Value="Primary"
+                          Content="{StaticResource EventFormFieldBrush}" />
+        </converters:SwitchConverter>
     </UserControl.Resources>
-    <udkGridControls:GridCanvas DataContext="{x:Bind}"
+    <udkGridControls:GridCanvas DataContext="{Binding ElementName=FormRoot}"
                                 GridAxesDesc="{Binding GridAxesDesc}"
                                 GridLayoutData="{Binding GridLayoutData}"
                                 ShowDebugLayer="{Binding ShowGridDebugLayer, Source={StaticResource WorkspaceContentMode}}"
                                 GridLinesVisibility="Visible">
         <udkGridControls:GridCanvas.RegionTemplate>
-            <DataTemplate>
+            <DataTemplate x:DataType="winrt:FormFieldData">
                 <Grid Margin="2"
-                      Background="{Binding Converter={StaticResource FormFieldAppearance}, ConverterParameter=Background}"
+                      Background="{x:Bind Placement, Converter={StaticResource cvrt_SwitchConverter}}"
                       RowDefinitions="28,*">
                     <Border Padding="7,0"
                             Background="#3A352F"
@@ -30,10 +44,10 @@
                                    TextWrapping="Wrap"
                                    TextAlignment="Center"
                                    LineStackingStrategy="BlockLineHeight"
-                                   Text="{Binding Converter={StaticResource FormFieldAppearance}}" />
+                                   Text="{x:Bind CaptionResourceKey, Converter={StaticResource cvrt_StringToLocalizedStringConvertor}}" />
                     </Border>
                     <formControls:FormFieldEditor Grid.Row="1"
-                                                  AutomationProperties.Name="{Binding Converter={StaticResource FormFieldAppearance}}" />
+                                                  AutomationProperties.Name="{x:Bind CaptionResourceKey, Converter={StaticResource cvrt_StringToLocalizedStringConvertor}}" />
                 </Grid>
             </DataTemplate>
         </udkGridControls:GridCanvas.RegionTemplate>

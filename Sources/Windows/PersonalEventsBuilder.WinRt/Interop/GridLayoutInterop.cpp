@@ -35,8 +35,12 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation::interop {
             };
         }
 
-        static Windows::Foundation::IInspectable st_BoxRegionData(core::enums::RegionId regionId) {
-            return winrt::box_value(interop::st_ToWinRt(regionId));
+        static Windows::Foundation::IInspectable st_BoxRegionData(const core::presentation::forms::FormFieldData& formFieldData) {
+            const WinRt::FormFieldData data{
+                .CaptionResourceKey = winrt::hstring{ formFieldData.captionResourceKey },
+                .Placement = static_cast<WinRt::enums::Placement>(formFieldData.placement),
+            };
+            return winrt::box_value(data);
         }
 
         static Windows::Foundation::IInspectable st_BoxRegionData(std::monostate) {
@@ -81,6 +85,6 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation::interop {
         );
     }
 
-    template WinRt::IGridLayoutData st_ToWinRt(core::presentation::grid::GridLayoutData<core::enums::RegionId, core::presentation::grid::RegionKey>);
+    template WinRt::IGridLayoutData st_ToWinRt(core::presentation::forms::FormLayout_t);
     template WinRt::IGridLayoutData st_ToWinRt(core::presentation::grid::GridLayoutData<std::variant<std::monostate, core::presentation::tables::PresentedTable>, core::presentation::grid::RegionKey>);
 }

@@ -1,0 +1,7 @@
+#include "../../../../../Includes/PersonalEventsBuilder.Core/UnitOffice/PersonalEventsBuilder.Core/Enums/PlacementMembers.h"
+
+namespace PersonalEventsBuilder.WinRt.enums {
+    enum Placement {
+        UNITOFFICE_PLACEMENT_MEMBERS
+    };
+}
