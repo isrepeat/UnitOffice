@@ -1,59 +1,39 @@
 <UserControl x:Class="PersonalEventsBuilder.Views.EventForm"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:udkGridControls="using:UDK.WinUI.Grid.Controls"
-             xmlns:views="using:PersonalEventsBuilder.Views">
+             xmlns:form="using:PersonalEventsBuilder.Views.EventFormParts"
+             xmlns:formControls="using:PersonalEventsBuilder.Views.EventFormParts.Controls"
+             xmlns:udkGridControls="using:UDK.WinUI.Grid.Controls">
     <UserControl.Resources>
-        <views:FormFieldAppearanceConverter x:Key="FormFieldAppearance" />
+        <form:FormFieldAppearanceConverter x:Key="FormFieldAppearance" />
     </UserControl.Resources>
     <udkGridControls:GridCanvas DataContext="{x:Bind}"
                                 GridAxesDesc="{Binding GridAxesDesc}"
-                                ShowDebugLayer="{Binding ShowGridDebugLayer, Source={StaticResource WorkspaceContentMode}}"
                                 GridLayoutData="{Binding GridLayoutData}"
+                                ShowDebugLayer="{Binding ShowGridDebugLayer, Source={StaticResource WorkspaceContentMode}}"
                                 GridLinesVisibility="Visible">
         <udkGridControls:GridCanvas.RegionTemplate>
             <DataTemplate>
                 <Grid Margin="2"
-                      RowDefinitions="28,*"
-                      Background="{Binding Converter={StaticResource FormFieldAppearance}, ConverterParameter=Background}">
-                    <Border Background="#3A352F"
+                      Background="{Binding Converter={StaticResource FormFieldAppearance}, ConverterParameter=Background}"
+                      RowDefinitions="28,*">
+                    <Border Padding="7,0"
+                            Background="#3A352F"
                             BorderBrush="{StaticResource GridLineBrush}"
-                            BorderThickness="1,1,1,0"
-                            Padding="7,0">
-                        <TextBlock Text="{Binding Converter={StaticResource FormFieldAppearance}}"
-                                   Foreground="{StaticResource SectionTabTextBrush}"
+                            BorderThickness="1,1,1,0">
+                        <TextBlock VerticalAlignment="Center"
                                    FontSize="14"
-                                   LineHeight="14"
-                                   LineStackingStrategy="BlockLineHeight"
                                    MaxLines="2"
-                                   TextAlignment="Center"
+                                   Foreground="{StaticResource SectionTabTextBrush}"
+                                   LineHeight="14"
                                    TextTrimming="CharacterEllipsis"
                                    TextWrapping="Wrap"
-                                   VerticalAlignment="Center" />
+                                   TextAlignment="Center"
+                                   LineStackingStrategy="BlockLineHeight"
+                                   Text="{Binding Converter={StaticResource FormFieldAppearance}}" />
                     </Border>
-                    <TextBox Grid.Row="1"
-                             AutomationProperties.Name="{Binding Converter={StaticResource FormFieldAppearance}}"
-                             Background="Transparent"
-                             Foreground="{StaticResource SectionTabTextBrush}"
-                             BorderBrush="{StaticResource GridLineBrush}"
-                             BorderThickness="1"
-                             CornerRadius="0"
-                             MinHeight="0"
-                             MinWidth="0"
-                             Padding="8,0"
-                             VerticalContentAlignment="Center"
-                             AcceptsReturn="True"
-                             TextWrapping="Wrap"
-                             UseSystemFocusVisuals="False">
-                        <TextBox.Resources>
-                            <StaticResource x:Key="TextControlForegroundPointerOver" ResourceKey="SectionTabTextBrush" />
-                            <StaticResource x:Key="TextControlForegroundFocused" ResourceKey="SectionTabTextBrush" />
-                            <StaticResource x:Key="TextControlBorderBrushPointerOver" ResourceKey="GridLineBrush" />
-                            <StaticResource x:Key="TextControlBorderBrushFocused" ResourceKey="WorkspaceAccentBrush" />
-                            <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="Transparent" />
-                            <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="Transparent" />
-                        </TextBox.Resources>
-                    </TextBox>
+                    <formControls:FormFieldEditor Grid.Row="1"
+                                                  AutomationProperties.Name="{Binding Converter={StaticResource FormFieldAppearance}}" />
                 </Grid>
             </DataTemplate>
         </udkGridControls:GridCanvas.RegionTemplate>
