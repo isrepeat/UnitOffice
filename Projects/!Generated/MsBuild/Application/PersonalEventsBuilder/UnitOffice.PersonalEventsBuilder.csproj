@@ -98,6 +98,7 @@
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Views\GridTableParts\ITableTrack.cs" Link="Views\GridTableParts\ITableTrack.cs" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Views\GridTableParts\GridTableCellData.cs" Link="Views\GridTableParts\GridTableCellData.cs" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Views\GridTableParts\GridTableRowData.cs" Link="Views\GridTableParts\GridTableRowData.cs" />
+    <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Views\GridTableParts\TableRowStyleSelector.cs" Link="Views\GridTableParts\TableRowStyleSelector.cs" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Views\GridTableParts\MetadataGroup.cs" Link="Views\GridTableParts\MetadataGroup.cs" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Views\GridTableParts\MetadataLine.cs" Link="Views\GridTableParts\MetadataLine.cs" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Views\GridTableParts\WeightedStackPanel.cs" Link="Views\GridTableParts\WeightedStackPanel.cs" />

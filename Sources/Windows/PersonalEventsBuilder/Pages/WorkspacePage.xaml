@@ -24,7 +24,7 @@
                 <udkGrid:GridAxis x:Key="FormRowsAxis"
                                   Step="52" />
                 <udkGrid:GridAxis x:Key="CandidateRowsAxis"
-                                  Step="48" />
+                                  Step="24" />
                 <udkGrid:GridAxesDesc x:Key="FormAxes"
                                       ColumnAxis="{StaticResource SharedColumnsAxis}"
                                       RowAxis="{StaticResource FormRowsAxis}" />
@@ -78,8 +78,7 @@
                         <udkLayout:Zone Style="{StaticResource ZonePanelStyle}"
                                         Title="Кандидати"
                                         Size="Auto">
-                            <views:GridTable MaxHeight="384"
-                                             GridAxesDesc="{StaticResource CandidateAxes}"
+                            <views:GridTable GridAxesDesc="{StaticResource CandidateAxes}"
                                              GridLayoutData="{Binding CandidateLayoutData}" />
                         </udkLayout:Zone>
                     </udkLayout:Zone>

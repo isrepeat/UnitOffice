@@ -18,14 +18,14 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
         };
 
         constexpr CandidateColumn candidateColumns[] = {
-            { L"Ім’я", 3, &CandidateRecord::name },
-            { L"Звання", 2, &CandidateRecord::rank },
-            { L"Тип документа", 3, &CandidateRecord::documentType },
+            { L"Ім’я", 2, &CandidateRecord::name },
+            { L"Звання", 1, &CandidateRecord::rank },
+            { L"Тип документа", 2, &CandidateRecord::documentType },
             { L"Звідки", 2, &CandidateRecord::sourcePlace },
             { L"Місце події", 2, &CandidateRecord::eventPlace },
-            { L"Дата прибуття", 2, &CandidateRecord::arrivalDate },
-            { L"Строк вибуття", 2, &CandidateRecord::departureTerm },
-            { L"Дата зміни статусу", 2, &CandidateRecord::statusChangeDate },
+            { L"Дата прибуття", 1, &CandidateRecord::arrivalDate },
+            { L"Строк вибуття", 1, &CandidateRecord::departureTerm },
+            { L"Дата зміни статусу", 1, &CandidateRecord::statusChangeDate },
         };
 
         struct FormComposition {
@@ -195,7 +195,9 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
             tablePresentation.columns.push_back({ .index = static_cast<int>(titles.size()), .units = column.width });
             titles.emplace_back(column.title);
         }
-        tablePresentation.rows.push_back({ .index = 0, .units = 2 });
+        // Основная строка занимает два деления оси кандидатов, шапка — три.
+        constexpr int rowUnits = 2;
+        tablePresentation.rows.push_back({ .index = 0, .units = 3 });
 
         // Для каждого кандидата сохраняем строку и её метаданные в одном порядке.
         using Table_t = unitoffice::excel::core::Table<std::wstring>;
@@ -208,7 +210,7 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
             }
             tablePresentation.rows.push_back({
                 .index = static_cast<int>(rows.size()),
-                .units = candidate.extensions.empty() ? 1 : 2,
+                .units = candidate.extensions.empty() ? rowUnits : 2 * rowUnits,
                 });
             rowExtensions.push_back(candidate.extensions);
             for (const auto& column : details::candidateColumns) {
