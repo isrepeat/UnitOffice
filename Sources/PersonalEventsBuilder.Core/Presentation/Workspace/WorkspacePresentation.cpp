@@ -12,20 +12,21 @@
 namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
     namespace details {
         struct CandidateColumn {
+            enums::RegionId field;
             const wchar_t* title;
-            int width;
             std::wstring CandidateRecord::*member;
         };
 
         constexpr CandidateColumn candidateColumns[] = {
-            { L"Ім’я", 2, &CandidateRecord::name },
-            { L"Звання", 1, &CandidateRecord::rank },
-            { L"Тип документа", 2, &CandidateRecord::documentType },
-            { L"Звідки", 2, &CandidateRecord::sourcePlace },
-            { L"Місце події", 2, &CandidateRecord::eventPlace },
-            { L"Дата прибуття", 1, &CandidateRecord::arrivalDate },
-            { L"Строк вибуття", 1, &CandidateRecord::departureTerm },
-            { L"Дата зміни статусу", 1, &CandidateRecord::statusChangeDate },
+            { enums::RegionId::FieldName, L"Ім’я", &CandidateRecord::name },
+            { enums::RegionId::FieldRank, L"Звання", &CandidateRecord::rank },
+            { enums::RegionId::FieldDocumentType, L"Тип документа", &CandidateRecord::documentType },
+            { enums::RegionId::FieldSourcePlace, L"Звідки", &CandidateRecord::sourcePlace },
+            { enums::RegionId::FieldDestinationPlace, L"Куди", nullptr },
+            { enums::RegionId::FieldEventPlace, L"Місце події", &CandidateRecord::eventPlace },
+            { enums::RegionId::FieldArrivalDate, L"Дата прибуття", &CandidateRecord::arrivalDate },
+            { enums::RegionId::FieldDepartureTerm, L"Строк вибуття", &CandidateRecord::departureTerm },
+            { enums::RegionId::FieldStatusChangeDate, L"Дата зміни статусу", &CandidateRecord::statusChangeDate },
         };
 
         struct FormComposition {
@@ -186,14 +187,43 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
     }
 
     grid::GridLayoutData<std::variant<std::monostate, tables::PresentedTable>, grid::RegionKey> WorkspacePresentation::st_CreateCandidateLayout(
+        const forms::FormLayout_t& formLayout,
         std::span<const CandidateRecord> candidates
     ) {
-        // Заголовки и размеры задаются схемой самой таблицы.
+        // Повторяем порядок, ширины и промежутки полей верхнего ряда формы.
+        std::vector<const forms::FormLayout_t::Region_t*> fields;
+        for (const auto& [region, key] : formLayout.entries) {
+            if (region.bounds.y == formLayout.gridBounds.y) {
+                fields.push_back(&region);
+            }
+        }
+        if (fields.empty()) {
+            return {};
+        }
+        std::ranges::sort(fields, {}, [](const auto* field) {
+            return field->bounds.x;
+        });
         tables::TablePresentation tablePresentation{};
         std::vector<std::wstring> titles;
-        for (const auto& column : details::candidateColumns) {
-            tablePresentation.columns.push_back({ .index = static_cast<int>(titles.size()), .units = column.width });
-            titles.emplace_back(column.title);
+        std::vector<std::wstring CandidateRecord::*> members;
+        int right = fields.front()->bounds.x;
+        auto appendColumn = [&](int width, const wchar_t* title, std::wstring CandidateRecord::*member) {
+            tablePresentation.columns.push_back({ .index = static_cast<int>(titles.size()), .units = width });
+            titles.emplace_back(title);
+            members.push_back(member);
+        };
+        for (const auto* field : fields) {
+            const auto& bounds = field->bounds;
+            if (bounds.x > right) {
+                appendColumn(bounds.x - right, L"", nullptr);
+            }
+            const auto column = std::ranges::find(details::candidateColumns, field->data, &details::CandidateColumn::field);
+            if (column == std::end(details::candidateColumns)) {
+                appendColumn(bounds.width, L"", nullptr);
+            } else {
+                appendColumn(bounds.width, column->title, column->member);
+            }
+            right = bounds.x + bounds.width;
         }
         // Основная строка занимает два деления оси кандидатов, шапка — три.
         constexpr int rowUnits = 2;
@@ -213,8 +243,8 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
                 .units = candidate.extensions.empty() ? rowUnits : 2 * rowUnits,
                 });
             rowExtensions.push_back(candidate.extensions);
-            for (const auto& column : details::candidateColumns) {
-                row.push_back(candidate.*column.member);
+            for (const auto member : members) {
+                row.push_back(member ? candidate.*member : std::wstring{});
             }
         }
         tables::CandidateTable table(
@@ -223,6 +253,7 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
         );
         tables::PresentedTable presentedTable(std::move(table), tablePresentation);
         const grid::GridArea tableBounds{
+            .x = fields.front()->bounds.x,
             .width = presentedTable.width,
             .height = presentedTable.height,
         };

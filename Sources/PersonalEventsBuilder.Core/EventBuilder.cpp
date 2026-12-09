@@ -4,6 +4,8 @@
 
 #include <utility>
 
+#define UNITOFFICE_SHOW_SAMPLE_CANDIDATE_EXTENSIONS 0
+
 namespace unitoffice::personaleventsbuilder::core {
     EventBuilder::EventBuilder()
         : formLayout{ presentation::workspace::WorkspacePresentation::st_CreateFormLayout(this->SelectedMode().formGroups) } {
@@ -26,6 +28,7 @@ namespace unitoffice::personaleventsbuilder::core {
                 .sourcePlace = L"Київ",
                 .eventPlace = L"Львів",
                 .arrivalDate = L"07.12",
+#if UNITOFFICE_SHOW_SAMPLE_CANDIDATE_EXTENSIONS
                 .extensions = {
                     DeparturePlace{ .name = L"Київ" },
                     ActingDuty{ .position = L"нач. відділу" },
@@ -37,6 +40,7 @@ namespace unitoffice::personaleventsbuilder::core {
                     CandidateDocument{ .kind = L"Рапорт", .number = L"12", .date = L"06.12" },
                     CandidateDocument{ .kind = L"Витяг з наказу", .number = L"54", .date = L"07.12" },
                 },
+#endif
             },
             {
                 .name = L"Андрій Мельник",
@@ -44,10 +48,12 @@ namespace unitoffice::personaleventsbuilder::core {
                 .sourcePlace = L"Одеса",
                 .eventPlace = L"Львів",
                 .arrivalDate = L"08.12",
+#if UNITOFFICE_SHOW_SAMPLE_CANDIDATE_EXTENSIONS
                 .extensions = {
                     DeparturePlace{ .name = L"Одеса" },
                     ReportingPerson{ .name = L"О. Коваль", .rank = L"сержант" },
                 },
+#endif
             },
             {
                 .name = L"Олексій Кравець",
@@ -60,10 +66,12 @@ namespace unitoffice::personaleventsbuilder::core {
                 .documentType = L"Наказ",
                 .eventPlace = L"Львів",
                 .arrivalDate = L"09.12",
+#if UNITOFFICE_SHOW_SAMPLE_CANDIDATE_EXTENSIONS
                 .extensions = {
                     ActingDuty{ .position = L"командир" },
                     CandidateDocument{ .kind = L"Наказ", .number = L"52", .date = L"08.12" },
                 },
+#endif
             },
             {
                 .name = L"Марія Савчук",
@@ -71,7 +79,8 @@ namespace unitoffice::personaleventsbuilder::core {
                 .eventPlace = L"Луцьк",
             },
         };
-        return presentation::workspace::WorkspacePresentation::st_CreateCandidateLayout(candidates);
+#undef UNITOFFICE_SHOW_SAMPLE_CANDIDATE_EXTENSIONS
+        return presentation::workspace::WorkspacePresentation::st_CreateCandidateLayout(this->formLayout, candidates);
     }
 
     EventModeCatalog& EventBuilder::Catalog() noexcept {
