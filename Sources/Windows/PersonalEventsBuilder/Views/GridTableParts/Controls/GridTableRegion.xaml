@@ -26,7 +26,7 @@
         <Style x:Key="HeaderRowStyle"
                BasedOn="{StaticResource TableItemStyle}"
                TargetType="ContentPresenter">
-            <Setter Value="#121212"
+            <Setter Value="#1C1717"
                     Property="Background" />
             <Setter Value="{StaticResource WorkspaceTextBrush}"
                     Property="Foreground" />
@@ -66,50 +66,54 @@
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
-                    <ItemsControl Grid.Row="1"
-                                  ItemsSource="{Binding Extensions}"
-                                  ItemContainerStyle="{StaticResource TableItemStyle}">
-                        <ItemsControl.ItemsPanel>
-                            <ItemsPanelTemplate>
-                                <gridTable:WeightedStackPanel Orientation="Horizontal" />
-                            </ItemsPanelTemplate>
-                        </ItemsControl.ItemsPanel>
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate x:DataType="gridTable:MetadataGroup">
-                                <Grid Margin="12,3">
-                                    <ScrollViewer VerticalContentAlignment="Center"
-                                                  HorizontalScrollMode="Disabled"
-                                                  VerticalScrollBarVisibility="Hidden"
-                                                  HorizontalScrollBarVisibility="Disabled">
-                                        <ItemsControl ItemsSource="{Binding Lines}">
-                                            <ItemsControl.ItemTemplate>
-                                                <DataTemplate x:DataType="gridTable:MetadataLine">
-                                                    <TextBlock FontSize="13"
-                                                               TextTrimming="CharacterEllipsis">
-                                                        <TextBlock.Inlines>
-                                                            <Run FontWeight="Medium"
-                                                                 Foreground="#A49688"
-                                                                 Text="{Binding Label}" />
-                                                            <Run Text="{Binding Separator}" />
-                                                            <Run Text="{Binding Value}" />
-                                                        </TextBlock.Inlines>
-                                                    </TextBlock>
-                                                </DataTemplate>
-                                            </ItemsControl.ItemTemplate>
-                                        </ItemsControl>
-                                    </ScrollViewer>
-                                    <TextBlock VerticalAlignment="Center"
-                                               TextAlignment="Center"
-                                               FontSize="12"
-                                               FontStyle="Italic"
-                                               Foreground="#938D87"
-                                               Text="{Binding Placeholder}"
-                                               Visibility="{Binding PlaceholderVisibility}"
-                                               TextTrimming="CharacterEllipsis" />
-                                </Grid>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
+                    <ScrollViewer Grid.Row="1"
+                                  Padding="10,0"
+                                  VerticalScrollMode="Disabled"
+                                  HorizontalScrollMode="Enabled"
+                                  VerticalScrollBarVisibility="Disabled"
+                                  HorizontalScrollBarVisibility="Hidden">
+                        <ItemsControl ItemsSource="{Binding Extensions}"
+                                      ItemContainerStyle="{StaticResource TableItemStyle}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Orientation="Horizontal" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="gridTable:MetadataGroup">
+                                    <StackPanel Margin="0,7"
+                                                VerticalAlignment="Center"
+                                                Orientation="Horizontal">
+                                        <Border Width="1"
+                                                Margin="12,0"
+                                                Background="#55504B"
+                                                Visibility="{Binding SeparatorVisibility}" />
+                                        <ScrollViewer VerticalAlignment="Center"
+                                                      HorizontalScrollMode="Disabled"
+                                                      VerticalScrollBarVisibility="Hidden"
+                                                      HorizontalScrollBarVisibility="Disabled">
+                                            <ItemsControl ItemsSource="{Binding Lines}">
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate x:DataType="gridTable:MetadataLine">
+                                                        <TextBlock FontSize="12"
+                                                                   TextTrimming="CharacterEllipsis">
+                                                            <TextBlock.Inlines>
+                                                                <Run FontWeight="Medium"
+                                                                     Foreground="#A49688"
+                                                                     Text="{Binding Label}" />
+                                                                <Run Text="{Binding Separator}" />
+                                                                <Run Text="{Binding Value}" />
+                                                            </TextBlock.Inlines>
+                                                        </TextBlock>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </ScrollViewer>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
                 </Grid>
             </DataTemplate>
         </ItemsControl.ItemTemplate>

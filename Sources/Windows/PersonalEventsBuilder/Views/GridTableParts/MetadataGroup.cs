@@ -4,22 +4,20 @@ using Microsoft.UI.Xaml;
 
 namespace PersonalEventsBuilder.Views.GridTableParts {
     public sealed class MetadataGroup {
-        public string Placeholder { get; }
         public List<MetadataLine> Lines { get; } = [];
-        public Visibility PlaceholderVisibility => this.Lines.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+        public Visibility SeparatorVisibility { get; private set; }
 
-        private MetadataGroup(string placeholder) {
-            this.Placeholder = placeholder;
+        private MetadataGroup() {
         }
 
         internal static IReadOnlyList<MetadataGroup> st_FromRow(WinRt.ITableRow? nt_source) {
             if (nt_source is not WinRt.candidates.ICandidateTableRow nt_row || nt_row.Extensions.Count == 0) {
                 return [];
             }
-            var place = new MetadataGroup("Місце ...");
-            var duty = new MetadataGroup("ТВО ...");
-            var person = new MetadataGroup("Доповідач ...");
-            var documents = new MetadataGroup("Документи ...");
+            var place = new MetadataGroup();
+            var duty = new MetadataGroup();
+            var person = new MetadataGroup();
+            var documents = new MetadataGroup();
             foreach (var extension in nt_row.Extensions) {
                 switch (extension) {
                     case WinRt.candidates.DeparturePlace nt_location:
@@ -45,7 +43,10 @@ namespace PersonalEventsBuilder.Views.GridTableParts {
                         throw new System.ArgumentException("Unknown candidate extension type.", nameof(extension));
                 }
             }
-            return [place, duty, person, documents];
+            List<MetadataGroup> groups = [place, duty, person, documents];
+            groups.RemoveAll(group => { return group.Lines.Count == 0; });
+            groups[0].SeparatorVisibility = Visibility.Collapsed;
+            return groups;
         }
     }
 }

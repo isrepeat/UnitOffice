@@ -73,6 +73,8 @@
             </Style>
             <SolidColorBrush x:Key="GridLineBrush"
                              Color="#3F3B36" />
+            <SolidColorBrush x:Key="TableGridLineBrush"
+                             Color="#8C3F3B36" />
             <SolidColorBrush x:Key="ZoneSplitterBrush"
                              Color="#332F2A" />
             <SolidColorBrush x:Key="ZoneSplitterHoverBrush"

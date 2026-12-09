@@ -32,6 +32,10 @@ namespace unitoffice::personaleventsbuilder::core {
                     ReportingPerson{ .name = L"І. Мельник", .rank = L"сержант" },
                     CandidateDocument{ .kind = L"Довідка ВЛК", .number = L"41", .date = L"05.12" },
                     CandidateDocument{ .kind = L"Медична карта", .number = L"18", .date = L"06.12" },
+                    CandidateDocument{ .kind = L"Направлення", .number = L"27", .date = L"02.12" },
+                    CandidateDocument{ .kind = L"Виписка", .number = L"63", .date = L"05.12" },
+                    CandidateDocument{ .kind = L"Рапорт", .number = L"12", .date = L"06.12" },
+                    CandidateDocument{ .kind = L"Витяг з наказу", .number = L"54", .date = L"07.12" },
                 },
             },
             {
