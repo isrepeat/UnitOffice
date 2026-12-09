@@ -22,7 +22,14 @@ namespace unitoffice::personaleventsbuilder::core {
             {
                 .name = L"Дмитро Бондар",
                 .rank = L"солдат",
+                .documentType = L"Довідка ВЛК",
+                .sourcePlace = L"Київ",
+                .eventPlace = L"Львів",
+                .arrivalDate = L"07.12",
                 .extensions = {
+                    DeparturePlace{ .name = L"Київ" },
+                    ActingDuty{ .position = L"нач. відділу" },
+                    ReportingPerson{ .name = L"І. Мельник", .rank = L"сержант" },
                     CandidateDocument{ .kind = L"Довідка ВЛК", .number = L"41", .date = L"05.12" },
                     CandidateDocument{ .kind = L"Медична карта", .number = L"18", .date = L"06.12" },
                 },
@@ -30,6 +37,34 @@ namespace unitoffice::personaleventsbuilder::core {
             {
                 .name = L"Андрій Мельник",
                 .rank = L"солдат",
+                .sourcePlace = L"Одеса",
+                .eventPlace = L"Львів",
+                .arrivalDate = L"08.12",
+                .extensions = {
+                    DeparturePlace{ .name = L"Одеса" },
+                    ReportingPerson{ .name = L"О. Коваль", .rank = L"сержант" },
+                },
+            },
+            {
+                .name = L"Олексій Кравець",
+                .rank = L"солдат",
+                .sourcePlace = L"Суми",
+            },
+            {
+                .name = L"Олена Коваль",
+                .rank = L"сержант",
+                .documentType = L"Наказ",
+                .eventPlace = L"Львів",
+                .arrivalDate = L"09.12",
+                .extensions = {
+                    ActingDuty{ .position = L"командир" },
+                    CandidateDocument{ .kind = L"Наказ", .number = L"52", .date = L"08.12" },
+                },
+            },
+            {
+                .name = L"Марія Савчук",
+                .rank = L"лейтенант",
+                .eventPlace = L"Луцьк",
             },
         };
         return presentation::workspace::WorkspacePresentation::st_CreateCandidateLayout(candidates);

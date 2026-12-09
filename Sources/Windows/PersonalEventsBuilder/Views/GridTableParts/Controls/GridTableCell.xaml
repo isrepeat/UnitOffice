@@ -4,7 +4,8 @@
     <Border BorderBrush="{StaticResource GridLineBrush}"
             BorderThickness="0.5">
         <TextBlock DataContext="{x:Bind}"
-                   Margin="4,0"
+                   Margin="8,0"
+                   HorizontalAlignment="{Binding DataContext.Alignment}"
                    VerticalAlignment="Center"
                    Text="{Binding Text}"
                    TextTrimming="CharacterEllipsis" />

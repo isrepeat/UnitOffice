@@ -203,12 +203,12 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
         std::vector<std::vector<CandidateExtension_t>> rowExtensions;
         for (const auto& candidate : candidates) {
             auto& row = rows.emplace_back();
-            if (candidate.extensions.size() >= std::numeric_limits<int>::max() || rows.size() >= std::numeric_limits<int>::max()) {
+            if (rows.size() >= std::numeric_limits<int>::max()) {
                 throw std::out_of_range("Candidate row exceeds the supported grid dimensions");
             }
             tablePresentation.rows.push_back({
                 .index = static_cast<int>(rows.size()),
-                .units = 1 + static_cast<int>(candidate.extensions.size()),
+                .units = candidate.extensions.empty() ? 1 : 2,
                 });
             rowExtensions.push_back(candidate.extensions);
             for (const auto& column : details::candidateColumns) {

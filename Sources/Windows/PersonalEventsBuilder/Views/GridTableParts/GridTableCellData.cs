@@ -1,3 +1,5 @@
+using Microsoft.UI.Xaml;
+
 namespace PersonalEventsBuilder.Views.GridTableParts {
     public sealed class GridTableCellData : ITableTrack {
         //
@@ -7,9 +9,12 @@ namespace PersonalEventsBuilder.Views.GridTableParts {
 
         public string Text { get; }
 
-        public GridTableCellData(string text, int units) {
+        public HorizontalAlignment Alignment { get; }
+
+        public GridTableCellData(string text, int units, bool isHeader = false) {
             this.Text = text;
             this.Units = units;
+            this.Alignment = isHeader ? HorizontalAlignment.Center : HorizontalAlignment.Left;
         }
     }
 }
