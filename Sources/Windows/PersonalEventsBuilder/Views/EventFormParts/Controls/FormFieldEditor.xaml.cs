@@ -60,6 +60,9 @@ namespace PersonalEventsBuilder.Views.EventFormParts.Controls {
         }
 
         private void SetEditing(bool editing) {
+            if (this.isEditing == editing) {
+                return;
+            }
             this.isEditing = editing;
             VisualStateManager.GoToState(this, editing ? "EditText" : "QuickInput", false);
         }
