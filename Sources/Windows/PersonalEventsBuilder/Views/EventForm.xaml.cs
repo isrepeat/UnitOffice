@@ -3,8 +3,6 @@ using System.Collections.Generic;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 
-using NavigationDirection = UDK.WinUI.Grid.Navigation.enums.NavigationDirection;
-
 namespace PersonalEventsBuilder.Views {
     public sealed partial class EventForm : UDK.WinUI.Grid.Controls.GridSectionBase, UDK.WinUI.Grid.Navigation.INavigationSurface {
         public UDK.WinUI.Grid.GridLayoutData? GridLayoutData {
@@ -25,8 +23,8 @@ namespace PersonalEventsBuilder.Views {
         //
         // INavigationSurface
         //
-        public bool AllowsMove(NavigationDirection direction, long axisOffset) {
-            if (direction == NavigationDirection.Left || direction == NavigationDirection.Right) {
+        public bool AllowsMove(UDK.WinUI.Grid.Navigation.enums.NavigationDirection direction, long axisOffset) {
+            if (direction == UDK.WinUI.Grid.Navigation.enums.NavigationDirection.Left || direction == UDK.WinUI.Grid.Navigation.enums.NavigationDirection.Right) {
                 return axisOffset == 0;
             }
             return true;

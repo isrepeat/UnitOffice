@@ -10,17 +10,14 @@ using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Controls;
 
-using GridNavigation = UDK.WinUI.Grid.Navigation;
-
 namespace PersonalEventsBuilder.Pages {
-    public sealed partial class WorkspacePage : Page, IDisposable {
+    public sealed partial class WorkspacePage : Page, UDK.IDisposibleBase {
         public UDK.WinUI.Grid.GridComposition EventGrids { get; }
 
         public ViewModels.WorkspacePageViewModel WorkspacePageViewModel { get; }
 
-        private bool isDisposed;
         private readonly PointerEventHandler navigationPointerPressed;
-        private readonly GridNavigation.Navigator navigator;
+        private readonly UDK.WinUI.Grid.Navigation.Navigator navigator;
 
         public WorkspacePage() {
             this.InitializeComponent();
@@ -28,7 +25,7 @@ namespace PersonalEventsBuilder.Pages {
                 columnAxis: new UDK.WinUI.Grid.SharedGridAxis { Step = 90 },
                 rowAxis: new UDK.WinUI.Grid.SharedGridAxis()
             );
-            this.navigator = new GridNavigation.Navigator(this.EventGrids);
+            this.navigator = new UDK.WinUI.Grid.Navigation.Navigator(this.EventGrids);
             this.WorkspacePageViewModel = new ViewModels.WorkspacePageViewModel();
             this.DataContext = this.WorkspacePageViewModel;
             this.GotFocus += this.OnWorkspaceGotFocus;
@@ -40,13 +37,9 @@ namespace PersonalEventsBuilder.Pages {
         }
 
         //
-        // IDisposable
+        // UDK.IDisposibleBase
         //
-        public void Dispose() {
-            if (this.isDisposed) {
-                return;
-            }
-            this.isDisposed = true;
+        void UDK.IDisposibleBase.DisposeCore() {
             this.Unloaded -= this.OnWorkspaceUnloaded;
             this.Loaded -= this.OnInitialLoad;
             this.RemoveHandler(UIElement.PointerPressedEvent, this.navigationPointerPressed);
@@ -55,7 +48,6 @@ namespace PersonalEventsBuilder.Pages {
             this.NavigationFrame.Follow(null);
             this.navigator.TrackFocus(null);
         }
-
 
         //
         // Internal
@@ -78,11 +70,11 @@ namespace PersonalEventsBuilder.Pages {
         }
 
         private void OnWorkspaceKeyDown(object sender, KeyRoutedEventArgs args) {
-            GridNavigation.enums.NavigationDirection? direction = args.Key switch {
-                VirtualKey.Up => GridNavigation.enums.NavigationDirection.Up,
-                VirtualKey.Down => GridNavigation.enums.NavigationDirection.Down,
-                VirtualKey.Left => GridNavigation.enums.NavigationDirection.Left,
-                VirtualKey.Right => GridNavigation.enums.NavigationDirection.Right,
+            UDK.WinUI.Grid.Navigation.enums.NavigationDirection? direction = args.Key switch {
+                VirtualKey.Up => UDK.WinUI.Grid.Navigation.enums.NavigationDirection.Up,
+                VirtualKey.Down => UDK.WinUI.Grid.Navigation.enums.NavigationDirection.Down,
+                VirtualKey.Left => UDK.WinUI.Grid.Navigation.enums.NavigationDirection.Left,
+                VirtualKey.Right => UDK.WinUI.Grid.Navigation.enums.NavigationDirection.Right,
                 _ => null,
             };
             if (direction == null || this.navigator.Current == null) {
@@ -106,10 +98,10 @@ namespace PersonalEventsBuilder.Pages {
 
         private void OnNavigationPointerPressed(object sender, PointerRoutedEventArgs args) {
             var source = args.OriginalSource as DependencyObject;
-            while (source != null && source is not GridNavigation.INavigationSurface) {
+            while (source != null && source is not UDK.WinUI.Grid.Navigation.INavigationSurface) {
                 source = VisualTreeHelper.GetParent(source);
             }
-            if (source is not FrameworkElement surface || source is not GridNavigation.INavigationSurface navigationSurface) {
+            if (source is not FrameworkElement surface || source is not UDK.WinUI.Grid.Navigation.INavigationSurface navigationSurface) {
                 return;
             }
             var pointer = args.GetCurrentPoint(surface);
@@ -140,9 +132,9 @@ namespace PersonalEventsBuilder.Pages {
             }
         }
 
-        private static GridNavigation.INavigationTarget? st_FindTarget(DependencyObject? element) {
+        private static UDK.WinUI.Grid.Navigation.INavigationTarget? st_FindTarget(DependencyObject? element) {
             while (element != null) {
-                if (element is GridNavigation.INavigationTarget navigationTarget) {
+                if (element is UDK.WinUI.Grid.Navigation.INavigationTarget navigationTarget) {
                     return navigationTarget;
                 }
                 element = VisualTreeHelper.GetParent(element);

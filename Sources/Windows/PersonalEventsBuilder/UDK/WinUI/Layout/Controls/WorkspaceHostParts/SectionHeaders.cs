@@ -4,16 +4,19 @@ using System.Collections.Generic;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 
-using XamlGrid = Microsoft.UI.Xaml.Controls.Grid;
-
 namespace UDK.WinUI.Layout.Controls.WorkspaceHostParts {
     internal sealed class SectionHeaders {
-        private readonly XamlGrid grid;
+        private readonly Microsoft.UI.Xaml.Controls.Grid grid;
         private readonly StackPanel headers;
         private readonly ScrollViewer viewer;
         private readonly List<(Zone Zone, int Track)> sections;
 
-        internal SectionHeaders(XamlGrid grid, ScrollViewer viewer, StackPanel headers, List<(Zone Zone, int Track)> sections) {
+        internal SectionHeaders(
+            Microsoft.UI.Xaml.Controls.Grid grid,
+            ScrollViewer viewer,
+            StackPanel headers,
+            List<(Zone Zone, int Track)> sections
+        ) {
             this.grid = grid;
             this.viewer = viewer;
             this.headers = headers;
@@ -28,7 +31,7 @@ namespace UDK.WinUI.Layout.Controls.WorkspaceHostParts {
             this.headers.Children.Add(button);
         }
 
-        internal void AddTab(StackPanel panel, XamlGrid tab, Zone zone, Action reveal) {
+        internal void AddTab(StackPanel panel, Microsoft.UI.Xaml.Controls.Grid tab, Zone zone, Action reveal) {
             var toggle = (Button)tab.FindName("Toggle");
             var close = (Button)tab.FindName("Close");
             var label = (Button)tab.FindName("Label");
@@ -37,7 +40,7 @@ namespace UDK.WinUI.Layout.Controls.WorkspaceHostParts {
             tab.PointerExited += (_, _) => highlight.Opacity = 0;
             label.Content = zone.Title;
             if (!zone.CanClose) {
-                XamlGrid.SetColumnSpan(label, zone.CanCollapse ? 2 : 3);
+                Microsoft.UI.Xaml.Controls.Grid.SetColumnSpan(label, zone.CanCollapse ? 2 : 3);
             }
             label.Click += (_, _) => reveal();
             close.Visibility = zone.CanClose ? Visibility.Visible : Visibility.Collapsed;

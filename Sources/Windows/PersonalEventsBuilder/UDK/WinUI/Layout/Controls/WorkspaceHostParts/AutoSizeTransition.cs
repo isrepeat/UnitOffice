@@ -5,16 +5,14 @@ using Windows.UI.ViewManagement;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Media;
 
-using XamlGrid = Microsoft.UI.Xaml.Controls.Grid;
-
 namespace UDK.WinUI.Layout.Controls.WorkspaceHostParts {
     internal sealed class AutoSizeTransition {
-        private readonly XamlGrid grid;
+        private readonly Microsoft.UI.Xaml.Controls.Grid grid;
         private readonly bool columns;
         private readonly Stopwatch timer = new();
         private readonly List<(int Track, double From, double To)> tracks = new(2);
 
-        internal AutoSizeTransition(XamlGrid grid, bool columns) {
+        internal AutoSizeTransition(Microsoft.UI.Xaml.Controls.Grid grid, bool columns) {
             this.grid = grid;
             this.columns = columns;
             grid.Unloaded += (_, _) => this.Finish();

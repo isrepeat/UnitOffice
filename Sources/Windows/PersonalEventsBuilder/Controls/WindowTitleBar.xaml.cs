@@ -7,8 +7,6 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Windowing;
 using Microsoft.Windows.AppLifecycle;
 
-using Color = Windows.UI.Color;
-
 namespace PersonalEventsBuilder.Controls {
     public sealed partial class WindowTitleBar : UserControl {
         private static Navigation.PageManager st_PageManager => States.AppData.st_AppSessionState.PageManager;
@@ -32,16 +30,16 @@ namespace PersonalEventsBuilder.Controls {
             window.SetTitleBar(this.Caption);
 
             var titleBar = window.AppWindow.TitleBar;
-            var background = Color.FromArgb(255, 20, 20, 20);
-            var inactiveForeground = Color.FromArgb(255, 172, 172, 172);
+            var background = Windows.UI.Color.FromArgb(255, 20, 20, 20);
+            var inactiveForeground = Windows.UI.Color.FromArgb(255, 172, 172, 172);
 
             titleBar.ButtonBackgroundColor = background;
             titleBar.ButtonInactiveBackgroundColor = background;
             titleBar.ButtonForegroundColor = Colors.White;
             titleBar.ButtonInactiveForegroundColor = inactiveForeground;
-            titleBar.ButtonHoverBackgroundColor = Color.FromArgb(255, 48, 48, 48);
+            titleBar.ButtonHoverBackgroundColor = Windows.UI.Color.FromArgb(255, 48, 48, 48);
             titleBar.ButtonHoverForegroundColor = Colors.White;
-            titleBar.ButtonPressedBackgroundColor = Color.FromArgb(255, 64, 64, 64);
+            titleBar.ButtonPressedBackgroundColor = Windows.UI.Color.FromArgb(255, 64, 64, 64);
             titleBar.ButtonPressedForegroundColor = Colors.White;
         }
 
