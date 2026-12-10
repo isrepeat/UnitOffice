@@ -4,7 +4,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 
 namespace UDK.WinUI.Grid.Controls {
-    public class GridSectionBase : UserControl {
+    public class GridSectionBase : UserControl, UDK.IDisposibleBase {
         public int CompositionOrder {
             get => (int)this.GetValue(CompositionOrderProperty);
             set => this.SetValue(CompositionOrderProperty, value);

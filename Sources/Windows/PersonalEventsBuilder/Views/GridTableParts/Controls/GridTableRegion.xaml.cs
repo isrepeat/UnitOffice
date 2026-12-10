@@ -6,7 +6,7 @@ using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Controls;
 
 namespace PersonalEventsBuilder.Views.GridTableParts.Controls {
-    public sealed partial class GridTableRegion : UserControl, INotifyPropertyChanged {
+    public sealed partial class GridTableRegion : UserControl, INotifyPropertyChanged, UDK.IDisposibleBase {
         //
         // INotifyPropertyChanged
         //

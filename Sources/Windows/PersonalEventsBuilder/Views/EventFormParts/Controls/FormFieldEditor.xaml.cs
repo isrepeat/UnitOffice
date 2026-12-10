@@ -7,7 +7,7 @@ using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Controls;
 
 namespace PersonalEventsBuilder.Views.EventFormParts.Controls {
-    public sealed partial class FormFieldEditor : TextBox {
+    public sealed partial class FormFieldEditor : TextBox, UDK.IDisposibleBase {
         internal bool IsEditing { get; private set; }
 
         private string committedText = string.Empty;

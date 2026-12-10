@@ -5,7 +5,7 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
 
 namespace UDK.WinUI.Layout.Controls {
-    public sealed partial class SplitterHandle : UserControl {
+    public sealed partial class SplitterHandle : UserControl, UDK.IDisposibleBase {
         private bool columns;
         internal event Action? ResizeStarted;
         internal event Action? ResetRequested;

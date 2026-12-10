@@ -2,7 +2,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 
 namespace PersonalEventsBuilder.Controls {
-    public sealed partial class PlaceholderButton : Button {
+    public sealed partial class PlaceholderButton : Button, UDK.IDisposibleBase {
         public string PlaceholderLines_LineWidths {
             get => (string)this.GetValue(st_PlaceholderLines_LineWidthsProperty);
             set => this.SetValue(st_PlaceholderLines_LineWidthsProperty, value);

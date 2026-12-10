@@ -7,7 +7,7 @@ using Microsoft.UI.Xaml.Navigation;
 using Microsoft.UI.Windowing;
 
 namespace PersonalEventsBuilder {
-    public sealed partial class MainWindow : Window {
+    public sealed partial class MainWindow : Window, UDK.IDisposibleBase {
         private static Navigation.PageManager st_PageManager => States.AppData.st_AppSessionState.PageManager;
 
         private bool wasMaximized;

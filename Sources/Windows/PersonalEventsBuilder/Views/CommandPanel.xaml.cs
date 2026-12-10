@@ -3,7 +3,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 
 namespace PersonalEventsBuilder.Views {
-    public sealed partial class CommandPanel : UserControl {
+    public sealed partial class CommandPanel : UserControl, UDK.IDisposibleBase {
         public CommandPanel() {
             this.InitializeComponent();
         }

@@ -4,7 +4,7 @@ using Microsoft.UI.Xaml.Input;
 using static PersonalEventsBuilder.Interop.Ex.GridLayoutDataEx;
 
 namespace PersonalEventsBuilder.Pages.ViewModels {
-    public sealed class WorkspacePageViewModel : INotifyPropertyChanged {
+    public sealed class WorkspacePageViewModel : INotifyPropertyChanged, UDK.IDisposibleBase {
         //
         // INotifyPropertyChanged
         //

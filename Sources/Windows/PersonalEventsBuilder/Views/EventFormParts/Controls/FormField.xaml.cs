@@ -3,7 +3,7 @@ using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Controls;
 
 namespace PersonalEventsBuilder.Views.EventFormParts.Controls {
-    public sealed partial class FormField : UserControl, UDK.WinUI.Grid.Navigation.INavigationTarget {
+    public sealed partial class FormField : UserControl, UDK.WinUI.Grid.Navigation.INavigationTarget, UDK.IDisposibleBase {
         public string Caption {
             get => (string)this.GetValue(CaptionProperty);
             set => this.SetValue(CaptionProperty, value);

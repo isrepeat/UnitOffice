@@ -7,7 +7,7 @@ using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Controls;
 
 namespace UDK.WinUI.Layout.Controls.WorkspaceHostParts {
-    internal sealed class SectionContent : Panel {
+    internal sealed class SectionContent : Panel, UDK.IDisposibleBase {
         private bool firstFrame;
         private double from;
         private double progress;

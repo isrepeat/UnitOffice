@@ -9,7 +9,7 @@ using Microsoft.UI.Xaml.Controls.Primitives;
 
 namespace UDK.WinUI.Layout.Controls {
     [ContentProperty(Name = nameof(Root))]
-    public sealed partial class WorkspaceHost : UserControl {
+    public sealed partial class WorkspaceHost : UserControl, UDK.IDisposibleBase {
         public Zone? Root { get; set; }
 
         public WorkspaceHost() {

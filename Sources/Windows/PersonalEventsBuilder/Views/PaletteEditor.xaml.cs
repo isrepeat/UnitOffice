@@ -8,7 +8,7 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
 
 namespace PersonalEventsBuilder.Views {
-    public sealed partial class PaletteEditor : UserControl {
+    public sealed partial class PaletteEditor : UserControl, UDK.IDisposibleBase {
         private bool updating = true;
         private const string st_ActiveKey = "ActivePaletteProfile";
         private const string st_SettingsKey = "WorkspacePalette";

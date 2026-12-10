@@ -7,7 +7,7 @@ using Microsoft.UI.Xaml.Shapes;
 using Microsoft.UI.Xaml.Controls;
 
 namespace UDK.WinUI.Grid.Controls {
-    public sealed partial class GridCanvas : UserControl {
+    public sealed partial class GridCanvas : UserControl, UDK.IDisposibleBase {
         public GridAxesDesc? GridAxesDesc {
             get => (GridAxesDesc?)this.GetValue(st_GridAxesDescProperty);
             set => this.SetValue(st_GridAxesDescProperty, value);
@@ -55,7 +55,7 @@ namespace UDK.WinUI.Grid.Controls {
         public static readonly DependencyProperty SectionProperty = DependencyProperty.Register(
             nameof(Section), typeof(GridSectionBase), typeof(GridCanvas), new PropertyMetadata(null, (sender, args) => {
                 var gridCanvas = (GridCanvas)sender;
-                if (gridCanvas.IsLoaded) {
+                if (gridCanvas.IsLoaded && !((UDK.IDisposibleBase)gridCanvas).IsDisposed) {
                     gridCanvas.ObserveSection((GridSectionBase?)args.NewValue);
                 }
             }));
@@ -72,17 +72,29 @@ namespace UDK.WinUI.Grid.Controls {
 
         public GridCanvas() {
             this.InitializeComponent();
-            this.Loaded += (_, _) => {
-                this.ObserveSection(this.Section);
-            };
-            this.Unloaded += (_, _) => {
-                this.DetachSection();
-                this.UpdateLayoutSize();
-            };
-            this.Surface.SizeChanged += (_, _) => this.Draw();
+            this.Loaded += this.OnLoaded;
+            this.Unloaded += this.OnUnloaded;
             this.GridAxesDesc = new GridAxesDesc();
         }
 
+        //
+        // UDK.IDisposibleBase
+        //
+        void UDK.IDisposibleBase.DisposeCore() {
+            this.DetachLoadedHandlers();
+            this.Unloaded -= this.OnUnloaded;
+            this.Loaded -= this.OnLoaded;
+
+            this.ClearRegions();
+            this.Lines.Data = null;
+#if DEBUG
+            this.DebugOverlay.Children.Clear();
+#endif
+        }
+
+        //
+        // Internal
+        //
         internal IEnumerable<(GridArea Bounds, FrameworkElement Element)> GetRealizedRegions() {
             if (this.GridLayoutData is { } gridLayoutData) {
                 for (int index = 0; index < this.Targets.Children.Count; index++) {
@@ -103,6 +115,25 @@ namespace UDK.WinUI.Grid.Controls {
                 height = Math.Max(0, zeroY + (bounds.Y + bounds.Height) * this.rowAxis!.Step);
             }
             return new Size(Math.Min(availableSize.Width, width), Math.Min(availableSize.Height, height));
+        }
+
+        private void OnLoaded(object sender, RoutedEventArgs args) {
+            this.ObserveSection(this.Section);
+            this.Surface.SizeChanged += this.OnSurfaceSizeChanged;
+        }
+
+        private void OnUnloaded(object sender, RoutedEventArgs args) {
+            this.DetachLoadedHandlers();
+            this.UpdateLayoutSize();
+        }
+
+        private void DetachLoadedHandlers() {
+            this.Surface.SizeChanged -= this.OnSurfaceSizeChanged;
+            this.DetachSection();
+        }
+
+        private void OnSurfaceSizeChanged(object sender, SizeChangedEventArgs args) {
+            this.Draw();
         }
 
         private void ObserveSection(GridSectionBase? section) {
@@ -133,7 +164,11 @@ namespace UDK.WinUI.Grid.Controls {
             this.AttachAxesDesc(this.GridAxesDesc);
         }
 
-        private void ObserveAxesDesc() => this.ObserveAxesDesc(this.IsLoaded ? this.GridAxesDesc : null);
+        private void ObserveAxesDesc() {
+            if (!((UDK.IDisposibleBase)this).IsDisposed) {
+                this.ObserveAxesDesc(this.IsLoaded ? this.GridAxesDesc : null);
+            }
+        }
 
         private void DetachComposition() {
             this.DetachAxesDesc();
@@ -228,8 +263,20 @@ namespace UDK.WinUI.Grid.Controls {
             }
         }
 
-        private void RebuildRegions() {
+        private void ClearRegions() {
+            foreach (var element in this.Targets.Children) {
+                if (element is IDisposable disposable) {
+                    disposable.Dispose();
+                }
+            }
             this.Targets.Children.Clear();
+        }
+
+        private void RebuildRegions() {
+            if (((UDK.IDisposibleBase)this).IsDisposed) {
+                return;
+            }
+            this.ClearRegions();
             if (this.GridLayoutData is { } gridLayoutData && this.RegionTemplate is { } template) {
                 foreach (var region in gridLayoutData.Regions) {
                     var element = template.LoadContent() as FrameworkElement

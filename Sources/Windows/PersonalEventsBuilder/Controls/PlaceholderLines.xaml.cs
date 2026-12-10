@@ -3,7 +3,7 @@ using Microsoft.UI.Xaml.Data;
 using Microsoft.UI.Xaml.Controls;
 
 namespace PersonalEventsBuilder.Controls {
-    public sealed partial class PlaceholderLines : UserControl {
+    public sealed partial class PlaceholderLines : UserControl, UDK.IDisposibleBase {
         public string LineWidths {
             get => (string)this.GetValue(st_LineWidthsProperty);
             set => this.SetValue(st_LineWidthsProperty, value);
