@@ -16,12 +16,10 @@ namespace PersonalEventsBuilder.Views.EventFormParts.Controls {
             this.InitializeComponent();
             this.GotFocus += (_, _) => {
                 this.committedText = this.Text;
-                VisualStateManager.GoToState(this, "FieldFocused", false);
                 this.SelectAll();
             };
             this.LostFocus += (_, _) => {
                 this.CommitInput();
-                VisualStateManager.GoToState(this, "FieldUnfocused", false);
             };
             this.PreviewKeyDown += this.OnPreviewKeyDown;
         }

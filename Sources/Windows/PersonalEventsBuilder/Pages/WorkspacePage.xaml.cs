@@ -52,6 +52,7 @@ namespace PersonalEventsBuilder.Pages {
             this.RemoveHandler(UIElement.PointerPressedEvent, this.navigationPointerPressed);
             this.PreviewKeyDown -= this.OnWorkspaceKeyDown;
             this.GotFocus -= this.OnWorkspaceGotFocus;
+            this.NavigationFrame.Follow(null);
             this.navigator.TrackFocus(null);
         }
 
@@ -60,6 +61,7 @@ namespace PersonalEventsBuilder.Pages {
         // Internal
         //
         private void OnWorkspaceUnloaded(object sender, RoutedEventArgs args) {
+            this.NavigationFrame.Follow(null);
             this.navigator.TrackFocus(null);
         }
 
@@ -69,7 +71,9 @@ namespace PersonalEventsBuilder.Pages {
         }
 
         private void OnWorkspaceGotFocus(object sender, RoutedEventArgs args) {
-            var target = st_FindTarget(FocusManager.GetFocusedElement(this.XamlRoot) as DependencyObject);
+            var focused = FocusManager.GetFocusedElement(this.XamlRoot) as FrameworkElement;
+            var target = st_FindTarget(focused);
+            this.NavigationFrame.Follow(target == null ? null : focused);
             this.navigator.TrackFocus(target);
         }
 

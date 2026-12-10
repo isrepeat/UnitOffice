@@ -1,0 +1,14 @@
+<UserControl x:Class="UDK.WinUI.Grid.Controls.GridFocusFrame"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             IsTabStop="False"
+             IsHitTestVisible="False">
+    <Canvas x:Name="Layer">
+        <Canvas.Clip>
+            <RectangleGeometry x:Name="ViewportClip" />
+        </Canvas.Clip>
+        <Border x:Name="Frame"
+                Style="{StaticResource ActiveEntityFrameStyle}"
+                Visibility="Collapsed" />
+    </Canvas>
+</UserControl>
