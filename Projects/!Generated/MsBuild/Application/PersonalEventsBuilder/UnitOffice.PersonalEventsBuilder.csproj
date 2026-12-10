@@ -67,6 +67,10 @@
     <Page Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Grid\Controls\GridCanvas.xaml" Link="UDK\WinUI\Grid\Controls\GridCanvas.xaml" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Grid\Controls\GridCanvas.xaml.cs" Link="UDK\WinUI\Grid\Controls\GridCanvas.xaml.cs" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Grid\GridArea.cs" Link="UDK\WinUI\Grid\GridArea.cs" />
+    <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Grid\Navigation\Enums\NavigationDirection.cs" Link="UDK\WinUI\Grid\Navigation\Enums\NavigationDirection.cs" />
+    <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Grid\Navigation\INavigationTarget.cs" Link="UDK\WinUI\Grid\Navigation\INavigationTarget.cs" />
+    <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Grid\Navigation\INavigationSurface.cs" Link="UDK\WinUI\Grid\Navigation\INavigationSurface.cs" />
+    <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Grid\Navigation\Navigator.cs" Link="UDK\WinUI\Grid\Navigation\Navigator.cs" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Grid\GridAxesDesc.cs" Link="UDK\WinUI\Grid\GridAxesDesc.cs" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Grid\GridAxis.cs" Link="UDK\WinUI\Grid\GridAxis.cs" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Grid\GridLayoutData.cs" Link="UDK\WinUI\Grid\GridLayoutData.cs" />
