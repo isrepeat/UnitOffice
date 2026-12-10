@@ -2,7 +2,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 
 namespace PersonalEventsBuilder.Views.GridTableParts.Controls {
-    public sealed partial class GridTableCell : UserControl {
+    public sealed partial class GridTableCell : UserControl, UDK.WinUI.Grid.Navigation.INavigationTarget {
         public string Text {
             get => (string)this.GetValue(st_TextProperty);
             set => this.SetValue(st_TextProperty, value);
@@ -14,8 +14,24 @@ namespace PersonalEventsBuilder.Views.GridTableParts.Controls {
             new PropertyMetadata(string.Empty)
         );
 
+        internal UDK.WinUI.Grid.GridArea NavigationBounds { get; set; }
+
         public GridTableCell() {
             this.InitializeComponent();
+        }
+
+        //
+        // INavigationTarget
+        //
+        public UDK.WinUI.Grid.GridArea GetNavigationBounds() {
+            return this.NavigationBounds;
+        }
+
+        public bool TryActivate() {
+            return this.Focus(FocusState.Keyboard);
+        }
+
+        public void Deactivate() {
         }
     }
 }

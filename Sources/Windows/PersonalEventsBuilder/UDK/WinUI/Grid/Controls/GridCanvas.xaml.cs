@@ -48,6 +48,21 @@ namespace UDK.WinUI.Grid.Controls {
             nameof(ShowDebugLayer), typeof(bool), typeof(GridCanvas),
             new PropertyMetadata(false, (sender, _) => ((GridCanvas)sender).Draw()));
 
+        public GridSectionBase? Section {
+            get => (GridSectionBase?)this.GetValue(SectionProperty);
+            set => this.SetValue(SectionProperty, value);
+        }
+        public static readonly DependencyProperty SectionProperty = DependencyProperty.Register(
+            nameof(Section), typeof(GridSectionBase), typeof(GridCanvas), new PropertyMetadata(null, (sender, args) => {
+                var gridCanvas = (GridCanvas)sender;
+                if (gridCanvas.IsLoaded) {
+                    gridCanvas.ObserveSection((GridSectionBase?)args.NewValue);
+                }
+            }));
+
+        private GridSectionBase? observedSection;
+
+        private GridComposition? composition;
         private GridAxesDesc? observedAxesDesc;
         private GridAxis? rowAxis;
         private GridAxis? columnAxis;
@@ -57,10 +72,23 @@ namespace UDK.WinUI.Grid.Controls {
 
         public GridCanvas() {
             this.InitializeComponent();
-            this.Loaded += (_, _) => this.ObserveAxesDesc();
-            this.Unloaded += (_, _) => this.ObserveAxesDesc(null);
+            this.Loaded += (_, _) => {
+                this.ObserveSection(this.Section);
+            };
+            this.Unloaded += (_, _) => {
+                this.DetachSection();
+                this.UpdateLayoutSize();
+            };
             this.Surface.SizeChanged += (_, _) => this.Draw();
             this.GridAxesDesc = new GridAxesDesc();
+        }
+
+        internal IEnumerable<(GridArea Bounds, FrameworkElement Element)> GetRealizedRegions() {
+            if (this.GridLayoutData is { } gridLayoutData) {
+                for (int index = 0; index < this.Targets.Children.Count; index++) {
+                    yield return (gridLayoutData.Regions[index].Bounds, (FrameworkElement)this.Targets.Children[index]);
+                }
+            }
         }
 
         protected override Size MeasureOverride(Size availableSize) {
@@ -77,34 +105,92 @@ namespace UDK.WinUI.Grid.Controls {
             return new Size(Math.Min(availableSize.Width, width), Math.Min(availableSize.Height, height));
         }
 
+        private void ObserveSection(GridSectionBase? section) {
+            this.DetachSection();
+            this.observedSection = section;
+            if (section != null) {
+                section.CompositionChanged += this.UpdateComposition;
+            }
+            this.AttachComposition();
+        }
+
+        private void DetachSection() {
+            this.DetachComposition();
+            if (this.observedSection != null) {
+                this.observedSection.CompositionChanged -= this.UpdateComposition;
+            }
+            this.observedSection = null;
+        }
+
+        private void UpdateComposition() {
+            this.DetachComposition();
+            this.AttachComposition();
+        }
+
+        private void AttachComposition() {
+            this.composition = this.observedSection?.Composition;
+            this.composition?.Register(this);
+            this.AttachAxesDesc(this.GridAxesDesc);
+        }
+
         private void ObserveAxesDesc() => this.ObserveAxesDesc(this.IsLoaded ? this.GridAxesDesc : null);
 
-        private void ObserveAxesDesc(GridAxesDesc? axesDesc) {
+        private void DetachComposition() {
+            this.DetachAxesDesc();
+            this.composition?.Unregister(this);
+            this.composition = null;
+        }
+
+        private void DetachAxesDesc() {
+            this.DetachAxes();
             if (this.observedAxesDesc is { } previous) {
                 previous.AxesChanged -= this.ObserveAxes;
             }
+            this.observedAxesDesc = null;
+        }
+
+        private void ObserveAxesDesc(GridAxesDesc? axesDesc) {
+            this.DetachAxesDesc();
+            this.AttachAxesDesc(axesDesc);
+        }
+
+        private void AttachAxesDesc(GridAxesDesc? axesDesc) {
             this.observedAxesDesc = axesDesc;
             if (axesDesc is not null) {
                 axesDesc.AxesChanged += this.ObserveAxes;
             }
-            this.ObserveAxes();
+            this.AttachAxes();
         }
 
-        private void ObserveAxes() {
+        private void DetachAxes() {
             // При замене осей или выгрузке сетки исключаем её Canvas из расчёта общего начала прежних осей.
-            if (this.rowAxis is not null && this.columnAxis is not null) {
-                this.rowAxis.Changed -= this.UpdateLayoutSize;
-                this.columnAxis.Changed -= this.UpdateLayoutSize;
-            }
-            this.Surface.LayoutUpdated -= this.OnSurfaceLayoutUpdated;
-            if (this.columnAxis is SharedGridAxis previousColumnAxis) {
-                previousColumnAxis.Detach(this.Surface, Orientation.Horizontal);
+            if (this.columnAxis is SharedGridAxis || this.rowAxis is SharedGridAxis) {
+                this.Surface.LayoutUpdated -= this.OnSurfaceLayoutUpdated;
             }
             if (this.rowAxis is SharedGridAxis previousRowAxis) {
                 previousRowAxis.Detach(this.Surface, Orientation.Vertical);
             }
-            this.rowAxis = this.observedAxesDesc?.RowAxis;
-            this.columnAxis = this.observedAxesDesc?.ColumnAxis;
+            if (this.columnAxis is SharedGridAxis previousColumnAxis) {
+                previousColumnAxis.Detach(this.Surface, Orientation.Horizontal);
+            }
+            if (this.rowAxis is not null && this.columnAxis is not null) {
+                this.columnAxis.Changed -= this.UpdateLayoutSize;
+                this.rowAxis.Changed -= this.UpdateLayoutSize;
+            }
+            this.columnAxis = null;
+            this.rowAxis = null;
+            this.sharedZeroX = null;
+            this.sharedZeroY = null;
+        }
+
+        private void ObserveAxes() {
+            this.DetachAxes();
+            this.AttachAxes();
+        }
+
+        private void AttachAxes() {
+            this.rowAxis = this.observedAxesDesc == null ? null : this.observedSection?.RowAxis ?? this.composition?.RowAxis ?? this.observedAxesDesc.RowAxis;
+            this.columnAxis = this.observedAxesDesc == null ? null : this.composition?.ColumnAxis ?? this.observedAxesDesc.ColumnAxis;
             if (this.rowAxis is not null && this.columnAxis is not null) {
                 this.rowAxis.Changed += this.UpdateLayoutSize;
                 this.columnAxis.Changed += this.UpdateLayoutSize;
@@ -123,8 +209,6 @@ namespace UDK.WinUI.Grid.Controls {
             if (this.columnAxis is SharedGridAxis || this.rowAxis is SharedGridAxis) {
                 this.Surface.LayoutUpdated += this.OnSurfaceLayoutUpdated;
             }
-            this.sharedZeroX = null;
-            this.sharedZeroY = null;
             this.UpdateLayoutSize();
         }
 

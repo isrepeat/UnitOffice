@@ -8,7 +8,8 @@ using Microsoft.UI.Xaml.Controls;
 
 namespace PersonalEventsBuilder.Views.EventFormParts.Controls {
     public sealed partial class FormFieldEditor : TextBox {
-        private bool isEditing;
+        internal bool IsEditing { get; private set; }
+
         private string committedText = string.Empty;
 
         public FormFieldEditor() {
@@ -28,7 +29,7 @@ namespace PersonalEventsBuilder.Views.EventFormParts.Controls {
         private void OnPreviewKeyDown(object sender, KeyRoutedEventArgs args) {
             switch (args.Key) {
                 case VirtualKey.F2:
-                    if (!this.isEditing) {
+                    if (!this.IsEditing) {
                         this.SetEditing(true);
                         this.Select(this.Text.Length, 0);
                     }
@@ -39,7 +40,7 @@ namespace PersonalEventsBuilder.Views.EventFormParts.Controls {
                     this.SelectAll();
                     break;
                 case VirtualKey.Enter:
-                    if (this.isEditing && InputKeyboardSource.GetKeyStateForCurrentThread(VirtualKey.Menu).HasFlag(CoreVirtualKeyStates.Down)) {
+                    if (this.IsEditing && InputKeyboardSource.GetKeyStateForCurrentThread(VirtualKey.Menu).HasFlag(CoreVirtualKeyStates.Down)) {
                         int caret = this.SelectionStart;
                         this.SelectedText = "\r";
                         this.Select(caret + 1, 0);
@@ -60,10 +61,10 @@ namespace PersonalEventsBuilder.Views.EventFormParts.Controls {
         }
 
         private void SetEditing(bool editing) {
-            if (this.isEditing == editing) {
+            if (this.IsEditing == editing) {
                 return;
             }
-            this.isEditing = editing;
+            this.IsEditing = editing;
             VisualStateManager.GoToState(this, editing ? "EditText" : "QuickInput", false);
         }
     }

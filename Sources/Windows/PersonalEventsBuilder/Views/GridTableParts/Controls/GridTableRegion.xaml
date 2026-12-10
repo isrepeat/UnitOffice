@@ -48,7 +48,8 @@
         </ItemsControl.ItemsPanel>
         <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="gridTable:GridTableRowData">
-                <Grid>
+                <Grid GotFocus="OnRowFocusChanged"
+                      LostFocus="OnRowFocusChanged">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="*" />
                         <RowDefinition Height="{Binding ExtensionHeight}" />
@@ -62,7 +63,9 @@
                         </ItemsControl.ItemsPanel>
                         <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="gridTable:GridTableCellData">
-                                <gridTableControls:GridTableCell Text="{Binding Text}" />
+                                <gridTableControls:GridTableCell Loaded="OnCellLoaded"
+                                                                 Unloaded="OnCellUnloaded"
+                                                                 Text="{Binding Text}" />
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
@@ -114,6 +117,11 @@
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
                     </ScrollViewer>
+                    <Rectangle Grid.RowSpan="2"
+                               Visibility="{x:Bind IsActive, Mode=OneWay}"
+                               Stroke="{StaticResource SectionTabTextBrush}"
+                               StrokeDashArray="3,3"
+                               IsHitTestVisible="False" />
                 </Grid>
             </DataTemplate>
         </ItemsControl.ItemTemplate>

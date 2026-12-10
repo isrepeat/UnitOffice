@@ -11,9 +11,12 @@ namespace PersonalEventsBuilder.Views.GridTableParts {
 
         public HorizontalAlignment Alignment { get; }
 
-        public GridTableCellData(string text, int units, bool isHeader = false) {
+        internal UDK.WinUI.Grid.GridArea Bounds { get; }
+
+        public GridTableCellData(string text, UDK.WinUI.Grid.GridArea bounds, bool isHeader = false) {
             this.Text = text;
-            this.Units = units;
+            this.Bounds = bounds;
+            this.Units = bounds.Width;
             this.Alignment = isHeader ? HorizontalAlignment.Center : HorizontalAlignment.Left;
         }
     }

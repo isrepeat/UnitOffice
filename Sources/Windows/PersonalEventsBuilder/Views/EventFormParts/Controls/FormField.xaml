@@ -1,0 +1,29 @@
+<UserControl x:Class="PersonalEventsBuilder.Views.EventFormParts.Controls.FormField"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="using:PersonalEventsBuilder.Views.EventFormParts.Controls"
+             IsTabStop="False">
+    <Grid DataContext="{x:Bind}"
+          Margin="2"
+          Background="{Binding FieldBrush}"
+          RowDefinitions="28,*">
+        <Border Padding="7,0"
+                Background="#3A352F"
+                BorderBrush="{StaticResource GridLineBrush}"
+                BorderThickness="1,1,1,0">
+            <TextBlock VerticalAlignment="Center"
+                       FontSize="14"
+                       MaxLines="2"
+                       Foreground="{StaticResource SectionTabTextBrush}"
+                       LineHeight="14"
+                       TextTrimming="CharacterEllipsis"
+                       TextWrapping="Wrap"
+                       TextAlignment="Center"
+                       LineStackingStrategy="BlockLineHeight"
+                       Text="{Binding Caption}" />
+        </Border>
+        <controls:FormFieldEditor x:Name="Editor"
+                                  Grid.Row="1"
+                                  AutomationProperties.Name="{Binding Caption}" />
+    </Grid>
+</UserControl>

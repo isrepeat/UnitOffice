@@ -1,13 +1,31 @@
+using System.ComponentModel;
 using System.Collections.Generic;
 
 using Microsoft.UI.Xaml;
 
 namespace PersonalEventsBuilder.Views.GridTableParts {
-    public sealed class GridTableRowData : ITableTrack {
+    public sealed class GridTableRowData : ITableTrack, INotifyPropertyChanged {
         //
         // ITableTrack
         //
         public int Units { get; }
+
+        //
+        // INotifyPropertyChanged
+        //
+        public event PropertyChangedEventHandler? PropertyChanged;
+
+        private bool isActive;
+        public bool IsActive {
+            get => this.isActive;
+            internal set {
+                if (this.isActive == value) {
+                    return;
+                }
+                this.isActive = value;
+                this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(this.IsActive)));
+            }
+        }
 
         public WinRt.ITableRow? Source { get; }
         public IReadOnlyList<GridTableCellData> Cells { get; }
@@ -17,15 +35,18 @@ namespace PersonalEventsBuilder.Views.GridTableParts {
         public bool IsEven { get; }
         public GridLength ExtensionHeight { get; }
 
-        private GridTableRowData(int units, IReadOnlyList<int> widths, IReadOnlyList<string> values, WinRt.ITableRow? source, bool isEven = false) {
+        private GridTableRowData(int y, int units, IReadOnlyList<int> widths, IReadOnlyList<string> values, WinRt.ITableRow? source, bool isEven = false) {
             this.Units = units;
             this.Source = source;
             this.IsEven = isEven;
             this.Extensions = MetadataGroup.st_FromRow(source);
             this.ExtensionHeight = new GridLength(this.Extensions.Count == 0 ? 0 : 1, GridUnitType.Star);
             var cells = new GridTableCellData[widths.Count];
+            int x = 0;
             for (int column = 0; column < cells.Length; column++) {
-                cells[column] = new GridTableCellData(values[column], widths[column], source is null);
+                var gridArea = new UDK.WinUI.Grid.GridArea(x, y, widths[column], units);
+                cells[column] = new GridTableCellData(values[column], gridArea, source is null);
+                x += widths[column];
             }
             this.Cells = cells;
         }
@@ -40,10 +61,12 @@ namespace PersonalEventsBuilder.Views.GridTableParts {
                 string key = table.GetColumn(column).TitleResourceKey;
                 titles[column] = key.Length == 0 ? string.Empty : Localization.UiStrings.st_Get(key);
             }
-            rows[0] = new GridTableRowData(heights[0], widths, titles, null);
+            rows[0] = new GridTableRowData(0, heights[0], widths, titles, null);
+            int y = heights[0];
             for (int row = 0; row < table.RowCount; row++) {
                 var source = table.GetRow(row);
-                rows[row + 1] = new GridTableRowData(heights[row + 1], widths, source.Values, source, (row + 1) % 2 == 0);
+                rows[row + 1] = new GridTableRowData(y, heights[row + 1], widths, source.Values, source, (row + 1) % 2 == 0);
+                y += heights[row + 1];
             }
             return rows;
         }

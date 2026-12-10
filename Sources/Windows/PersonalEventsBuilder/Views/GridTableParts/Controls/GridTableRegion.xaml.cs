@@ -1,6 +1,8 @@
 using System.ComponentModel;
 using System.Collections.Generic;
 
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Controls;
 
 namespace PersonalEventsBuilder.Views.GridTableParts.Controls {
@@ -12,12 +14,40 @@ namespace PersonalEventsBuilder.Views.GridTableParts.Controls {
 
         public IReadOnlyList<GridTableRowData> Rows { get; private set; } = [];
 
+        private readonly List<GridTableCell> realizedCells = [];
+
         public GridTableRegion() {
             this.InitializeComponent();
             this.DataContextChanged += (_, args) => {
                 this.Rows = args.NewValue is WinRt.IPresentedTable table ? GridTableRowData.FromTable(table) : [];
                 this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(this.Rows)));
             };
+        }
+
+        internal IEnumerable<UDK.WinUI.Grid.Navigation.INavigationTarget> EnumerateNavigationTargets(int x, int y) {
+            foreach (GridTableCell gridTableCell in this.realizedCells) {
+                if (gridTableCell.DataContext is GridTableCellData gridTableCellData) {
+                    var bounds = gridTableCellData.Bounds;
+                    gridTableCell.NavigationBounds = new UDK.WinUI.Grid.GridArea(x + bounds.X, y + bounds.Y, bounds.Width, bounds.Height);
+                    yield return gridTableCell;
+                }
+            }
+        }
+
+        private void OnRowFocusChanged(object sender, RoutedEventArgs args) {
+            var row = (Grid)sender;
+            if (row.DataContext is GridTableRowData rowData) {
+                var focused = FocusManager.GetFocusedElement(row.XamlRoot) as GridTableCell;
+                rowData.IsActive = focused?.DataContext is GridTableCellData cell && System.Linq.Enumerable.Contains(rowData.Cells, cell);
+            }
+        }
+
+        private void OnCellLoaded(object sender, RoutedEventArgs args) {
+            this.realizedCells.Add((GridTableCell)sender);
+        }
+
+        private void OnCellUnloaded(object sender, RoutedEventArgs args) {
+            this.realizedCells.Remove((GridTableCell)sender);
         }
     }
 }
