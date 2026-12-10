@@ -1,7 +1,11 @@
 using System.Collections.Generic;
 
+using Microsoft.UI.Xaml.Controls;
+
 namespace UDK.WinUI.Grid {
     public sealed class GridComposition {
+        public Orientation SectionOrientation { get; }
+
         public SharedGridAxis RowAxis { get; }
 
         public SharedGridAxis ColumnAxis { get; }
@@ -13,11 +17,12 @@ namespace UDK.WinUI.Grid {
             }
         }
 
-        public GridComposition(SharedGridAxis columnAxis, SharedGridAxis rowAxis) {
+        public GridComposition(SharedGridAxis columnAxis, SharedGridAxis rowAxis, Orientation sectionOrientation = Orientation.Vertical) {
             System.ArgumentNullException.ThrowIfNull(columnAxis);
             System.ArgumentNullException.ThrowIfNull(rowAxis);
             this.ColumnAxis = columnAxis;
             this.RowAxis = rowAxis;
+            this.SectionOrientation = sectionOrientation;
         }
 
         internal void Register(Controls.GridCanvas gridCanvas) {

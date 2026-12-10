@@ -2,6 +2,8 @@ using System;
 using System.Linq;
 using System.Collections.Generic;
 
+using Microsoft.UI.Xaml.Controls;
+
 namespace UDK.WinUI.Grid.Navigation {
     public sealed class Navigator {
         public INavigationTarget? Current { get; private set; }
@@ -10,18 +12,20 @@ namespace UDK.WinUI.Grid.Navigation {
         private long? preferredX;
         private long? preferredY;
         private INavigationSurface? currentSurface;
+        private readonly Orientation sectionOrientation;
         private readonly IEnumerable<INavigationSurface> surfaces;
 
-        public Navigator(INavigationSurface navigationSurface) : this(new[] { navigationSurface }) {
+        public Navigator(INavigationSurface navigationSurface) : this(new[] { navigationSurface }, Orientation.Vertical) {
         }
 
         public Navigator(GridComposition gridComposition) : this(gridComposition.Sections.Select(canvas => {
             return canvas.Section;
-        }).OfType<INavigationSurface>()) {
+        }).OfType<INavigationSurface>(), gridComposition.SectionOrientation) {
         }
 
-        private Navigator(IEnumerable<INavigationSurface> surfaces) {
+        private Navigator(IEnumerable<INavigationSurface> surfaces, Orientation sectionOrientation) {
             this.surfaces = surfaces;
+            this.sectionOrientation = sectionOrientation;
         }
 
         public bool Move(enums.NavigationDirection navigationDirection) {
@@ -36,21 +40,61 @@ namespace UDK.WinUI.Grid.Navigation {
                 this.TrackFocus(null);
                 index = 0;
             }
-            var next = this.FindTarget(sections[index], horizontal, forward);
-            if (next != null) {
-                return this.Activate(sections[index], next, horizontal);
-            }
-            if (horizontal) {
-                return false;
-            }
+            var origin = this.Current?.GetNavigationBounds() ?? default;
+            long? preferred = horizontal ? this.preferredY : this.preferredX;
+            bool canCrossSections = horizontal == (this.sectionOrientation == Orientation.Horizontal);
             int step = forward ? 1 : -1;
-            for (index += step; index >= 0 && index < sections.Length; index += step) {
-                next = this.FindEntryTarget(sections[index], forward);
-                if (next != null) {
-                    return this.Activate(sections[index], next, false);
+            int currentIndex = index;
+            INavigationTarget? best = null;
+            INavigationSurface? bestSurface = null;
+            long bestEntryIndex = 0;
+            (long Gap, long Offset, long Index) bestScore = (long.MaxValue, long.MaxValue, long.MaxValue);
+
+            for (; index >= 0 && index < sections.Length; index += step) {
+                var surface = sections[index];
+                int distance = Math.Abs(index - currentIndex);
+                foreach (var target in surface.EnumerateNavigationTargets()) {
+                    GridArea area = target.GetNavigationBounds();
+                    if (area.IsEmpty || ReferenceEquals(target, this.Current)) {
+                        continue;
+                    }
+                    long start = horizontal ? area.X : area.Y;
+                    long end = start + (horizontal ? area.Width : area.Height);
+                    long entryIndex = forward ? start : end - 1;
+                    long gap = forward ? entryIndex : -entryIndex;
+                    if (distance == 0 && !origin.IsEmpty) {
+                        long originStart = horizontal ? origin.X : origin.Y;
+                        long originEnd = originStart + (horizontal ? origin.Width : origin.Height);
+                        if (forward ? end <= originEnd : start >= originStart) {
+                            continue;
+                        }
+                        entryIndex = forward ? Math.Max(start, originEnd) : Math.Min(end, originStart) - 1;
+                        gap = forward ? entryIndex - originEnd : originStart - 1 - entryIndex;
+                    }
+
+                    long crossStart = horizontal ? area.Y : area.X;
+                    long crossEnd = crossStart + (horizontal ? area.Height : area.Width) - 1;
+                    long line = preferred ?? crossStart;
+                    long offset = Math.Max(0L, Math.Max(crossStart - line, line - crossEnd));
+                    if (!surface.AllowsMove(navigationDirection, offset)) {
+                        continue;
+                    }
+                    if (origin.IsEmpty) {
+                        return this.Activate(surface, target, horizontal, entryIndex);
+                    }
+                    var score = (gap, offset, crossStart);
+                    if (score.CompareTo(bestScore) < 0) {
+                        bestScore = score;
+                        bestEntryIndex = entryIndex;
+                        bestSurface = surface;
+                        best = target;
+                    }
+                }
+                if (!canCrossSections || best != null) {
+                    break;
                 }
             }
-            return false;
+            return best != null && this.Activate(bestSurface!, best, horizontal, bestEntryIndex);
         }
 
         public bool TryActivate(INavigationTarget navigationTarget) {
@@ -70,7 +114,7 @@ namespace UDK.WinUI.Grid.Navigation {
             this.preferredY = bounds?.Y;
         }
 
-        private bool Activate(INavigationSurface surface, INavigationTarget nextNavigationTarget, bool? horizontal) {
+        private bool Activate(INavigationSurface surface, INavigationTarget nextNavigationTarget, bool? horizontal, long? entryIndex = null) {
             if (ReferenceEquals(this.Current, nextNavigationTarget)) {
                 return true;
             }
@@ -89,8 +133,12 @@ namespace UDK.WinUI.Grid.Navigation {
             this.currentSurface = surface;
             this.Current = nextNavigationTarget;
             GridArea gridArea = nextNavigationTarget.GetNavigationBounds();
-            this.preferredX = horizontal != false || this.preferredX == null ? gridArea.X : Math.Clamp(this.preferredX.Value, gridArea.X, (long)gridArea.X + gridArea.Width - 1);
-            this.preferredY = horizontal != true || this.preferredY == null ? gridArea.Y : Math.Clamp(this.preferredY.Value, gridArea.Y, (long)gridArea.Y + gridArea.Height - 1);
+            if (horizontal != false || this.preferredX == null) {
+                this.preferredX = horizontal == true ? entryIndex ?? gridArea.X : gridArea.X;
+            }
+            if (horizontal != true || this.preferredY == null) {
+                this.preferredY = horizontal == false ? entryIndex ?? gridArea.Y : gridArea.Y;
+            }
             return true;
         }
 
@@ -101,63 +149,6 @@ namespace UDK.WinUI.Grid.Navigation {
                 }
             }
             return null;
-        }
-
-        private INavigationTarget? FindEntryTarget(INavigationSurface surface, bool forward) {
-            INavigationTarget? best = null;
-            (long Edge, long Offset) bestScore = (long.MaxValue, long.MaxValue);
-            foreach (var target in surface.EnumerateNavigationTargets()) {
-                GridArea area = target.GetNavigationBounds();
-                if (area.IsEmpty) {
-                    continue;
-                }
-                long edge = forward ? area.Y : -((long)area.Y + area.Height);
-                long column = this.preferredX ?? area.X;
-                long offset = Math.Max(0L, Math.Max(area.X - column, column - ((long)area.X + area.Width - 1)));
-                if ((edge, offset).CompareTo(bestScore) < 0) {
-                    best = target;
-                    bestScore = (edge, offset);
-                }
-            }
-            return best;
-        }
-
-        private INavigationTarget? FindTarget(INavigationSurface surface, bool horizontal, bool forward) {
-            var targets = surface.EnumerateNavigationTargets();
-            GridArea currentGridArea = this.Current?.GetNavigationBounds() ?? default;
-            long index = horizontal ? this.preferredY ?? currentGridArea.Y : this.preferredX ?? currentGridArea.X;
-            long edge = horizontal ? currentGridArea.X : currentGridArea.Y;
-            if (forward) {
-                edge += horizontal ? currentGridArea.Width : currentGridArea.Height;
-            }
-
-            INavigationTarget? bestNavigationTarget = null;
-            (long Offset, long Gap) bestScore = (long.MaxValue, long.MaxValue);
-            foreach (INavigationTarget navigationTarget in targets) {
-                GridArea gridArea = navigationTarget.GetNavigationBounds();
-                if (gridArea.IsEmpty || ReferenceEquals(navigationTarget, this.Current)) {
-                    continue;
-                }
-                if (currentGridArea.IsEmpty) {
-                    return navigationTarget;
-                }
-
-                long start = horizontal ? gridArea.X : gridArea.Y;
-                long end = start + (horizontal ? gridArea.Width : gridArea.Height);
-                long gap = forward ? start - edge : edge - end;
-                if (gap < 0) {
-                    continue;
-                }
-
-                long crossStart = horizontal ? gridArea.Y : gridArea.X;
-                long crossEnd = crossStart + (horizontal ? gridArea.Height : gridArea.Width) - 1;
-                long offset = Math.Max(0L, Math.Max(crossStart - index, index - crossEnd));
-                if ((offset, gap).CompareTo(bestScore) < 0) {
-                    bestScore = (offset, gap);
-                    bestNavigationTarget = navigationTarget;
-                }
-            }
-            return bestNavigationTarget;
         }
     }
 }
