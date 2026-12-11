@@ -77,6 +77,7 @@
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Grid\Navigation\INavigationTarget.cs" Link="UDK\WinUI\Grid\Navigation\INavigationTarget.cs" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Grid\Navigation\INavigationSurface.cs" Link="UDK\WinUI\Grid\Navigation\INavigationSurface.cs" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Grid\Navigation\Navigator.cs" Link="UDK\WinUI\Grid\Navigation\Navigator.cs" />
+    <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Navigation\IKeyboardNavigationArea.cs" Link="UDK\WinUI\Navigation\IKeyboardNavigationArea.cs" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Grid\GridAxesDesc.cs" Link="UDK\WinUI\Grid\GridAxesDesc.cs" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Grid\GridAxis.cs" Link="UDK\WinUI\Grid\GridAxis.cs" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Grid\GridLayoutData.cs" Link="UDK\WinUI\Grid\GridLayoutData.cs" />
@@ -99,6 +100,8 @@
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Layout\Zone.cs" Link="UDK\WinUI\Layout\Zone.cs" />
     <Page Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Views\CommandPanel.xaml" Link="Views\CommandPanel.xaml" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Views\CommandPanel.xaml.cs" Link="Views\CommandPanel.xaml.cs" />
+    <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Views\CommandPanelParts\CommandSurface.cs" Link="Views\CommandPanelParts\CommandSurface.cs" />
+    <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Views\CommandPanelParts\CommandTarget.cs" Link="Views\CommandPanelParts\CommandTarget.cs" />
     <Page Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Views\EventForm.xaml" Link="Views\EventForm.xaml" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Views\EventForm.xaml.cs" Link="Views\EventForm.xaml.cs" />
     <Page Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Views\EventFormParts\Controls\FormField.xaml" Link="Views\EventFormParts\Controls\FormField.xaml" />

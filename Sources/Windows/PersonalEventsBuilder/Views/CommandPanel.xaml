@@ -24,10 +24,11 @@
                       VerticalScrollBarVisibility="Hidden"
                       HorizontalScrollBarVisibility="Disabled">
             <Grid x:Name="Buttons"
-                               RowSpacing="3"
-                               ColumnSpacing="4"
-                               RowDefinitions="36,36,36,36"
-                               ColumnDefinitions="2*,2*,*,*">
+                  GotFocus="OnCommandGotFocus"
+                  RowSpacing="3"
+                  ColumnSpacing="4"
+                  RowDefinitions="36,36,36,36"
+                  ColumnDefinitions="2*,2*,*,*">
                 <controls:PlaceholderButton Grid.Row="0"
                                             Grid.Column="0"
                                             Command="{Binding SelectModeCommand}"

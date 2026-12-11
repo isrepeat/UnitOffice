@@ -3,15 +3,17 @@ using System;
 using Windows.System;
 using Windows.UI.Core;
 using Windows.Foundation;
-
-using Microsoft.UI.Input;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Input;
 
 namespace PersonalEventsBuilder.Pages {
-    public sealed partial class WorkspacePage : Page, UDK.IDisposibleBase, IPageKeyHandler {
+    public sealed partial class WorkspacePage :
+        Page,
+        IPageKeyHandler,
+        UDK.IDisposibleBase {
         public UDK.WinUI.Grid.GridComposition EventGrids { get; }
 
         public ViewModels.WorkspacePageViewModel WorkspacePageViewModel { get; }
@@ -50,6 +52,17 @@ namespace PersonalEventsBuilder.Pages {
         }
 
         //
+        // IPageKeyHandler
+        //
+        void IPageKeyHandler.OnPageKeyDown(VirtualKey key) {
+            if (key != VirtualKey.Tab) {
+                return;
+            }
+            UDK.WinUI.Navigation.IKeyboardNavigationArea destination = ReferenceEquals(this.GetFocusedArea(), this.navigator) ? this.Commands : this.navigator;
+            destination.FocusArea();
+        }
+
+        //
         // Internal
         //
         private void OnWorkspaceUnloaded(object sender, RoutedEventArgs args) {
@@ -62,7 +75,18 @@ namespace PersonalEventsBuilder.Pages {
             this.Commands.FocusMode(this.WorkspacePageViewModel.SelectedModeId);
         }
 
-        void IPageKeyHandler.OnPageKeyDown(VirtualKey key) {
+        private UDK.WinUI.Navigation.IKeyboardNavigationArea? GetFocusedArea() {
+            var element = FocusManager.GetFocusedElement(this.XamlRoot) as DependencyObject;
+            while (element != null && element != this) {
+                if (element is UDK.WinUI.Navigation.IKeyboardNavigationArea area) {
+                    return area;
+                }
+                if (element is UDK.WinUI.Grid.Navigation.INavigationTarget) {
+                    return this.navigator;
+                }
+                element = VisualTreeHelper.GetParent(element);
+            }
+            return null;
         }
 
         private void OnWorkspaceGotFocus(object sender, RoutedEventArgs args) {
@@ -80,7 +104,7 @@ namespace PersonalEventsBuilder.Pages {
                 VirtualKey.Right => UDK.WinUI.Grid.Navigation.enums.NavigationDirection.Right,
                 _ => null,
             };
-            if (direction == null || this.navigator.Current == null) {
+            if (direction == null || this.GetFocusedArea() is not UDK.WinUI.Navigation.IKeyboardNavigationArea area) {
                 return;
             }
 
@@ -95,7 +119,7 @@ namespace PersonalEventsBuilder.Pages {
             if (controlPressed || altPressed) {
                 return;
             }
-            this.navigator.Move(direction.Value);
+            area.Move(direction.Value);
             args.Handled = true;
         }
 

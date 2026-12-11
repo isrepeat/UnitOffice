@@ -5,12 +5,13 @@ using System.Collections.Generic;
 using Microsoft.UI.Xaml.Controls;
 
 namespace UDK.WinUI.Grid.Navigation {
-    public sealed class Navigator {
+    public sealed class Navigator : UDK.WinUI.Navigation.IKeyboardNavigationArea {
         public INavigationTarget? Current { get; private set; }
 
         private bool activating;
         private long? preferredX;
         private long? preferredY;
+        private INavigationTarget? lastNavigationTarget;
         private INavigationSurface? currentSurface;
         private readonly Orientation sectionOrientation;
         private readonly IEnumerable<INavigationSurface> surfaces;
@@ -26,6 +27,23 @@ namespace UDK.WinUI.Grid.Navigation {
         private Navigator(IEnumerable<INavigationSurface> surfaces, Orientation sectionOrientation) {
             this.surfaces = surfaces;
             this.sectionOrientation = sectionOrientation;
+        }
+
+        //
+        // IKeyboardNavigationArea
+        //
+        public bool FocusArea() {
+            if (this.lastNavigationTarget != null && this.TryActivate(this.lastNavigationTarget)) {
+                return true;
+            }
+            foreach (var surface in this.surfaces) {
+                foreach (var target in surface.EnumerateNavigationTargets()) {
+                    if (!target.GetNavigationBounds().IsEmpty && this.Activate(surface, target, null)) {
+                        return true;
+                    }
+                }
+            }
+            return false;
         }
 
         public bool Move(enums.NavigationDirection navigationDirection) {
@@ -97,6 +115,9 @@ namespace UDK.WinUI.Grid.Navigation {
             return best != null && this.Activate(bestSurface!, best, horizontal, bestEntryIndex);
         }
 
+        //
+        // API
+        //
         public bool TryActivate(INavigationTarget navigationTarget) {
             var surface = this.FindSurface(navigationTarget);
             return surface != null && this.Activate(surface, navigationTarget, null);
@@ -109,11 +130,15 @@ namespace UDK.WinUI.Grid.Navigation {
             this.Current?.Deactivate();
             this.currentSurface = navigationTarget == null ? null : this.FindSurface(navigationTarget);
             this.Current = this.currentSurface == null ? null : navigationTarget;
+            this.lastNavigationTarget = this.Current ?? this.lastNavigationTarget;
             GridArea? bounds = this.Current?.GetNavigationBounds();
             this.preferredX = bounds?.X;
             this.preferredY = bounds?.Y;
         }
 
+        //
+        // Internal
+        //
         private bool Activate(INavigationSurface surface, INavigationTarget nextNavigationTarget, bool? horizontal, long? entryIndex = null) {
             if (ReferenceEquals(this.Current, nextNavigationTarget)) {
                 return true;
@@ -132,6 +157,7 @@ namespace UDK.WinUI.Grid.Navigation {
             this.Current?.Deactivate();
             this.currentSurface = surface;
             this.Current = nextNavigationTarget;
+            this.lastNavigationTarget = nextNavigationTarget;
             GridArea gridArea = nextNavigationTarget.GetNavigationBounds();
             if (horizontal != false || this.preferredX == null) {
                 this.preferredX = horizontal == true ? entryIndex ?? gridArea.X : gridArea.X;
