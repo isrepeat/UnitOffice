@@ -8,7 +8,7 @@ using Microsoft.UI.Windowing;
 using Microsoft.Windows.AppLifecycle;
 
 namespace PersonalEventsBuilder.Controls {
-    public sealed partial class WindowTitleBar : UserControl, UDK.IDisposibleBase {
+    public sealed partial class WindowTitleBar : UserControl, UDK.IDisposableBase {
         private static Pages.PageManager st_PageManager => States.AppData.st_AppSessionState.PageManager;
 
         internal event Action? CloseRequested;

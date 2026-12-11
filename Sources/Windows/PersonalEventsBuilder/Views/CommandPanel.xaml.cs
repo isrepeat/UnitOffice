@@ -8,7 +8,7 @@ namespace PersonalEventsBuilder.Views {
     public sealed partial class CommandPanel :
         UserControl,
         UDK.WinUI.Navigation.IKeyboardNavigationArea,
-        UDK.IDisposibleBase {
+        UDK.IDisposableBase {
         //
         // IKeyboardNavigationArea
         //

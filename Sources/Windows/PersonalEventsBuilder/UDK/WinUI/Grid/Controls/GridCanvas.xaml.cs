@@ -7,7 +7,7 @@ using Microsoft.UI.Xaml.Shapes;
 using Microsoft.UI.Xaml.Controls;
 
 namespace UDK.WinUI.Grid.Controls {
-    public sealed partial class GridCanvas : UserControl, UDK.IDisposibleBase {
+    public sealed partial class GridCanvas : UserControl, UDK.IDisposableBase {
         public GridAxesDesc? GridAxesDesc {
             get => (GridAxesDesc?)this.GetValue(st_GridAxesDescProperty);
             set => this.SetValue(st_GridAxesDescProperty, value);
@@ -55,7 +55,7 @@ namespace UDK.WinUI.Grid.Controls {
         public static readonly DependencyProperty SectionProperty = DependencyProperty.Register(
             nameof(Section), typeof(GridSectionBase), typeof(GridCanvas), new PropertyMetadata(null, (sender, args) => {
                 var gridCanvas = (GridCanvas)sender;
-                if (gridCanvas.IsLoaded && !((UDK.IDisposibleBase)gridCanvas).IsDisposed) {
+                if (gridCanvas.IsLoaded && !((UDK.IDisposableBase)gridCanvas).IsDisposed) {
                     gridCanvas.ObserveSection((GridSectionBase?)args.NewValue);
                 }
             }));
@@ -78,9 +78,9 @@ namespace UDK.WinUI.Grid.Controls {
         }
 
         //
-        // UDK.IDisposibleBase
+        // UDK.IDisposableBase
         //
-        void UDK.IDisposibleBase.DisposeCore() {
+        void UDK.IDisposableBase.DisposeCore() {
             this.DetachLoadedHandlers();
             this.Unloaded -= this.OnUnloaded;
             this.Loaded -= this.OnLoaded;
@@ -165,7 +165,7 @@ namespace UDK.WinUI.Grid.Controls {
         }
 
         private void ObserveAxesDesc() {
-            if (!((UDK.IDisposibleBase)this).IsDisposed) {
+            if (!((UDK.IDisposableBase)this).IsDisposed) {
                 this.ObserveAxesDesc(this.IsLoaded ? this.GridAxesDesc : null);
             }
         }
@@ -273,7 +273,7 @@ namespace UDK.WinUI.Grid.Controls {
         }
 
         private void RebuildRegions() {
-            if (((UDK.IDisposibleBase)this).IsDisposed) {
+            if (((UDK.IDisposableBase)this).IsDisposed) {
                 return;
             }
             this.ClearRegions();

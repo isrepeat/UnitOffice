@@ -9,7 +9,7 @@ using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Input;
 
 namespace PersonalEventsBuilder.Pages.WorkspacePageParts {
-    internal sealed class WorkspaceNavigation : UDK.IDisposibleBase {
+    internal sealed class WorkspaceNavigation : UDK.IDisposableBase {
         private bool attached;
         private bool frameUpdatePending;
         private readonly FrameworkElement root;
@@ -38,9 +38,9 @@ namespace PersonalEventsBuilder.Pages.WorkspacePageParts {
         }
 
         //
-        // UDK.IDisposibleBase
+        // UDK.IDisposableBase
         //
-        void UDK.IDisposibleBase.DisposeCore() {
+        void UDK.IDisposableBase.DisposeCore() {
             this.root.Unloaded -= this.OnUnloaded;
             this.root.Loaded -= this.OnLoaded;
             this.Detach();

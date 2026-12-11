@@ -2,7 +2,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 
 namespace PersonalEventsBuilder.Views.GridTableParts.Controls {
-    public sealed partial class GridTableCell : UserControl, UDK.WinUI.Grid.Navigation.INavigationTarget, UDK.IDisposibleBase {
+    public sealed partial class GridTableCell : UserControl, UDK.WinUI.Grid.Navigation.INavigationTarget, UDK.IDisposableBase {
         //
         // INavigationTarget
         //

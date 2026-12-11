@@ -6,7 +6,7 @@ namespace PersonalEventsBuilder.Pages {
     public sealed partial class WorkspacePage :
         Page,
         IPageKeyHandler,
-        UDK.IDisposibleBase {
+        UDK.IDisposableBase {
         public UDK.WinUI.Grid.GridComposition EventGrids { get; }
 
         public ViewModels.WorkspacePageViewModel WorkspacePageViewModel { get; }
@@ -26,11 +26,11 @@ namespace PersonalEventsBuilder.Pages {
         }
 
         //
-        // UDK.IDisposibleBase
+        // UDK.IDisposableBase
         //
-        void UDK.IDisposibleBase.DisposeCore() {
+        void UDK.IDisposableBase.DisposeCore() {
             this.Loaded -= this.OnInitialLoad;
-            ((UDK.IDisposibleBase)this.workspaceNavigation).Dispose();
+            ((UDK.IDisposableBase)this.workspaceNavigation).Dispose();
         }
 
         //

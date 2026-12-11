@@ -7,7 +7,7 @@ using Microsoft.UI.Xaml.Controls;
 namespace PersonalEventsBuilder.Views.GridTableParts {
     // Для элементов ItemsControl воспроизводит размещение Grid по одной оси:
     // делит ширину или высоту пропорционально весам, как размеры 3* и 2* в Grid.
-    public sealed class WeightedStackPanel : Panel, UDK.IDisposibleBase {
+    public sealed class WeightedStackPanel : Panel, UDK.IDisposableBase {
         public Orientation Orientation { get; set; }
 
         //

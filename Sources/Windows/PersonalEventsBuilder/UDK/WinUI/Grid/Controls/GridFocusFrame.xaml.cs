@@ -11,7 +11,7 @@ using Microsoft.UI.Xaml.Hosting;
 using Microsoft.UI.Xaml.Controls;
 
 namespace UDK.WinUI.Grid.Controls {
-    public sealed partial class GridFocusFrame : UserControl, UDK.IDisposibleBase {
+    public sealed partial class GridFocusFrame : UserControl, UDK.IDisposableBase {
         private Rect? destination;
         private bool animate;
         private ScrollViewer? viewport;

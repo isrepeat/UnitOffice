@@ -2,7 +2,7 @@ using System;
 using System.Runtime.CompilerServices;
 
 namespace UDK {
-    public interface IDisposibleBase : IDisposable {
+    public interface IDisposableBase : IDisposable {
         internal bool IsDisposed {
             get {
                 return st_disposedInstances.TryGetValue(this, out _);
@@ -10,7 +10,7 @@ namespace UDK {
         }
 
         private static readonly object st_disposedMarker = new object();
-        private static readonly ConditionalWeakTable<IDisposibleBase, object> st_disposedInstances = new ConditionalWeakTable<IDisposibleBase, object>();
+        private static readonly ConditionalWeakTable<IDisposableBase, object> st_disposedInstances = new ConditionalWeakTable<IDisposableBase, object>();
 
         //
         // IDisposable
