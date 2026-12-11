@@ -18,7 +18,9 @@ namespace PersonalEventsBuilder.Pages {
 
         public ViewModels.WorkspacePageViewModel WorkspacePageViewModel { get; }
 
+        private bool frameUpdatePending;
         private readonly PointerEventHandler navigationPointerPressed;
+        private UDK.WinUI.Navigation.IKeyboardNavigationArea? activeArea;
         private readonly UDK.WinUI.Grid.Navigation.Navigator navigator;
 
         public WorkspacePage() {
@@ -31,6 +33,7 @@ namespace PersonalEventsBuilder.Pages {
             this.WorkspacePageViewModel = new ViewModels.WorkspacePageViewModel();
             this.DataContext = this.WorkspacePageViewModel;
             this.GotFocus += this.OnWorkspaceGotFocus;
+            this.LostFocus += this.OnWorkspaceLostFocus;
             this.PreviewKeyDown += this.OnWorkspaceKeyDown;
             this.navigationPointerPressed = new PointerEventHandler(this.OnNavigationPointerPressed);
             this.AddHandler(UIElement.PointerPressedEvent, this.navigationPointerPressed, true);
@@ -46,7 +49,9 @@ namespace PersonalEventsBuilder.Pages {
             this.Loaded -= this.OnInitialLoad;
             this.RemoveHandler(UIElement.PointerPressedEvent, this.navigationPointerPressed);
             this.PreviewKeyDown -= this.OnWorkspaceKeyDown;
+            this.LostFocus -= this.OnWorkspaceLostFocus;
             this.GotFocus -= this.OnWorkspaceGotFocus;
+            this.SetActiveArea(null);
             this.NavigationFrame.Follow(null);
             this.navigator.TrackFocus(null);
         }
@@ -66,6 +71,7 @@ namespace PersonalEventsBuilder.Pages {
         // Internal
         //
         private void OnWorkspaceUnloaded(object sender, RoutedEventArgs args) {
+            this.SetActiveArea(null);
             this.NavigationFrame.Follow(null);
             this.navigator.TrackFocus(null);
         }
@@ -92,8 +98,44 @@ namespace PersonalEventsBuilder.Pages {
         private void OnWorkspaceGotFocus(object sender, RoutedEventArgs args) {
             var focused = FocusManager.GetFocusedElement(this.XamlRoot) as FrameworkElement;
             var target = st_FindTarget(focused);
-            this.NavigationFrame.Follow(target == null ? null : focused);
+            this.SetActiveArea(this.GetFocusedArea());
             this.navigator.TrackFocus(target);
+            this.ScheduleFrameUpdate();
+        }
+
+        private void OnWorkspaceLostFocus(object sender, RoutedEventArgs args) {
+            this.ScheduleFrameUpdate();
+        }
+
+        private void SetActiveArea(UDK.WinUI.Navigation.IKeyboardNavigationArea? area) {
+            if (ReferenceEquals(this.activeArea, area)) {
+                return;
+            }
+            if (this.activeArea != null) {
+                this.activeArea.CurrentFocusElementChanged -= this.OnCurrentFocusElementChanged;
+            }
+            this.activeArea = area;
+            if (area != null) {
+                area.CurrentFocusElementChanged += this.OnCurrentFocusElementChanged;
+            }
+        }
+
+        private void OnCurrentFocusElementChanged(object? sender, EventArgs args) {
+            this.ScheduleFrameUpdate();
+        }
+
+        private void ScheduleFrameUpdate() {
+            if (!this.frameUpdatePending) {
+                this.frameUpdatePending = this.DispatcherQueue.TryEnqueue(this.UpdateFocusFrame);
+            }
+        }
+
+        private void UpdateFocusFrame() {
+            this.frameUpdatePending = false;
+            if (this.IsLoaded && this.activeArea != null) {
+                this.SetActiveArea(this.GetFocusedArea());
+            }
+            this.NavigationFrame.Follow(this.activeArea?.CurrentFocusElement);
         }
 
         private void OnWorkspaceKeyDown(object sender, KeyRoutedEventArgs args) {

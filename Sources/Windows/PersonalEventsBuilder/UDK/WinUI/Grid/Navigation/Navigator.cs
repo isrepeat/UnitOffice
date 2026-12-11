@@ -2,10 +2,17 @@ using System;
 using System.Linq;
 using System.Collections.Generic;
 
+using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 
 namespace UDK.WinUI.Grid.Navigation {
     public sealed class Navigator : UDK.WinUI.Navigation.IKeyboardNavigationArea {
+        //
+        // IKeyboardNavigationArea
+        //
+        public event EventHandler? CurrentFocusElementChanged;
+        public FrameworkElement? CurrentFocusElement => this.Current?.FocusElement;
+
         public INavigationTarget? Current { get; private set; }
 
         private bool activating;
@@ -134,6 +141,7 @@ namespace UDK.WinUI.Grid.Navigation {
             GridArea? bounds = this.Current?.GetNavigationBounds();
             this.preferredX = bounds?.X;
             this.preferredY = bounds?.Y;
+            this.CurrentFocusElementChanged?.Invoke(this, EventArgs.Empty);
         }
 
         //
@@ -165,6 +173,7 @@ namespace UDK.WinUI.Grid.Navigation {
             if (horizontal != true || this.preferredY == null) {
                 this.preferredY = horizontal == false ? entryIndex ?? gridArea.Y : gridArea.Y;
             }
+            this.CurrentFocusElementChanged?.Invoke(this, EventArgs.Empty);
             return true;
         }
 

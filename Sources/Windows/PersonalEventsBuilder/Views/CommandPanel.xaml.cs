@@ -1,3 +1,4 @@
+using System;
 using System.Linq;
 
 using Microsoft.UI.Xaml;
@@ -8,6 +9,19 @@ namespace PersonalEventsBuilder.Views {
         UserControl,
         UDK.WinUI.Navigation.IKeyboardNavigationArea,
         UDK.IDisposibleBase {
+        //
+        // IKeyboardNavigationArea
+        //
+        FrameworkElement? UDK.WinUI.Navigation.IKeyboardNavigationArea.CurrentFocusElement => this.navigator.CurrentFocusElement;
+        event EventHandler? UDK.WinUI.Navigation.IKeyboardNavigationArea.CurrentFocusElementChanged {
+            add {
+                this.navigator.CurrentFocusElementChanged += value;
+            }
+            remove {
+                this.navigator.CurrentFocusElementChanged -= value;
+            }
+        }
+
         private readonly CommandPanelParts.CommandSurface commandSurface;
         private readonly UDK.WinUI.Grid.Navigation.Navigator navigator;
 

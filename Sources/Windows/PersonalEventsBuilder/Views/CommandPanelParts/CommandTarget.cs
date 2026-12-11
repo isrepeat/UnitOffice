@@ -3,6 +3,11 @@ using Microsoft.UI.Xaml.Controls;
 
 namespace PersonalEventsBuilder.Views.CommandPanelParts {
     internal sealed class CommandTarget : UDK.WinUI.Grid.Navigation.INavigationTarget {
+        //
+        // INavigationTarget
+        //
+        FrameworkElement UDK.WinUI.Grid.Navigation.INavigationTarget.FocusElement => this.PlaceholderButton;
+
         public Controls.PlaceholderButton PlaceholderButton { get; }
 
         public CommandTarget(Controls.PlaceholderButton placeholderButton) {

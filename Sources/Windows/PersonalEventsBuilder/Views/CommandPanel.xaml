@@ -29,6 +29,11 @@
                   ColumnSpacing="4"
                   RowDefinitions="36,36,36,36"
                   ColumnDefinitions="2*,2*,*,*">
+                <Grid.Resources>
+                    <Style TargetType="controls:PlaceholderButton">
+                        <Setter Property="UseSystemFocusVisuals" Value="False" />
+                    </Style>
+                </Grid.Resources>
                 <controls:PlaceholderButton Grid.Row="0"
                                             Grid.Column="0"
                                             Command="{Binding SelectModeCommand}"

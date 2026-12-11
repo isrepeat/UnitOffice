@@ -3,6 +3,11 @@ using Microsoft.UI.Xaml.Controls;
 
 namespace PersonalEventsBuilder.Views.GridTableParts.Controls {
     public sealed partial class GridTableCell : UserControl, UDK.WinUI.Grid.Navigation.INavigationTarget, UDK.IDisposibleBase {
+        //
+        // INavigationTarget
+        //
+        FrameworkElement UDK.WinUI.Grid.Navigation.INavigationTarget.FocusElement => this;
+
         public string Text {
             get => (string)this.GetValue(st_TextProperty);
             set => this.SetValue(st_TextProperty, value);
