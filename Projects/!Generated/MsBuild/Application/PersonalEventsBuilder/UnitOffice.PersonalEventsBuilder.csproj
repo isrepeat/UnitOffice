@@ -62,6 +62,7 @@
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Pages\ViewModels\WorkspacePageViewModel.cs" Link="Pages\ViewModels\WorkspacePageViewModel.cs" />
     <Page Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Pages\WorkspacePage.xaml" Link="Pages\WorkspacePage.xaml" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Pages\WorkspacePage.xaml.cs" Link="Pages\WorkspacePage.xaml.cs" />
+    <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Pages\WorkspacePageParts\WorkspaceNavigation.cs" Link="Pages\WorkspacePageParts\WorkspaceNavigation.cs" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\States\AppData.cs" Link="States\AppData.cs" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\States\AppSessionState.cs" Link="States\AppSessionState.cs" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\States\WorkspaceContentMode.cs" Link="States\WorkspaceContentMode.cs" />
