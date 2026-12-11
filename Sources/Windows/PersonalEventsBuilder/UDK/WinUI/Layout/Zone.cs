@@ -7,18 +7,25 @@ namespace UDK.WinUI.Layout {
     [ContentProperty(Name = nameof(Items))]
     public sealed class Zone : DependencyObject {
         public bool IsExpanded {
-            get => (bool)this.GetValue(st_IsExpandedProperty);
-            set => this.SetValue(st_IsExpandedProperty, value);
+            get => (bool)this.GetValue(IsExpandedProperty);
+            set => this.SetValue(IsExpandedProperty, value);
         }
-        public static readonly DependencyProperty st_IsExpandedProperty = DependencyProperty.Register(
+        public static readonly DependencyProperty IsExpandedProperty = DependencyProperty.Register(
             nameof(IsExpanded), typeof(bool), typeof(Zone), new PropertyMetadata(true));
 
         public bool IsAvailable {
-            get => (bool)this.GetValue(st_IsAvailableProperty);
-            set => this.SetValue(st_IsAvailableProperty, value);
+            get => (bool)this.GetValue(IsAvailableProperty);
+            set => this.SetValue(IsAvailableProperty, value);
         }
-        public static readonly DependencyProperty st_IsAvailableProperty = DependencyProperty.Register(
+        public static readonly DependencyProperty IsAvailableProperty = DependencyProperty.Register(
             nameof(IsAvailable), typeof(bool), typeof(Zone), new PropertyMetadata(true));
+
+        public bool IsTabHovered {
+            get => (bool)this.GetValue(IsTabHoveredProperty);
+            internal set => this.SetValue(IsTabHoveredProperty, value);
+        }
+        public static readonly DependencyProperty IsTabHoveredProperty = DependencyProperty.Register(
+            nameof(IsTabHovered), typeof(bool), typeof(Zone), new PropertyMetadata(false));
 
         public bool CanClose { get; set; }
 
@@ -49,6 +56,12 @@ namespace UDK.WinUI.Layout {
 
         public IList<DependencyObject> Items { get; } = new List<DependencyObject>();
 
-        public Microsoft.UI.Xaml.Controls.StackPanel? NavigationPanel { get; set; }
+        internal event System.Action? RevealRequested;
+
+        internal void RequestReveal() {
+            if (this.IsAvailable) {
+                this.RevealRequested?.Invoke();
+            }
+        }
     }
 }

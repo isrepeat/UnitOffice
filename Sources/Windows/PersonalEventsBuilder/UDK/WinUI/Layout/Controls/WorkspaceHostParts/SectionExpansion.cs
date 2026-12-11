@@ -33,8 +33,8 @@ namespace UDK.WinUI.Layout.Controls.WorkspaceHostParts {
             this.updateSeparators = updateSeparators;
             this.expandedHeight = row.Height;
             this.shown = zone.IsShown;
-            zone.RegisterPropertyChangedCallback(Zone.st_IsAvailableProperty, (_, _) => this.Start());
-            zone.RegisterPropertyChangedCallback(Zone.st_IsExpandedProperty, (_, _) => this.Start());
+            zone.RegisterPropertyChangedCallback(Zone.IsAvailableProperty, (_, _) => this.Start());
+            zone.RegisterPropertyChangedCallback(Zone.IsExpandedProperty, (_, _) => this.Start());
             frame.Unloaded += (_, _) => {
                 if (this.animation.IsRunning) {
                     this.Finish();

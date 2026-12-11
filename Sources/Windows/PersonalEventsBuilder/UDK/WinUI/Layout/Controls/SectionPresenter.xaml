@@ -1,0 +1,8 @@
+<Grid x:Class="UDK.WinUI.Layout.Controls.SectionPresenter"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ContentPresenter Content="{x:Bind SectionContent}" />
+    <Border Background="{StaticResource HoverOverlayBrush}"
+            IsHitTestVisible="False"
+            Visibility="{x:Bind Zone.IsTabHovered, Mode=OneWay}" />
+</Grid>

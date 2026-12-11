@@ -49,61 +49,6 @@
                                     Margin="0,0,16,0" />
                     </Grid>
                 </DataTemplate>
-                <DataTemplate x:Key="SectionTab">
-                    <Grid Background="Transparent"
-                          ColumnDefinitions="*,30,30">
-                        <Grid.Resources>
-                            <Style TargetType="Button">
-                                <Setter Property="MinWidth" Value="0" />
-                                <Setter Property="MinHeight" Value="30" />
-                                <Setter Property="Padding" Value="1" />
-                                <Setter Property="Background" Value="Transparent" />
-                                <Setter Property="BorderThickness" Value="0" />
-                                <Setter Property="CornerRadius" Value="0" />
-                                <Setter Property="VerticalAlignment" Value="Stretch" />
-                                <Setter Property="HorizontalAlignment" Value="Stretch" />
-                                <Setter Property="FontSize" Value="12" />
-                            </Style>
-                        </Grid.Resources>
-                        <Border x:Name="RowHighlight"
-                                Grid.ColumnSpan="3"
-                                Background="{StaticResource CommandBrush}"
-                                Opacity="0"
-                                IsHitTestVisible="False" />
-                        <Button x:Name="Toggle"
-                                Grid.Column="2">
-                            <Button.Resources>
-                                <StaticResource x:Key="ButtonBackgroundPointerOver" ResourceKey="SideFieldBrush" />
-                            </Button.Resources>
-                            <FontIcon FontSize="10"
-                                      Foreground="{StaticResource SectionTabTextBrush}" />
-                        </Button>
-                        <Button x:Uid="Tr_CloseSection"
-                                x:Name="Close"
-                                Grid.Column="1">
-                            <Button.Resources>
-                                <StaticResource x:Key="ButtonBackgroundPointerOver" ResourceKey="SideFieldBrush" />
-                            </Button.Resources>
-                            <FontIcon FontSize="10"
-                                      Foreground="{StaticResource SectionTabTextBrush}"
-                                      Glyph="&#xE711;" />
-                        </Button>
-                        <Button x:Name="Label"
-                                HorizontalContentAlignment="Left">
-                            <Button.Resources>
-                                <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="Transparent" />
-                            </Button.Resources>
-                            <Button.ContentTemplate>
-                                <DataTemplate>
-                                    <TextBlock FontSize="12"
-                                               Foreground="{StaticResource SectionTabTextBrush}"
-                                               Text="{Binding Path=DataContext, RelativeSource={RelativeSource Self}}"
-                                               TextWrapping="Wrap" />
-                                </DataTemplate>
-                            </Button.ContentTemplate>
-                        </Button>
-                    </Grid>
-                </DataTemplate>
                 <DataTemplate x:Key="SectionHeader">
                     <Button HorizontalAlignment="Stretch"
                             HorizontalContentAlignment="Left"

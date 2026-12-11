@@ -103,14 +103,19 @@ namespace UDK.WinUI.Layout.Controls {
                 st_AddTrack(grid, columns, child.Size, child.MinSize, child.MaxSize);
                 sections.Add((child, index));
                 if (scrollingRows) {
-                    child.RegisterPropertyChangedCallback(Zone.st_IsAvailableProperty, (_, _) => autoSize.Finish());
-                    child.RegisterPropertyChangedCallback(Zone.st_IsExpandedProperty, (_, _) => autoSize.Finish());
+                    child.RegisterPropertyChangedCallback(Zone.IsAvailableProperty, (_, _) => autoSize.Finish());
+                    child.RegisterPropertyChangedCallback(Zone.IsExpandedProperty, (_, _) => autoSize.Finish());
                     var sectionContent = new Border {
-                        Child = new WorkspaceHostParts.SectionContent(grid.RowDefinitions[index], this.Build(child))
+                        Child = new WorkspaceHostParts.SectionContent(grid.RowDefinitions[index], new SectionPresenter {
+                            Zone = child,
+                            SectionContent = this.Build(child),
+                        })
                     };
                     st_Place(grid, new Border { Child = sectionContent }, false, index);
                 } else {
-                    st_Place(grid, this.Build(child), columns, index);
+                    var presenter = new SectionPresenter { Zone = child, SectionContent = this.Build(child) };
+                    st_Place(grid, presenter, columns, index);
+                    st_ObserveZoneTrack(grid, columns, index, child, presenter);
                 }
             }
             if (pending is not null) {
@@ -131,31 +136,59 @@ namespace UDK.WinUI.Layout.Controls {
             var separators = new WorkspaceHostParts.SectionSeparators(grid, sections, priorities);
             var expansions = sections.Select(s => new WorkspaceHostParts.SectionExpansion(
                 s.Zone, (Border)grid.Children[s.Track], grid.RowDefinitions[s.Track], separators.Update)).ToArray();
-            return this.CreateScrollingRows(grid, sections, zone, expansions);
+            return this.CreateScrollingRows(grid, sections, expansions);
         }
 
-        private FrameworkElement CreateScrollingRows(Microsoft.UI.Xaml.Controls.Grid grid, List<(Zone Zone, int Track)> sections, Zone owner,
+        private FrameworkElement CreateScrollingRows(Microsoft.UI.Xaml.Controls.Grid grid, List<(Zone Zone, int Track)> sections,
             WorkspaceHostParts.SectionExpansion[] expansions) {
             var container = this.CreateElement<Microsoft.UI.Xaml.Controls.Grid>("ScrollingRows");
             var viewer = (ScrollViewer)container.Children[0];
             var headers = (StackPanel)container.Children[1];
             viewer.Content = grid;
             var sectionHeaders = new WorkspaceHostParts.SectionHeaders(grid, viewer, headers, sections);
-            if (owner.NavigationPanel is { } panel) {
-                for (int i = 0; i < sections.Count; i++) {
-                    var (section, track) = sections[i];
-                    var expansion = expansions[i];
-                    var tab = this.CreateElement<Microsoft.UI.Xaml.Controls.Grid>("SectionTab");
-                    sectionHeaders.AddTab(panel, tab, section, () => expansion.Reveal(() => sectionHeaders.ScrollTo(track)));
-                }
-                return container;
-            }
-            foreach (var (zone, _) in sections) {
+            for (int i = 0; i < sections.Count; i++) {
+                var (zone, track) = sections[i];
+                var expansion = expansions[i];
+                zone.RevealRequested += () => expansion.Reveal(() => sectionHeaders.ScrollTo(track));
                 var button = this.CreateElement<Button>("SectionHeader");
                 button.Content = zone.Title;
                 sectionHeaders.Add(button);
             }
             return container;
+        }
+
+        private static void st_ObserveZoneTrack(Microsoft.UI.Xaml.Controls.Grid grid, bool columns, int index, Zone zone, SectionPresenter presenter) {
+            var size = zone.Size;
+            bool shown = true;
+            void UpdateTrack() {
+                if (shown == zone.IsShown) {
+                    return;
+                }
+                shown = zone.IsShown;
+                if (columns) {
+                    var track = grid.ColumnDefinitions[index];
+                    if (!shown) {
+                        size = track.Width;
+                    }
+                    track.MinWidth = shown ? zone.MinSize : 0;
+                    track.Width = shown ? size : new GridLength(0);
+                } else {
+                    var track = grid.RowDefinitions[index];
+                    if (!shown) {
+                        size = track.Height;
+                    }
+                    track.MinHeight = shown ? zone.MinSize : 0;
+                    track.Height = shown ? size : new GridLength(0);
+                }
+                presenter.Visibility = shown ? Visibility.Visible : Visibility.Collapsed;
+            }
+            zone.RegisterPropertyChangedCallback(Zone.IsExpandedProperty, (_, _) => UpdateTrack());
+            zone.RegisterPropertyChangedCallback(Zone.IsAvailableProperty, (_, _) => UpdateTrack());
+            zone.RevealRequested += () => {
+                zone.IsExpanded = true;
+                presenter.StartBringIntoView();
+            };
+            UpdateTrack();
         }
 
         private static void st_AddTrack(Microsoft.UI.Xaml.Controls.Grid grid, bool columns, GridLength size, double min, double max) {

@@ -1,0 +1,65 @@
+<Grid x:Class="UDK.WinUI.Layout.Controls.ZoneTab"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      PointerEntered="OnTabEntered"
+      PointerExited="OnTabExited"
+      Unloaded="OnTabUnloaded"
+      Visibility="{x:Bind TargetZone.IsAvailable, Mode=OneWay}"
+      Background="Transparent"
+      ColumnDefinitions="*,30,30">
+    <Grid.Resources>
+        <Style TargetType="Button">
+            <Setter Property="MinWidth" Value="0" />
+            <Setter Property="MinHeight" Value="30" />
+            <Setter Property="Padding" Value="1" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="CornerRadius" Value="0" />
+            <Setter Property="VerticalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="FontSize" Value="12" />
+        </Style>
+    </Grid.Resources>
+    <Border x:Name="RowHighlight"
+            Grid.ColumnSpan="3"
+            Background="{StaticResource CommandBrush}"
+            Visibility="{x:Bind TargetZone.IsTabHovered, Mode=OneWay}"
+            IsHitTestVisible="False" />
+    <Button x:Name="Toggle"
+            Grid.Column="2"
+            AutomationProperties.Name="{x:Bind TargetZone.Title, Mode=OneWay}"
+            Visibility="{x:Bind TargetZone.CanCollapse, Mode=OneWay}"
+            Click="OnToggle">
+        <Button.Resources>
+            <StaticResource x:Key="ButtonBackgroundPointerOver" ResourceKey="SideFieldBrush" />
+        </Button.Resources>
+        <FontIcon Glyph="{x:Bind ToggleGlyph(TargetZone.IsExpanded), Mode=OneWay}"
+                  FontSize="10"
+                  Foreground="{StaticResource SectionTabTextBrush}" />
+    </Button>
+    <Button x:Uid="Tr_CloseSection"
+            x:Name="Close"
+            Grid.Column="1"
+            Visibility="{x:Bind TargetZone.CanClose, Mode=OneWay}"
+            Click="OnClose">
+        <Button.Resources>
+            <StaticResource x:Key="ButtonBackgroundPointerOver" ResourceKey="SideFieldBrush" />
+        </Button.Resources>
+        <FontIcon FontSize="10"
+                  Foreground="{StaticResource SectionTabTextBrush}"
+                  Glyph="&#xE711;" />
+    </Button>
+    <Button x:Name="Label"
+            Grid.ColumnSpan="{x:Bind GetLabelSpan(TargetZone.CanClose, TargetZone.CanCollapse), Mode=OneWay}"
+            HorizontalContentAlignment="Left"
+            Opacity="{x:Bind LabelOpacity(TargetZone.IsExpanded), Mode=OneWay}"
+            Click="OnReveal">
+        <Button.Resources>
+            <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="Transparent" />
+        </Button.Resources>
+        <TextBlock FontSize="12"
+                   Foreground="{StaticResource SectionTabTextBrush}"
+                   Text="{x:Bind TargetZone.Title, Mode=OneWay}"
+                   TextWrapping="Wrap" />
+    </Button>
+</Grid>

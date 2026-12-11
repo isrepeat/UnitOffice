@@ -44,7 +44,6 @@
                                         HitTestSize="{StaticResource MainSplitterHitTestSize}" />
                     <udkLayout:Zone Direction="Rows"
                                     MinSize="96"
-                                    NavigationPanel="{x:Bind SectionTabs}"
                                     SequentialScroll="True">
                         <udkLayout:Zone x:Name="FormZone"
                                         Style="{StaticResource ZonePanelStyle}"
@@ -62,7 +61,8 @@
                         </udkLayout:Zone>
                         <udkLayout:Splitter Thickness="{StaticResource MainSplitterThickness}"
                                             HitTestSize="{StaticResource MainSplitterHitTestSize}" />
-                        <udkLayout:Zone Style="{StaticResource ZonePanelStyle}"
+                        <udkLayout:Zone x:Name="CandidatesZone"
+                                        Style="{StaticResource ZonePanelStyle}"
                                         Title="Кандидати"
                                         Size="Auto">
                             <views:GridTable Composition="{x:Bind EventGrids}"
@@ -84,8 +84,7 @@
                     <udkLayout:Zone Style="{StaticResource ZonePanelStyle}"
                                     Size="3*">
                         <Grid RowDefinitions="Auto,Auto">
-
-                            <ToggleButton
+                            <ToggleButton Grid.Row="0"
                                           x:Uid="Tr_ShowPlaceholders"
                                           Margin="6"
                                           HorizontalAlignment="Right"
@@ -105,7 +104,10 @@
                         <ScrollViewer HorizontalContentAlignment="Stretch"
                                       HorizontalScrollBarVisibility="Disabled"
                                       VerticalScrollBarVisibility="Auto">
-                            <StackPanel x:Name="SectionTabs" />
+                            <StackPanel>
+                                <udkLayoutControls:ZoneTab TargetZone="{x:Bind FormZone}" />
+                                <udkLayoutControls:ZoneTab TargetZone="{x:Bind CandidatesZone}" />
+                            </StackPanel>
                         </ScrollViewer>
                     </udkLayout:Zone>
                 </udkLayout:Zone>
