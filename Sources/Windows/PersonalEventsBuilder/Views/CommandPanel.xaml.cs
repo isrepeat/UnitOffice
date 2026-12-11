@@ -40,7 +40,11 @@ namespace PersonalEventsBuilder.Views {
         }
 
         bool UDK.WinUI.Navigation.IKeyboardNavigationArea.Move(UDK.WinUI.Grid.Navigation.enums.NavigationDirection navigationDirection) {
-            return this.navigator.Move(navigationDirection);
+            if (this.navigator.Current is not CommandPanelParts.CommandTarget current) {
+                return this.navigator.FocusArea();
+            }
+            var next = this.commandSurface.FindNeighbor(current, navigationDirection);
+            return next != null && this.navigator.TryActivate(next);
         }
 
         //
