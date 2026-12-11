@@ -8,6 +8,12 @@
   <Import Project="$(MSBuildThisFileDirectory)..\..\UnitOffice.Sources.Public.g.props" Condition="'$(__IsUniversalDevKitPublicPropsImported)' != 'true'" />
   <Import Project="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\PersonalEventsBuilder.Core.Packages.props" />
   <ItemGroup>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\CandidateRecord.h">
+      <__UniversalDevKitFilter></__UniversalDevKitFilter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Enums\CandidateRegionIdMembers.h">
+      <__UniversalDevKitFilter>Enums</__UniversalDevKitFilter>
+    </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Enums\EventModeGroup.h">
       <__UniversalDevKitFilter>Enums</__UniversalDevKitFilter>
     </ClInclude>
@@ -20,19 +26,22 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Enums\EventModeSetMembers.h">
       <__UniversalDevKitFilter>Enums</__UniversalDevKitFilter>
     </ClInclude>
-    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Enums\RegionId.h">
-      <__UniversalDevKitFilter>Enums</__UniversalDevKitFilter>
-    </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Enums\GroupId.h">
-      <__UniversalDevKitFilter>Enums</__UniversalDevKitFilter>
-    </ClInclude>
-    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Enums\RegionIdMembers.h">
       <__UniversalDevKitFilter>Enums</__UniversalDevKitFilter>
     </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Enums\GroupIdMembers.h">
       <__UniversalDevKitFilter>Enums</__UniversalDevKitFilter>
     </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Enums\Placement.h">
+      <__UniversalDevKitFilter>Enums</__UniversalDevKitFilter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Enums\PlacementMembers.h">
+      <__UniversalDevKitFilter>Enums</__UniversalDevKitFilter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Enums\RegionId.h">
+      <__UniversalDevKitFilter>Enums</__UniversalDevKitFilter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Enums\RegionIdMembers.h">
       <__UniversalDevKitFilter>Enums</__UniversalDevKitFilter>
     </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\EventBuilder.h">
@@ -43,9 +52,6 @@
     </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Presentation\Forms\FormModel.h">
       <__UniversalDevKitFilter>Presentation\Forms</__UniversalDevKitFilter>
-    </ClInclude>
-    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Presentation\Grid\RegionKey.h">
-      <__UniversalDevKitFilter>Presentation\Grid</__UniversalDevKitFilter>
     </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Presentation\Grid\GridArea.h">
       <__UniversalDevKitFilter>Presentation\Grid</__UniversalDevKitFilter>
@@ -59,8 +65,8 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Presentation\Grid\GridRegion.h">
       <__UniversalDevKitFilter>Presentation\Grid</__UniversalDevKitFilter>
     </ClInclude>
-    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\CandidateRecord.h">
-      <__UniversalDevKitFilter></__UniversalDevKitFilter>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Presentation\Grid\RegionKey.h">
+      <__UniversalDevKitFilter>Presentation\Grid</__UniversalDevKitFilter>
     </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Presentation\Tables\PresentedTable.h">
       <__UniversalDevKitFilter>Presentation\Tables</__UniversalDevKitFilter>

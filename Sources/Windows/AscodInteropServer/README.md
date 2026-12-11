@@ -4,7 +4,7 @@
 
 ## Сборка и файлы запуска
 
-Проект использует NuGet-пакеты `UniversalDevKit.Helpers` и `UniversalDevKit.Diagnostic` версии `0.1.0`. Для локальной сборки положи оба `.nupkg` в `C:\!PackagesFeed\Windows` и восстанови пакеты NuGet. Diagnostic должен быть собран той же версией MSVC, что и HttpPingServer.
+Проект использует NuGet-пакеты `UniversalDevKit.Helpers` и `UniversalDevKit.Diagnostic` версии `0.1.1`. Для локальной сборки положи оба `.nupkg` в `C:\!PackagesFeed\Windows` и восстанови пакеты NuGet. Версия MSVC для HttpPingServer должна входить в диапазон `compilerVersions` пакета Diagnostic.
 
 Собери `UnitOffice.AscodInteropServer` в Visual Studio, конфигурация `Debug | x64`. Исполняемый файл находится в `!artifacts/projects/Windows/msbuild/UnitOffice.AscodInteropServer/bin/x64/Debug`. Рядом с exe должны находиться DLL зависимостей и папка `Web`. При переносе сервера переноси этот комплект целиком. Скрипты настройки `SetupHttps.ps1` и `TrustHttps.ps1` хранятся в `Sources/Windows/AscodInteropServer` и запускаются отдельно из исходников.
 

@@ -4,6 +4,6 @@
     <UniversalDevKitRuntime Condition="'$(UniversalDevKitRuntime)' == ''">Dynamic</UniversalDevKitRuntime>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="UniversalDevKit.Helpers" Version="[0.1.0]" />
+    <PackageReference Include="UniversalDevKit.Helpers" Version="[0.1.1]" />
   </ItemGroup>
 </Project>
