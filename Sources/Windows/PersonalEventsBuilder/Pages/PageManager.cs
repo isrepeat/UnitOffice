@@ -1,9 +1,10 @@
+using Windows.System;
 using Microsoft.UI.Xaml.Controls;
 
-namespace PersonalEventsBuilder.Navigation {
+namespace PersonalEventsBuilder.Pages {
     internal sealed class PageManager {
         public bool CanGoBack => this.frame.CanGoBack;
-        public Pages.WorkspacePage? CurrentWorkspace => this.frame.Content as Pages.WorkspacePage;
+        public WorkspacePage? CurrentWorkspace => this.frame.Content as WorkspacePage;
 
         private readonly Frame frame;
 
@@ -11,7 +12,7 @@ namespace PersonalEventsBuilder.Navigation {
             this.frame = frame;
         }
 
-        public bool Navigate<TPage>() where TPage : Page {
+        public bool NavigateTo<TPage>() where TPage : Page {
             var pageType = typeof(TPage);
             return this.frame.CurrentSourcePageType != pageType && this.frame.Navigate(pageType);
         }
@@ -19,6 +20,11 @@ namespace PersonalEventsBuilder.Navigation {
         public void GoBack() {
             if (this.CanGoBack) {
                 this.frame.GoBack();
+            }
+        }
+        public void DispatchKey(VirtualKey key) {
+            if (this.frame.Content is IPageKeyHandler handler) {
+                handler.OnPageKeyDown(key);
             }
         }
     }

@@ -1,14 +1,17 @@
 using System;
 using System.IO;
 using System.Security;
+
+using Windows.System;
 using Windows.Graphics;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Navigation;
 using Microsoft.UI.Windowing;
 
 namespace PersonalEventsBuilder {
     public sealed partial class MainWindow : Window, UDK.IDisposibleBase {
-        private static Navigation.PageManager st_PageManager => States.AppData.st_AppSessionState.PageManager;
+        private static Pages.PageManager st_PageManager => States.AppData.st_AppSessionState.PageManager;
 
         private bool wasMaximized;
         private SizeInt32 restoredSize;
@@ -22,7 +25,7 @@ namespace PersonalEventsBuilder {
             this.Title = Localization.UiStrings.st_Get("Tr_AppTitle");
             this.WindowTitleBar.CloseRequested += this.Close;
             this.WindowTitleBar.AttachTo(this);
-            MainWindow.st_PageManager.Navigate<Pages.WorkspacePage>();
+            MainWindow.st_PageManager.NavigateTo<Pages.WorkspacePage>();
             this.RestoreWindowState();
             this.AppWindow.Changed += this.OnAppWindowChanged;
             this.Closed += this.OnClosed;
@@ -68,6 +71,13 @@ namespace PersonalEventsBuilder {
                 Helpers.UserSettings.st_Write(st_WindowMaximizedValue, this.wasMaximized ? 1 : 0);
             } catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or SecurityException) {
                 App.st_LogError(exception);
+            }
+        }
+
+        private void OnRootPreviewKeyDown(object sender, KeyRoutedEventArgs args) {
+            if (args.Key == VirtualKey.Tab) {
+                args.Handled = true;
+                MainWindow.st_PageManager.DispatchKey(args.Key);
             }
         }
 

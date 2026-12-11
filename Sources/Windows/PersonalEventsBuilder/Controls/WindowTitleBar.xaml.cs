@@ -9,7 +9,7 @@ using Microsoft.Windows.AppLifecycle;
 
 namespace PersonalEventsBuilder.Controls {
     public sealed partial class WindowTitleBar : UserControl, UDK.IDisposibleBase {
-        private static Navigation.PageManager st_PageManager => States.AppData.st_AppSessionState.PageManager;
+        private static Pages.PageManager st_PageManager => States.AppData.st_AppSessionState.PageManager;
 
         internal event Action? CloseRequested;
 
@@ -94,7 +94,7 @@ namespace PersonalEventsBuilder.Controls {
         }
 
         private void OnSettingsClick(object sender, RoutedEventArgs args) {
-            WindowTitleBar.st_PageManager.Navigate<Pages.SettingsPage>();
+            WindowTitleBar.st_PageManager.NavigateTo<Pages.SettingsPage>();
         }
 
         private void OnBackRequested(TitleBar sender, object args) {

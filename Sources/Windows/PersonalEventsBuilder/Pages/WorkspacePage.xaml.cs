@@ -11,7 +11,7 @@ using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Controls;
 
 namespace PersonalEventsBuilder.Pages {
-    public sealed partial class WorkspacePage : Page, UDK.IDisposibleBase {
+    public sealed partial class WorkspacePage : Page, UDK.IDisposibleBase, IPageKeyHandler {
         public UDK.WinUI.Grid.GridComposition EventGrids { get; }
 
         public ViewModels.WorkspacePageViewModel WorkspacePageViewModel { get; }
@@ -60,6 +60,9 @@ namespace PersonalEventsBuilder.Pages {
         private void OnInitialLoad(object sender, RoutedEventArgs args) {
             this.Loaded -= this.OnInitialLoad;
             this.Commands.FocusMode(this.WorkspacePageViewModel.SelectedModeId);
+        }
+
+        void IPageKeyHandler.OnPageKeyDown(VirtualKey key) {
         }
 
         private void OnWorkspaceGotFocus(object sender, RoutedEventArgs args) {
