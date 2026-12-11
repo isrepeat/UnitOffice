@@ -26,6 +26,8 @@
                             <VisualState.Setters>
                                 <Setter Value="1"
                                         Target="ContentElement.Opacity" />
+                                <Setter Value="True"
+                                        Target="ContentElement.IsHitTestVisible" />
                                 <Setter Value="Collapsed"
                                         Target="QuickValue.Visibility" />
                             </VisualState.Setters>
@@ -34,6 +36,7 @@
                 </VisualStateManager.VisualStateGroups>
                 <Border x:Name="ContentElement"
                         Padding="{TemplateBinding Padding}"
+                        IsHitTestVisible="False"
                         Opacity="0" />
                 <TextBlock x:Name="QuickValue"
                            Margin="{TemplateBinding Padding}"

@@ -11,9 +11,12 @@ namespace PersonalEventsBuilder.Views.EventFormParts.Controls {
         internal bool IsEditing { get; private set; }
 
         private string committedText = string.Empty;
+        private static readonly InputCursor st_defaultCursor = InputSystemCursor.Create(InputSystemCursorShape.Arrow);
+        private static readonly InputCursor st_editCursor = InputSystemCursor.Create(InputSystemCursorShape.IBeam);
 
         public FormFieldEditor() {
             this.InitializeComponent();
+            this.ProtectedCursor = st_defaultCursor;
             this.GotFocus += (_, _) => {
                 this.committedText = this.Text;
                 this.SelectAll();
@@ -24,13 +27,17 @@ namespace PersonalEventsBuilder.Views.EventFormParts.Controls {
             this.PreviewKeyDown += this.OnPreviewKeyDown;
         }
 
+        internal void BeginEditing() {
+            if (!this.IsEditing) {
+                this.SetEditing(true);
+                this.Select(this.Text.Length, 0);
+            }
+        }
+
         private void OnPreviewKeyDown(object sender, KeyRoutedEventArgs args) {
             switch (args.Key) {
                 case VirtualKey.F2:
-                    if (!this.IsEditing) {
-                        this.SetEditing(true);
-                        this.Select(this.Text.Length, 0);
-                    }
+                    this.BeginEditing();
                     break;
                 case VirtualKey.Escape:
                     this.Text = this.committedText;
@@ -63,6 +70,7 @@ namespace PersonalEventsBuilder.Views.EventFormParts.Controls {
                 return;
             }
             this.IsEditing = editing;
+            this.ProtectedCursor = editing ? st_editCursor : st_defaultCursor;
             VisualStateManager.GoToState(this, editing ? "EditText" : "QuickInput", false);
         }
     }

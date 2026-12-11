@@ -1,4 +1,5 @@
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Controls;
 
@@ -27,6 +28,7 @@ namespace PersonalEventsBuilder.Views.EventFormParts.Controls {
 
         public FormField() {
             this.InitializeComponent();
+            this.AddHandler(UIElement.DoubleTappedEvent, new DoubleTappedEventHandler(this.OnDoubleTapped), true);
         }
 
         //
@@ -41,6 +43,16 @@ namespace PersonalEventsBuilder.Views.EventFormParts.Controls {
         }
 
         public void Deactivate() {
+        }
+
+        //
+        // Internal
+        //
+        private void OnDoubleTapped(object sender, DoubleTappedRoutedEventArgs args) {
+            if (!this.Editor.IsEditing && this.Editor.Focus(FocusState.Pointer)) {
+                this.Editor.BeginEditing();
+                args.Handled = true;
+            }
         }
     }
 }
