@@ -1,19 +1,21 @@
-using System.ComponentModel;
 using System.Collections.Generic;
+using System.ComponentModel;
 
 using Microsoft.UI.Xaml;
 
 namespace PersonalEventsBuilder.Views.GridTableParts {
-    public sealed class GridTableRowData : ITableTrack, INotifyPropertyChanged {
+    public sealed class GridTableRowData : INotifyPropertyChanged, ITableTrack {
+        //
+        // INotifyPropertyChanged
+        //
+        public event PropertyChangedEventHandler? PropertyChanged;
+
         //
         // ITableTrack
         //
         public int Units { get; }
 
-        //
-        // INotifyPropertyChanged
-        //
-        public event PropertyChangedEventHandler? PropertyChanged;
+        public bool IsEven { get; }
 
         private bool isActive;
         public bool IsActive {
@@ -27,20 +29,19 @@ namespace PersonalEventsBuilder.Views.GridTableParts {
             }
         }
 
-        public WinRt.ITableRow? Source { get; }
-        public IReadOnlyList<GridTableCellData> Cells { get; }
-
-        public IReadOnlyList<MetadataGroup> Extensions { get; }
         public bool IsHeader => this.Source is null;
-        public bool IsEven { get; }
+        public bool HasExtensions => this.Extensions.Count != 0;
         public GridLength ExtensionHeight { get; }
+        public WinRt.ITableRow? Source { get; }
+        public IReadOnlyList<MetadataGroup> Extensions { get; }
+        public IReadOnlyList<GridTableCellData> Cells { get; }
 
         private GridTableRowData(int y, int units, IReadOnlyList<int> widths, IReadOnlyList<string> values, WinRt.ITableRow? source, bool isEven = false) {
             this.Units = units;
             this.Source = source;
             this.IsEven = isEven;
             this.Extensions = MetadataGroup.st_FromRow(source);
-            this.ExtensionHeight = new GridLength(this.Extensions.Count == 0 ? 0 : 1, GridUnitType.Star);
+            this.ExtensionHeight = new GridLength(this.HasExtensions ? 1 : 0, GridUnitType.Star);
             var cells = new GridTableCellData[widths.Count];
             int x = 0;
             for (int column = 0; column < cells.Length; column++) {

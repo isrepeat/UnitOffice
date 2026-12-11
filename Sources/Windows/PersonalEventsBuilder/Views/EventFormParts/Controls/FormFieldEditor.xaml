@@ -32,15 +32,9 @@
                         </VisualState>
                     </VisualStateGroup>
                 </VisualStateManager.VisualStateGroups>
-                <ScrollViewer x:Name="ContentElement"
-                              Padding="{TemplateBinding Padding}"
-                              Opacity="0"
-                              ZoomMode="Disabled"
-                              IsTabStop="False"
-                              VerticalScrollMode="Auto"
-                              HorizontalScrollMode="Disabled"
-                              VerticalScrollBarVisibility="Hidden"
-                              HorizontalScrollBarVisibility="Disabled" />
+                <Border x:Name="ContentElement"
+                        Padding="{TemplateBinding Padding}"
+                        Opacity="0" />
                 <TextBlock x:Name="QuickValue"
                            Margin="{TemplateBinding Padding}"
                            VerticalAlignment="Center"

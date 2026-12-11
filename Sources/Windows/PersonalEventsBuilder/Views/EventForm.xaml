@@ -26,6 +26,7 @@
                                 DataContext="{Binding ElementName=FormRoot}"
                                 GridAxesDesc="{Binding GridAxesDesc}"
                                 GridLayoutData="{Binding GridLayoutData}"
+                                GridLayoutDataCache="12"
                                 ShowDebugLayer="{Binding ShowGridDebugLayer, Source={StaticResource WorkspaceContentMode}}"
                                 GridLinesVisibility="Visible">
         <udkGridControls:GridCanvas.RegionTemplate>

@@ -33,7 +33,11 @@ namespace UDK.WinUI.Grid.Controls {
         }
         public static readonly DependencyProperty st_RegionTemplateProperty = DependencyProperty.Register(
             nameof(RegionTemplate), typeof(DataTemplate), typeof(GridCanvas),
-            new PropertyMetadata(null, (sender, _) => ((GridCanvas)sender).RebuildRegions()));
+            new PropertyMetadata(null, (sender, _) => {
+                var canvas = (GridCanvas)sender;
+                canvas.ClearRegions();
+                canvas.RebuildRegions();
+            }));
 
         public Visibility GridLinesVisibility {
             get => this.Lines.Visibility;
@@ -61,6 +65,10 @@ namespace UDK.WinUI.Grid.Controls {
             }));
 
         private GridSectionBase? observedSection;
+        public int GridLayoutDataCache { get; set; } = 1;
+
+        private readonly LinkedList<(GridLayoutData Layout, Canvas Layer)> cachedLayoutLayers = new();
+        private Canvas? activeLayer;
 
         private GridComposition? composition;
         private GridAxesDesc? observedAxesDesc;
@@ -96,9 +104,9 @@ namespace UDK.WinUI.Grid.Controls {
         // Internal
         //
         internal IEnumerable<(GridArea Bounds, FrameworkElement Element)> GetRealizedRegions() {
-            if (this.GridLayoutData is { } gridLayoutData) {
-                for (int index = 0; index < this.Targets.Children.Count; index++) {
-                    yield return (gridLayoutData.Regions[index].Bounds, (FrameworkElement)this.Targets.Children[index]);
+            if (this.GridLayoutData is { } gridLayoutData && this.activeLayer is { } layer) {
+                for (int index = 0; index < layer.Children.Count; index++) {
+                    yield return (gridLayoutData.Regions[index].Bounds, (FrameworkElement)layer.Children[index]);
                 }
             }
         }
@@ -264,26 +272,55 @@ namespace UDK.WinUI.Grid.Controls {
         }
 
         private void ClearRegions() {
-            foreach (var element in this.Targets.Children) {
+            this.activeLayer = null;
+            while (this.cachedLayoutLayers.Last is { } oldest) {
+                this.RemoveLayer(oldest);
+            }
+        }
+
+        private void RemoveLayer(LinkedListNode<(GridLayoutData Layout, Canvas Layer)> node) {
+            this.cachedLayoutLayers.Remove(node);
+            this.Targets.Children.Remove(node.Value.Layer);
+            foreach (var element in node.Value.Layer.Children) {
                 if (element is IDisposable disposable) {
                     disposable.Dispose();
                 }
             }
-            this.Targets.Children.Clear();
         }
 
         private void RebuildRegions() {
             if (((UDK.IDisposableBase)this).IsDisposed) {
                 return;
             }
-            this.ClearRegions();
+            if (this.activeLayer != null) {
+                this.activeLayer.Visibility = Visibility.Collapsed;
+                this.activeLayer = null;
+            }
             if (this.GridLayoutData is { } gridLayoutData && this.RegionTemplate is { } template) {
-                foreach (var region in gridLayoutData.Regions) {
-                    var element = template.LoadContent() as FrameworkElement
-                        ?? throw new InvalidOperationException("RegionTemplate must create a FrameworkElement.");
-                    element.DataContext = region.Data;
-                    this.Targets.Children.Add(element);
+                var node = this.cachedLayoutLayers.First;
+                while (node != null && !ReferenceEquals(node.Value.Layout, gridLayoutData)) {
+                    node = node.Next;
                 }
+                if (node == null) {
+                    var layer = new Canvas();
+                    foreach (var region in gridLayoutData.Regions) {
+                        var element = template.LoadContent() as FrameworkElement
+                            ?? throw new InvalidOperationException("RegionTemplate must create a FrameworkElement.");
+                        element.DataContext = region.Data;
+                        layer.Children.Add(element);
+                    }
+                    this.Targets.Children.Add(layer);
+                    node = this.cachedLayoutLayers.AddFirst((gridLayoutData, layer));
+                } else {
+                    this.cachedLayoutLayers.Remove(node);
+                    this.cachedLayoutLayers.AddFirst(node);
+                }
+                this.activeLayer = node.Value.Layer;
+                this.activeLayer.Visibility = Visibility.Visible;
+            }
+            // Текущий слой находится в начале списка. При нехватке места удаляем самый давно показанный.
+            while (this.cachedLayoutLayers.Count > Math.Max(1, this.GridLayoutDataCache)) {
+                this.RemoveLayer(this.cachedLayoutLayers.Last!);
             }
             this.UpdateLayoutSize();
         }
@@ -312,8 +349,8 @@ namespace UDK.WinUI.Grid.Controls {
             var origin = gridLayoutData.ContentBounds.IsEmpty ? gridLayoutData.GridBounds : gridLayoutData.ContentBounds;
             double zeroX = this.sharedZeroX ?? -origin.X * dx;
             double zeroY = this.sharedZeroY ?? -origin.Y * dy;
-            for (int i = 0; i < this.Targets.Children.Count; i++) {
-                var element = (FrameworkElement)this.Targets.Children[i];
+            for (int i = 0; i < (this.activeLayer?.Children.Count ?? 0); i++) {
+                var element = (FrameworkElement)this.activeLayer!.Children[i];
                 var bounds = gridLayoutData.Regions[i].Bounds;
                 element.Width = bounds.Width * dx;
                 element.Height = bounds.Height * dy;

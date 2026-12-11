@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using System.Collections.Generic;
 using Microsoft.UI.Xaml.Input;
 
 using static PersonalEventsBuilder.Interop.Ex.GridLayoutDataEx;
@@ -19,6 +20,7 @@ namespace PersonalEventsBuilder.Pages.ViewModels {
         public UDK.WinUI.Grid.GridLayoutData<WinRt.RegionKey> CandidateLayoutData { get; private set; } = null!;
 
         private readonly WinRt.EventBuilder nt_eventBuilder = new WinRt.EventBuilder();
+        private readonly Dictionary<string, (UDK.WinUI.Grid.GridLayoutData<WinRt.RegionKey> Form, UDK.WinUI.Grid.GridLayoutData<WinRt.RegionKey> Candidates)> modeLayouts = new();
 
         public WorkspacePageViewModel() {
             this.SelectModeCommand.ExecuteRequested += (_, args) => {
@@ -31,8 +33,13 @@ namespace PersonalEventsBuilder.Pages.ViewModels {
         }
 
         private void UpdateLayouts() {
-            this.FormLayoutData = this.nt_eventBuilder.GetFormLayout().ex_ToWinUI();
-            this.CandidateLayoutData = this.nt_eventBuilder.GetCandidateLayout().ex_ToWinUI();
+            var mode = this.SelectedModeId;
+            if (!this.modeLayouts.TryGetValue(mode, out var layouts)) {
+                layouts = (this.nt_eventBuilder.GetFormLayout().ex_ToWinUI(), this.nt_eventBuilder.GetCandidateLayout().ex_ToWinUI());
+                this.modeLayouts.Add(mode, layouts);
+            }
+            this.FormLayoutData = layouts.Form;
+            this.CandidateLayoutData = layouts.Candidates;
             this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(this.FormLayoutData)));
             this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(this.CandidateLayoutData)));
         }

@@ -69,54 +69,47 @@
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
-                    <ScrollViewer Grid.Row="1"
-                                  Padding="10,0"
-                                  VerticalScrollMode="Disabled"
-                                  HorizontalScrollMode="Enabled"
-                                  VerticalScrollBarVisibility="Disabled"
-                                  HorizontalScrollBarVisibility="Hidden">
-                        <ItemsControl ItemsSource="{Binding Extensions}"
-                                      ItemContainerStyle="{StaticResource TableItemStyle}">
-                            <ItemsControl.ItemsPanel>
-                                <ItemsPanelTemplate>
-                                    <StackPanel Orientation="Horizontal" />
-                                </ItemsPanelTemplate>
-                            </ItemsControl.ItemsPanel>
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate x:DataType="gridTable:MetadataGroup">
-                                    <StackPanel Margin="0,7"
-                                                VerticalAlignment="Center"
-                                                Orientation="Horizontal">
-                                        <Border Width="1"
-                                                Margin="12,0"
-                                                Background="#55504B"
-                                                Visibility="{Binding SeparatorVisibility}" />
-                                        <ScrollViewer VerticalAlignment="Center"
-                                                      HorizontalScrollMode="Disabled"
-                                                      VerticalScrollBarVisibility="Hidden"
-                                                      HorizontalScrollBarVisibility="Disabled">
-                                            <ItemsControl ItemsSource="{Binding Lines}">
-                                                <ItemsControl.ItemTemplate>
-                                                    <DataTemplate x:DataType="gridTable:MetadataLine">
-                                                        <TextBlock FontSize="12"
-                                                                   TextTrimming="CharacterEllipsis">
-                                                            <TextBlock.Inlines>
-                                                                <Run FontWeight="Medium"
-                                                                     Foreground="#A49688"
-                                                                     Text="{Binding Label}" />
-                                                                <Run Text="{Binding Separator}" />
-                                                                <Run Text="{Binding Value}" />
-                                                            </TextBlock.Inlines>
-                                                        </TextBlock>
-                                                    </DataTemplate>
-                                                </ItemsControl.ItemTemplate>
-                                            </ItemsControl>
-                                        </ScrollViewer>
-                                    </StackPanel>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                    </ScrollViewer>
+                    <ItemsControl x:Name="RowExtensions"
+                                  x:Load="{x:Bind HasExtensions}"
+                                  Grid.Row="1"
+                                  Margin="10,0"
+                                  ItemsSource="{Binding Extensions}"
+                                  ItemContainerStyle="{StaticResource TableItemStyle}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Orientation="Horizontal" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="gridTable:MetadataGroup">
+                                <StackPanel Margin="0,7"
+                                            VerticalAlignment="Center"
+                                            Orientation="Horizontal">
+                                    <Border Width="1"
+                                            Margin="12,0"
+                                            Background="#55504B"
+                                            Visibility="{Binding SeparatorVisibility}" />
+                                    <ItemsControl VerticalAlignment="Center"
+                                                  ItemsSource="{Binding Lines}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="gridTable:MetadataLine">
+                                                <TextBlock FontSize="12"
+                                                           TextTrimming="CharacterEllipsis">
+                                                    <TextBlock.Inlines>
+                                                        <Run FontWeight="Medium"
+                                                             Foreground="#A49688"
+                                                             Text="{Binding Label}" />
+                                                        <Run Text="{Binding Separator}" />
+                                                        <Run Text="{Binding Value}" />
+                                                    </TextBlock.Inlines>
+                                                </TextBlock>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
                     <Rectangle Grid.RowSpan="2"
                                Visibility="{x:Bind IsActive, Mode=OneWay}"
                                Stroke="{StaticResource SectionTabTextBrush}"

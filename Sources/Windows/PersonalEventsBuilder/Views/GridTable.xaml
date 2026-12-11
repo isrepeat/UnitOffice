@@ -9,6 +9,7 @@
                                 GridAxesDesc="{Binding GridAxesDesc}"
                                 ShowDebugLayer="{Binding ShowGridDebugLayer, Source={StaticResource WorkspaceContentMode}}"
                                 GridLayoutData="{Binding GridLayoutData}"
+                                GridLayoutDataCache="12"
                                 GridLinesVisibility="Visible">
         <udkGridControls:GridCanvas.RegionTemplate>
             <DataTemplate>
