@@ -48,6 +48,10 @@ namespace PersonalEventsBuilder.Views.EventFormParts.Controls {
         //
         // Internal
         //
+        internal void SetValueText(string value) {
+            this.Editor.Text = value;
+        }
+
         private void OnDoubleTapped(object sender, DoubleTappedRoutedEventArgs args) {
             if (!this.Editor.IsEditing && this.Editor.Focus(FocusState.Pointer)) {
                 this.Editor.BeginEditing();

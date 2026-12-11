@@ -51,9 +51,10 @@
                                         CanCollapse="False"
                                         Title="Форма події"
                                         Size="Auto">
-                            <views:EventForm Composition="{x:Bind EventGrids}"
-                                             CompositionOrder="0"
-                                             GridLayoutData="{Binding FormLayoutData}">
+                            <views:EventForm x:Name="EventForm"
+                                             Composition="{x:Bind EventGrids}"
+                                             GridLayoutData="{Binding FormLayoutData}"
+                                             CompositionOrder="0">
                                 <views:EventForm.RowAxis>
                                     <udkGrid:GridAxis Step="82" />
                                 </views:EventForm.RowAxis>
@@ -65,8 +66,9 @@
                                         Title="Кандидати"
                                         Size="Auto">
                             <views:GridTable Composition="{x:Bind EventGrids}"
+                                             GridLayoutData="{Binding CandidateLayoutData}"
                                              CompositionOrder="1"
-                                             GridLayoutData="{Binding CandidateLayoutData}">
+                                             OnAcceptRowCommand="{x:Bind OnApplyCandidateCommand}">
                                 <views:GridTable.RowAxis>
                                     <udkGrid:GridAxis Step="24" />
                                 </views:GridTable.RowAxis>

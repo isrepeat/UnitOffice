@@ -34,6 +34,15 @@ namespace PersonalEventsBuilder.Views.GridTableParts.Controls {
             }
         }
 
+        internal GridTableRowData? FindDataRow(GridTableCellData cell) {
+            foreach (var row in this.Rows) {
+                if (!row.IsHeader && System.Linq.Enumerable.Contains(row.Cells, cell)) {
+                    return row;
+                }
+            }
+            return null;
+        }
+
         private void OnRowFocusChanged(object sender, RoutedEventArgs args) {
             var row = (Grid)sender;
             if (row.DataContext is GridTableRowData rowData) {

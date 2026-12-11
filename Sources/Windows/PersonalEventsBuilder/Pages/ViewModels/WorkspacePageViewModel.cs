@@ -13,8 +13,6 @@ namespace PersonalEventsBuilder.Pages.ViewModels {
 
         internal string SelectedModeId => this.nt_eventBuilder.SelectedMode.Id;
 
-        public XamlUICommand SelectModeCommand { get; } = new XamlUICommand();
-
         public UDK.WinUI.Grid.GridLayoutData<WinRt.RegionKey> FormLayoutData { get; private set; } = null!;
 
         public UDK.WinUI.Grid.GridLayoutData<WinRt.RegionKey> CandidateLayoutData { get; private set; } = null!;
@@ -22,14 +20,18 @@ namespace PersonalEventsBuilder.Pages.ViewModels {
         private readonly WinRt.EventBuilder nt_eventBuilder = new WinRt.EventBuilder();
         private readonly Dictionary<string, (UDK.WinUI.Grid.GridLayoutData<WinRt.RegionKey> Form, UDK.WinUI.Grid.GridLayoutData<WinRt.RegionKey> Candidates)> modeLayouts = new();
 
+        public XamlUICommand OnSelectModeCommand { get; } = new XamlUICommand();
+
         public WorkspacePageViewModel() {
-            this.SelectModeCommand.ExecuteRequested += (_, args) => {
-                if (args.Parameter is string mode && this.SelectedModeId != mode) {
-                    this.nt_eventBuilder.SelectMode(mode);
-                    this.UpdateLayouts();
-                }
-            };
+            this.OnSelectModeCommand.ExecuteRequested += this.OnSelectMode;
             this.UpdateLayouts();
+        }
+
+        private void OnSelectMode(XamlUICommand sender, ExecuteRequestedEventArgs args) {
+            if (args.Parameter is string mode && this.SelectedModeId != mode) {
+                this.nt_eventBuilder.SelectMode(mode);
+                this.UpdateLayouts();
+            }
         }
 
         private void UpdateLayouts() {

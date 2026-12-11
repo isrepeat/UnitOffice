@@ -38,5 +38,18 @@ namespace PersonalEventsBuilder.Views {
                 }
             }
         }
+
+        //
+        // Internal
+        //
+        internal void FillFromRow(IReadOnlyDictionary<int, string> values) {
+            foreach (var (bounds, element) in this.FieldCanvas.GetRealizedRegions()) {
+                if (element is EventFormParts.Controls.FormField { DataContext: WinRt.FormFieldData nt_formFieldData } field
+                    && nt_formFieldData.Placement is WinRt.enums.Placement.Left or WinRt.enums.Placement.Primary or WinRt.enums.Placement.Right
+                    && values.TryGetValue(bounds.X, out var value)) {
+                    field.SetValueText(value);
+                }
+            }
+        }
     }
 }
