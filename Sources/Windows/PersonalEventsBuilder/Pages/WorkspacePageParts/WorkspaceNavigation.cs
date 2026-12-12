@@ -163,8 +163,7 @@ namespace PersonalEventsBuilder.Pages.WorkspacePageParts {
             }
 
             var focusedElement = FocusManager.GetFocusedElement(this.root.XamlRoot);
-            var formFieldEditor = focusedElement as Views.EventFormParts.Controls.FormFieldEditor;
-            if (formFieldEditor != null && formFieldEditor.IsEditing) {
+            if (focusedElement is Views.EventFormParts.Controls.FormFieldEditor) {
                 return;
             }
 

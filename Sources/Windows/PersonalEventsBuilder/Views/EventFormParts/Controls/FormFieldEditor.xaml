@@ -19,33 +19,8 @@
             <Grid Background="{TemplateBinding Background}"
                   BorderBrush="{TemplateBinding BorderBrush}"
                   BorderThickness="{TemplateBinding BorderThickness}">
-                <VisualStateManager.VisualStateGroups>
-                    <VisualStateGroup>
-                        <VisualState x:Name="QuickInput" />
-                        <VisualState x:Name="EditText">
-                            <VisualState.Setters>
-                                <Setter Value="1"
-                                        Target="ContentElement.Opacity" />
-                                <Setter Value="True"
-                                        Target="ContentElement.IsHitTestVisible" />
-                                <Setter Value="Collapsed"
-                                        Target="QuickValue.Visibility" />
-                            </VisualState.Setters>
-                        </VisualState>
-                    </VisualStateGroup>
-                </VisualStateManager.VisualStateGroups>
                 <Border x:Name="ContentElement"
-                        Padding="{TemplateBinding Padding}"
-                        IsHitTestVisible="False"
-                        Opacity="0" />
-                <TextBlock x:Name="QuickValue"
-                           Margin="{TemplateBinding Padding}"
-                           VerticalAlignment="Center"
-                           Foreground="{TemplateBinding Foreground}"
-                           TextTrimming="CharacterEllipsis"
-                           TextWrapping="Wrap"
-                           Text="{TemplateBinding Text}"
-                           IsHitTestVisible="False" />
+                        Padding="{TemplateBinding Padding}" />
             </Grid>
         </ControlTemplate>
     </TextBox.Template>
