@@ -35,88 +35,108 @@
         </Style>
         <gridTable:TableRowStyleSelector x:Key="RowStyleSelector"
                                          Odd="{StaticResource OddRowStyle}"
-                                         Even="{StaticResource EvenRowStyle}"
-                                         Header="{StaticResource HeaderRowStyle}" />
+                                         Even="{StaticResource EvenRowStyle}" />
+        <ItemsPanelTemplate x:Key="ColumnPanel">
+            <gridTable:WeightedStackPanel Orientation="Horizontal" />
+        </ItemsPanelTemplate>
     </UserControl.Resources>
-    <ItemsControl DataContext="{x:Bind}"
-                  ItemsSource="{Binding Rows}"
-                  ItemContainerStyleSelector="{StaticResource RowStyleSelector}">
-        <ItemsControl.ItemsPanel>
-            <ItemsPanelTemplate>
-                <gridTable:WeightedStackPanel Orientation="Vertical" />
-            </ItemsPanelTemplate>
-        </ItemsControl.ItemsPanel>
-        <ItemsControl.ItemTemplate>
-            <DataTemplate x:DataType="gridTable:GridTableRowData">
-                <Grid GotFocus="OnRowFocusChanged"
-                      LostFocus="OnRowFocusChanged">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="*" />
-                        <RowDefinition Height="{Binding ExtensionHeight}" />
-                    </Grid.RowDefinitions>
-                    <ItemsControl ItemsSource="{Binding Cells}"
-                                  ItemContainerStyle="{StaticResource TableItemStyle}">
-                        <ItemsControl.ItemsPanel>
-                            <ItemsPanelTemplate>
-                                <gridTable:WeightedStackPanel Orientation="Horizontal" />
-                            </ItemsPanelTemplate>
-                        </ItemsControl.ItemsPanel>
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate x:DataType="gridTable:GridTableCellData">
-                                <gridTableControls:GridTableCell Loaded="OnCellLoaded"
-                                                                 Unloaded="OnCellUnloaded"
-                                                                 Text="{Binding Text}" />
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                    <ItemsControl x:Name="RowExtensions"
-                                  x:Load="{x:Bind HasExtensions}"
-                                  Grid.Row="1"
-                                  Margin="10,0"
-                                  ItemsSource="{Binding Extensions}"
-                                  ItemContainerStyle="{StaticResource TableItemStyle}">
-                        <ItemsControl.ItemsPanel>
-                            <ItemsPanelTemplate>
-                                <StackPanel Orientation="Horizontal" />
-                            </ItemsPanelTemplate>
-                        </ItemsControl.ItemsPanel>
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate x:DataType="gridTable:MetadataGroup">
-                                <StackPanel Margin="0,7"
-                                            VerticalAlignment="Center"
-                                            Orientation="Horizontal">
-                                    <Border Width="1"
-                                            Margin="12,0"
-                                            Background="#55504B"
-                                            Visibility="{Binding SeparatorVisibility}" />
-                                    <ItemsControl VerticalAlignment="Center"
-                                                  ItemsSource="{Binding Lines}">
-                                        <ItemsControl.ItemTemplate>
-                                            <DataTemplate x:DataType="gridTable:MetadataLine">
-                                                <TextBlock FontSize="12"
-                                                           TextTrimming="CharacterEllipsis">
-                                                    <TextBlock.Inlines>
-                                                        <Run FontWeight="Medium"
-                                                             Foreground="#A49688"
-                                                             Text="{Binding Label}" />
-                                                        <Run Text="{Binding Separator}" />
-                                                        <Run Text="{Binding Value}" />
-                                                    </TextBlock.Inlines>
-                                                </TextBlock>
-                                            </DataTemplate>
-                                        </ItemsControl.ItemTemplate>
-                                    </ItemsControl>
-                                </StackPanel>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                    <Rectangle Grid.RowSpan="2"
-                               Visibility="{x:Bind IsActive, Mode=OneWay}"
-                               Stroke="{StaticResource SectionTabTextBrush}"
-                               StrokeDashArray="3,3"
-                               IsHitTestVisible="False" />
-                </Grid>
-            </DataTemplate>
-        </ItemsControl.ItemTemplate>
-    </ItemsControl>
+    <Grid DataContext="{x:Bind Table, Mode=OneWay}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="{Binding HeaderHeight}" />
+            <RowDefinition Height="{Binding BodyHeight}" />
+        </Grid.RowDefinitions>
+        <ItemsControl ItemsSource="{Binding Columns}"
+                      ItemsPanel="{StaticResource ColumnPanel}"
+                      ItemContainerStyle="{StaticResource HeaderRowStyle}">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="gridTable:GridTableColumn">
+                    <Border BorderBrush="{StaticResource TableGridLineBrush}"
+                            BorderThickness="0.5">
+                        <TextBlock Margin="8,0"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center"
+                                   Text="{Binding Title}"
+                                   TextTrimming="CharacterEllipsis" />
+                    </Border>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <ItemsControl Grid.Row="1"
+                      ItemsSource="{Binding Rows}"
+                      ItemContainerStyleSelector="{StaticResource RowStyleSelector}">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <gridTable:WeightedStackPanel Orientation="Vertical" />
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="gridTable:GridTableRowData">
+                    <Grid GotFocus="OnRowFocusChanged"
+                          LostFocus="OnRowFocusChanged">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="{Binding ExtensionHeight}" />
+                        </Grid.RowDefinitions>
+                        <ItemsControl ItemsSource="{Binding Cells}"
+                                      ItemsPanel="{StaticResource ColumnPanel}"
+                                      ItemContainerStyle="{StaticResource TableItemStyle}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="gridTable:GridTableCellData">
+                                    <gridTableControls:GridTableCell Loaded="OnCellLoaded"
+                                                                     Unloaded="OnCellUnloaded"
+                                                                     Text="{Binding Text}" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <ItemsControl x:Name="RowExtensions"
+                                      x:Load="{x:Bind HasExtensions}"
+                                      Grid.Row="1"
+                                      Margin="10,0"
+                                      ItemsSource="{Binding Extensions}"
+                                      ItemContainerStyle="{StaticResource TableItemStyle}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Orientation="Horizontal" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="gridTable:MetadataGroup">
+                                    <StackPanel Margin="0,7"
+                                                VerticalAlignment="Center"
+                                                Orientation="Horizontal">
+                                        <Border Width="1"
+                                                Margin="12,0"
+                                                Background="#55504B"
+                                                Visibility="{Binding SeparatorVisibility}" />
+                                        <ItemsControl VerticalAlignment="Center"
+                                                      ItemsSource="{Binding Lines}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate x:DataType="gridTable:MetadataLine">
+                                                    <TextBlock FontSize="12"
+                                                               TextTrimming="CharacterEllipsis">
+                                                        <TextBlock.Inlines>
+                                                            <Run FontWeight="Medium"
+                                                                 Foreground="#A49688"
+                                                                 Text="{Binding Label}" />
+                                                            <Run Text="{Binding Separator}" />
+                                                            <Run Text="{Binding Value}" />
+                                                        </TextBlock.Inlines>
+                                                    </TextBlock>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <Rectangle Grid.RowSpan="2"
+                                   Visibility="{x:Bind IsActive, Mode=OneWay}"
+                                   Stroke="{StaticResource SectionTabTextBrush}"
+                                   StrokeDashArray="3,3"
+                                   IsHitTestVisible="False" />
+                    </Grid>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+    </Grid>
 </UserControl>

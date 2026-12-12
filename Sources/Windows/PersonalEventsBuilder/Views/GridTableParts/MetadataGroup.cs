@@ -10,7 +10,7 @@ namespace PersonalEventsBuilder.Views.GridTableParts {
         private MetadataGroup() {
         }
 
-        internal static IReadOnlyList<MetadataGroup> st_FromRow(WinRt.ITableRow? nt_source) {
+        internal static IReadOnlyList<MetadataGroup> st_FromRow(WinRt.ITableRow nt_source) {
             if (nt_source is not WinRt.candidates.ICandidateTableRow nt_row || nt_row.Extensions.Count == 0) {
                 return [];
             }

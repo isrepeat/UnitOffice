@@ -7,7 +7,7 @@
             BorderThickness="0.5">
         <TextBlock DataContext="{x:Bind}"
                    Margin="8,0"
-                   HorizontalAlignment="{Binding DataContext.Alignment}"
+                   HorizontalAlignment="Left"
                    VerticalAlignment="Center"
                    Text="{Binding Text}"
                    TextTrimming="CharacterEllipsis" />

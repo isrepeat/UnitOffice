@@ -123,6 +123,8 @@
     <Page Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Views\GridTableParts\Controls\GridTableRegion.xaml" Link="Views\GridTableParts\Controls\GridTableRegion.xaml" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Views\GridTableParts\Controls\GridTableRegion.xaml.cs" Link="Views\GridTableParts\Controls\GridTableRegion.xaml.cs" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Views\GridTableParts\GridTableCellData.cs" Link="Views\GridTableParts\GridTableCellData.cs" />
+    <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Views\GridTableParts\GridTableColumn.cs" Link="Views\GridTableParts\GridTableColumn.cs" />
+    <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Views\GridTableParts\GridTableData.cs" Link="Views\GridTableParts\GridTableData.cs" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Views\GridTableParts\GridTableRowData.cs" Link="Views\GridTableParts\GridTableRowData.cs" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Views\GridTableParts\ITableTrack.cs" Link="Views\GridTableParts\ITableTrack.cs" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Views\GridTableParts\MetadataGroup.cs" Link="Views\GridTableParts\MetadataGroup.cs" />

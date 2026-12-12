@@ -58,14 +58,9 @@ namespace PersonalEventsBuilder.Views {
                 || FocusManager.GetFocusedElement(this.XamlRoot) is not GridTableParts.Controls.GridTableCell { DataContext: GridTableParts.GridTableCellData cell }) {
                 return;
             }
-            foreach (var (bounds, element) in this.TableCanvas.GetRealizedRegions()) {
-                if (element is GridTableParts.Controls.GridTableRegion region && region.FindDataRow(cell) is { } row) {
-                    if (!row.IsHeader && command.CanExecute(row.SourceIndex)) {
-                        command.Execute(row.SourceIndex);
-                        args.Handled = true;
-                    }
-                    return;
-                }
+            if (command.CanExecute(cell.Row.SourceIndex)) {
+                command.Execute(cell.Row.SourceIndex);
+                args.Handled = true;
             }
         }
     }

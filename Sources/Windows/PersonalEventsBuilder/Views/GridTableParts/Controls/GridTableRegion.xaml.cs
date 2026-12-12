@@ -12,7 +12,7 @@ namespace PersonalEventsBuilder.Views.GridTableParts.Controls {
         //
         public event PropertyChangedEventHandler? PropertyChanged;
 
-        public IReadOnlyList<GridTableRowData> Rows { get; private set; } = [];
+        public GridTableData? Table { get; private set; }
 
         private WinRt.IPresentedTable? nt_presentedTable;
         private readonly List<GridTableCell> realizedCells = [];
@@ -25,8 +25,8 @@ namespace PersonalEventsBuilder.Views.GridTableParts.Controls {
                     return;
                 }
                 this.nt_presentedTable = nt_presentedTable;
-                this.Rows = nt_presentedTable == null ? [] : GridTableRowData.FromTable(nt_presentedTable);
-                this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(this.Rows)));
+                this.Table = nt_presentedTable == null ? null : new GridTableData(nt_presentedTable);
+                this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(this.Table)));
             };
         }
 
@@ -40,20 +40,11 @@ namespace PersonalEventsBuilder.Views.GridTableParts.Controls {
             }
         }
 
-        internal GridTableRowData? FindDataRow(GridTableCellData cell) {
-            foreach (var row in this.Rows) {
-                if (!row.IsHeader && System.Linq.Enumerable.Contains(row.Cells, cell)) {
-                    return row;
-                }
-            }
-            return null;
-        }
-
         private void OnRowFocusChanged(object sender, RoutedEventArgs args) {
             var row = (Grid)sender;
             if (row.DataContext is GridTableRowData rowData) {
                 var focused = FocusManager.GetFocusedElement(row.XamlRoot) as GridTableCell;
-                rowData.IsActive = focused?.DataContext is GridTableCellData cell && System.Linq.Enumerable.Contains(rowData.Cells, cell);
+                rowData.IsActive = focused?.DataContext is GridTableCellData cell && ReferenceEquals(rowData, cell.Row);
             }
         }
 
