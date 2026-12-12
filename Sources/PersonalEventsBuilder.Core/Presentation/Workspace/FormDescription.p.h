@@ -31,22 +31,16 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace::form
     template<auto... Members>
     consteval forms::FieldBinding bind(std::wstring CandidateRecord::*candidate = nullptr, const wchar_t* candidateTitle = nullptr) {
         return {
-            [](const model::EventDraft& draft, grid::GroupKey) -> const std::wstring& { return (draft .* ... .* Members); },
-            [](model::EventDraft& draft, grid::GroupKey) -> std::wstring& { return (draft .* ... .* Members); },
+            [](model::EventDraft& draft, model::Document&) -> std::wstring& { return (draft .* ... .* Members); },
             candidate,
             candidateTitle,
         };
     }
 
-    static auto& document(auto& draft, grid::GroupKey groupKey) {
-        return groupKey.id == enums::GroupId::FormExDocument ? draft.documents.at(groupKey.occurrence) : draft.primaryDocument;
-    }
-
     template<auto Member>
     consteval forms::FieldBinding bindDocument(std::wstring CandidateRecord::*candidate = nullptr, const wchar_t* candidateTitle = nullptr) {
         return {
-            [](const model::EventDraft& draft, grid::GroupKey key) -> const std::wstring& { return document(draft, key).*Member; },
-            [](model::EventDraft& draft, grid::GroupKey key) -> std::wstring& { return document(draft, key).*Member; },
+            [](model::EventDraft&, model::Document& document) -> std::wstring& { return document.*Member; },
             candidate,
             candidateTitle,
         };

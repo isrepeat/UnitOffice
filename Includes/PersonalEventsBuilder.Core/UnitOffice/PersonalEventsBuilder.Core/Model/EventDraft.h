@@ -1,6 +1,6 @@
 #pragma once
 #include <string>
-#include <vector>
+#include <deque>
 
 namespace unitoffice::personaleventsbuilder::core::model {
     struct Person {
@@ -36,6 +36,6 @@ namespace unitoffice::personaleventsbuilder::core::model {
         std::wstring eventDate;
         std::wstring duration;
         Document primaryDocument;
-        std::vector<Document> documents;
+        std::deque<Document> documents;
     };
 }

@@ -33,7 +33,7 @@ namespace PersonalEventsBuilder.Pages.ViewModels {
         }
 
         private void OnAddDocument(XamlUICommand sender, ExecuteRequestedEventArgs args) {
-            this.FormLayoutData = this.nt_eventBuilder.AddDocument().ex_ToWinUI(this.SelectedModeId, this.nt_eventBuilder);
+            this.FormLayoutData = this.nt_eventBuilder.AddDocument().ex_ToWinUI(this.SelectedModeId);
             this.modeLayouts[this.SelectedModeId] = (this.FormLayoutData, this.CandidateLayoutData);
             this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(this.FormLayoutData)));
         }
@@ -41,11 +41,6 @@ namespace PersonalEventsBuilder.Pages.ViewModels {
         private void OnApplyCandidate(XamlUICommand sender, ExecuteRequestedEventArgs args) {
             if (args.Parameter is int index) {
                 this.nt_eventBuilder.ApplyCandidate(index);
-                foreach (var region in this.FormLayoutData.Regions) {
-                    if (region.Data is Interop.FormFieldBinding formFieldBinding) {
-                        formFieldBinding.Refresh();
-                    }
-                }
             }
         }
 
@@ -60,7 +55,7 @@ namespace PersonalEventsBuilder.Pages.ViewModels {
             var mode = this.SelectedModeId;
             if (!this.modeLayouts.TryGetValue(mode, out var layouts)) {
                 layouts = (
-                    this.nt_eventBuilder.GetFormLayout().ex_ToWinUI(mode, this.nt_eventBuilder),
+                    this.nt_eventBuilder.GetFormLayout().ex_ToWinUI(mode),
                     this.nt_eventBuilder.GetCandidateLayout().ex_ToWinUI(mode)
                 );
                 this.modeLayouts.Add(mode, layouts);

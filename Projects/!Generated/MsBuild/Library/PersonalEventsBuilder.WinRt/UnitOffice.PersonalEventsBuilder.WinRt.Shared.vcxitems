@@ -32,6 +32,9 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Windows\PersonalEventsBuilder.WinRt\Table.p.h">
       <__UniversalDevKitFilter></__UniversalDevKitFilter>
     </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Windows\PersonalEventsBuilder.WinRt\FormField.p.h">
+      <__UniversalDevKitFilter></__UniversalDevKitFilter>
+    </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Windows\PersonalEventsBuilder.WinRt\TableColumn.p.h">
       <__UniversalDevKitFilter></__UniversalDevKitFilter>
     </ClInclude>
@@ -106,6 +109,10 @@
       <__UniversalDevKitFilter>IDLs</__UniversalDevKitFilter>
     </Midl>
     <Midl Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Windows\PersonalEventsBuilder.WinRt\IDLs\FormFieldDesc.idl">
+      <__UniversalDevKitComponent>PersonalEventsBuilder.WinRt</__UniversalDevKitComponent>
+      <__UniversalDevKitFilter>IDLs</__UniversalDevKitFilter>
+    </Midl>
+    <Midl Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Windows\PersonalEventsBuilder.WinRt\IDLs\IFormField.idl">
       <__UniversalDevKitComponent>PersonalEventsBuilder.WinRt</__UniversalDevKitComponent>
       <__UniversalDevKitFilter>IDLs</__UniversalDevKitFilter>
     </Midl>

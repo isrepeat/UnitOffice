@@ -40,7 +40,7 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
             std::span<const form::Extension> extensions;
             std::span<const form::Button> buttons;
 
-            forms::FormLayout_t CreateLayout(std::span<const enums::GroupId> groups, std::size_t documentCount) const {
+            forms::FormLayout_t CreateLayout(std::span<const enums::GroupId> groups) const {
                 // Keep the same horizontal extent in every mode.
                 forms::FormLayout_t data{};
                 data.contentBounds = { -3, 0, 18, fieldHeight };
@@ -69,12 +69,9 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
                     }
                 }
 
-                // Attach the action and the initial document instances.
+                // Размещаем кнопки относительно полей формы.
                 for (const auto& button : this->buttons) {
                     layout.Add(button.CreateGroup(), button.gridPlacement);
-                }
-                for (std::size_t index = 0; index < documentCount; ++index) {
-                    this->AppendBelow(data, enums::GroupId::FormExDocument);
                 }
                 return data;
             }
@@ -263,8 +260,8 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
     //
     // Api
     //
-    forms::FormLayout_t WorkspacePresentation::st_CreateFormLayout(std::span<const enums::GroupId> groups, std::size_t documentCount) {
-        return st_GetFormComposition().CreateLayout(groups, documentCount);
+    forms::FormLayout_t WorkspacePresentation::st_CreateFormLayout(std::span<const enums::GroupId> groups) {
+        return st_GetFormComposition().CreateLayout(groups);
     }
 
     void WorkspacePresentation::st_AppendDocument(forms::FormLayout_t& layout) {

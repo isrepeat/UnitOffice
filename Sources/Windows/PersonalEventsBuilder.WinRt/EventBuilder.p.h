@@ -8,8 +8,6 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation {
         EventBuilder();
         WinRt::IGridLayoutData GetFormLayout();
         WinRt::IGridLayoutData AddDocument();
-        winrt::hstring GetFieldValue(winrt::hstring const& mode, WinRt::RegionKey const& regionKey);
-        void SetFieldValue(winrt::hstring const& mode, WinRt::RegionKey const& regionKey, winrt::hstring const& value);
         void ApplyCandidate(int32_t index);
         WinRt::IGridLayoutData GetCandidateLayout();
         WinRt::EventModeDefinition SelectedMode();

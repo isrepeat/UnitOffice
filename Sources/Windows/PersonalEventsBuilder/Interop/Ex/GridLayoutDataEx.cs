@@ -15,8 +15,7 @@ namespace PersonalEventsBuilder.Interop.Ex {
 
         internal static UDK.WinUI.Grid.GridLayoutData<WinRt.RegionKey> ex_ToWinUI(
             this WinRt.IGridLayoutData nt_layout,
-            string mode,
-            WinRt.EventBuilder? nt_eventBuilder = null
+            string mode
         ) {
             var sourceRegions = nt_layout.Regions;
             var regions = new UDK.WinUI.Grid.GridRegion[sourceRegions.Count];
@@ -24,16 +23,9 @@ namespace PersonalEventsBuilder.Interop.Ex {
             for (int index = 0; index < regions.Length; index++) {
                 keys[index] = nt_layout.GetRegionKey((uint)index);
                 var nt_region = sourceRegions[index];
-                var data = nt_region.Data;
-                if (data is WinRt.FormFieldDesc nt_formFieldDesc) {
-                    if (nt_eventBuilder == null || keys[index] is not WinRt.RegionKey nt_key) {
-                        throw new System.InvalidOperationException("A form field requires a builder and a region key.");
-                    }
-                    data = new FormFieldBinding(nt_eventBuilder, mode, nt_key, nt_formFieldDesc);
-                }
                 regions[index] = new UDK.WinUI.Grid.GridRegion(
                     nt_region.Bounds.ex_ToWinUI(),
-                    data,
+                    nt_region.Data,
                     new UDK.WinUI.Grid.GridPresentationParams(nt_region.Presentation.ShowBackgroundGridLines)
                 );
             }

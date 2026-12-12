@@ -2,17 +2,34 @@
 
 Сквозная сетка позволяет нескольким представлениям показывать одни и те же логические колонки или строки. Например, форма может показывать колонки 1–15, а более узкая таблица под ней — 1–13. После прокрутки вправо видимые диапазоны станут 2–16 и 2–14.
 
-## Из чего состоит сетка
+## Контракт раскладки
 
-| Компонент | Назначение |
+[Архитектура формы и контракт IFormField](FormFields.md) описывают хранение и изменение значений. Сетка отвечает за геометрию и время жизни визуальных элементов.
+
+1. Core строит `GridLayoutData` с границами сетки `GridBounds`, границами содержимого `ContentBounds` и упорядоченными регионами. `Bounds` региона задаёт положение и размер в единицах сетки. `Presentation` задаёт параметры отображения.
+2. [IGridLayoutData](../../Sources/Windows/PersonalEventsBuilder.WinRt/IDLs/IGridLayoutData.idl) предоставляет коллекцию `Regions` и необязательный ключ через `GetRegionKey(index)`. [GridLayoutDataEx](../../Sources/Windows/PersonalEventsBuilder/Interop/Ex/GridLayoutDataEx.cs) переносит объект `Data` в WinUI и использует идентификатор режима как `LayoutIdentity`.
+3. Представление задаёт `RegionTemplate` или `RegionTemplateSelector`. [TypeTemplateSelector](../../Sources/Windows/PersonalEventsBuilder/UDK/WinUI/Controls/TypeTemplateSelector.cs) выбирает первый подходящий тип. В [EventForm.xaml](../../Sources/Windows/PersonalEventsBuilder/Views/EventForm.xaml) это `IFormField` для поля и `FormButtonData` для кнопки. [GridTable.xaml](../../Sources/Windows/PersonalEventsBuilder/Views/GridTable.xaml) задаёт шаблон таблицы. Для каждого региона должен найтись шаблон.
+4. [GridCanvas](../../Sources/Windows/PersonalEventsBuilder/UDK/WinUI/Grid/Controls/GridCanvas.xaml.cs) размещает контролы. Для него `Data` — объект контекста шаблона. Сетка не читает значение поля и не выполняет подстановку кандидата.
+
+### Когда переиспользуется контрол
+
+| Уровень | Как определяется идентичность |
 | --- | --- |
-| `GridCanvas` | Рисует линии, вычисляет число целых ячеек, помещающихся на поверхности, и обрабатывает перетаскивание. |
-| `GridAxesDesc` | Объединяет две оси — `ColumnAxis` и `RowAxis`. |
-| `GridAxis` | Хранит шаг `Step` в логических пикселях WinUI, количество ячеек `Count` и индекс первой видимой ячейки `FirstVisibleIndex` (от нуля). |
+| Слой | Каждый `GridCanvas` ведёт собственный кэш по `LayoutIdentity`. Форма и таблица одного режима используют разные поверхности. |
+| Регион | Внутри слоя `RegionKey` объединяет `GroupId`, `Occurrence` группы и `RegionId`. Непустые ключи должны быть уникальны в пределах снимка. |
+| Контрол | [GridLayer](../../Sources/Windows/PersonalEventsBuilder/UDK/WinUI/Grid/Controls/GridLayer.cs) сохраняет элемент при совпадении ключа и экземпляра `DataTemplate`. [RealizedRegion](../../Sources/Windows/PersonalEventsBuilder/UDK/WinUI/Grid/Controls/RealizedRegion.cs) обновляет `DataContext`, если объект данных сменился. |
 
-Связь задаётся ссылкой на один экземпляр оси. Перетаскивание вертикальной линии меняет шаг колонок, горизонтальной — шаг строк. Поверхности, использующие изменившуюся ось, получают уведомление и заново рассчитывают видимую часть. Одинаковые значения у двух отдельно созданных осей позволяют начать с одинакового шага и дальше менять его независимо.
+Передавайте новый снимок при изменении состава, порядка или границ регионов. Для обновления существующего слоя сохраните `LayoutIdentity`. Регион без ключа при обработке нового снимка создаётся заново. Изменение значения через `IFormField` не требует нового снимка.
 
-В примерах используются пространства имён `xmlns:controls="using:PersonalEventsBuilder.Controls"` и `xmlns:views="using:PersonalEventsBuilder.Views"`. Общие ресурсы объявляются в `WorkspaceHost.Resources` перед деревом зон. Рабочий пример расположен в [WorkspacePage.xaml](../../Sources/Windows/PersonalEventsBuilder/Pages/WorkspacePage.xaml).
+Например, после нажатия «+» форма получает ещё три региона с новым `Occurrence` группы `FormExDocument`. У существующих полей сохраняются ключи и шаблоны. При смене режима прежний слой скрывается. У формы и таблицы `GridLayoutDataCache="12"`. При превышении лимита удаляется слой, который дольше всего не показывали. Данные черновика при этом сохраняются в Core.
+
+## Оси и композиция
+
+На [рабочей странице](../../Sources/Windows/PersonalEventsBuilder/Pages/WorkspacePage.xaml) обе секции получают `Composition="{x:Bind EventGrids}"`. [WorkspacePage](../../Sources/Windows/PersonalEventsBuilder/Pages/WorkspacePage.xaml.cs) создаёт `GridComposition` с общей осью колонок и начальным шагом 90. У формы `CompositionOrder="0"` и шаг строк 28, у таблицы — 1 и 24 соответственно.
+
+`GridAxesDesc` объединяет `ColumnAxis` и `RowAxis`. Обычная `GridAxis` задаёт шаг `Step` в логических пикселях WinUI. Ссылка на один экземпляр синхронизирует шаг. Для общей экранной координаты начала используется `SharedGridAxis`. Размер содержимого приходит из раскладки.
+
+Ниже показаны фрагменты настройки осей. Данные и шаблоны для краткости опущены. Используются пространства имён `xmlns:grid="using:UDK.WinUI.Grid"`, `xmlns:controls="using:UDK.WinUI.Grid.Controls"` и `xmlns:views="using:PersonalEventsBuilder.Views"`. Общие ресурсы размещаются в `WorkspaceHost.Resources`.
 
 ## 1. Одна независимая сетка
 
@@ -21,56 +38,51 @@
 ```xml
 <controls:GridCanvas>
     <controls:GridCanvas.GridAxesDesc>
-        <controls:GridAxesDesc>
-            <controls:GridAxesDesc.ColumnAxis>
-                <controls:GridAxis Step="116"
-                                   Count="24" />
-            </controls:GridAxesDesc.ColumnAxis>
-            <controls:GridAxesDesc.RowAxis>
-                <controls:GridAxis Step="40"
-                                   Count="6" />
-            </controls:GridAxesDesc.RowAxis>
-        </controls:GridAxesDesc>
+        <grid:GridAxesDesc>
+            <grid:GridAxesDesc.ColumnAxis>
+                <grid:GridAxis Step="116" />
+            </grid:GridAxesDesc.ColumnAxis>
+            <grid:GridAxesDesc.RowAxis>
+                <grid:GridAxis Step="40" />
+            </grid:GridAxesDesc.RowAxis>
+        </grid:GridAxesDesc>
     </controls:GridCanvas.GridAxesDesc>
 </controls:GridCanvas>
 ```
 
-Получится 24 колонки шириной 116 и 6 строк высотой 40. Уменьшение зоны сокращает количество видимых ячеек. Шаг и логический размер сетки сохраняются.
+При ширине содержимого 24 и высоте 6 получится 24 колонки шириной 116 и 6 строк высотой 40. Уменьшение зоны сокращает количество видимых ячеек. Шаг и логический размер сетки сохраняются.
 
 ## 2. Общие колонки для представлений друг под другом
 
 У формы и таблицы могут различаться количество строк, высота строки и ширина поверхности. Для согласования колонок объявите одну ось и передайте её обеим раскладкам.
 
 ```xml
-<controls:GridAxis x:Key="EventColumns"
-                   Step="116"
-                   Count="24" />
+<grid:SharedGridAxis x:Key="EventColumns"
+                   Step="116" />
 
-<controls:GridAxesDesc x:Key="FormGrid"
+<grid:GridAxesDesc x:Key="FormGrid"
                      ColumnAxis="{StaticResource EventColumns}">
-    <controls:GridAxesDesc.RowAxis>
-        <controls:GridAxis Step="40"
-                           Count="6" />
-    </controls:GridAxesDesc.RowAxis>
-</controls:GridAxesDesc>
+    <grid:GridAxesDesc.RowAxis>
+        <grid:GridAxis Step="40" />
+    </grid:GridAxesDesc.RowAxis>
+</grid:GridAxesDesc>
 
-<controls:GridAxesDesc x:Key="CandidatesGrid"
+<grid:GridAxesDesc x:Key="CandidatesGrid"
                      ColumnAxis="{StaticResource EventColumns}">
-    <controls:GridAxesDesc.RowAxis>
-        <controls:GridAxis Step="28"
-                           Count="30" />
-    </controls:GridAxesDesc.RowAxis>
-</controls:GridAxesDesc>
+    <grid:GridAxesDesc.RowAxis>
+        <grid:GridAxis Step="28" />
+    </grid:GridAxesDesc.RowAxis>
+</grid:GridAxesDesc>
 ```
 
-В соответствующих зонах разместите представления:
+В соответствующих зонах разместите представления.
 
 ```xml
 <views:EventForm GridAxesDesc="{StaticResource FormGrid}" />
 ```
 
 ```xml
-<views:TableView GridAxesDesc="{StaticResource CandidatesGrid}" />
+<views:GridTable GridAxesDesc="{StaticResource CandidatesGrid}" />
 ```
 
 Горизонтальная прокрутка сдвигает обе сетки. Изменение высоты строки или вертикальная прокрутка внутри таблицы затрагивает только таблицу. Между связанными зонами может находиться сводка или другое представление.
@@ -80,57 +92,53 @@
 Пусть слева показаны имена, а справа — сведения по тем же записям. Обеим раскладкам нужна одна ось строк. Колонки каждая определяет самостоятельно.
 
 ```xml
-<controls:GridAxis x:Key="CandidateRows"
-                   Step="28"
-                   Count="30" />
+<grid:SharedGridAxis x:Key="CandidateRows"
+                   Step="28" />
 
-<controls:GridAxesDesc x:Key="NamesGrid"
+<grid:GridAxesDesc x:Key="NamesGrid"
                      RowAxis="{StaticResource CandidateRows}">
-    <controls:GridAxesDesc.ColumnAxis>
-        <controls:GridAxis Step="180"
-                           Count="1" />
-    </controls:GridAxesDesc.ColumnAxis>
-</controls:GridAxesDesc>
+    <grid:GridAxesDesc.ColumnAxis>
+        <grid:GridAxis Step="180" />
+    </grid:GridAxesDesc.ColumnAxis>
+</grid:GridAxesDesc>
 
-<controls:GridAxesDesc x:Key="DetailsGrid"
+<grid:GridAxesDesc x:Key="DetailsGrid"
                      RowAxis="{StaticResource CandidateRows}">
-    <controls:GridAxesDesc.ColumnAxis>
-        <controls:GridAxis Step="90"
-                           Count="8" />
-    </controls:GridAxesDesc.ColumnAxis>
-</controls:GridAxesDesc>
+    <grid:GridAxesDesc.ColumnAxis>
+        <grid:GridAxis Step="90" />
+    </grid:GridAxesDesc.ColumnAxis>
+</grid:GridAxesDesc>
 ```
 
 Каждому `GridCanvas` передайте свою раскладку через `GridAxesDesc="{StaticResource NamesGrid}"` или `GridAxesDesc="{StaticResource DetailsGrid}"`. Для визуального совпадения горизонтальных линий выровняйте верхние края поверхностей с учётом высоты заголовков.
 
 ## 4. Два представления одной координатной области
 
-Чтобы синхронизировать обе оси, передайте один ресурс `GridAxesDesc` целиком. Например, с ресурсом `FormGrid` из второго примера:
+Чтобы синхронизировать обе оси, передайте один ресурс `GridAxesDesc` целиком. Например, с ресурсом `FormGrid` из второго примера замените и ось строк на `SharedGridAxis`.
 
 ```xml
 <views:EventForm GridAxesDesc="{StaticResource FormGrid}" />
 ```
 
 ```xml
-<views:TableView GridAxesDesc="{StaticResource FormGrid}" />
+<views:GridTable GridAxesDesc="{StaticResource FormGrid}" />
 ```
 
-Оба представления получают одинаковые шаги, логические размеры и первые видимые индексы. В каждой зоне по-прежнему рисуется только помещающаяся часть сетки.
+Оба представления получают одинаковые шаги и общее начало координат. В каждой зоне по-прежнему рисуется только помещающаяся часть сетки.
 
 ## 5. Шапка, имена строк и основная таблица
 
 Для трёх связанных поверхностей можно переиспользовать оси `EventColumns` и `CandidateRows` из примеров выше.
 
 ```xml
-<controls:GridAxesDesc x:Key="HeaderGrid"
+<grid:GridAxesDesc x:Key="HeaderGrid"
                      ColumnAxis="{StaticResource EventColumns}">
-    <controls:GridAxesDesc.RowAxis>
-        <controls:GridAxis Step="28"
-                           Count="1" />
-    </controls:GridAxesDesc.RowAxis>
-</controls:GridAxesDesc>
+    <grid:GridAxesDesc.RowAxis>
+        <grid:GridAxis Step="28" />
+    </grid:GridAxesDesc.RowAxis>
+</grid:GridAxesDesc>
 
-<controls:GridAxesDesc x:Key="BodyGrid"
+<grid:GridAxesDesc x:Key="BodyGrid"
                      ColumnAxis="{StaticResource EventColumns}"
                      RowAxis="{StaticResource CandidateRows}" />
 ```
@@ -139,33 +147,18 @@
 
 ## Как влияют размеры зон и сплиттеры
 
-### Как WorkspaceHost строит визуальное дерево
+### Компоновка рабочей страницы
 
-`WorkspaceHost` обходит дерево от `Root`. Каждая `Zone` описывает либо одно представление, либо размещение дочерних зон. Хост применяет следующие правила рекурсивно.
+[WorkspaceHost](../../Sources/Windows/PersonalEventsBuilder/UDK/WinUI/Layout/Controls/WorkspaceHost.xaml.cs) размещает секции согласно дереву зон. На рабочей странице `FormZone` и `CandidatesZone` находятся в контейнере `Direction="Rows"` с `SequentialScroll="True"`. Между ними задан `Splitter`. При автоматическом размере `GridCanvas` рассчитывает запрошенный размер по `ContentBounds`, шагу осей и общему началу координат.
 
-- **Зона с одним представлением** превращается в `Border` с этим представлением в `Child`. Свойства `Style` и `Background` зоны применяются к рамке.
-- **Зона с дочерними зонами** создаёт `Grid`. При `Direction="Rows"` каждая дочерняя зона получает строку, при `Direction="Columns"` — колонку. Свойства дочерней зоны `Size`, `MinSize` и `MaxSize` задают размеры этой строки или колонки в родительском `Grid`. Если у составной зоны есть стиль или фон, хост оборачивает её содержимое в `Border`.
-- **Между соседними зонами** хост выделяет отдельную строку или колонку размером `Spacing` (по умолчанию 5). Явный `Splitter` помещает туда перетаскиваемый `Thumb`. В обычном промежутке находится декоративный `Border` из шаблона `Gap`.
-- **Для двух и более подзон в строках** свойство `SequentialScroll="True"` помещает собранный `Grid` в общий `ScrollViewer`. Поверх него располагается `StackPanel` с кнопкой для каждого `Zone.Title`. Когда зона целиком уходит выше видимой области, появляется её кнопка. Нажатие возвращает к началу зоны с учётом уже закреплённых заголовков.
+Страница явно объявляет вкладки в отдельном `StackPanel`. Порядок вкладок может отличаться от порядка зон.
 
-Например, в нижней части рабочей страницы объявлены форма, разделитель, кандидаты и тестовая таблица. После обработки хостом получается следующее дерево (размеры указаны в логических пикселях WinUI).
-
-```text
-Grid (шаблон ScrollingRows)
-├─ ScrollViewer
-│  └─ Grid
-│     ├─ Строка 0 · Auto → Border [ZonePanelStyle] → EventForm
-│     ├─ Строка 1 ·   5 → Thumb
-│     ├─ Строка 2 · Auto → Border [ZonePanelStyle] → TableView [CandidatesGrid]
-│     ├─ Строка 3 ·   5 → Border [Gap]
-│     └─ Строка 4 · Auto → Border [ZonePanelStyle] → TableView [TestCandidatesGrid]
-└─ StackPanel
-   ├─ Button «Форма события»
-   ├─ Button «Кандидати»
-   └─ Button «Тестовая таблица»
+```xml
+<udkLayoutControls:ZoneTab TargetZone="{x:Bind FormZone}" />
+<udkLayoutControls:ZoneTab TargetZone="{x:Bind CandidatesZone}" />
 ```
 
-При размере Auto сетка запрашивает высоту GridLayoutData.RowCount × RowAxis.Step. Форма определяет число строк по нижней границе полей текущего режима. Таблица использует число строк данных, а в режиме заглушек показывает минимум три строки при наличии колонок. Перетаскивание разделителя вручную фиксирует размеры соседних зон. Вертикальная прокрутка появляется, когда суммарная высота зон с разделителями превышает высоту области просмотра. Кнопки стека изначально скрыты и появляются поверх прокручиваемого содержимого. [Шаблоны WinUI](../../Sources/Windows/PersonalEventsBuilder/UDK/WinUI/Layout/Controls/WorkspaceHost.xaml) · [Построение дерева](../../Sources/Windows/PersonalEventsBuilder/UDK/WinUI/Layout/Controls/WorkspaceHost.xaml.cs)
+Префикс `udkLayoutControls` обозначает `using:UDK.WinUI.Layout.Controls`. При `IsAvailable="False"` скрываются зона и вкладка. При `IsExpanded="False"` вкладка остаётся доступной. Для `FormZone` задано `CanCollapse="False"`.
 
 ### Влияние на видимые ячейки
 
@@ -180,4 +173,4 @@ Grid (шаблон ScrollingRows)
 - **Две панели рядом с общей осью колонок.** Каждая показывает колонки общей сетки, целиком попавшие в её горизонтальный диапазон. Колонка, пересечённая сплиттером, может отсутствовать в обеих панелях.
 - **Зона уже одной колонки или ниже одной строки.** На этой поверхности не помещается целая ячейка, поэтому сетка не рисуется.
 
-Реализация расчёта доступна в [GridAxis.cs](../../Sources/Windows/PersonalEventsBuilder/UDK/WinUI/Grid/GridAxis.cs), а отрисовка и обработка мыши — в [GridCanvas.xaml.cs](../../Sources/Windows/PersonalEventsBuilder/UDK/WinUI/Grid/GridCanvas.xaml.cs).
+Реализация расчёта доступна в [GridAxis.cs](../../Sources/Windows/PersonalEventsBuilder/UDK/WinUI/Grid/GridAxis.cs), а отрисовка и обработка мыши — в [GridCanvas.xaml.cs](../../Sources/Windows/PersonalEventsBuilder/UDK/WinUI/Grid/Controls/GridCanvas.xaml.cs).

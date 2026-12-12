@@ -6,15 +6,61 @@
 #include "../Grid/GridLayoutData.h"
 #include "../Grid/RegionKey.h"
 
+#include <functional>
+#include <algorithm>
+#include <stdexcept>
+#include <utility>
 #include <variant>
+#include <memory>
+#include <vector>
 #include <string>
 
 namespace unitoffice::personaleventsbuilder::core::presentation::forms {
     struct FieldBinding {
-        const std::wstring& (*read)(const model::EventDraft&, grid::GroupKey);
-        std::wstring& (*write)(model::EventDraft&, grid::GroupKey);
+        std::wstring& (*resolve)(model::EventDraft&, model::Document&);
         std::wstring CandidateRecord::*candidate;
         const wchar_t* candidateTitle;
+    };
+
+    class FieldValue {
+    public:
+        using ChangedFn_t = std::function<void()>;
+
+        explicit FieldValue(std::shared_ptr<std::wstring> value)
+            : value{ std::move(value) } {
+        }
+
+        const std::wstring& Get() const noexcept {
+            return *this->value;
+        }
+
+        bool Set(std::wstring value) {
+            if (*this->value == value) {
+                return false;
+            }
+            *this->value = std::move(value);
+            return true;
+        }
+
+        std::shared_ptr<ChangedFn_t> Subscribe(ChangedFn_t changedFn) {
+            auto subscription = std::make_shared<ChangedFn_t>(std::move(changedFn));
+            std::erase_if(this->subscriptions, [](const auto& item) { return item.expired(); });
+            this->subscriptions.push_back(subscription);
+            return subscription;
+        }
+
+        void Notify() const {
+            const auto snapshot = this->subscriptions;
+            for (const auto& item : snapshot) {
+                if (auto subscription = item.lock()) {
+                    (*subscription)();
+                }
+            }
+        }
+
+    private:
+        std::shared_ptr<std::wstring> value;
+        std::vector<std::weak_ptr<ChangedFn_t>> subscriptions;
     };
 
     struct FormFieldDesc {
@@ -22,6 +68,16 @@ namespace unitoffice::personaleventsbuilder::core::presentation::forms {
         enums::Placement placement;
         FieldBinding fieldBinding;
         bool isReadOnly{};
+        std::shared_ptr<FieldValue> fieldValue{};
+
+        void SetValue(std::wstring value) const {
+            if (this->isReadOnly) {
+                throw std::invalid_argument("Read-only field");
+            }
+            if (this->fieldValue->Set(std::move(value))) {
+                this->fieldValue->Notify();
+            }
+        }
     };
 
     struct FormButtonData {

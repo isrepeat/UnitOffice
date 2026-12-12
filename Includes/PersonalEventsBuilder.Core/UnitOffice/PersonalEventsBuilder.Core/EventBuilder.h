@@ -4,7 +4,9 @@
 #include "EventModeCatalog.h"
 
 #include <variant>
+#include <memory>
 #include <string>
+#include <vector>
 #include <map>
 
 namespace unitoffice::personaleventsbuilder::core {
@@ -20,21 +22,27 @@ namespace unitoffice::personaleventsbuilder::core {
         EventModeCatalog& Catalog() noexcept;
         const EventModeDefinition& SelectedMode() const;
         const model::EventDraft& Draft() const;
-        const std::wstring& GetFieldValue(const EventModeId& eventModeId, presentation::grid::RegionKey regionKey) const;
-        void SetFieldValue(const EventModeId& eventModeId, presentation::grid::RegionKey regionKey, std::wstring value);
         void ApplyCandidate(std::size_t index);
         void AddDocument();
         void SelectMode(const EventModeId& eventModeId);
 
     private:
-        EventModeId selectedMode = modes::statuschange::st_TreatmentToMedicalLeave;
-        EventModeCatalog eventModeCatalog;
         struct ModeState {
-            model::EventDraft eventDraft;
+            std::shared_ptr<model::EventDraft> eventDraft = std::make_shared<model::EventDraft>();
             presentation::forms::FormLayout_t layout;
 
-            const presentation::forms::FormFieldDesc& Field(presentation::grid::RegionKey regionKey) const;
+            struct CandidateTarget {
+                std::shared_ptr<presentation::forms::FieldValue> fieldValue;
+                std::wstring CandidateRecord::*member;
+            };
+            std::vector<CandidateTarget> targets;
+
+            void AddDocument();
+            void BindFields(presentation::forms::FormLayout_t& layout, std::size_t first, model::Document& document);
         };
+
+        EventModeId selectedMode = modes::statuschange::st_TreatmentToMedicalLeave;
+        EventModeCatalog eventModeCatalog;
         std::map<std::wstring, ModeState> modesById;
     };
 }

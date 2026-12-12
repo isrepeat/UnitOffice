@@ -9,15 +9,6 @@
 #include <vector>
 
 namespace winrt::PersonalEventsBuilder::WinRt::implementation {
-    namespace core = ::unitoffice::personaleventsbuilder::core;
-
-    static core::presentation::grid::RegionKey st_ToCore(WinRt::RegionKey const& regionKey) {
-        return {
-            { static_cast<core::enums::GroupId>(regionKey.Group.Id), regionKey.Group.Occurrence },
-            static_cast<core::enums::RegionId>(regionKey.Id),
-        };
-    }
-
     EventBuilder::EventBuilder() = default;
 
     WinRt::IGridLayoutData EventBuilder::GetFormLayout() {
@@ -27,14 +18,6 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation {
     WinRt::IGridLayoutData EventBuilder::AddDocument() {
         this->eventBuilder.AddDocument();
         return this->GetFormLayout();
-    }
-
-    winrt::hstring EventBuilder::GetFieldValue(winrt::hstring const& mode, WinRt::RegionKey const& regionKey) {
-        return winrt::hstring{ this->eventBuilder.GetFieldValue({ std::wstring{ mode } }, st_ToCore(regionKey)) };
-    }
-
-    void EventBuilder::SetFieldValue(winrt::hstring const& mode, WinRt::RegionKey const& regionKey, winrt::hstring const& value) {
-        this->eventBuilder.SetFieldValue({ std::wstring{ mode } }, st_ToCore(regionKey), std::wstring{ value });
     }
 
     void EventBuilder::ApplyCandidate(int32_t index) {

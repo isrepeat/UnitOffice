@@ -2,7 +2,6 @@
 
 #include "UnitOffice/PersonalEventsBuilder.Core/Presentation/Workspace/WorkspacePresentation.h"
 
-#include <algorithm>
 #include <stdexcept>
 #include <utility>
 #include <span>
@@ -99,21 +98,7 @@ namespace unitoffice::personaleventsbuilder::core {
     }
 
     const model::EventDraft& EventBuilder::Draft() const {
-        return this->modesById.at(this->selectedMode.value).eventDraft;
-    }
-
-    const std::wstring& EventBuilder::GetFieldValue(const EventModeId& eventModeId, presentation::grid::RegionKey regionKey) const {
-        const auto& state = this->modesById.at(eventModeId.value);
-        return state.Field(regionKey).fieldBinding.read(state.eventDraft, regionKey.group);
-    }
-
-    void EventBuilder::SetFieldValue(const EventModeId& eventModeId, presentation::grid::RegionKey regionKey, std::wstring value) {
-        auto& state = this->modesById.at(eventModeId.value);
-        const auto& field = state.Field(regionKey);
-        if (field.isReadOnly) {
-            throw std::invalid_argument("Read-only field");
-        }
-        field.fieldBinding.write(state.eventDraft, regionKey.group) = std::move(value);
+        return *this->modesById.at(this->selectedMode.value).eventDraft;
     }
 
     void EventBuilder::ApplyCandidate(std::size_t index) {
@@ -122,40 +107,69 @@ namespace unitoffice::personaleventsbuilder::core {
             throw std::out_of_range("Invalid candidate index");
         }
         auto& state = this->modesById.at(this->selectedMode.value);
-        for (const auto& [region, key] : state.layout.entries) {
-            const auto* field = std::get_if<presentation::forms::FormFieldDesc>(&region.data);
-            if (field && !field->isReadOnly && field->placement != enums::Placement::Below) {
-                const auto& binding = field->fieldBinding;
-                binding.write(state.eventDraft, key.value().group) = binding.candidate ? candidates[index].*binding.candidate : std::wstring{};
+        std::vector<std::shared_ptr<presentation::forms::FieldValue>> changed;
+        for (const auto& [fieldValue, member] : state.targets) {
+            if (fieldValue->Set(member ? candidates[index].*member : std::wstring{})) {
+                changed.push_back(fieldValue);
             }
+        }
+
+        // Все поля обновлены до первого уведомления представления.
+        for (const auto& fieldValue : changed) {
+            fieldValue->Notify();
         }
     }
 
     void EventBuilder::AddDocument() {
-        auto& state = this->modesById.at(this->selectedMode.value);
-        auto layout = state.layout;
-        presentation::workspace::WorkspacePresentation::st_AppendDocument(layout);
-        state.eventDraft.documents.emplace_back();
-        state.layout = std::move(layout);
+        this->modesById.at(this->selectedMode.value).AddDocument();
     }
 
     void EventBuilder::SelectMode(const EventModeId& eventModeId) {
         const auto& mode = this->eventModeCatalog.Find(eventModeId);
         if (!this->modesById.contains(mode.id.value)) {
             ModeState state;
-            state.eventDraft.documents.resize(std::ranges::count(mode.formGroups, enums::GroupId::FormExDocument));
-            state.layout = presentation::workspace::WorkspacePresentation::st_CreateFormLayout(mode.formGroups, state.eventDraft.documents.size());
+            state.layout = presentation::workspace::WorkspacePresentation::st_CreateFormLayout(mode.formGroups);
+            state.BindFields(state.layout, 0, state.eventDraft->primaryDocument);
+            for (const auto group : mode.formGroups) {
+                if (group == enums::GroupId::FormExDocument) {
+                    state.AddDocument();
+                }
+            }
             this->modesById.emplace(mode.id.value, std::move(state));
         }
         this->selectedMode = mode.id;
     }
 
-    const presentation::forms::FormFieldDesc& EventBuilder::ModeState::Field(presentation::grid::RegionKey regionKey) const {
-        const auto* region = this->layout.FindRegion(regionKey);
-        const auto* field = region ? std::get_if<presentation::forms::FormFieldDesc>(&region->data) : nullptr;
-        if (!field) {
-            throw std::invalid_argument("Unknown form field");
+    void EventBuilder::ModeState::AddDocument() {
+        auto nextLayout = this->layout;
+        presentation::workspace::WorkspacePresentation::st_AppendDocument(nextLayout);
+        auto& document = this->eventDraft->documents.emplace_back();
+        try {
+            this->BindFields(nextLayout, this->layout.entries.size(), document);
+        } catch (...) {
+            this->eventDraft->documents.pop_back();
+            throw;
         }
-        return *field;
+        this->layout = std::move(nextLayout);
+    }
+
+    void EventBuilder::ModeState::BindFields(presentation::forms::FormLayout_t& layout, std::size_t first, model::Document& document) {
+        // Адреса полей сохраняются при добавлении документов в конец deque.
+        std::map<std::wstring*, std::shared_ptr<presentation::forms::FieldValue>> values;
+        for (auto index = first; index < layout.entries.size(); ++index) {
+            auto* field = std::get_if<presentation::forms::FormFieldDesc>(&layout.entries[index].region.data);
+            if (!field) {
+                continue;
+            }
+            auto& value = field->fieldBinding.resolve(*this->eventDraft, document);
+            auto& fieldValue = values[&value];
+            if (!fieldValue) {
+                fieldValue = std::make_shared<presentation::forms::FieldValue>(std::shared_ptr<std::wstring>{ this->eventDraft, &value });
+                if (!field->isReadOnly && field->placement != enums::Placement::Below) {
+                    this->targets.push_back({ fieldValue, field->fieldBinding.candidate });
+                }
+            }
+            field->fieldValue = fieldValue;
+        }
     }
 }

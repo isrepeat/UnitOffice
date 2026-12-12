@@ -4,7 +4,6 @@
              xmlns:enums="using:PersonalEventsBuilder.WinRt.enums"
              xmlns:winrt="using:PersonalEventsBuilder.WinRt"
              xmlns:toolkit="using:CommunityToolkit.WinUI.Controls"
-             xmlns:interop="using:PersonalEventsBuilder.Interop"
              xmlns:converters="using:CommunityToolkit.WinUI.Converters"
              xmlns:udkControls="using:UDK.WinUI.Controls"
              xmlns:udkGridControls="using:UDK.WinUI.Grid.Controls"
@@ -23,8 +22,9 @@
                           Content="{StaticResource EventFormFieldBrush}" />
         </converters:SwitchConverter>
         <DataTemplate x:Key="FieldTemplate"
-                      x:DataType="interop:FormFieldBinding">
+                      x:DataType="winrt:IFormField">
             <eventFormControls:FormField Value="{x:Bind Value, Mode=TwoWay}"
+                                         Loaded="OnFieldLoaded"
                                          Caption="{x:Bind FormFieldDesc.Caption, Converter={StaticResource cvrt_StringToLocalizedStringConvertor}}"
                                          FieldBrush="{x:Bind FormFieldDesc.Placement, Converter={StaticResource cvrt_SwitchConverter}}"
                                          IsReadOnly="{x:Bind FormFieldDesc.IsReadOnly}" />
@@ -62,7 +62,7 @@
                                 GridLinesVisibility="Visible">
         <udkGridControls:GridCanvas.RegionTemplateSelector>
             <udkControls:TypeTemplateSelector>
-                <udkControls:TemplateCase Type="interop:FormFieldBinding"
+                <udkControls:TemplateCase Type="winrt:IFormField"
                                           Template="{StaticResource FieldTemplate}" />
                 <udkControls:TemplateCase Type="winrt:FormButtonData"
                                           Template="{StaticResource ButtonTemplate}" />

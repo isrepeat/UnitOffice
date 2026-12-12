@@ -46,5 +46,43 @@ namespace PersonalEventsBuilder.Views {
                 }
             }
         }
+
+        //
+        // Internal
+        //
+        private void OnFieldLoaded(object sender, RoutedEventArgs args) {
+            var field = (EventFormParts.Controls.FormField)sender;
+            WinRt.IFormField? nt_formField = null;
+            field.DataContextChanged += OnDataContextChanged;
+            field.Unloaded += OnUnloaded;
+            Observe(field.DataContext as WinRt.IFormField);
+            if (nt_formField != null) {
+                field.Value = nt_formField.Value;
+            }
+
+            void Observe(WinRt.IFormField? nt_source) {
+                if (nt_formField != null) {
+                    nt_formField.ValueChanged -= OnValueChanged;
+                }
+                nt_formField = nt_source;
+                if (nt_formField != null) {
+                    nt_formField.ValueChanged += OnValueChanged;
+                }
+            }
+
+            void OnValueChanged(object? sender, string value) {
+                field.Value = value;
+            }
+
+            void OnDataContextChanged(FrameworkElement sender, DataContextChangedEventArgs args) {
+                Observe(args.NewValue as WinRt.IFormField);
+            }
+
+            void OnUnloaded(object sender, RoutedEventArgs args) {
+                Observe(null);
+                field.Unloaded -= OnUnloaded;
+                field.DataContextChanged -= OnDataContextChanged;
+            }
+        }
     }
 }

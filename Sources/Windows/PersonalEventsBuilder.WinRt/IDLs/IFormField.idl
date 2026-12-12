@@ -1,0 +1,9 @@
+import "FormFieldDesc.idl";
+
+namespace PersonalEventsBuilder.WinRt {
+    interface IFormField {
+        FormFieldDesc FormFieldDesc { get; };
+        String Value;
+        event Windows.Foundation.EventHandler<String> ValueChanged;
+    };
+}
