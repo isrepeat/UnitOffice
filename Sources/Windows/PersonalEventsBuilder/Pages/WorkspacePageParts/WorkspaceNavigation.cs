@@ -180,6 +180,9 @@ namespace PersonalEventsBuilder.Pages.WorkspacePageParts {
         private void OnNavigationPointerPressed(object sender, PointerRoutedEventArgs args) {
             var source = args.OriginalSource as DependencyObject;
             while (source != null && source is not UDK.WinUI.Grid.Navigation.INavigationSurface) {
+                if (source is Microsoft.UI.Xaml.Controls.Primitives.ButtonBase) {
+                    return;
+                }
                 source = VisualTreeHelper.GetParent(source);
             }
             if (source is not FrameworkElement surface || source is not UDK.WinUI.Grid.Navigation.INavigationSurface navigationSurface) {

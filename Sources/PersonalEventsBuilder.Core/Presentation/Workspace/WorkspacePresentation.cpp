@@ -2,18 +2,19 @@
 
 #include "FormDescription.p.h"
 
+#include <string_view>
 #include <algorithm>
 #include <stdexcept>
 #include <utility>
 #include <limits>
+#include <array>
 #include <span>
-#include <map>
 
 namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
     namespace details {
         struct CandidateColumn {
             enums::RegionId field;
-            const wchar_t* titleResourceKey;
+            const wchar_t* title;
             std::wstring CandidateRecord::*member;
         };
 
@@ -21,7 +22,7 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
             { enums::RegionId::FieldName, L"Tr_CandidateColumnName", &CandidateRecord::name },
             { enums::RegionId::FieldRank, L"Tr_Field_person_rank", &CandidateRecord::rank },
             { enums::RegionId::FieldDocumentType, L"Tr_CandidateColumnDocumentType", &CandidateRecord::documentType },
-            { enums::RegionId::FieldSourcePlace, L"Tr_Field_sourcePlace_name", &CandidateRecord::sourcePlace },
+            { enums::RegionId::FieldHospital, L"Tr_Field_hospital", &CandidateRecord::sourcePlace },
             { enums::RegionId::FieldDestinationPlace, L"Tr_Field_destinationPlace_name", nullptr },
             { enums::RegionId::FieldEventPlace, L"Tr_CandidateColumnEventPlace", &CandidateRecord::eventPlace },
             { enums::RegionId::FieldArrivalDate, L"Tr_CandidateColumnArrivalDate", &CandidateRecord::arrivalDate },
@@ -29,75 +30,89 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
             { enums::RegionId::FieldStatusChangeDate, L"Tr_Field_status_changeDate", &CandidateRecord::statusChangeDate },
         };
 
+        constexpr int fieldHeight = 3;
+        using Layout_t = grid::GridLayout<forms::FormRegionData_t>;
+        using Group_t = grid::GridGroup<forms::FormRegionData_t>;
+
+        static Group_t st_CreateFieldGroup(enums::GroupId groupId, std::span<const form::Field> fields, enums::Placement placement) {
+            Group_t group{ groupId, {} };
+            for (const auto& field : fields) {
+                group.items.push_back({
+                    .id = field.regionId,
+                    .region = {
+                        .bounds = { field.column, 0, field.width, fieldHeight },
+                        .data = forms::FormFieldData{
+                            .id = field.regionId,
+                            .caption = forms::GetCaption(field.regionId),
+                            .placement = placement,
+                        },
+                        .presentation = { .showBackgroundGridLines = false },
+                    },
+                });
+            }
+            return group;
+        }
+
         struct FormComposition {
-            grid::GridArea gridBounds;
             std::span<const form::Field> primary;
             std::span<const form::Extension> extensions;
+            std::span<const form::Button> buttons;
 
             forms::FormLayout_t CreateLayout(std::span<const enums::GroupId> groups) const {
-                forms::FormLayout_t layout{};
-                // Сначала формируем верхний ряд. Координаты во всех группах локальные.
-                this->AppendExtensions(layout, groups, enums::Placement::Left);
-                // Переносим левые группы в отрицательные столбцы, сохраняя их порядок.
-                layout.contentBounds.x = -layout.contentBounds.width;
-                for (auto& [region, key] : layout.entries) {
-                    region.bounds.x += layout.contentBounds.x;
-                }
-                FormComposition::st_AppendGroup(layout, this->primary, { enums::GroupId::Form }, 0, 0, enums::Placement::Primary);
-                this->AppendExtensions(layout, groups, enums::Placement::Right);
+                // Keep the same horizontal extent in every mode.
+                forms::FormLayout_t data{};
+                data.contentBounds = { -3, 0, 18, fieldHeight };
+                Layout_t layout{ data };
+                const auto root = layout.Add(st_CreateFieldGroup(enums::GroupId::Form, this->primary, enums::Placement::Primary), grid::GridPoint{ 0, 0 });
 
-                // Привязанные группы размещаем после полей, на которые они ссылаются.
-                this->AppendExtensions(layout, groups, enums::Placement::Below);
-
-                // Все режимы формы занимают полную ширину сетки, а высоту задают размещённые поля.
-                layout.gridBounds = this->gridBounds;
-                int left = layout.gridBounds.x;
-                int right = left + layout.gridBounds.width;
-                for (const auto& [region, key] : layout.entries) {
-                    left = std::min(left, region.bounds.x);
-                    right = std::max(right, region.bounds.x + region.bounds.width);
-                }
-                layout.gridBounds.x = left;
-                layout.gridBounds.width = right - left;
-                layout.gridBounds.height = std::max(layout.gridBounds.height, layout.contentBounds.height);
-                layout.contentBounds.x = left;
-                layout.contentBounds.width = right - left;
-                return layout;
-            }
-
-        private:
-            void AppendExtensions(
-                forms::FormLayout_t& layout,
-                std::span<const enums::GroupId> groups,
-                enums::Placement placement
-            ) const {
-                std::map<enums::GroupId, std::uint64_t> occurrences;
-                for (const auto id : groups) {
-                    const auto& extension = this->FindExtension(id);
-                    if (extension.placement == placement) {
-                        const bool below = placement == enums::Placement::Below;
-                        int column = layout.contentBounds.x + layout.contentBounds.width;
-                        int row = 0;
-                        if (below) {
-                            const auto* anchor = grid::FindPath<forms::FormLayout_t::Region_t>(layout, extension.anchor.value());
-                            if (!anchor) {
-                                throw std::logic_error("Missing form anchor");
-                            }
-                            column = anchor->bounds.x;
-                            row = FormComposition::st_FindFreeRow(layout, extension, anchor->bounds);
-                        }
-                        FormComposition::st_AppendGroup(
-                            layout,
-                            extension.fields,
-                            { id, occurrences[id]++ },
-                            column,
-                            row,
-                            placement
+                // Place the nearest group first on each side of the main row.
+                auto left = root;
+                for (auto it = groups.rbegin(); it != groups.rend(); ++it) {
+                    const auto& extension = this->FindExtension(*it);
+                    if (extension.placement == enums::Placement::Left) {
+                        left = layout.Add(
+                            st_CreateFieldGroup(extension.groupId, extension.fields, extension.placement),
+                            grid::GridPlacement{ left, enums::GridDirection::Left }
                         );
                     }
                 }
+                auto right = root;
+                for (const auto id : groups) {
+                    const auto& extension = this->FindExtension(id);
+                    if (extension.placement == enums::Placement::Right) {
+                        right = layout.Add(
+                            st_CreateFieldGroup(extension.groupId, extension.fields, extension.placement),
+                            grid::GridPlacement{ right, enums::GridDirection::Right }
+                        );
+                    }
+                }
+
+                // Attach the action and the initial document instances.
+                for (const auto& button : this->buttons) {
+                    layout.Add(button.CreateGroup(), button.gridPlacement);
+                }
+                for (const auto id : groups) {
+                    const auto& extension = this->FindExtension(id);
+                    if (extension.placement == enums::Placement::Below) {
+                        this->AppendBelow(data, id);
+                    }
+                }
+                return data;
             }
 
+            void AppendBelow(forms::FormLayout_t& data, enums::GroupId groupId) const {
+                const auto& extension = this->FindExtension(groupId);
+                Layout_t{ data }.Add(
+                    st_CreateFieldGroup(groupId, extension.fields, extension.placement),
+                    grid::GridPlacement{
+                        .anchor = extension.anchor.value(),
+                        .direction = enums::GridDirection::Below,
+                        .collisionPolicy = enums::CollisionPolicy::FindFree,
+                    }
+                );
+            }
+
+        private:
             const form::Extension& FindExtension(enums::GroupId id) const {
                 const auto found = std::ranges::find(this->extensions, id, &form::Extension::groupId);
                 if (found == this->extensions.end()) {
@@ -105,94 +120,74 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
                 }
                 return *found;
             }
-
-            static int st_FindFreeRow(const forms::FormLayout_t& layout, const form::Extension& extension, const grid::GridArea& anchor) {
-                // Проверяем занятые ячейки каждого поля, начиная сразу под якорем.
-                for (int row = anchor.y + anchor.height; ; ++row) {
-                    const bool occupied = std::ranges::any_of(extension.fields, [&](const form::Field& field) {
-                        const int left = anchor.x + field.column;
-                        return std::ranges::any_of(layout.entries, [&](const auto& entry) {
-                            const auto& bounds = entry.region.bounds;
-                            return bounds.y == row && left < bounds.x + bounds.width && bounds.x < left + field.width;
-                        });
-                    });
-                    if (!occupied) {
-                        return row;
-                    }
-                }
-            }
-
-            static void st_AppendGroup(
-                forms::FormLayout_t& layout,
-                std::span<const form::Field> fields,
-                const grid::GroupKey& groupKey,
-                int startColumn,
-                int startRow,
-                enums::Placement placement
-            ) {
-                for (const auto& field : fields) {
-                    const grid::GridArea bounds{
-                        .x = startColumn + field.column,
-                        .y = startRow,
-                        .width = field.width,
-                        .height = 1,
-                    };
-                    layout.entries.push_back({
-                        .region = {
-                            .bounds = bounds,
-                            .data = {
-                                .id = field.regionId,
-                                .captionResourceKey = forms::GetCaptionResourceKey(field.regionId),
-                                .placement = placement,
-                            },
-                        },
-                        .key = grid::RegionKey{ groupKey, field.regionId },
-                    });
-                    layout.contentBounds.width = std::max(layout.contentBounds.width, bounds.x + bounds.width - layout.contentBounds.x);
-                    layout.contentBounds.height = std::max(layout.contentBounds.height, bounds.y + bounds.height);
-                }
-            }
         };
     } // namespace details
 
-    //
-    // Api
-    //
-    forms::FormLayout_t WorkspacePresentation::st_CreateFormLayout(std::span<const enums::GroupId> groups) {
-        constexpr auto primary = form::row(
-            form::field(enums::RegionId::FieldName, 2),
-            form::field(enums::RegionId::FieldRank, 4),
-            form::field(enums::RegionId::FieldDocumentType, 3)
+    static const details::FormComposition& st_GetFormComposition() {
+        static constexpr auto primary = form::row(
+            form::field(enums::RegionId::FieldRank, 1),
+            form::field(enums::RegionId::FieldName, 1),
+            form::field(enums::RegionId::FieldTaxId, 1),
+            form::field(enums::RegionId::FieldPositionCode, 1),
+            form::field(enums::RegionId::FieldPositionTitle, 1),
+            form::field(enums::RegionId::FieldReportRank, 1),
+            form::field(enums::RegionId::FieldReportName, 1),
+            form::field(enums::RegionId::FieldReportPositionCode, 1),
+            form::field(enums::RegionId::FieldIncomingNumber, 1),
+            form::field(enums::RegionId::FieldIncomingDate, 1),
+            form::field(enums::RegionId::FieldDocumentType, 1),
+            form::field(enums::RegionId::FieldDocumentNumber, 1),
+            form::field(enums::RegionId::FieldDocumentDate, 1)
         );
+        constexpr auto documentAnchor = form::anchor({ enums::GroupId::Form }, enums::RegionId::FieldDocumentType);
+        static constexpr std::array buttons{
+            form::Button{
+                .groupId = enums::GroupId::FormBtnDocument,
+                .regionId = enums::RegionId::FieldBtnAddDocument,
+                .gridPlacement = { documentAnchor, enums::GridDirection::Above },
+            },
+        };
         static constexpr auto extensions = form::extensions(
-            form::left(enums::GroupId::FormSourcePlace, form::field(enums::RegionId::FieldSourcePlace, 2)),
-            form::left(enums::GroupId::FormDestinationPlace, form::field(enums::RegionId::FieldDestinationPlace, 2)),
-            form::left(enums::GroupId::FormEventPlace, form::field(enums::RegionId::FieldEventPlace, 2)),
-            form::right(enums::GroupId::FormArrivalDate, form::field(enums::RegionId::FieldArrivalDate, 2)),
-            form::right(enums::GroupId::FormDepartureTerm, form::field(enums::RegionId::FieldDepartureTerm, 2)),
-            form::right(enums::GroupId::FormStatusChangeDate, form::field(enums::RegionId::FieldStatusChangeDate, 2)),
-            form::below(
-                enums::GroupId::FormDocument,
-                form::anchor({ enums::GroupId::Form }, enums::RegionId::FieldDocumentType),
+            form::left(
+                enums::GroupId::FormHospital,
                 form::row(
-                    form::field(enums::RegionId::FieldDocumentKind, 2),
-                    form::field(enums::RegionId::FieldDocumentNumber, 3),
+                    form::field(enums::RegionId::FieldHospital, 1),
+                    form::field(enums::RegionId::FieldHospitalShortName, 1)
+                )
+            ),
+            form::left(enums::GroupId::FormEventPlace, form::field(enums::RegionId::FieldEventPlace, 1)),
+            form::right(enums::GroupId::FormArrivalDate, form::field(enums::RegionId::FieldArrivalDate, 1)),
+            form::right(enums::GroupId::FormDepartureDate, form::field(enums::RegionId::FieldDepartureDate, 1)),
+            form::right(enums::GroupId::FormDepartureTerm, form::field(enums::RegionId::FieldDepartureTerm, 1)),
+            form::right(enums::GroupId::FormStatusChangeDate, form::field(enums::RegionId::FieldStatusChangeDate, 1)),
+            form::below(
+                enums::GroupId::FormExDocument,
+                documentAnchor,
+                form::row(
+                    form::field(enums::RegionId::FieldDocumentType, 1),
+                    form::field(enums::RegionId::FieldDocumentNumber, 1),
                     form::field(enums::RegionId::FieldDocumentDate, 1)
                 )
             )
         );
         static constexpr auto extensionViews = extensions.Views();
-        const details::FormComposition formComposition{
-            .gridBounds = {
-                .x = -4,
-                .y = 0,
-                .width = 14,
-                .height = 5,
-            },
+        static constexpr details::FormComposition formComposition{
             .primary = primary,
             .extensions = extensionViews,
+            .buttons = buttons,
         };
-        return formComposition.CreateLayout(groups);
+        return formComposition;
+    }
+
+    //
+    // Api
+    //
+    forms::FormLayout_t WorkspacePresentation::st_CreateFormLayout(std::span<const enums::GroupId> groups) {
+        return st_GetFormComposition().CreateLayout(groups);
+    }
+
+    void WorkspacePresentation::st_AppendDocument(forms::FormLayout_t& layout) {
+        st_GetFormComposition().AppendBelow(layout, enums::GroupId::FormExDocument);
     }
 
     grid::GridLayoutData<std::variant<std::monostate, tables::PresentedTable>, grid::RegionKey> WorkspacePresentation::st_CreateCandidateLayout(
@@ -202,7 +197,8 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
         // Повторяем порядок, ширины и промежутки полей верхнего ряда формы.
         std::vector<const forms::FormLayout_t::Region_t*> fields;
         for (const auto& [region, key] : formLayout.entries) {
-            if (region.bounds.y == formLayout.gridBounds.y) {
+            const auto* field = std::get_if<forms::FormFieldData>(&region.data);
+            if (field && field->placement != enums::Placement::Below) {
                 fields.push_back(&region);
             }
         }
@@ -213,12 +209,12 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
             return field->bounds.x;
         });
         tables::TablePresentation tablePresentation{};
-        std::vector<std::wstring> titleResourceKeys;
+        std::vector<std::wstring> titles;
         std::vector<std::wstring CandidateRecord::*> members;
         int right = fields.front()->bounds.x;
-        auto appendColumn = [&](int width, const wchar_t* titleResourceKey, std::wstring CandidateRecord::*member) {
-            tablePresentation.columns.push_back({ .index = static_cast<int>(titleResourceKeys.size()), .units = width });
-            titleResourceKeys.emplace_back(titleResourceKey);
+        auto appendColumn = [&](int width, std::wstring_view title, std::wstring CandidateRecord::*member) {
+            tablePresentation.columns.push_back({ .index = static_cast<int>(titles.size()), .units = width });
+            titles.emplace_back(title);
             members.push_back(member);
         };
         for (const auto* field : fields) {
@@ -226,11 +222,12 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
             if (bounds.x > right) {
                 appendColumn(bounds.x - right, L"", nullptr);
             }
-            const auto column = std::ranges::find(details::candidateColumns, field->data.id, &details::CandidateColumn::field);
+            const auto& data = std::get<forms::FormFieldData>(field->data);
+            const auto column = std::ranges::find(details::candidateColumns, data.id, &details::CandidateColumn::field);
             if (column == std::end(details::candidateColumns)) {
-                appendColumn(bounds.width, L"", nullptr);
+                appendColumn(bounds.width, data.caption, nullptr);
             } else {
-                appendColumn(bounds.width, column->titleResourceKey, column->member);
+                appendColumn(bounds.width, column->title, column->member);
             }
             right = bounds.x + bounds.width;
         }
@@ -257,7 +254,7 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
             }
         }
         tables::CandidateTable table(
-            Table_t::st_FromRows(std::move(titleResourceKeys), std::move(rows)),
+            Table_t::st_FromRows(std::move(titles), std::move(rows)),
             std::move(rowExtensions)
         );
         tables::PresentedTable presentedTable(std::move(table), tablePresentation);

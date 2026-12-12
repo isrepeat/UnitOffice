@@ -6,6 +6,7 @@ namespace PersonalEventsBuilder.WinRt {
         EventBuilder();
         IGridLayoutData GetCandidateLayout();
         IGridLayoutData GetFormLayout();
+        IGridLayoutData AddDocument();
         EventModeDefinition SelectedMode { get; };
         EventModeDefinition[] GetModes();
         void SelectMode(String id);

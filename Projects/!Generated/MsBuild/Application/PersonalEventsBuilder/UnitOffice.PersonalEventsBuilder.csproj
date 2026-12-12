@@ -66,6 +66,8 @@
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\States\AppSessionState.cs" Link="States\AppSessionState.cs" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\States\WorkspaceContentMode.cs" Link="States\WorkspaceContentMode.cs" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\IDisposableBase.cs" Link="UDK\IDisposableBase.cs" />
+    <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Controls\TemplateCase.cs" Link="UDK\WinUI\Controls\TemplateCase.cs" />
+    <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Controls\TypeTemplateSelector.cs" Link="UDK\WinUI\Controls\TypeTemplateSelector.cs" />
     <Page Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Grid\Controls\GridCanvas.xaml" Link="UDK\WinUI\Grid\Controls\GridCanvas.xaml" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Grid\Controls\GridCanvas.xaml.cs" Link="UDK\WinUI\Grid\Controls\GridCanvas.xaml.cs" />
     <Page Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Grid\Controls\GridFocusFrame.xaml" Link="UDK\WinUI\Grid\Controls\GridFocusFrame.xaml" />

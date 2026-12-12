@@ -33,11 +33,15 @@ namespace UDK.WinUI.Grid.Controls {
         }
         public static readonly DependencyProperty st_RegionTemplateProperty = DependencyProperty.Register(
             nameof(RegionTemplate), typeof(DataTemplate), typeof(GridCanvas),
-            new PropertyMetadata(null, (sender, _) => {
-                var canvas = (GridCanvas)sender;
-                canvas.ClearRegions();
-                canvas.RebuildRegions();
-            }));
+            new PropertyMetadata(null, st_OnTemplateChanged));
+
+        public DataTemplateSelector? RegionTemplateSelector {
+            get => (DataTemplateSelector?)this.GetValue(RegionTemplateSelectorProperty);
+            set => this.SetValue(RegionTemplateSelectorProperty, value);
+        }
+        public static readonly DependencyProperty RegionTemplateSelectorProperty = DependencyProperty.Register(
+            nameof(RegionTemplateSelector), typeof(DataTemplateSelector), typeof(GridCanvas),
+            new PropertyMetadata(null, st_OnTemplateChanged));
 
         public Visibility GridLinesVisibility {
             get => this.Lines.Visibility;
@@ -288,27 +292,44 @@ namespace UDK.WinUI.Grid.Controls {
             }
         }
 
+        private static bool CanExtendLayer(GridLayoutData current, GridLayoutData next) {
+            if (current.Regions.Count == 0 || current.Regions.Count >= next.Regions.Count) {
+                return false;
+            }
+            for (int index = 0; index < current.Regions.Count; index++) {
+                var data = current.Regions[index].Data;
+                if (data == null || !ReferenceEquals(data, next.Regions[index].Data)) {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        private static void st_OnTemplateChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args) {
+            var canvas = (GridCanvas)sender;
+            canvas.ClearRegions();
+            canvas.RebuildRegions();
+        }
+
         private void RebuildRegions() {
             if (((UDK.IDisposableBase)this).IsDisposed) {
                 return;
             }
-            if (this.activeLayer != null) {
+            var previous = this.cachedLayoutLayers.First;
+            if (this.GridLayoutData is { } next && previous != null && previous.Value.Layer == this.activeLayer
+                && CanExtendLayer(previous.Value.Layout, next)) {
+                previous.Value = (next, previous.Value.Layer);
+            } else if (this.activeLayer != null) {
                 this.activeLayer.Visibility = Visibility.Collapsed;
                 this.activeLayer = null;
             }
-            if (this.GridLayoutData is { } gridLayoutData && this.RegionTemplate is { } template) {
+            if (this.GridLayoutData is { } gridLayoutData && (this.RegionTemplate != null || this.RegionTemplateSelector != null)) {
                 var node = this.cachedLayoutLayers.First;
                 while (node != null && !ReferenceEquals(node.Value.Layout, gridLayoutData)) {
                     node = node.Next;
                 }
                 if (node == null) {
                     var layer = new Canvas();
-                    foreach (var region in gridLayoutData.Regions) {
-                        var element = template.LoadContent() as FrameworkElement
-                            ?? throw new InvalidOperationException("RegionTemplate must create a FrameworkElement.");
-                        element.DataContext = region.Data;
-                        layer.Children.Add(element);
-                    }
                     this.Targets.Children.Add(layer);
                     node = this.cachedLayoutLayers.AddFirst((gridLayoutData, layer));
                 } else {
@@ -316,6 +337,14 @@ namespace UDK.WinUI.Grid.Controls {
                     this.cachedLayoutLayers.AddFirst(node);
                 }
                 this.activeLayer = node.Value.Layer;
+                for (int index = this.activeLayer.Children.Count; index < gridLayoutData.Regions.Count; index++) {
+                    var data = gridLayoutData.Regions[index].Data;
+                    var template = this.RegionTemplateSelector?.SelectTemplate(data) ?? this.RegionTemplate;
+                    var element = template?.LoadContent() as FrameworkElement
+                        ?? throw new InvalidOperationException("RegionTemplate must create a FrameworkElement.");
+                    element.DataContext = data;
+                    this.activeLayer.Children.Add(element);
+                }
                 this.activeLayer.Visibility = Visibility.Visible;
             }
             // Текущий слой находится в начале списка. При нехватке места удаляем самый давно показанный.

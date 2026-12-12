@@ -59,8 +59,7 @@ namespace PersonalEventsBuilder.Views.GridTableParts {
             var rows = new GridTableRowData[table.RowCount + 1];
             var titles = new string[table.ColumnCount];
             for (int column = 0; column < titles.Length; column++) {
-                string key = table.GetColumn(column).TitleResourceKey;
-                titles[column] = key.Length == 0 ? string.Empty : Localization.UiStrings.st_Get(key);
+                titles[column] = Localization.UiStrings.st_Get(table.GetColumn(column).Title);
             }
             rows[0] = new GridTableRowData(0, heights[0], widths, titles, null);
             int y = heights[0];

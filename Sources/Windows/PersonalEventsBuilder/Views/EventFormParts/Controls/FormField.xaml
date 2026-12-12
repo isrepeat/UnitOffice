@@ -6,13 +6,15 @@
     <Grid DataContext="{x:Bind}"
           Margin="2"
           Background="{Binding FieldBrush}"
-          RowDefinitions="28,*">
-        <Border Padding="7,0"
+          RowDefinitions="Auto,*">
+        <Border x:Name="Header"
+                Height="28"
+                Padding="2,0"
                 Background="#3A352F"
                 BorderBrush="{StaticResource GridLineBrush}"
                 BorderThickness="1,1,1,0">
             <TextBlock VerticalAlignment="Center"
-                       FontSize="14"
+                       FontSize="11"
                        MaxLines="2"
                        Foreground="{StaticResource SectionTabTextBrush}"
                        LineHeight="14"
@@ -22,6 +24,14 @@
                        LineStackingStrategy="BlockLineHeight"
                        Text="{Binding Caption}" />
         </Border>
+        <TextBlock x:Name="ReadOnlyText"
+                   Grid.Row="1"
+                   Visibility="Collapsed"
+                   Text="{Binding Text, ElementName=Editor}"
+                   VerticalAlignment="Center"
+                   FontSize="12"
+                   TextAlignment="Center"
+                   TextWrapping="Wrap" />
         <controls:FormFieldEditor x:Name="Editor"
                                   Grid.Row="1"
                                   AutomationProperties.Name="{Binding Caption}" />

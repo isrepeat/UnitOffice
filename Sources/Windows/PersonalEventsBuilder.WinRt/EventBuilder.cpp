@@ -15,6 +15,11 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation {
         return interop::st_ToWinRt(this->eventBuilder.GetFormLayout());
     }
 
+    WinRt::IGridLayoutData EventBuilder::AddDocument() {
+        this->eventBuilder.AddDocument();
+        return this->GetFormLayout();
+    }
+
     WinRt::IGridLayoutData EventBuilder::GetCandidateLayout() {
         return interop::st_ToWinRt(this->eventBuilder.GetCandidateLayout());
     }

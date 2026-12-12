@@ -53,9 +53,10 @@
                             <views:EventForm x:Name="EventForm"
                                              Composition="{x:Bind EventGrids}"
                                              GridLayoutData="{Binding FormLayoutData}"
-                                             CompositionOrder="0">
+                                             CompositionOrder="0"
+                                             OnAddDocumentCommand="{Binding OnAddDocumentCommand}">
                                 <views:EventForm.RowAxis>
-                                    <udkGrid:GridAxis Step="82" />
+                                    <udkGrid:GridAxis Step="28" />
                                 </views:EventForm.RowAxis>
                             </views:EventForm>
                         </udkLayout:Zone>

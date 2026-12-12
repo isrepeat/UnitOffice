@@ -15,7 +15,7 @@ namespace PersonalEventsBuilder.Views.EventFormParts.Controls {
             set => this.SetValue(CaptionProperty, value);
         }
         public static readonly DependencyProperty CaptionProperty = DependencyProperty.Register(
-            nameof(Caption), typeof(string), typeof(FormField), new PropertyMetadata(string.Empty));
+            nameof(Caption), typeof(string), typeof(FormField), new PropertyMetadata(string.Empty, OnCaptionChanged));
 
         public Brush? FieldBrush {
             get => (Brush?)this.GetValue(FieldBrushProperty);
@@ -24,10 +24,25 @@ namespace PersonalEventsBuilder.Views.EventFormParts.Controls {
         public static readonly DependencyProperty FieldBrushProperty = DependencyProperty.Register(
             nameof(FieldBrush), typeof(Brush), typeof(FormField), new PropertyMetadata(null));
 
+        public bool IsReadOnly {
+            get => this.Editor.IsReadOnly;
+            set {
+                this.Editor.IsReadOnly = value;
+                this.Editor.Visibility = value ? Visibility.Collapsed : Visibility.Visible;
+                this.ReadOnlyText.Visibility = value ? Visibility.Visible : Visibility.Collapsed;
+            }
+        }
+
+        public string Value {
+            get => this.Editor.Text;
+            set => this.Editor.Text = value;
+        }
+
         internal UDK.WinUI.Grid.GridArea NavigationBounds { get; set; }
 
         public FormField() {
             this.InitializeComponent();
+            this.Header.Visibility = Visibility.Collapsed;
             this.AddHandler(UIElement.DoubleTappedEvent, new DoubleTappedEventHandler(this.OnDoubleTapped), true);
         }
 
@@ -39,7 +54,7 @@ namespace PersonalEventsBuilder.Views.EventFormParts.Controls {
         }
 
         public bool TryActivate() {
-            return this.Editor.Focus(FocusState.Keyboard);
+            return !this.IsReadOnly && this.Editor.Focus(FocusState.Keyboard);
         }
 
         public void Deactivate() {
@@ -48,12 +63,13 @@ namespace PersonalEventsBuilder.Views.EventFormParts.Controls {
         //
         // Internal
         //
-        internal void SetValueText(string value) {
-            this.Editor.Text = value;
+        private static void OnCaptionChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args) {
+            var field = (FormField)sender;
+            field.Header.Visibility = args.NewValue is string { Length: > 0 } ? Visibility.Visible : Visibility.Collapsed;
         }
 
         private void OnDoubleTapped(object sender, DoubleTappedRoutedEventArgs args) {
-            if (!this.Editor.IsEditing && this.Editor.Focus(FocusState.Pointer)) {
+            if (!this.IsReadOnly && !this.Editor.IsEditing && this.Editor.Focus(FocusState.Pointer)) {
                 this.Editor.BeginEditing();
                 args.Handled = true;
             }

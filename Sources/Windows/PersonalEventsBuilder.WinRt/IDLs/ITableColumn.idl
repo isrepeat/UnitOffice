@@ -1,6 +1,6 @@
 namespace PersonalEventsBuilder.WinRt {
     interface ITableColumn {
-        String TitleResourceKey { get; };
+        String Title { get; };
         Windows.Foundation.Collections.IVectorView<String> Values { get; };
     };
 }

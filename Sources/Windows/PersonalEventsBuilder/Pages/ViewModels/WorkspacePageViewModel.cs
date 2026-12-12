@@ -1,5 +1,6 @@
-using System.ComponentModel;
 using System.Collections.Generic;
+using System.ComponentModel;
+
 using Microsoft.UI.Xaml.Input;
 
 using static PersonalEventsBuilder.Interop.Ex.GridLayoutDataEx;
@@ -20,11 +21,19 @@ namespace PersonalEventsBuilder.Pages.ViewModels {
         private readonly WinRt.EventBuilder nt_eventBuilder = new WinRt.EventBuilder();
         private readonly Dictionary<string, (UDK.WinUI.Grid.GridLayoutData<WinRt.RegionKey> Form, UDK.WinUI.Grid.GridLayoutData<WinRt.RegionKey> Candidates)> modeLayouts = new();
 
+        public XamlUICommand OnAddDocumentCommand { get; } = new XamlUICommand();
         public XamlUICommand OnSelectModeCommand { get; } = new XamlUICommand();
 
         public WorkspacePageViewModel() {
+            this.OnAddDocumentCommand.ExecuteRequested += this.OnAddDocument;
             this.OnSelectModeCommand.ExecuteRequested += this.OnSelectMode;
             this.UpdateLayouts();
+        }
+
+        private void OnAddDocument(XamlUICommand sender, ExecuteRequestedEventArgs args) {
+            this.FormLayoutData = this.nt_eventBuilder.AddDocument().ex_ToWinUI(this.FormLayoutData);
+            this.modeLayouts[this.SelectedModeId] = (this.FormLayoutData, this.CandidateLayoutData);
+            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(this.FormLayoutData)));
         }
 
         private void OnSelectMode(XamlUICommand sender, ExecuteRequestedEventArgs args) {

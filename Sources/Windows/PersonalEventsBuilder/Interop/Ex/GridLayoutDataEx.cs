@@ -13,11 +13,21 @@ namespace PersonalEventsBuilder.Interop.Ex {
             }
         }
 
-        internal static UDK.WinUI.Grid.GridLayoutData<WinRt.RegionKey> ex_ToWinUI(this WinRt.IGridLayoutData nt_layout) {
+        internal static UDK.WinUI.Grid.GridLayoutData<WinRt.RegionKey> ex_ToWinUI(
+            this WinRt.IGridLayoutData nt_layout,
+            UDK.WinUI.Grid.GridLayoutData<WinRt.RegionKey>? prefix = null
+        ) {
             var sourceRegions = nt_layout.Regions;
             var regions = new UDK.WinUI.Grid.GridRegion[sourceRegions.Count];
             var keys = new WinRt.RegionKey?[regions.Length];
-            for (int index = 0; index < regions.Length; index++) {
+            int index = 0;
+            if (prefix != null) {
+                for (; index < prefix.Regions.Count; index++) {
+                    regions[index] = prefix.Regions[index];
+                    keys[index] = prefix.GetRegionKey(index);
+                }
+            }
+            for (; index < regions.Length; index++) {
                 keys[index] = nt_layout.GetRegionKey((uint)index);
                 var nt_region = sourceRegions[index];
                 regions[index] = new UDK.WinUI.Grid.GridRegion(

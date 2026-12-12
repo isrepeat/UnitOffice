@@ -1,3 +1,4 @@
+using System.Windows.Input;
 using System.Collections.Generic;
 
 using Microsoft.UI.Xaml;
@@ -16,6 +17,13 @@ namespace PersonalEventsBuilder.Views {
             new PropertyMetadata(null)
         );
 
+        public ICommand? OnAddDocumentCommand {
+            get => (ICommand?)this.GetValue(OnAddDocumentCommandProperty);
+            set => this.SetValue(OnAddDocumentCommandProperty, value);
+        }
+        public static readonly DependencyProperty OnAddDocumentCommandProperty = DependencyProperty.Register(
+            nameof(OnAddDocumentCommand), typeof(ICommand), typeof(EventForm), new PropertyMetadata(null));
+
         public EventForm() {
             this.InitializeComponent();
         }
@@ -32,7 +40,7 @@ namespace PersonalEventsBuilder.Views {
 
         public IEnumerable<UDK.WinUI.Grid.Navigation.INavigationTarget> EnumerateNavigationTargets() {
             foreach (var (bounds, element) in this.FieldCanvas.GetRealizedRegions()) {
-                if (element is EventFormParts.Controls.FormField formField) {
+                if (element is EventFormParts.Controls.FormField { IsReadOnly: false } formField) {
                     formField.NavigationBounds = bounds;
                     yield return formField;
                 }
@@ -44,10 +52,10 @@ namespace PersonalEventsBuilder.Views {
         //
         internal void FillFromRow(IReadOnlyDictionary<int, string> values) {
             foreach (var (bounds, element) in this.FieldCanvas.GetRealizedRegions()) {
-                if (element is EventFormParts.Controls.FormField { DataContext: WinRt.FormFieldData nt_formFieldData } field
+                if (element is EventFormParts.Controls.FormField { IsReadOnly: false, DataContext: WinRt.FormFieldData nt_formFieldData } field
                     && nt_formFieldData.Placement is WinRt.enums.Placement.Left or WinRt.enums.Placement.Primary or WinRt.enums.Placement.Right
                     && values.TryGetValue(bounds.X, out var value)) {
-                    field.SetValueText(value);
+                    field.Value = value;
                 }
             }
         }

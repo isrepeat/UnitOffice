@@ -50,17 +50,20 @@ namespace PersonalEventsBuilder.Pages {
         }
 
         //
+        // Commands
+        //
+        private void OnApplyCandidate(XamlUICommand sender, ExecuteRequestedEventArgs args) {
+            if (args.Parameter is IReadOnlyDictionary<int, string> values) {
+                this.EventForm.FillFromRow(values);
+            }
+        }
+
+        //
         // Internal
         //
         private void OnInitialLoad(object sender, RoutedEventArgs args) {
             this.Loaded -= this.OnInitialLoad;
             this.Commands.FocusMode(this.WorkspacePageViewModel.SelectedModeId);
-        }
-
-        private void OnApplyCandidate(XamlUICommand sender, ExecuteRequestedEventArgs args) {
-            if (args.Parameter is IReadOnlyDictionary<int, string> values) {
-                this.EventForm.FillFromRow(values);
-            }
         }
     }
 }

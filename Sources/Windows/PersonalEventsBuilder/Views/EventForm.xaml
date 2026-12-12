@@ -5,8 +5,9 @@
              xmlns:winrt="using:PersonalEventsBuilder.WinRt"
              xmlns:toolkit="using:CommunityToolkit.WinUI.Controls"
              xmlns:converters="using:CommunityToolkit.WinUI.Converters"
-             xmlns:formControls="using:PersonalEventsBuilder.Views.EventFormParts.Controls"
+             xmlns:udkControls="using:UDK.WinUI.Controls"
              xmlns:udkGridControls="using:UDK.WinUI.Grid.Controls"
+             xmlns:eventFormControls="using:PersonalEventsBuilder.Views.EventFormParts.Controls"
              x:Name="FormRoot">
     <udkGridControls:GridSectionBase.Resources>
         <converters:SwitchConverter x:Key="cvrt_SwitchConverter"
@@ -20,20 +21,51 @@
             <toolkit:Case Value="Primary"
                           Content="{StaticResource EventFormFieldBrush}" />
         </converters:SwitchConverter>
+        <DataTemplate x:Key="FieldTemplate"
+                      x:DataType="winrt:FormFieldData">
+            <eventFormControls:FormField Value="{x:Bind Value, Converter={StaticResource cvrt_StringToLocalizedStringConvertor}}"
+                                         Caption="{x:Bind Caption, Converter={StaticResource cvrt_StringToLocalizedStringConvertor}}"
+                                         FieldBrush="{x:Bind Placement, Converter={StaticResource cvrt_SwitchConverter}}"
+                                         IsReadOnly="{x:Bind IsReadOnly}" />
+        </DataTemplate>
+        <XamlUICommand x:Key="AddDocumentCommand"
+                       Command="{x:Bind OnAddDocumentCommand, Mode=OneWay}" />
+        <converters:SwitchConverter x:Key="cvrt_ButtonCommand"
+                                    TargetType="enums:RegionId">
+            <toolkit:Case Value="FieldBtnAddDocument"
+                          Content="{StaticResource AddDocumentCommand}" />
+        </converters:SwitchConverter>
+        <DataTemplate x:Key="ButtonTemplate"
+                      x:DataType="winrt:FormButtonData">
+            <Grid>
+                <Button Height="26"
+                        MinHeight="0"
+                        Margin="2,1"
+                        Padding="0"
+                        HorizontalAlignment="Stretch"
+                        FontSize="16"
+                        Command="{x:Bind Id, Converter={StaticResource cvrt_ButtonCommand}}"
+                        Content="+"
+                        ToolTipService.ToolTip="{Binding Source=Tr_AddDocument, Converter={StaticResource cvrt_StringToLocalizedStringConvertor}}"
+                        AutomationProperties.Name="{Binding Source=Tr_AddDocument, Converter={StaticResource cvrt_StringToLocalizedStringConvertor}}" />
+            </Grid>
+        </DataTemplate>
     </udkGridControls:GridSectionBase.Resources>
     <udkGridControls:GridCanvas x:Name="FieldCanvas"
                                 Section="{x:Bind}"
                                 DataContext="{Binding ElementName=FormRoot}"
                                 GridAxesDesc="{Binding GridAxesDesc}"
                                 GridLayoutData="{Binding GridLayoutData}"
-                                GridLayoutDataCache="12"
                                 ShowDebugLayer="{Binding ShowGridDebugLayer, Source={StaticResource WorkspaceContentMode}}"
+                                GridLayoutDataCache="12"
                                 GridLinesVisibility="Visible">
-        <udkGridControls:GridCanvas.RegionTemplate>
-            <DataTemplate x:DataType="winrt:FormFieldData">
-                <formControls:FormField Caption="{x:Bind CaptionResourceKey, Converter={StaticResource cvrt_StringToLocalizedStringConvertor}}"
-                                        FieldBrush="{x:Bind Placement, Converter={StaticResource cvrt_SwitchConverter}}" />
-            </DataTemplate>
-        </udkGridControls:GridCanvas.RegionTemplate>
+        <udkGridControls:GridCanvas.RegionTemplateSelector>
+            <udkControls:TypeTemplateSelector>
+                <udkControls:TemplateCase Type="winrt:FormFieldData"
+                                          Template="{StaticResource FieldTemplate}" />
+                <udkControls:TemplateCase Type="winrt:FormButtonData"
+                                          Template="{StaticResource ButtonTemplate}" />
+            </udkControls:TypeTemplateSelector>
+        </udkGridControls:GridCanvas.RegionTemplateSelector>
     </udkGridControls:GridCanvas>
 </udkGridControls:GridSectionBase>

@@ -92,10 +92,14 @@
   <data name="Tr_ModeDeparture2.Content" xml:space="preserve"><value>В ежегодный отпуск</value></data>
   <data name="Tr_ModeDeparture3.Content" xml:space="preserve"><value>В отпуск для лечения</value></data>
   <data name="Tr_ModeDeparture4.Content" xml:space="preserve"><value>В отпуск по семейным обстоятельствам</value></data>
-  <data name="Tr_ModeExtendMedicalLeave.Content" xml:space="preserve"><value>Отпуск для лечения → лечение</value></data>
+  <data name="Tr_ModeExtendMedicalLeave.Content" xml:space="preserve"><value>Отпуск для лечения → отпуск для лечения</value></data>
   <data name="Tr_ModeTreatmentToMedicalLeave.Content" xml:space="preserve"><value>Лечение → отпуск для лечения</value></data>
   <data name="Tr_ModeMedicalLeaveToHospital.Content" xml:space="preserve"><value>Отпуск для лечения → лечение в больнице</value></data>
   <data name="Tr_ModeAbsenceToAssignment.Content" xml:space="preserve"><value>СЗЧ → Командировка</value></data>
+  <data name="Tr_Field_hospital" xml:space="preserve"><value>Больница</value></data>
+  <data name="Tr_Field_hospital_shortName" xml:space="preserve"><value>Больница.СокращённоеНазвание</value></data>
+  <data name="Tr_Field_departure_date" xml:space="preserve"><value>Убытие.Дата</value></data>
+  <data name="Tr_AddDocument" xml:space="preserve"><value>Добавить документ</value></data>
   <data name="Tr_Field_person_rank" xml:space="preserve"><value>Звание</value></data>
   <data name="Tr_Field_person_fullName" xml:space="preserve"><value>ФИО</value></data>
   <data name="Tr_Field_person_taxId" xml:space="preserve"><value>ИНН</value></data>

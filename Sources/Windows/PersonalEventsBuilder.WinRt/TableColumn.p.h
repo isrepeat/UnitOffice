@@ -15,7 +15,7 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation {
             , column{ column } {
         }
 
-        winrt::hstring TitleResourceKey() const {
+        winrt::hstring Title() const {
             return winrt::hstring{this->table->ColumnAt(this->column).Metadata()};
         }
 

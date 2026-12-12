@@ -1,11 +1,14 @@
 #pragma once
 #define UNITOFFICE_GROUP_ID_MEMBERS \
     Form = 0, \
-    FormSourcePlace = 1, \
-    FormDestinationPlace = 2, \
-    FormEventPlace = 3, \
-    FormArrivalDate = 4, \
-    FormDepartureTerm = 5, \
-    FormStatusChangeDate = 6, \
-    FormDocument = 7, \
-    Candidates = 8,
+    FormHospital = 1, \
+    FormSourcePlace = 2, \
+    FormDestinationPlace = 3, \
+    FormEventPlace = 4, \
+    FormArrivalDate = 5, \
+    FormDepartureDate = 6, \
+    FormDepartureTerm = 7, \
+    FormStatusChangeDate = 8, \
+    FormExDocument = 9, \
+    FormBtnDocument = 10, \
+    Candidates = 11,

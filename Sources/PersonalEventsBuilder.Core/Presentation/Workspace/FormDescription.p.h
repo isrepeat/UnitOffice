@@ -1,5 +1,6 @@
 #pragma once
 #include "UnitOffice/PersonalEventsBuilder.Core/Presentation/Forms/FormModel.h"
+#include "UnitOffice/PersonalEventsBuilder.Core/Presentation/Grid/GridLayout.h"
 #include "UnitOffice/PersonalEventsBuilder.Core/Enums/GroupId.h"
 #include "UnitOffice/PersonalEventsBuilder.Core/Enums/Placement.h"
 
@@ -78,6 +79,25 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace::form
             .id = regionId,
         };
     }
+
+    struct Button {
+        enums::GroupId groupId;
+        enums::RegionId regionId;
+        grid::GridPlacement gridPlacement;
+
+        grid::GridGroup<forms::FormRegionData_t> CreateGroup() const {
+            return {
+                .id = this->groupId,
+                .items = {{
+                    .id = this->regionId,
+                    .region = {
+                        .bounds = { 0, 0, 1, 1 },
+                        .data = forms::FormButtonData{ this->regionId },
+                    },
+                }},
+            };
+        }
+    };
 
     struct Extension {
         enums::Placement placement;

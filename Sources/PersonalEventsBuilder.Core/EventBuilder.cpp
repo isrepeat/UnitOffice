@@ -7,15 +7,15 @@
 #define UNITOFFICE_SHOW_SAMPLE_CANDIDATE_EXTENSIONS 0
 
 namespace unitoffice::personaleventsbuilder::core {
-    EventBuilder::EventBuilder()
-        : formLayout{ presentation::workspace::WorkspacePresentation::st_CreateFormLayout(this->SelectedMode().formGroups) } {
+    EventBuilder::EventBuilder() {
+        this->SelectMode(this->selectedMode);
     }
 
     //
     // Api
     //
     const presentation::forms::FormLayout_t& EventBuilder::GetFormLayout() const {
-        return this->formLayout;
+        return this->formLayouts.at(this->selectedMode.value);
     }
 
     presentation::grid::GridLayoutData<std::variant<std::monostate, presentation::tables::PresentedTable>, presentation::grid::RegionKey> EventBuilder::GetCandidateLayout() const {
@@ -80,7 +80,7 @@ namespace unitoffice::personaleventsbuilder::core {
             },
         };
 #undef UNITOFFICE_SHOW_SAMPLE_CANDIDATE_EXTENSIONS
-        return presentation::workspace::WorkspacePresentation::st_CreateCandidateLayout(this->formLayout, candidates);
+        return presentation::workspace::WorkspacePresentation::st_CreateCandidateLayout(this->GetFormLayout(), candidates);
     }
 
     EventModeCatalog& EventBuilder::Catalog() noexcept {
@@ -91,10 +91,16 @@ namespace unitoffice::personaleventsbuilder::core {
         return this->eventModeCatalog.Find(this->selectedMode);
     }
 
+    void EventBuilder::AddDocument() {
+        presentation::workspace::WorkspacePresentation::st_AppendDocument(this->formLayouts.at(this->selectedMode.value));
+    }
+
     void EventBuilder::SelectMode(const EventModeId& eventModeId) {
         const auto& mode = this->eventModeCatalog.Find(eventModeId);
-        auto layout = presentation::workspace::WorkspacePresentation::st_CreateFormLayout(mode.formGroups);
+        if (!this->formLayouts.contains(mode.id.value)) {
+            auto layout = presentation::workspace::WorkspacePresentation::st_CreateFormLayout(mode.formGroups);
+            this->formLayouts.emplace(mode.id.value, std::move(layout));
+        }
         this->selectedMode = mode.id;
-        this->formLayout = std::move(layout);
     }
 }
