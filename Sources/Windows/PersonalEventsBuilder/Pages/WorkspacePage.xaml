@@ -69,7 +69,7 @@
                             <views:GridTable Composition="{x:Bind EventGrids}"
                                              GridLayoutData="{Binding CandidateLayoutData}"
                                              CompositionOrder="1"
-                                             OnAcceptRowCommand="{x:Bind OnApplyCandidateCommand}">
+                                             OnAcceptRowCommand="{Binding OnApplyCandidateCommand}">
                                 <views:GridTable.RowAxis>
                                     <udkGrid:GridAxis Step="24" />
                                 </views:GridTable.RowAxis>

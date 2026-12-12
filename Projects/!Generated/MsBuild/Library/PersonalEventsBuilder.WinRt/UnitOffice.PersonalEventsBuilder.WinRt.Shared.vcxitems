@@ -101,7 +101,11 @@
       <__UniversalDevKitComponent>PersonalEventsBuilder.WinRt</__UniversalDevKitComponent>
       <__UniversalDevKitFilter>IDLs</__UniversalDevKitFilter>
     </Midl>
-    <Midl Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Windows\PersonalEventsBuilder.WinRt\IDLs\FormFieldData.idl">
+    <Midl Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Windows\PersonalEventsBuilder.WinRt\IDLs\FormButtonData.idl">
+      <__UniversalDevKitComponent>PersonalEventsBuilder.WinRt</__UniversalDevKitComponent>
+      <__UniversalDevKitFilter>IDLs</__UniversalDevKitFilter>
+    </Midl>
+    <Midl Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Windows\PersonalEventsBuilder.WinRt\IDLs\FormFieldDesc.idl">
       <__UniversalDevKitComponent>PersonalEventsBuilder.WinRt</__UniversalDevKitComponent>
       <__UniversalDevKitFilter>IDLs</__UniversalDevKitFilter>
     </Midl>

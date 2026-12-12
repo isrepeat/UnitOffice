@@ -1,3 +1,4 @@
+import "RegionKey.idl";
 import "EventModeDefinition.idl";
 import "IGridLayoutData.idl";
 
@@ -7,6 +8,9 @@ namespace PersonalEventsBuilder.WinRt {
         IGridLayoutData GetCandidateLayout();
         IGridLayoutData GetFormLayout();
         IGridLayoutData AddDocument();
+        String GetFieldValue(String mode, RegionKey key);
+        void SetFieldValue(String mode, RegionKey key, String value);
+        void ApplyCandidate(Int32 index);
         EventModeDefinition SelectedMode { get; };
         EventModeDefinition[] GetModes();
         void SelectMode(String id);

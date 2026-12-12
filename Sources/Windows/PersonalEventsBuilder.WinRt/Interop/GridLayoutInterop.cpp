@@ -35,12 +35,11 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation::interop {
             };
         }
 
-        static Windows::Foundation::IInspectable st_BoxRegionData(const core::presentation::forms::FormFieldData& formFieldData) {
-            const WinRt::FormFieldData data{
-                .Caption = winrt::hstring{ formFieldData.caption },
-                .Placement = static_cast<WinRt::enums::Placement>(formFieldData.placement),
-                .Value = winrt::hstring{ formFieldData.value },
-                .IsReadOnly = formFieldData.isReadOnly,
+        static Windows::Foundation::IInspectable st_BoxRegionData(const core::presentation::forms::FormFieldDesc& formFieldDesc) {
+            const WinRt::FormFieldDesc data{
+                .Caption = winrt::hstring{ formFieldDesc.caption },
+                .Placement = static_cast<WinRt::enums::Placement>(formFieldDesc.placement),
+                .IsReadOnly = formFieldDesc.isReadOnly,
             };
             return winrt::box_value(data);
         }

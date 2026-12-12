@@ -16,27 +16,56 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace::form
         int width;
         int column;
         enums::RegionId regionId;
+        const wchar_t* caption;
+        forms::FieldBinding fieldBinding;
     };
 
     struct FieldSpec {
         int width;
         enums::RegionId regionId;
+        const wchar_t* caption;
+        forms::FieldBinding fieldBinding;
         std::optional<int> column;
     };
 
-    consteval FieldSpec field(enums::RegionId regionId, int width) {
+    template<auto... Members>
+    consteval forms::FieldBinding bind(std::wstring CandidateRecord::*candidate = nullptr, const wchar_t* candidateTitle = nullptr) {
+        return {
+            [](const model::EventDraft& draft, grid::GroupKey) -> const std::wstring& { return (draft .* ... .* Members); },
+            [](model::EventDraft& draft, grid::GroupKey) -> std::wstring& { return (draft .* ... .* Members); },
+            candidate,
+            candidateTitle,
+        };
+    }
+
+    static auto& document(auto& draft, grid::GroupKey groupKey) {
+        return groupKey.id == enums::GroupId::FormExDocument ? draft.documents.at(groupKey.occurrence) : draft.primaryDocument;
+    }
+
+    template<auto Member>
+    consteval forms::FieldBinding bindDocument(std::wstring CandidateRecord::*candidate = nullptr, const wchar_t* candidateTitle = nullptr) {
+        return {
+            [](const model::EventDraft& draft, grid::GroupKey key) -> const std::wstring& { return document(draft, key).*Member; },
+            [](model::EventDraft& draft, grid::GroupKey key) -> std::wstring& { return document(draft, key).*Member; },
+            candidate,
+            candidateTitle,
+        };
+    }
+
+    consteval FieldSpec field(enums::RegionId regionId, const wchar_t* caption, forms::FieldBinding fieldBinding, int width = 1) {
         if (width <= 0) {
             throw "Field width must be positive";
         }
         return {
             .width = width,
             .regionId = regionId,
+            .caption = caption,
+            .fieldBinding = fieldBinding,
             .column = std::nullopt,
         };
     }
 
-    consteval FieldSpec field_at(enums::RegionId regionId, int column, int width) {
-        auto fieldSpec = form::field(regionId, width);
+    consteval FieldSpec field_at(int column, FieldSpec fieldSpec) {
         fieldSpec.column = column;
         return fieldSpec;
     }
@@ -68,6 +97,8 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace::form
                 .width = fieldSpec.width,
                 .column = column,
                 .regionId = fieldSpec.regionId,
+                .caption = fieldSpec.caption,
+                .fieldBinding = fieldSpec.fieldBinding,
             };
         }
         return fields;

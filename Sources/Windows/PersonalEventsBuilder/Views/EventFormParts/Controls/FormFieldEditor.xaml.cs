@@ -8,6 +8,7 @@ using Microsoft.UI.Xaml.Controls;
 
 namespace PersonalEventsBuilder.Views.EventFormParts.Controls {
     public sealed partial class FormFieldEditor : TextBox, UDK.IDisposableBase {
+        internal event System.Action<string>? InputCommitted;
         internal bool IsEditing { get; private set; }
 
         private string committedText = string.Empty;
@@ -22,9 +23,14 @@ namespace PersonalEventsBuilder.Views.EventFormParts.Controls {
                 this.SelectAll();
             };
             this.LostFocus += (_, _) => {
-                this.CommitInput();
+                this.CancelInput();
             };
             this.PreviewKeyDown += this.OnPreviewKeyDown;
+        }
+
+        internal void LoadValue(string value) {
+            this.Text = value;
+            this.committedText = this.Text;
         }
 
         internal void BeginEditing() {
@@ -40,8 +46,7 @@ namespace PersonalEventsBuilder.Views.EventFormParts.Controls {
                     this.BeginEditing();
                     break;
                 case VirtualKey.Escape:
-                    this.Text = this.committedText;
-                    this.SetEditing(false);
+                    this.CancelInput();
                     this.SelectAll();
                     break;
                 case VirtualKey.Enter:
@@ -60,8 +65,16 @@ namespace PersonalEventsBuilder.Views.EventFormParts.Controls {
             args.Handled = true;
         }
 
+        private void CancelInput() {
+            this.Text = this.committedText;
+            this.SetEditing(false);
+        }
+
         private void CommitInput() {
-            this.committedText = this.Text;
+            if (this.committedText != this.Text) {
+                this.InputCommitted?.Invoke(this.Text);
+                this.committedText = this.Text;
+            }
             this.SetEditing(false);
         }
 

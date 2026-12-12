@@ -1,15 +1,9 @@
 import "Placement.idl";
-import "RegionId.idl";
 
 namespace PersonalEventsBuilder.WinRt {
-    struct FormFieldData {
+    struct FormFieldDesc {
         String Caption;
         PersonalEventsBuilder.WinRt.enums.Placement Placement;
-        String Value;
         Boolean IsReadOnly;
-    };
-
-    struct FormButtonData {
-        PersonalEventsBuilder.WinRt.enums.RegionId Id;
     };
 }

@@ -60,12 +60,8 @@ namespace PersonalEventsBuilder.Views {
             }
             foreach (var (bounds, element) in this.TableCanvas.GetRealizedRegions()) {
                 if (element is GridTableParts.Controls.GridTableRegion region && region.FindDataRow(cell) is { } row) {
-                    var values = new Dictionary<int, string>();
-                    foreach (var item in row.Cells) {
-                        values.Add(bounds.X + item.Bounds.X, item.Text);
-                    }
-                    if (command.CanExecute(values)) {
-                        command.Execute(values);
+                    if (!row.IsHeader && command.CanExecute(row.SourceIndex)) {
+                        command.Execute(row.SourceIndex);
                         args.Handled = true;
                     }
                     return;

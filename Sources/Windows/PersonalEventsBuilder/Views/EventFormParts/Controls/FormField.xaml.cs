@@ -10,6 +10,13 @@ namespace PersonalEventsBuilder.Views.EventFormParts.Controls {
         //
         FrameworkElement UDK.WinUI.Grid.Navigation.INavigationTarget.FocusElement => this.Editor;
 
+        public string Value {
+            get => (string)this.GetValue(ValueProperty);
+            set => this.SetValue(ValueProperty, value);
+        }
+        public static readonly DependencyProperty ValueProperty = DependencyProperty.Register(
+            nameof(Value), typeof(string), typeof(FormField), new PropertyMetadata(string.Empty, OnValueChanged));
+
         public string Caption {
             get => (string)this.GetValue(CaptionProperty);
             set => this.SetValue(CaptionProperty, value);
@@ -33,15 +40,11 @@ namespace PersonalEventsBuilder.Views.EventFormParts.Controls {
             }
         }
 
-        public string Value {
-            get => this.Editor.Text;
-            set => this.Editor.Text = value;
-        }
-
         internal UDK.WinUI.Grid.GridArea NavigationBounds { get; set; }
 
         public FormField() {
             this.InitializeComponent();
+            this.Editor.InputCommitted += this.OnInputCommitted;
             this.Header.Visibility = Visibility.Collapsed;
             this.AddHandler(UIElement.DoubleTappedEvent, new DoubleTappedEventHandler(this.OnDoubleTapped), true);
         }
@@ -63,6 +66,16 @@ namespace PersonalEventsBuilder.Views.EventFormParts.Controls {
         //
         // Internal
         //
+        private void OnInputCommitted(string value) {
+            if (!this.IsReadOnly) {
+                this.Value = value;
+            }
+        }
+
+        private static void OnValueChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args) {
+            ((FormField)sender).Editor.LoadValue((string)args.NewValue);
+        }
+
         private static void OnCaptionChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args) {
             var field = (FormField)sender;
             field.Header.Visibility = args.NewValue is string { Length: > 0 } ? Visibility.Visible : Visibility.Collapsed;

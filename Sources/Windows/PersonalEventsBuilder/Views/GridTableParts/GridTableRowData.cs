@@ -29,6 +29,7 @@ namespace PersonalEventsBuilder.Views.GridTableParts {
             }
         }
 
+        public int SourceIndex { get; private init; } = -1;
         public bool IsHeader => this.Source is null;
         public bool HasExtensions => this.Extensions.Count != 0;
         public GridLength ExtensionHeight { get; }
@@ -65,7 +66,7 @@ namespace PersonalEventsBuilder.Views.GridTableParts {
             int y = heights[0];
             for (int row = 0; row < table.RowCount; row++) {
                 var source = table.GetRow(row);
-                rows[row + 1] = new GridTableRowData(y, heights[row + 1], widths, source.Values, source, (row + 1) % 2 == 0);
+                rows[row + 1] = new GridTableRowData(y, heights[row + 1], widths, source.Values, source, (row + 1) % 2 == 0) { SourceIndex = row };
                 y += heights[row + 1];
             }
             return rows;

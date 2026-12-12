@@ -4,6 +4,7 @@
              xmlns:enums="using:PersonalEventsBuilder.WinRt.enums"
              xmlns:winrt="using:PersonalEventsBuilder.WinRt"
              xmlns:toolkit="using:CommunityToolkit.WinUI.Controls"
+             xmlns:interop="using:PersonalEventsBuilder.Interop"
              xmlns:converters="using:CommunityToolkit.WinUI.Converters"
              xmlns:udkControls="using:UDK.WinUI.Controls"
              xmlns:udkGridControls="using:UDK.WinUI.Grid.Controls"
@@ -22,11 +23,11 @@
                           Content="{StaticResource EventFormFieldBrush}" />
         </converters:SwitchConverter>
         <DataTemplate x:Key="FieldTemplate"
-                      x:DataType="winrt:FormFieldData">
-            <eventFormControls:FormField Value="{x:Bind Value, Converter={StaticResource cvrt_StringToLocalizedStringConvertor}}"
-                                         Caption="{x:Bind Caption, Converter={StaticResource cvrt_StringToLocalizedStringConvertor}}"
-                                         FieldBrush="{x:Bind Placement, Converter={StaticResource cvrt_SwitchConverter}}"
-                                         IsReadOnly="{x:Bind IsReadOnly}" />
+                      x:DataType="interop:FormFieldBinding">
+            <eventFormControls:FormField Value="{x:Bind Value, Mode=TwoWay}"
+                                         Caption="{x:Bind FormFieldDesc.Caption, Converter={StaticResource cvrt_StringToLocalizedStringConvertor}}"
+                                         FieldBrush="{x:Bind FormFieldDesc.Placement, Converter={StaticResource cvrt_SwitchConverter}}"
+                                         IsReadOnly="{x:Bind FormFieldDesc.IsReadOnly}" />
         </DataTemplate>
         <XamlUICommand x:Key="AddDocumentCommand"
                        Command="{x:Bind OnAddDocumentCommand, Mode=OneWay}" />
@@ -61,7 +62,7 @@
                                 GridLinesVisibility="Visible">
         <udkGridControls:GridCanvas.RegionTemplateSelector>
             <udkControls:TypeTemplateSelector>
-                <udkControls:TemplateCase Type="winrt:FormFieldData"
+                <udkControls:TemplateCase Type="interop:FormFieldBinding"
                                           Template="{StaticResource FieldTemplate}" />
                 <udkControls:TemplateCase Type="winrt:FormButtonData"
                                           Template="{StaticResource ButtonTemplate}" />

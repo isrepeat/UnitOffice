@@ -1,8 +1,5 @@
-using System.Collections.Generic;
-
 using Windows.System;
 using Microsoft.UI.Xaml;
-using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Controls;
 
 namespace PersonalEventsBuilder.Pages {
@@ -16,11 +13,8 @@ namespace PersonalEventsBuilder.Pages {
 
         private readonly WorkspacePageParts.WorkspaceNavigation workspaceNavigation;
 
-        public XamlUICommand OnApplyCandidateCommand { get; } = new XamlUICommand();
-
         public WorkspacePage() {
             this.InitializeComponent();
-            this.OnApplyCandidateCommand.ExecuteRequested += this.OnApplyCandidate;
             this.EventGrids = new UDK.WinUI.Grid.GridComposition(
                 columnAxis: new UDK.WinUI.Grid.SharedGridAxis { Step = 90 },
                 rowAxis: new UDK.WinUI.Grid.SharedGridAxis()
@@ -36,7 +30,6 @@ namespace PersonalEventsBuilder.Pages {
         //
         void UDK.IDisposableBase.DisposeCore() {
             this.Loaded -= this.OnInitialLoad;
-            this.OnApplyCandidateCommand.ExecuteRequested -= this.OnApplyCandidate;
             ((UDK.IDisposableBase)this.workspaceNavigation).Dispose();
         }
 
@@ -46,15 +39,6 @@ namespace PersonalEventsBuilder.Pages {
         void IPageKeyHandler.OnPageKeyDown(VirtualKey key) {
             if (key == VirtualKey.Tab) {
                 this.workspaceNavigation.SwitchArea();
-            }
-        }
-
-        //
-        // Commands
-        //
-        private void OnApplyCandidate(XamlUICommand sender, ExecuteRequestedEventArgs args) {
-            if (args.Parameter is IReadOnlyDictionary<int, string> values) {
-                this.EventForm.FillFromRow(values);
             }
         }
 

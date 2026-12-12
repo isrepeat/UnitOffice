@@ -2,7 +2,10 @@
 
 #include "UnitOffice/PersonalEventsBuilder.Core/Presentation/Workspace/WorkspacePresentation.h"
 
+#include <algorithm>
+#include <stdexcept>
 #include <utility>
+#include <span>
 
 #define UNITOFFICE_SHOW_SAMPLE_CANDIDATE_EXTENSIONS 0
 
@@ -15,12 +18,12 @@ namespace unitoffice::personaleventsbuilder::core {
     // Api
     //
     const presentation::forms::FormLayout_t& EventBuilder::GetFormLayout() const {
-        return this->formLayouts.at(this->selectedMode.value);
+        return this->modesById.at(this->selectedMode.value).layout;
     }
 
-    presentation::grid::GridLayoutData<std::variant<std::monostate, presentation::tables::PresentedTable>, presentation::grid::RegionKey> EventBuilder::GetCandidateLayout() const {
+    static std::span<const CandidateRecord> st_Candidates() {
         // Образцы данных для текущего прототипа рабочего пространства.
-        const CandidateRecord candidates[] = {
+        static const CandidateRecord candidates[] = {
             {
                 .name = L"Дмитро Бондар",
                 .rank = L"солдат",
@@ -80,7 +83,11 @@ namespace unitoffice::personaleventsbuilder::core {
             },
         };
 #undef UNITOFFICE_SHOW_SAMPLE_CANDIDATE_EXTENSIONS
-        return presentation::workspace::WorkspacePresentation::st_CreateCandidateLayout(this->GetFormLayout(), candidates);
+        return candidates;
+    }
+
+    presentation::grid::GridLayoutData<std::variant<std::monostate, presentation::tables::PresentedTable>, presentation::grid::RegionKey> EventBuilder::GetCandidateLayout() const {
+        return presentation::workspace::WorkspacePresentation::st_CreateCandidateLayout(this->GetFormLayout(), st_Candidates());
     }
 
     EventModeCatalog& EventBuilder::Catalog() noexcept {
@@ -91,16 +98,64 @@ namespace unitoffice::personaleventsbuilder::core {
         return this->eventModeCatalog.Find(this->selectedMode);
     }
 
+    const model::EventDraft& EventBuilder::Draft() const {
+        return this->modesById.at(this->selectedMode.value).eventDraft;
+    }
+
+    const std::wstring& EventBuilder::GetFieldValue(const EventModeId& eventModeId, presentation::grid::RegionKey regionKey) const {
+        const auto& state = this->modesById.at(eventModeId.value);
+        return state.Field(regionKey).fieldBinding.read(state.eventDraft, regionKey.group);
+    }
+
+    void EventBuilder::SetFieldValue(const EventModeId& eventModeId, presentation::grid::RegionKey regionKey, std::wstring value) {
+        auto& state = this->modesById.at(eventModeId.value);
+        const auto& field = state.Field(regionKey);
+        if (field.isReadOnly) {
+            throw std::invalid_argument("Read-only field");
+        }
+        field.fieldBinding.write(state.eventDraft, regionKey.group) = std::move(value);
+    }
+
+    void EventBuilder::ApplyCandidate(std::size_t index) {
+        const auto candidates = st_Candidates();
+        if (index >= candidates.size()) {
+            throw std::out_of_range("Invalid candidate index");
+        }
+        auto& state = this->modesById.at(this->selectedMode.value);
+        for (const auto& [region, key] : state.layout.entries) {
+            const auto* field = std::get_if<presentation::forms::FormFieldDesc>(&region.data);
+            if (field && !field->isReadOnly && field->placement != enums::Placement::Below) {
+                const auto& binding = field->fieldBinding;
+                binding.write(state.eventDraft, key.value().group) = binding.candidate ? candidates[index].*binding.candidate : std::wstring{};
+            }
+        }
+    }
+
     void EventBuilder::AddDocument() {
-        presentation::workspace::WorkspacePresentation::st_AppendDocument(this->formLayouts.at(this->selectedMode.value));
+        auto& state = this->modesById.at(this->selectedMode.value);
+        auto layout = state.layout;
+        presentation::workspace::WorkspacePresentation::st_AppendDocument(layout);
+        state.eventDraft.documents.emplace_back();
+        state.layout = std::move(layout);
     }
 
     void EventBuilder::SelectMode(const EventModeId& eventModeId) {
         const auto& mode = this->eventModeCatalog.Find(eventModeId);
-        if (!this->formLayouts.contains(mode.id.value)) {
-            auto layout = presentation::workspace::WorkspacePresentation::st_CreateFormLayout(mode.formGroups);
-            this->formLayouts.emplace(mode.id.value, std::move(layout));
+        if (!this->modesById.contains(mode.id.value)) {
+            ModeState state;
+            state.eventDraft.documents.resize(std::ranges::count(mode.formGroups, enums::GroupId::FormExDocument));
+            state.layout = presentation::workspace::WorkspacePresentation::st_CreateFormLayout(mode.formGroups, state.eventDraft.documents.size());
+            this->modesById.emplace(mode.id.value, std::move(state));
         }
         this->selectedMode = mode.id;
+    }
+
+    const presentation::forms::FormFieldDesc& EventBuilder::ModeState::Field(presentation::grid::RegionKey regionKey) const {
+        const auto* region = this->layout.FindRegion(regionKey);
+        const auto* field = region ? std::get_if<presentation::forms::FormFieldDesc>(&region->data) : nullptr;
+        if (!field) {
+            throw std::invalid_argument("Unknown form field");
+        }
+        return *field;
     }
 }

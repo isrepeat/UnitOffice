@@ -1,0 +1,7 @@
+import "RegionId.idl";
+
+namespace PersonalEventsBuilder.WinRt {
+    struct FormButtonData {
+        PersonalEventsBuilder.WinRt.enums.RegionId Id;
+    };
+}

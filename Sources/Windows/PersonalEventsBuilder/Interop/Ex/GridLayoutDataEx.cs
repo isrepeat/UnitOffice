@@ -15,24 +15,25 @@ namespace PersonalEventsBuilder.Interop.Ex {
 
         internal static UDK.WinUI.Grid.GridLayoutData<WinRt.RegionKey> ex_ToWinUI(
             this WinRt.IGridLayoutData nt_layout,
-            UDK.WinUI.Grid.GridLayoutData<WinRt.RegionKey>? prefix = null
+            string mode,
+            WinRt.EventBuilder? nt_eventBuilder = null
         ) {
             var sourceRegions = nt_layout.Regions;
             var regions = new UDK.WinUI.Grid.GridRegion[sourceRegions.Count];
             var keys = new WinRt.RegionKey?[regions.Length];
-            int index = 0;
-            if (prefix != null) {
-                for (; index < prefix.Regions.Count; index++) {
-                    regions[index] = prefix.Regions[index];
-                    keys[index] = prefix.GetRegionKey(index);
-                }
-            }
-            for (; index < regions.Length; index++) {
+            for (int index = 0; index < regions.Length; index++) {
                 keys[index] = nt_layout.GetRegionKey((uint)index);
                 var nt_region = sourceRegions[index];
+                var data = nt_region.Data;
+                if (data is WinRt.FormFieldDesc nt_formFieldDesc) {
+                    if (nt_eventBuilder == null || keys[index] is not WinRt.RegionKey nt_key) {
+                        throw new System.InvalidOperationException("A form field requires a builder and a region key.");
+                    }
+                    data = new FormFieldBinding(nt_eventBuilder, mode, nt_key, nt_formFieldDesc);
+                }
                 regions[index] = new UDK.WinUI.Grid.GridRegion(
                     nt_region.Bounds.ex_ToWinUI(),
-                    nt_region.Data,
+                    data,
                     new UDK.WinUI.Grid.GridPresentationParams(nt_region.Presentation.ShowBackgroundGridLines)
                 );
             }
@@ -41,7 +42,8 @@ namespace PersonalEventsBuilder.Interop.Ex {
                 nt_layout.ContentBounds.ex_ToWinUI(),
                 regions,
                 keys,
-                FindChild
+                FindChild,
+                mode
             );
         }
 
