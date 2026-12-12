@@ -8,8 +8,10 @@
     <Filter Include="Presentation" />
     <Filter Include="Presentation\Forms" />
     <Filter Include="Presentation\Grid" />
+    <Filter Include="Presentation\Grid\Geometry" />
     <Filter Include="Presentation\Tables" />
     <Filter Include="Presentation\Workspace" />
+    <Filter Include="Presentation\Workspace\Enums" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\EventBuilder.cpp" />
@@ -102,7 +104,16 @@
       <Filter>Presentation\Workspace</Filter>
     </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Projects\!Generated\Includes\UnitOffice\PersonalEventsBuilder.Core\Export.g.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Presentation\Grid\Geometry\StyleSheet.p.h">
+      <Filter>Presentation\Grid\Geometry</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Presentation\Workspace\Enums\Element.p.h">
+      <Filter>Presentation\Workspace\Enums</Filter>
+    </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Presentation\Workspace\FormDescription.p.h">
+      <Filter>Presentation\Workspace</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Presentation\Workspace\WorkspaceGeometry.p.h">
       <Filter>Presentation\Workspace</Filter>
     </ClInclude>
     <None Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\PersonalEventsBuilder.Core.Packages.props" />

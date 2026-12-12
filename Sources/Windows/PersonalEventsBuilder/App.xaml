@@ -58,6 +58,13 @@
                 <Setter Value="False"
                         Property="IsHitTestVisible" />
             </Style>
+            <Style x:Key="WorkspaceValueTextStyle"
+                   TargetType="TextBlock">
+                <Setter Property="FontSize" Value="13" />
+                <Setter Property="LineHeight" Value="15" />
+                <Setter Property="LineStackingStrategy" Value="BlockLineHeight" />
+                <Setter Property="TextWrapping" Value="Wrap" />
+            </Style>
             <Style x:Key="WorkspacePageStyle"
                    TargetType="Page">
                 <Setter Value="{StaticResource WorkspaceBackgroundBrush}"

@@ -6,10 +6,9 @@
     <Border BorderBrush="{StaticResource TableGridLineBrush}"
             BorderThickness="0.5">
         <TextBlock DataContext="{x:Bind}"
-                   Margin="8,0"
-                   HorizontalAlignment="Left"
+                   Margin="4,0"
                    VerticalAlignment="Center"
-                   Text="{Binding Text}"
-                   TextTrimming="CharacterEllipsis" />
+                   Style="{StaticResource WorkspaceValueTextStyle}"
+                   Text="{Binding Text}" />
     </Border>
 </UserControl>

@@ -12,7 +12,6 @@
 
 namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
     namespace details {
-        constexpr int fieldHeight = 3;
         using Layout_t = grid::GridLayout<forms::FormRegionData_t>;
         using Group_t = grid::GridGroup<forms::FormRegionData_t>;
 
@@ -22,7 +21,7 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
                 group.items.push_back({
                     .id = field.regionId,
                     .region = {
-                        .bounds = { field.column, 0, field.width, fieldHeight },
+                        .bounds = { field.column, 0, field.width, field.height },
                         .data = forms::FormFieldDesc{
                             .caption = field.caption,
                             .placement = placement,
@@ -41,9 +40,8 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
             std::span<const form::Button> buttons;
 
             forms::FormLayout_t CreateLayout(std::span<const enums::GroupId> groups) const {
-                // Keep the same horizontal extent in every mode.
                 forms::FormLayout_t data{};
-                data.contentBounds = { -3, 0, 18, fieldHeight };
+                data.contentBounds = geometry::formBounds;
                 Layout_t layout{ data };
                 const auto root = layout.Add(st_CreateFieldGroup(enums::GroupId::Form, this->primary, enums::Placement::Primary), grid::GridPoint{ 0, 0 });
 
@@ -100,109 +98,108 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
     } // namespace details
 
     static const details::FormComposition& st_GetFormComposition() {
-        using namespace model;
         constexpr auto rank = form::field(
             enums::RegionId::FieldRank,
             L"Tr_Field_person_rank",
-            form::bind<&EventDraft::person, &Person::rank>(&CandidateRecord::rank)
+            form::bind<&model::EventDraft::person, &model::Person::rank>(&CandidateRecord::rank)
         );
         constexpr auto name = form::field(
             enums::RegionId::FieldName,
             L"Tr_Field_person_fullName",
-            form::bind<&EventDraft::person, &Person::fullName>(&CandidateRecord::name, L"Tr_CandidateColumnName")
+            form::bind<&model::EventDraft::person, &model::Person::fullName>(&CandidateRecord::name, L"Tr_CandidateColumnName")
         );
         constexpr auto taxId = form::field(
             enums::RegionId::FieldTaxId,
             L"Tr_Field_person_taxId",
-            form::bind<&EventDraft::person, &Person::taxId>()
+            form::bind<&model::EventDraft::person, &model::Person::taxId>()
         );
         constexpr auto positionCode = form::field(
             enums::RegionId::FieldPositionCode,
             L"Tr_Field_position_code",
-            form::bind<&EventDraft::person, &Person::positionCode>()
+            form::bind<&model::EventDraft::person, &model::Person::positionCode>()
         );
         constexpr auto positionTitle = form::field(
             enums::RegionId::FieldPositionTitle,
             L"Tr_Field_position_title",
-            form::bind<&EventDraft::person, &Person::positionTitle>()
+            form::bind<&model::EventDraft::person, &model::Person::positionTitle>()
         );
         constexpr auto reportRank = form::field(
             enums::RegionId::FieldReportRank,
             L"Tr_Field_report_rank",
-            form::bind<&EventDraft::report, &Report::author, &Person::rank>()
+            form::bind<&model::EventDraft::report, &model::Report::author, &model::Person::rank>()
         );
         constexpr auto reportName = form::field(
             enums::RegionId::FieldReportName,
             L"Tr_Field_report_fullName",
-            form::bind<&EventDraft::report, &Report::author, &Person::fullName>()
+            form::bind<&model::EventDraft::report, &model::Report::author, &model::Person::fullName>()
         );
         constexpr auto reportPositionCode = form::field(
             enums::RegionId::FieldReportPositionCode,
             L"Tr_Field_report_positionCode",
-            form::bind<&EventDraft::report, &Report::author, &Person::positionCode>()
+            form::bind<&model::EventDraft::report, &model::Report::author, &model::Person::positionCode>()
         );
         constexpr auto incomingNumber = form::field(
             enums::RegionId::FieldIncomingNumber,
             L"Tr_Field_incoming_number",
-            form::bind<&EventDraft::report, &Report::incomingNumber>()
+            form::bind<&model::EventDraft::report, &model::Report::incomingNumber>()
         );
         constexpr auto incomingDate = form::field(
             enums::RegionId::FieldIncomingDate,
             L"Tr_Field_incoming_date",
-            form::bind<&EventDraft::report, &Report::incomingDate>()
+            form::bind<&model::EventDraft::report, &model::Report::incomingDate>()
         );
         constexpr auto documentType = form::field(
             enums::RegionId::FieldDocumentType,
             L"Tr_Field_document_type",
-            form::bindDocument<&Document::type>(&CandidateRecord::documentType, L"Tr_CandidateColumnDocumentType")
+            form::bindDocument<&model::Document::type>(&CandidateRecord::documentType, L"Tr_CandidateColumnDocumentType")
         );
         constexpr auto documentNumber = form::field(
             enums::RegionId::FieldDocumentNumber,
             L"Tr_Field_number",
-            form::bindDocument<&Document::number>()
+            form::bindDocument<&model::Document::number>()
         );
         constexpr auto documentDate = form::field(
             enums::RegionId::FieldDocumentDate,
             L"Tr_Field_date",
-            form::bindDocument<&Document::date>()
+            form::bindDocument<&model::Document::date>()
         );
         constexpr auto hospital = form::field(
             enums::RegionId::FieldHospital,
             L"Tr_Field_hospital",
-            form::bind<&EventDraft::hospital, &Hospital::name>(&CandidateRecord::sourcePlace)
+            form::bind<&model::EventDraft::hospital, &model::Hospital::name>(&CandidateRecord::sourcePlace)
         );
         constexpr auto hospitalShortName = form::field(
             enums::RegionId::FieldHospitalShortName,
             L"Tr_Field_hospital_shortName",
-            form::bind<&EventDraft::hospital, &Hospital::shortName>()
+            form::bind<&model::EventDraft::hospital, &model::Hospital::shortName>()
         );
         constexpr auto eventPlace = form::field(
             enums::RegionId::FieldEventPlace,
             L"Tr_Field_event_place",
-            form::bind<&EventDraft::place>(&CandidateRecord::eventPlace, L"Tr_CandidateColumnEventPlace")
+            form::bind<&model::EventDraft::place>(&CandidateRecord::eventPlace, L"Tr_CandidateColumnEventPlace")
         );
         constexpr auto arrivalDate = form::field(
             enums::RegionId::FieldArrivalDate,
             L"Tr_Field_arrival_date",
-            form::bind<&EventDraft::eventDate>(&CandidateRecord::arrivalDate, L"Tr_CandidateColumnArrivalDate")
+            form::bind<&model::EventDraft::eventDate>(&CandidateRecord::arrivalDate, L"Tr_CandidateColumnArrivalDate")
         );
         constexpr auto departureDate = form::field(
             enums::RegionId::FieldDepartureDate,
             L"Tr_Field_departure_date",
-            form::bind<&EventDraft::eventDate>()
+            form::bind<&model::EventDraft::eventDate>()
         );
         constexpr auto departureTerm = form::field(
             enums::RegionId::FieldDepartureTerm,
             L"Tr_Field_departure_term",
-            form::bind<&EventDraft::duration>(&CandidateRecord::departureTerm, L"Tr_CandidateColumnDepartureTerm")
+            form::bind<&model::EventDraft::duration>(&CandidateRecord::departureTerm, L"Tr_CandidateColumnDepartureTerm")
         );
         constexpr auto statusChangeDate = form::field(
             enums::RegionId::FieldStatusChangeDate,
             L"Tr_Field_status_changeDate",
-            form::bind<&EventDraft::eventDate>(&CandidateRecord::statusChangeDate)
+            form::bind<&model::EventDraft::eventDate>(&CandidateRecord::statusChangeDate)
         );
 
-        static constexpr auto primary = form::row(
+        constexpr auto primaryRow = form::row(
             rank,
             name,
             taxId,
@@ -217,12 +214,13 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
             documentNumber,
             documentDate
         );
+        static constexpr auto primary = form::resolve(enums::GroupId::Form, primaryRow);
         constexpr auto documentAnchor = form::anchor({ enums::GroupId::Form }, enums::RegionId::FieldDocumentType);
         static constexpr std::array buttons{
             form::Button{
-                .groupId = enums::GroupId::FormBtnDocument,
-                .regionId = enums::RegionId::FieldBtnAddDocument,
-                .gridPlacement = { documentAnchor, enums::GridDirection::Above },
+                enums::GroupId::FormBtnDocument,
+                enums::RegionId::FieldBtnAddDocument,
+                { documentAnchor, enums::GridDirection::Above },
             },
         };
         static constexpr auto extensions = form::extensions(
@@ -305,9 +303,7 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
             appendColumn(bounds.width, binding.candidateTitle ? binding.candidateTitle : data.caption, binding.candidate);
             right = bounds.x + bounds.width;
         }
-        // Основная строка занимает два деления оси кандидатов, шапка — три.
-        constexpr int rowUnits = 2;
-        tablePresentation.rows.push_back({ .index = 0, .units = 3 });
+        tablePresentation.rows.push_back({ .index = 0, .units = geometry::headerHeight });
 
         // Для каждого кандидата сохраняем строку и её метаданные в одном порядке.
         using Table_t = unitoffice::excel::core::Table<std::wstring>;
@@ -320,8 +316,8 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
             }
             tablePresentation.rows.push_back({
                 .index = static_cast<int>(rows.size()),
-                .units = candidate.extensions.empty() ? rowUnits : 2 * rowUnits,
-                });
+                .units = candidate.extensions.empty() ? geometry::rowHeight : geometry::expandedRowHeight,
+            });
             rowExtensions.push_back(candidate.extensions);
             for (const auto member : members) {
                 row.push_back(member ? candidate.*member : std::wstring{});

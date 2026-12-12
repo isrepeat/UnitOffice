@@ -58,7 +58,7 @@
                                              CompositionOrder="0"
                                              OnAddDocumentCommand="{Binding OnAddDocumentCommand}">
                                 <views:EventForm.RowAxis>
-                                    <udkGrid:GridAxis Step="28" />
+                                    <udkGrid:GridAxis Step="30" />
                                 </views:EventForm.RowAxis>
                             </views:EventForm>
                         </udkLayout:Zone>
@@ -73,7 +73,7 @@
                                              CompositionOrder="1"
                                              OnAcceptRowCommand="{Binding OnApplyCandidateCommand}">
                                 <views:GridTable.RowAxis>
-                                    <udkGrid:GridAxis Step="24" />
+                                    <udkGrid:GridAxis Step="8" />
                                 </views:GridTable.RowAxis>
                             </views:GridTable>
                         </udkLayout:Zone>

@@ -52,11 +52,14 @@
                 <DataTemplate x:DataType="gridTable:GridTableColumn">
                     <Border BorderBrush="{StaticResource TableGridLineBrush}"
                             BorderThickness="0.5">
-                        <TextBlock Margin="8,0"
-                                   HorizontalAlignment="Center"
+                        <TextBlock Margin="2,0"
                                    VerticalAlignment="Center"
+                                   FontSize="12"
+                                   LineHeight="13"
+                                   LineStackingStrategy="BlockLineHeight"
+                                   TextAlignment="Center"
                                    Text="{Binding Title}"
-                                   TextTrimming="CharacterEllipsis" />
+                                   TextWrapping="Wrap" />
                     </Border>
                 </DataTemplate>
             </ItemsControl.ItemTemplate>
@@ -111,8 +114,9 @@
                                                       ItemsSource="{Binding Lines}">
                                             <ItemsControl.ItemTemplate>
                                                 <DataTemplate x:DataType="gridTable:MetadataLine">
-                                                    <TextBlock FontSize="12"
-                                                               TextTrimming="CharacterEllipsis">
+                                                    <TextBlock MaxWidth="320"
+                                                               FontSize="12"
+                                                               TextWrapping="Wrap">
                                                         <TextBlock.Inlines>
                                                             <Run FontWeight="Medium"
                                                                  Foreground="#A49688"

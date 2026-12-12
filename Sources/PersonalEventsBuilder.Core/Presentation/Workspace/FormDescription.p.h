@@ -4,6 +4,8 @@
 #include "UnitOffice/PersonalEventsBuilder.Core/Enums/GroupId.h"
 #include "UnitOffice/PersonalEventsBuilder.Core/Enums/Placement.h"
 
+#include "WorkspaceGeometry.p.h"
+
 #include <optional>
 #include <cstddef>
 #include <limits>
@@ -14,6 +16,7 @@
 namespace unitoffice::personaleventsbuilder::core::presentation::workspace::form {
     struct Field {
         int width;
+        int height;
         int column;
         enums::RegionId regionId;
         const wchar_t* caption;
@@ -21,7 +24,6 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace::form
     };
 
     struct FieldSpec {
-        int width;
         enums::RegionId regionId;
         const wchar_t* caption;
         forms::FieldBinding fieldBinding;
@@ -46,12 +48,8 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace::form
         };
     }
 
-    consteval FieldSpec field(enums::RegionId regionId, const wchar_t* caption, forms::FieldBinding fieldBinding, int width = 1) {
-        if (width <= 0) {
-            throw "Field width must be positive";
-        }
+    consteval FieldSpec field(enums::RegionId regionId, const wchar_t* caption, forms::FieldBinding fieldBinding) {
         return {
-            .width = width,
             .regionId = regionId,
             .caption = caption,
             .fieldBinding = fieldBinding,
@@ -65,20 +63,26 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace::form
     }
 
     consteval auto row(FieldSpec firstFieldSpec, auto... remainingFieldSpecs) {
-        const std::array fieldSpecs{
+        return std::array{
             firstFieldSpec,
             remainingFieldSpecs...,
         };
-        std::array<Field, 1 + sizeof...(remainingFieldSpecs)> fields{};
+    }
+
+    template<std::size_t Size>
+    consteval auto resolve(enums::GroupId groupId, const std::array<FieldSpec, Size>& fieldSpecs) {
+        std::array<Field, Size> fields{};
         // Вычисляем начало каждого поля и проверяем пересечения с предыдущими полями.
         int next = 0;
         for (std::size_t i = 0; i < fieldSpecs.size(); ++i) {
             const auto& fieldSpec = fieldSpecs[i];
+            const auto style = geometry::workspace.Resolve(geometry::Context{ enums::Element::Field, groupId, fieldSpec.regionId });
+            const int width = style.width.value();
             const int column = fieldSpec.column.value_or(next);
-            if (fieldSpec.width <= 0 || column > std::numeric_limits<int>::max() - fieldSpec.width) {
+            if (column > std::numeric_limits<int>::max() - width) {
                 throw "Invalid field extent";
             }
-            next = column + fieldSpec.width;
+            next = column + width;
             for (std::size_t j = 0; j < i; ++j) {
                 if (fields[j].regionId == fieldSpec.regionId) {
                     throw "Duplicate field ID in form group";
@@ -88,7 +92,8 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace::form
                 }
             }
             fields[i] = {
-                .width = fieldSpec.width,
+                .width = width,
+                .height = style.height.value(),
                 .column = column,
                 .regionId = fieldSpec.regionId,
                 .caption = fieldSpec.caption,
@@ -109,6 +114,16 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace::form
         enums::GroupId groupId;
         enums::RegionId regionId;
         grid::GridPlacement gridPlacement;
+        grid::GridArea bounds;
+
+        consteval Button(enums::GroupId groupId, enums::RegionId regionId, grid::GridPlacement gridPlacement)
+            : groupId{ groupId }
+            , regionId{ regionId }
+            , gridPlacement{ gridPlacement }
+            , bounds{} {
+            const auto style = geometry::workspace.Resolve(geometry::Context{ enums::Element::Button, groupId, regionId });
+            this->bounds = { 0, 0, style.width.value(), style.height.value() };
+        }
 
         grid::GridGroup<forms::FormRegionData_t> CreateGroup() const {
             return {
@@ -116,7 +131,7 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace::form
                 .items = {{
                     .id = this->regionId,
                     .region = {
-                        .bounds = { 0, 0, 1, 1 },
+                        .bounds = this->bounds,
                         .data = forms::FormButtonData{ this->regionId },
                     },
                 }},
@@ -153,12 +168,12 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace::form
     }
 
     template<std::size_t Size>
-    consteval auto as_row(std::array<Field, Size> fields) {
+    consteval auto as_row(std::array<FieldSpec, Size> fields) {
         return fields;
     }
 
     consteval auto left(enums::GroupId groupId, auto content) {
-        auto fields = form::as_row(content);
+        auto fields = form::resolve(groupId, form::as_row(content));
         return Group<fields.size()>{
             .placement = enums::Placement::Left,
             .groupId = groupId,
@@ -168,7 +183,7 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace::form
     }
 
     consteval auto right(enums::GroupId groupId, auto content) {
-        auto fields = form::as_row(content);
+        auto fields = form::resolve(groupId, form::as_row(content));
         return Group<fields.size()>{
             .placement = enums::Placement::Right,
             .groupId = groupId,
@@ -178,7 +193,7 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace::form
     }
 
     consteval auto below(enums::GroupId groupId, grid::RegionKey regionKey, auto content) {
-        auto fields = form::as_row(content);
+        auto fields = form::resolve(groupId, form::as_row(content));
         return Group<fields.size()>{
             .placement = enums::Placement::Below,
             .groupId = groupId,
