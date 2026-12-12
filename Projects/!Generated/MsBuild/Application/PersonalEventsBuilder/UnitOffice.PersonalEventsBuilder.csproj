@@ -90,8 +90,6 @@
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Grid\SharedGridAxis.cs" Link="UDK\WinUI\Grid\SharedGridAxis.cs" />
     <Page Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Layout\Controls\SectionPresenter.xaml" Link="UDK\WinUI\Layout\Controls\SectionPresenter.xaml" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Layout\Controls\SectionPresenter.xaml.cs" Link="UDK\WinUI\Layout\Controls\SectionPresenter.xaml.cs" />
-    <Page Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Layout\Controls\ZoneTab.xaml" Link="UDK\WinUI\Layout\Controls\ZoneTab.xaml" />
-    <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Layout\Controls\ZoneTab.xaml.cs" Link="UDK\WinUI\Layout\Controls\ZoneTab.xaml.cs" />
     <Page Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Layout\Controls\SplitterHandle.xaml" Link="UDK\WinUI\Layout\Controls\SplitterHandle.xaml" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Layout\Controls\SplitterHandle.xaml.cs" Link="UDK\WinUI\Layout\Controls\SplitterHandle.xaml.cs" />
     <Page Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Layout\Controls\WorkspaceHost.xaml" Link="UDK\WinUI\Layout\Controls\WorkspaceHost.xaml" />
@@ -101,6 +99,8 @@
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Layout\Controls\WorkspaceHostParts\SectionExpansion.cs" Link="UDK\WinUI\Layout\Controls\WorkspaceHostParts\SectionExpansion.cs" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Layout\Controls\WorkspaceHostParts\SectionHeaders.cs" Link="UDK\WinUI\Layout\Controls\WorkspaceHostParts\SectionHeaders.cs" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Layout\Controls\WorkspaceHostParts\SectionSeparators.cs" Link="UDK\WinUI\Layout\Controls\WorkspaceHostParts\SectionSeparators.cs" />
+    <Page Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Layout\Controls\ZoneTab.xaml" Link="UDK\WinUI\Layout\Controls\ZoneTab.xaml" />
+    <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Layout\Controls\ZoneTab.xaml.cs" Link="UDK\WinUI\Layout\Controls\ZoneTab.xaml.cs" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Layout\Enums\ZoneDirection.cs" Link="UDK\WinUI\Layout\Enums\ZoneDirection.cs" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Layout\LayoutCursors.cs" Link="UDK\WinUI\Layout\LayoutCursors.cs" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Layout\Splitter.cs" Link="UDK\WinUI\Layout\Splitter.cs" />

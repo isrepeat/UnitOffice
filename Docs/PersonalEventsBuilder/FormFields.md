@@ -59,16 +59,15 @@ Core                                        FieldValue
 [Контракт поля](../../Sources/Windows/PersonalEventsBuilder.WinRt/IDLs/IFormField.idl) доступен для регионов формы с данными типа `IFormField`.
 
 ```idl
-interface IFormField {
+interface IFormField requires Microsoft.UI.Xaml.Data.INotifyPropertyChanged {
     FormFieldDesc FormFieldDesc { get; };
     String Value;
-    event Windows.Foundation.EventHandler<String> ValueChanged;
 };
 ```
 
 - [FormFieldDesc](../../Sources/Windows/PersonalEventsBuilder.WinRt/IDLs/FormFieldDesc.idl) содержит `Caption`, `Placement` и `IsReadOnly`. Заголовок проходит через конвертер локализации. Значение отображается как текст.
 - `Value` читает подтверждённую строку. Повторная запись той же строки не вызывает событие. Попытку изменить поле с `IsReadOnly = true` Core отклоняет.
-- `ValueChanged` передаёт новое значение. Событие используется для обновлений из Core, в том числе после выбора кандидата. WinRT-компонент не зависит от WinUI.
+- `PropertyChanged` сообщает имя изменившегося свойства `Value`. Клиент читает новое значение из поля. Первое подключение обработчика создаёт подписку на `FieldValue` в Core, удаление последнего освобождает её.
 
 ### Редактирование и уведомления
 
@@ -82,7 +81,13 @@ interface IFormField {
 | Esc или потеря фокуса | `CancelInput()` восстанавливает последнее подтверждённое значение без записи в Core. |
 | Изменение из Core | `LoadValue()` обновляет текст и точку возврата для Esc при изменении свойства контрола. |
 
-[EventForm.OnFieldLoaded](../../Sources/Windows/PersonalEventsBuilder/Views/EventForm.xaml.cs) подписывается на `ValueChanged` и читает актуальное значение. При смене `DataContext` подписка переходит к новому объекту. При выгрузке контрола обработчики отключаются. Это важно при повторном использовании визуальных элементов.
+C#/WinRT проецирует обязательный интерфейс поля в `System.ComponentModel.INotifyPropertyChanged`. Для шаблона `EventForm` компилятор `x:Bind` генерирует подписку и отписку при смене источника. Ручные обработчики загрузки поля не требуются.
+
+### Зависимости сборки и выполнения
+
+Core остаётся независимым от WinUI. Для нативной библиотеки [Packages.props](../../Sources/Windows/PersonalEventsBuilder.WinRt/PersonalEventsBuilder.WinRt.Packages.props) подключает пакет WinUI и включает метаданные WebView2, на которые ссылается WinUI. В [описании компонента](../../Projects/Components/Library/PersonalEventsBuilder.WinRt.xml) элемент `Projection/Files.Input` подключает тот же файл к C#-проекции PEB. Для генерации нужен UDK CLI 0.6.6 или новее. Цель `__UniversalDevKitPebWinUIInputs` добавляет `Microsoft.UI.Xaml.winmd` после формирования манифеста собственного компонента. При обновлении Windows App SDK сверяйте версию пакета WinUI с зависимостями приложения.
+
+Проверяйте отправку уведомлений на UI-потоке после инициализации WinUI. Для создания `Microsoft.UI.Xaml.Data.PropertyChangedEventArgs` нужен доступ к классам среды выполнения WinUI. Обычного консольного процесса без инициализации приложения для такого теста недостаточно.
 
 ## Подстановка кандидата
 

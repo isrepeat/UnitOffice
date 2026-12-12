@@ -1,10 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
-  <ItemGroup>
+  <PropertyGroup>
+    <__UniversalDevKitPebWinUIVersion>1.8.260803003</__UniversalDevKitPebWinUIVersion>
+    <WebView2UseWinRT Condition="'$(MSBuildProjectExtension)' == '.vcxproj'">true</WebView2UseWinRT>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(MSBuildProjectExtension)' == '.vcxproj'">
+    <PackageReference Include="Microsoft.WindowsAppSDK.WinUI" Version="[$(__UniversalDevKitPebWinUIVersion)]" />
     <PackageReference Include="UniversalDevKit.Helpers" Version="[0.1.1]" />
     <PackageReference Include="UniversalDevKit.Diagnostic" Version="[0.1.1]" />
   </ItemGroup>
-  <ItemDefinitionGroup>
+  <ItemGroup Condition="'$(MSBuildProjectExtension)' == '.csproj'">
+    <PackageReference Include="Microsoft.WindowsAppSDK.WinUI" Version="[$(__UniversalDevKitPebWinUIVersion)]"
+                      GeneratePathProperty="true" ExcludeAssets="all" PrivateAssets="all" />
+  </ItemGroup>
+  <Target Name="__UniversalDevKitPebWinUIInputs" AfterTargets="__UniversalDevKitWinRTInputs"
+          Condition="'$(MSBuildProjectExtension)' == '.csproj'">
+    <ItemGroup>
+      <CsWinRTInputs Include="$(PkgMicrosoft_WindowsAppSDK_WinUI)\metadata\Microsoft.UI.Xaml.winmd" />
+    </ItemGroup>
+  </Target>
+  <ItemDefinitionGroup Condition="'$(MSBuildProjectExtension)' == '.vcxproj'">
     <Midl>
       <AdditionalIncludeDirectories>$(MSBuildThisFileDirectory)IDLs;$(MSBuildThisFileDirectory)IDLs\Enums;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </Midl>

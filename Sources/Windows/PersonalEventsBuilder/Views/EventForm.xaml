@@ -24,7 +24,6 @@
         <DataTemplate x:Key="FieldTemplate"
                       x:DataType="winrt:IFormField">
             <eventFormControls:FormField Value="{x:Bind Value, Mode=TwoWay}"
-                                         Loaded="OnFieldLoaded"
                                          Caption="{x:Bind FormFieldDesc.Caption, Converter={StaticResource cvrt_StringToLocalizedStringConvertor}}"
                                          FieldBrush="{x:Bind FormFieldDesc.Placement, Converter={StaticResource cvrt_SwitchConverter}}"
                                          IsReadOnly="{x:Bind FormFieldDesc.IsReadOnly}" />
@@ -63,9 +62,9 @@
         <udkGridControls:GridCanvas.RegionTemplateSelector>
             <udkControls:TypeTemplateSelector>
                 <udkControls:TemplateCase Type="winrt:IFormField"
-                                          Template="{StaticResource FieldTemplate}" />
+                                          ItemTemplate="{StaticResource FieldTemplate}" />
                 <udkControls:TemplateCase Type="winrt:FormButtonData"
-                                          Template="{StaticResource ButtonTemplate}" />
+                                          ItemTemplate="{StaticResource ButtonTemplate}" />
             </udkControls:TypeTemplateSelector>
         </udkGridControls:GridCanvas.RegionTemplateSelector>
     </udkGridControls:GridCanvas>

@@ -5,7 +5,9 @@
              kind="library"
              projectType="winrt">
       <Projection assemblyName="PersonalEventsBuilder.WinRt.Projection"
-                  targetFramework="net10.0-windows10.0.26100.0" />
+                  targetFramework="net10.0-windows10.0.26100.0">
+        <Files.Input role="msbuild-props">Sources/Windows/PersonalEventsBuilder.WinRt/PersonalEventsBuilder.WinRt.Packages.props</Files.Input>
+      </Projection>
       <Files>
         <Input role="header">Sources/Windows/PersonalEventsBuilder.WinRt/**/*.p.h</Input>
         <Input role="source">Sources/Windows/PersonalEventsBuilder.WinRt/**/*.cpp</Input>

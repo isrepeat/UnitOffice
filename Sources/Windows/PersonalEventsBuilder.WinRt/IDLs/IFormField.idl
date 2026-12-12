@@ -1,9 +1,8 @@
 import "FormFieldDesc.idl";
 
 namespace PersonalEventsBuilder.WinRt {
-    interface IFormField {
+    interface IFormField requires Microsoft.UI.Xaml.Data.INotifyPropertyChanged {
         FormFieldDesc FormFieldDesc { get; };
         String Value;
-        event Windows.Foundation.EventHandler<String> ValueChanged;
     };
 }

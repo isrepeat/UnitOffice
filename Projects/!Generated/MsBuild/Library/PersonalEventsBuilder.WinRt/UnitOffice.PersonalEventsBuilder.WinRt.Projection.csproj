@@ -23,6 +23,7 @@
     <SuppressDependenciesWhenPacking>false</SuppressDependenciesWhenPacking>
     <UniversalDevKitWinRTPackagePlatforms Condition="'$(UniversalDevKitWinRTPackagePlatforms)' == ''">x64</UniversalDevKitWinRTPackagePlatforms>
   </PropertyGroup>
+  <Import Project="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Windows\PersonalEventsBuilder.WinRt\PersonalEventsBuilder.WinRt.Packages.props" />
   <ItemGroup>
     <PackageReference Include="Microsoft.Windows.CsWinRT" Version="2.3.1" PrivateAssets="build;buildTransitive;analyzers;contentfiles" />
     <ProjectReference Include="$(MSBuildThisFileDirectory)PersonalEventsBuilder.WinRt.vcxproj" ReferenceOutputAssembly="false" SkipGetTargetFrameworkProperties="true" />

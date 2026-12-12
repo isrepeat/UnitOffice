@@ -14,12 +14,18 @@ namespace PersonalEventsBuilder.Views.GridTableParts.Controls {
 
         public IReadOnlyList<GridTableRowData> Rows { get; private set; } = [];
 
+        private WinRt.IPresentedTable? nt_presentedTable;
         private readonly List<GridTableCell> realizedCells = [];
 
         public GridTableRegion() {
             this.InitializeComponent();
             this.DataContextChanged += (_, args) => {
-                this.Rows = args.NewValue is WinRt.IPresentedTable table ? GridTableRowData.FromTable(table) : [];
+                var nt_presentedTable = args.NewValue as WinRt.IPresentedTable;
+                if (ReferenceEquals(this.nt_presentedTable, nt_presentedTable)) {
+                    return;
+                }
+                this.nt_presentedTable = nt_presentedTable;
+                this.Rows = nt_presentedTable == null ? [] : GridTableRowData.FromTable(nt_presentedTable);
                 this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(this.Rows)));
             };
         }
