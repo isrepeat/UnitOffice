@@ -2,7 +2,6 @@ using System.ComponentModel;
 using System.Collections.Generic;
 
 using Microsoft.UI.Xaml;
-using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Controls;
 
 namespace PersonalEventsBuilder.Views.GridTableParts.Controls {
@@ -37,14 +36,6 @@ namespace PersonalEventsBuilder.Views.GridTableParts.Controls {
                     gridTableCell.NavigationBounds = new UDK.WinUI.Grid.GridArea(x + bounds.X, y + bounds.Y, bounds.Width, bounds.Height);
                     yield return gridTableCell;
                 }
-            }
-        }
-
-        private void OnRowFocusChanged(object sender, RoutedEventArgs args) {
-            var row = (Grid)sender;
-            if (row.DataContext is GridTableRowData rowData) {
-                var focused = FocusManager.GetFocusedElement(row.XamlRoot) as GridTableCell;
-                rowData.IsActive = focused?.DataContext is GridTableCellData cell && ReferenceEquals(rowData, cell.Row);
             }
         }
 

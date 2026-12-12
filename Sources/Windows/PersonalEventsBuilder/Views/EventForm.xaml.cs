@@ -1,5 +1,7 @@
 using System.Windows.Input;
 using System.Collections.Generic;
+
+using Windows.System;
 using Microsoft.UI.Xaml;
 
 namespace PersonalEventsBuilder.Views {
@@ -29,6 +31,14 @@ namespace PersonalEventsBuilder.Views {
         //
         // INavigationSurface
         //
+        public bool HandleKey(UDK.WinUI.Grid.Navigation.INavigationTarget target, VirtualKey key) {
+            return key == VirtualKey.F2 && target is EventFormParts.Controls.FormField field && field.BeginEditing(field.Value, FocusState.Keyboard);
+        }
+
+        public bool HandleCharacter(UDK.WinUI.Grid.Navigation.INavigationTarget target, char character) {
+            return !char.IsControl(character) && target is EventFormParts.Controls.FormField field && field.BeginEditing(character.ToString(), FocusState.Keyboard);
+        }
+
         public bool AllowsMove(UDK.WinUI.Grid.Navigation.enums.NavigationDirection direction, long axisOffset) {
             if (direction == UDK.WinUI.Grid.Navigation.enums.NavigationDirection.Left || direction == UDK.WinUI.Grid.Navigation.enums.NavigationDirection.Right) {
                 return axisOffset == 0;

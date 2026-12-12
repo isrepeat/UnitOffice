@@ -17,15 +17,17 @@ namespace PersonalEventsBuilder.Views.GridTableParts {
 
         public bool IsEven => this.SourceIndex % 2 == 1;
 
-        private bool isActive;
-        public bool IsActive {
-            get => this.isActive;
-            internal set {
-                if (this.isActive == value) {
-                    return;
+        public bool IsActive => this.ActiveCell != null;
+
+        private GridTableCellData? activeCell;
+        internal GridTableCellData? ActiveCell {
+            get => this.activeCell;
+            set {
+                bool wasActive = this.IsActive;
+                this.activeCell = value;
+                if (wasActive != this.IsActive) {
+                    this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(this.IsActive)));
                 }
-                this.isActive = value;
-                this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(this.IsActive)));
             }
         }
 

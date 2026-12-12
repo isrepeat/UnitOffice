@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using System.Collections.Generic;
 
+using Windows.System;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 
@@ -125,6 +126,14 @@ namespace UDK.WinUI.Grid.Navigation {
         //
         // API
         //
+        public bool HandleKey(VirtualKey key) {
+            return this.Current is { } target && this.currentSurface?.HandleKey(target, key) == true;
+        }
+
+        public bool HandleCharacter(char character) {
+            return this.Current is { } target && this.currentSurface?.HandleCharacter(target, character) == true;
+        }
+
         public bool TryActivate(INavigationTarget navigationTarget) {
             var surface = this.FindSurface(navigationTarget);
             return surface != null && this.Activate(surface, navigationTarget, null);

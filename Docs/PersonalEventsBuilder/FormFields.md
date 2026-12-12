@@ -71,15 +71,15 @@ interface IFormField requires Microsoft.UI.Xaml.Data.INotifyPropertyChanged {
 
 ### Редактирование и уведомления
 
-В шаблоне [EventForm.xaml](../../Sources/Windows/PersonalEventsBuilder/Views/EventForm.xaml) свойство `FormField.Value` связано с `IFormField.Value` через `{x:Bind Value, Mode=TwoWay}`. [Контрол поля](../../Sources/Windows/PersonalEventsBuilder/Views/EventFormParts/Controls/FormField.xaml.cs) получает фокус при навигации и отображает подтверждённое значение через `TextBlock`. При начале ввода поле загружает редактор через `x:Load` и передаёт ему фокус. После потери фокуса редактор выгружается. Он не обращается к `EventBuilder` и не приводит `DataContext` к типу поля.
+В шаблоне [EventForm.xaml](../../Sources/Windows/PersonalEventsBuilder/Views/EventForm.xaml) свойство `FormField.Value` связано с `IFormField.Value` через `{x:Bind Value, Mode=TwoWay}`. [Контрол поля](../../Sources/Windows/PersonalEventsBuilder/Views/EventFormParts/Controls/FormField.xaml.cs) становится логической целью `Navigator` при навигации и отображает подтверждённое значение через `TextBlock`. При начале ввода поле загружает редактор через `x:Load` и передаёт ему фокус. После потери фокуса редактор выгружается. Он не обращается к `EventBuilder` и не приводит `DataContext` к типу поля.
 
 | Действие | Результат |
 | --- | --- |
 | F2 или двойной щелчок | Редактор открывается с текущим значением и кареткой в конце текста. |
 | Печатный символ при навигации | Редактор открывается с введённым символом вместо прежнего значения. |
 | Ввод символов, Alt+Enter в режиме редактирования | Изменяется только текст редактора. Alt+Enter вставляет перенос строки. |
-| Enter | Изменённый текст передаётся в `FormField.Value` и через привязку в Core. Фокус возвращается полю. |
-| Esc или потеря фокуса | Временный текст отбрасывается без записи в Core. Esc возвращает фокус полю, при переходе к другому контролу фокус остаётся у него. |
+| Enter | Изменённый текст передаётся в `FormField.Value` и через привязку в Core. Системный фокус возвращается в `WorkspaceHost`, поле остаётся выбранным. |
+| Esc или потеря фокуса | Временный текст отбрасывается без записи в Core. Esc возвращает фокус в `WorkspaceHost`, при переходе к другому контролу фокус остаётся у него. |
 | Изменение из Core | Обновляются отображаемое значение и текст открытого редактора. |
 
 C#/WinRT проецирует обязательный интерфейс поля в `System.ComponentModel.INotifyPropertyChanged`. Для шаблона `EventForm` компилятор `x:Bind` генерирует подписку и отписку при смене источника. Ручные обработчики загрузки поля не требуются.

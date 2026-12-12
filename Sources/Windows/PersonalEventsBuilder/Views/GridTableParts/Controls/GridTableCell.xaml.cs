@@ -33,10 +33,17 @@ namespace PersonalEventsBuilder.Views.GridTableParts.Controls {
         }
 
         public bool TryActivate() {
-            return this.Focus(FocusState.Keyboard);
+            if (!this.IsLoaded || this.DataContext is not GridTableCellData cell) {
+                return false;
+            }
+            cell.Row.ActiveCell = cell;
+            return true;
         }
 
         public void Deactivate() {
+            if (this.DataContext is GridTableCellData cell && ReferenceEquals(cell.Row.ActiveCell, cell)) {
+                cell.Row.ActiveCell = null;
+            }
         }
     }
 }

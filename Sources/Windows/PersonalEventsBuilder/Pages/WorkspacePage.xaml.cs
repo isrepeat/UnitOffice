@@ -21,7 +21,7 @@ namespace PersonalEventsBuilder.Pages {
             );
             this.WorkspacePageViewModel = new ViewModels.WorkspacePageViewModel();
             this.DataContext = this.WorkspacePageViewModel;
-            this.workspaceNavigation = new WorkspacePageParts.WorkspaceNavigation(this, this.EventGrids, this.Commands, this.NavigationFrame);
+            this.workspaceNavigation = new WorkspacePageParts.WorkspaceNavigation(this.Workspace, this.EventGrids, this.Commands, this.NavigationFrame);
             this.Loaded += this.OnInitialLoad;
         }
 

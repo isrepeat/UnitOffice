@@ -3,8 +3,6 @@ using System.Collections.Generic;
 
 using Windows.System;
 using Microsoft.UI.Xaml;
-using Microsoft.UI.Xaml.Input;
-using Microsoft.UI.Xaml.Controls;
 
 namespace PersonalEventsBuilder.Views {
     public sealed partial class GridTable :
@@ -34,7 +32,6 @@ namespace PersonalEventsBuilder.Views {
 
         public GridTable() {
             this.InitializeComponent();
-            this.KeyDown += this.OnTableKeyDown;
         }
 
         //
@@ -50,18 +47,14 @@ namespace PersonalEventsBuilder.Views {
             }
         }
 
-        //
-        // Internal
-        //
-        private void OnTableKeyDown(object sender, KeyRoutedEventArgs args) {
-            if (args.Key != VirtualKey.Enter || this.OnAcceptRowCommand is not { } command
-                || FocusManager.GetFocusedElement(this.XamlRoot) is not GridTableParts.Controls.GridTableCell { DataContext: GridTableParts.GridTableCellData cell }) {
-                return;
+        public bool HandleKey(UDK.WinUI.Grid.Navigation.INavigationTarget target, VirtualKey key) {
+            if (key != VirtualKey.Enter || this.OnAcceptRowCommand is not { } command
+                || target is not GridTableParts.Controls.GridTableCell { DataContext: GridTableParts.GridTableCellData cell }
+                || !command.CanExecute(cell.Row.SourceIndex)) {
+                return false;
             }
-            if (command.CanExecute(cell.Row.SourceIndex)) {
-                command.Execute(cell.Row.SourceIndex);
-                args.Handled = true;
-            }
+            command.Execute(cell.Row.SourceIndex);
+            return true;
         }
     }
 }

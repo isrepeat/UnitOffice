@@ -1,6 +1,7 @@
 using System;
 
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Controls;
 
 namespace UDK.WinUI.Grid.Controls {
@@ -37,6 +38,14 @@ namespace UDK.WinUI.Grid.Controls {
 
         public GridSectionBase() {
             this.GridAxesDesc = new GridAxesDesc();
+        }
+
+        protected override void OnPointerPressed(PointerRoutedEventArgs args) {
+            base.OnPointerPressed(args);
+            // Навигацию завершает обработчик области. Не даём ScrollViewer перехватить фокус по пути к нему.
+            if (this is Navigation.INavigationSurface && args.GetCurrentPoint(this).Properties.IsLeftButtonPressed) {
+                args.Handled = true;
+            }
         }
 
         private static void st_OnCompositionChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args) {

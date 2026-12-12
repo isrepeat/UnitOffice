@@ -71,8 +71,7 @@
             </ItemsControl.ItemsPanel>
             <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="gridTable:GridTableRowData">
-                    <Grid GotFocus="OnRowFocusChanged"
-                          LostFocus="OnRowFocusChanged">
+                    <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="*" />
                             <RowDefinition Height="{Binding ExtensionHeight}" />

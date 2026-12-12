@@ -1,4 +1,3 @@
-using Windows.System;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
@@ -37,7 +36,6 @@ namespace PersonalEventsBuilder.Views.EventFormParts.Controls {
             get => this.isReadOnly;
             set {
                 this.isReadOnly = value;
-                this.IsTabStop = !value;
                 this.ReadOnlyText.Visibility = value ? Visibility.Visible : Visibility.Collapsed;
                 this.ValueArea.Visibility = value ? Visibility.Collapsed : Visibility.Visible;
                 if (value) {
@@ -49,12 +47,11 @@ namespace PersonalEventsBuilder.Views.EventFormParts.Controls {
         internal UDK.WinUI.Grid.GridArea NavigationBounds { get; set; }
 
         private bool isReadOnly;
+        private Control? returnFocus;
         private FormFieldEditor? activeEditor;
 
         public FormField() {
             this.InitializeComponent();
-            this.KeyDown += this.OnFieldKeyDown;
-            this.CharacterReceived += this.OnFieldCharacterReceived;
             this.Header.Visibility = Visibility.Collapsed;
             this.AddHandler(UIElement.DoubleTappedEvent, new DoubleTappedEventHandler(this.OnDoubleTapped), true);
         }
@@ -67,7 +64,7 @@ namespace PersonalEventsBuilder.Views.EventFormParts.Controls {
         }
 
         public bool TryActivate() {
-            return !this.IsReadOnly && this.Focus(FocusState.Keyboard);
+            return !this.IsReadOnly && this.IsLoaded;
         }
 
         public void Deactivate() {
@@ -76,31 +73,20 @@ namespace PersonalEventsBuilder.Views.EventFormParts.Controls {
         //
         // Internal
         //
-        private void OnFieldKeyDown(object sender, KeyRoutedEventArgs args) {
-            if (args.Key == VirtualKey.F2) {
-                args.Handled = this.BeginEditing(this.Value, FocusState.Keyboard);
-            }
-        }
-
-        private void OnFieldCharacterReceived(UIElement sender, CharacterReceivedRoutedEventArgs args) {
-            if (!char.IsControl(args.Character)) {
-                args.Handled = this.BeginEditing(args.Character.ToString(), FocusState.Keyboard);
-            }
-        }
-
         private void OnDoubleTapped(object sender, DoubleTappedRoutedEventArgs args) {
             if (this.BeginEditing(this.Value, FocusState.Pointer)) {
                 args.Handled = true;
             }
         }
 
-        private bool BeginEditing(string text, FocusState focusState) {
+        internal bool BeginEditing(string text, FocusState focusState) {
             if (this.IsReadOnly || this.activeEditor != null) {
                 return false;
             }
 
             // Поиск по имени загружает отложенный редактор только при начале ввода.
             var editor = (FormFieldEditor)this.FindName(nameof(this.Editor));
+            this.returnFocus = FocusManager.GetFocusedElement(this.XamlRoot) as Control;
             this.activeEditor = editor;
             editor.InputFinished += this.OnInputFinished;
             this.Display.Visibility = Visibility.Collapsed;
@@ -115,7 +101,9 @@ namespace PersonalEventsBuilder.Views.EventFormParts.Controls {
             if (text != null && !this.IsReadOnly && text != this.Value) {
                 this.Value = text;
             }
-            this.Focus(FocusState.Keyboard);
+            if (this.returnFocus?.Focus(FocusState.Keyboard) != true) {
+                this.CloseEditor();
+            }
         }
 
         private void OnEditorLostFocus(object sender, RoutedEventArgs args) {
@@ -128,6 +116,7 @@ namespace PersonalEventsBuilder.Views.EventFormParts.Controls {
             if (this.activeEditor is not { } editor) {
                 return;
             }
+            this.returnFocus = null;
             this.activeEditor = null;
             editor.InputFinished -= this.OnInputFinished;
             this.Display.Visibility = Visibility.Visible;
