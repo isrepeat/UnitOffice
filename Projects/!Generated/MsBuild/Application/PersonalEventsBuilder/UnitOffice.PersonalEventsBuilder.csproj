@@ -106,6 +106,7 @@
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Layout\Splitter.cs" Link="UDK\WinUI\Layout\Splitter.cs" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Layout\Zone.cs" Link="UDK\WinUI\Layout\Zone.cs" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Navigation\IKeyboardNavigationArea.cs" Link="UDK\WinUI\Navigation\IKeyboardNavigationArea.cs" />
+    <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Navigation\KeyRepeatDispatcher.cs" Link="UDK\WinUI\Navigation\KeyRepeatDispatcher.cs" />
     <Page Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Views\CommandPanel.xaml" Link="Views\CommandPanel.xaml" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Views\CommandPanel.xaml.cs" Link="Views\CommandPanel.xaml.cs" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Views\CommandPanelParts\CommandSurface.cs" Link="Views\CommandPanelParts\CommandSurface.cs" />

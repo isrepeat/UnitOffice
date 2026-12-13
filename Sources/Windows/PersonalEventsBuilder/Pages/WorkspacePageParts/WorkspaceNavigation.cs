@@ -1,13 +1,11 @@
 using System;
 
 using Windows.System;
-using Windows.UI.Core;
 using Windows.Foundation;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Controls;
-using Microsoft.UI.Input;
 
 namespace PersonalEventsBuilder.Pages.WorkspacePageParts {
     internal sealed class WorkspaceNavigation : UDK.IDisposableBase {
@@ -18,6 +16,7 @@ namespace PersonalEventsBuilder.Pages.WorkspacePageParts {
         private UDK.WinUI.Navigation.IKeyboardNavigationArea? activeArea;
         private readonly UDK.WinUI.Grid.Navigation.Navigator navigator;
         private readonly UDK.WinUI.Grid.Controls.GridFocusFrame gridFocusFrame;
+        private readonly UDK.WinUI.Navigation.KeyRepeatDispatcher keyRepeatDispatcher;
         private readonly UDK.WinUI.Navigation.IKeyboardNavigationArea commandArea;
 
         public WorkspaceNavigation(
@@ -30,6 +29,7 @@ namespace PersonalEventsBuilder.Pages.WorkspacePageParts {
             this.commandArea = commandArea;
             this.gridFocusFrame = gridFocusFrame;
             this.navigator = new UDK.WinUI.Grid.Navigation.Navigator(gridComposition);
+            this.keyRepeatDispatcher = new UDK.WinUI.Navigation.KeyRepeatDispatcher(TimeSpan.FromMilliseconds(120), TimeSpan.FromMilliseconds(50));
             this.navigationPointerPressed = new PointerEventHandler(this.OnNavigationPointerPressed);
             this.root.Loaded += this.OnLoaded;
             this.root.Unloaded += this.OnUnloaded;
@@ -51,6 +51,7 @@ namespace PersonalEventsBuilder.Pages.WorkspacePageParts {
         // API
         //
         public void SwitchArea() {
+            this.keyRepeatDispatcher.Stop();
             if (ReferenceEquals(this.GetFocusedArea(), this.navigator)) {
                 this.commandArea.FocusArea();
             } else if (this.root.Focus(FocusState.Keyboard)) {
@@ -77,6 +78,7 @@ namespace PersonalEventsBuilder.Pages.WorkspacePageParts {
             this.root.GotFocus += this.OnWorkspaceGotFocus;
             this.root.LostFocus += this.OnWorkspaceLostFocus;
             this.root.CharacterReceived += this.OnWorkspaceCharacterReceived;
+            this.keyRepeatDispatcher.Attach(this.root);
             this.root.PreviewKeyDown += this.OnWorkspaceKeyDown;
             this.root.AddHandler(UIElement.PointerPressedEvent, this.navigationPointerPressed, true);
         }
@@ -87,8 +89,9 @@ namespace PersonalEventsBuilder.Pages.WorkspacePageParts {
             }
             this.attached = false;
             this.root.RemoveHandler(UIElement.PointerPressedEvent, this.navigationPointerPressed);
-            this.root.CharacterReceived -= this.OnWorkspaceCharacterReceived;
             this.root.PreviewKeyDown -= this.OnWorkspaceKeyDown;
+            this.keyRepeatDispatcher.Detach(this.root);
+            this.root.CharacterReceived -= this.OnWorkspaceCharacterReceived;
             this.root.LostFocus -= this.OnWorkspaceLostFocus;
             this.root.GotFocus -= this.OnWorkspaceGotFocus;
             this.SetActiveArea(null);
@@ -189,26 +192,33 @@ namespace PersonalEventsBuilder.Pages.WorkspacePageParts {
                 return;
             }
 
-            bool controlPressed = InputKeyboardSource.GetKeyStateForCurrentThread(VirtualKey.Control).HasFlag(CoreVirtualKeyStates.Down);
-            bool altPressed = InputKeyboardSource.GetKeyStateForCurrentThread(VirtualKey.Menu).HasFlag(CoreVirtualKeyStates.Down);
+            bool controlPressed = UDK.WinUI.Navigation.KeyRepeatDispatcher.st_IsDown(VirtualKey.Control);
+            bool altPressed = UDK.WinUI.Navigation.KeyRepeatDispatcher.st_IsDown(VirtualKey.Menu);
             if (controlPressed || altPressed) {
                 return;
             }
             bool gridChildFocused = ReferenceEquals(area, this.navigator) && !this.HasGridInput();
-            if (direction != null) {
+            if (direction is { } moveDirection) {
                 if (gridChildFocused && args.OriginalSource is not Views.EventFormParts.Controls.FormFieldEditor { IsQuickInput: true }) {
                     return;
                 }
                 args.Handled = true;
-                if (area.Move(direction.Value) && gridChildFocused) {
-                    this.root.Focus(FocusState.Keyboard);
+                if (args.KeyStatus.WasKeyDown || !area.Move(moveDirection)) {
+                    return;
                 }
+                if (gridChildFocused && !this.root.Focus(FocusState.Keyboard)) {
+                    return;
+                }
+                this.keyRepeatDispatcher.Start(args.Key, () => {
+                    return ReferenceEquals(this.GetFocusedArea(), area) && area.Move(moveDirection);
+                });
             } else if (ReferenceEquals(area, this.navigator) && !gridChildFocused) {
                 args.Handled = this.navigator.HandleKey(args.Key);
             }
         }
 
         private void OnNavigationPointerPressed(object sender, PointerRoutedEventArgs args) {
+            this.keyRepeatDispatcher.Stop();
             var source = args.OriginalSource as DependencyObject;
             while (source != null && source is not UDK.WinUI.Grid.Navigation.INavigationSurface) {
                 if (source is Microsoft.UI.Xaml.Controls.Primitives.ButtonBase or TextBox) {
