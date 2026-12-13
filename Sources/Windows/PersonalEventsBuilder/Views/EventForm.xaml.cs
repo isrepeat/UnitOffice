@@ -1,6 +1,5 @@
 using System.Windows.Input;
 using System.Collections.Generic;
-
 using Windows.System;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Input;
@@ -19,6 +18,8 @@ namespace PersonalEventsBuilder.Views {
             new PropertyMetadata(null)
         );
 
+        private readonly EventFormParts.Controls.FormFieldEditor formFieldEditor = new EventFormParts.Controls.FormFieldEditor();
+
         public ICommand? OnAddDocumentCommand {
             get => (ICommand?)this.GetValue(OnAddDocumentCommandProperty);
             set => this.SetValue(OnAddDocumentCommandProperty, value);
@@ -26,7 +27,12 @@ namespace PersonalEventsBuilder.Views {
         public static readonly DependencyProperty OnAddDocumentCommandProperty = DependencyProperty.Register(
             nameof(OnAddDocumentCommand), typeof(ICommand), typeof(EventForm), new PropertyMetadata(null));
 
-        private readonly EventFormParts.Controls.FormFieldEditor formFieldEditor = new();
+        public ICommand? OnConfirmFieldCommand {
+            get => (ICommand?)this.GetValue(OnConfirmFieldCommandProperty);
+            set => this.SetValue(OnConfirmFieldCommandProperty, value);
+        }
+        public static readonly DependencyProperty OnConfirmFieldCommandProperty = DependencyProperty.Register(
+            nameof(OnConfirmFieldCommand), typeof(ICommand), typeof(EventForm), new PropertyMetadata(null));
 
         public EventForm() {
             this.InitializeComponent();
@@ -37,11 +43,11 @@ namespace PersonalEventsBuilder.Views {
         // INavigationSurface
         //
         public bool HandleKey(UDK.WinUI.Grid.Navigation.INavigationTarget target, VirtualKey key) {
-            return target is EventFormParts.Controls.FormField field && field.HandleKey(this.formFieldEditor, key);
+            return target is EventFormParts.Controls.FormField formField && formField.HandleKey(this.formFieldEditor, key);
         }
 
         public bool HandleCharacter(UDK.WinUI.Grid.Navigation.INavigationTarget target, char character) {
-            return target is EventFormParts.Controls.FormField field && field.HandleCharacter(this.formFieldEditor, character);
+            return target is EventFormParts.Controls.FormField formField && formField.HandleCharacter(this.formFieldEditor, character);
         }
 
         public bool AllowsMove(UDK.WinUI.Grid.Navigation.enums.NavigationDirection direction, long axisOffset) {
@@ -66,8 +72,8 @@ namespace PersonalEventsBuilder.Views {
         private void OnDoubleTapped(object sender, DoubleTappedRoutedEventArgs args) {
             var source = args.OriginalSource as DependencyObject;
             while (source != null && source != this) {
-                if (source is EventFormParts.Controls.FormField field) {
-                    if (field.BeginEditing(this.formFieldEditor, FocusState.Pointer)) {
+                if (source is EventFormParts.Controls.FormField formField) {
+                    if (formField.BeginEditing(this.formFieldEditor, FocusState.Pointer)) {
                         args.Handled = true;
                     }
                     return;

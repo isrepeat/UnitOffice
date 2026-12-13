@@ -1,12 +1,15 @@
 import "EventModeDefinition.idl";
 import "IGridLayoutData.idl";
+import "IFormField.idl";
 
 namespace PersonalEventsBuilder.WinRt {
     runtimeclass EventBuilder {
-        EventBuilder();
+        EventBuilder(String personnelPath);
         IGridLayoutData GetCandidateLayout();
         IGridLayoutData GetFormLayout();
         IGridLayoutData AddDocument();
+        Windows.Foundation.IAsyncAction ConfirmFieldAsync(IFormField field);
+        event Windows.Foundation.EventHandler<Object> CandidatesChanged;
         void ApplyCandidate(Int32 index);
         EventModeDefinition SelectedMode { get; };
         EventModeDefinition[] GetModes();

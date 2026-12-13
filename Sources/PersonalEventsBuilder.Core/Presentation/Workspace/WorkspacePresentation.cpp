@@ -101,12 +101,12 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
         constexpr auto rank = form::field(
             enums::RegionId::FieldRank,
             L"Tr_Field_person_rank",
-            form::bind<&model::EventDraft::person, &model::Person::rank>(&CandidateRecord::rank)
+            form::bind<&model::EventDraft::person, &model::Person::rank>()
         );
         constexpr auto name = form::field(
             enums::RegionId::FieldName,
             L"Tr_Field_person_fullName",
-            form::bind<&model::EventDraft::person, &model::Person::fullName>(&CandidateRecord::name, L"Tr_CandidateColumnName")
+            form::bind<&model::EventDraft::person, &model::Person::fullName>(nullptr, L"Tr_CandidateColumnName")
         );
         constexpr auto taxId = form::field(
             enums::RegionId::FieldTaxId,
@@ -151,17 +151,17 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
         constexpr auto documentType = form::field(
             enums::RegionId::FieldDocumentType,
             L"Tr_Field_document_type",
-            form::bindDocument<&model::Document::type>(&CandidateRecord::documentType, L"Tr_CandidateColumnDocumentType")
+            form::bind<&model::Document::type>(&CandidateRecord::documentType, L"Tr_CandidateColumnDocumentType")
         );
         constexpr auto documentNumber = form::field(
             enums::RegionId::FieldDocumentNumber,
             L"Tr_Field_number",
-            form::bindDocument<&model::Document::number>()
+            form::bind<&model::Document::number>()
         );
         constexpr auto documentDate = form::field(
             enums::RegionId::FieldDocumentDate,
             L"Tr_Field_date",
-            form::bindDocument<&model::Document::date>()
+            form::bind<&model::Document::date>()
         );
         constexpr auto hospital = form::field(
             enums::RegionId::FieldHospital,

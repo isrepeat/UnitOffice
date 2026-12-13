@@ -1,15 +1,20 @@
 #include "EventBuilder.p.h"
 
+#include <winrt/Windows.Foundation.h>
+
 #include <UniversalDevKit/Diagnostic/Logging.h>
 
 #include "Interop/GridLayoutInterop.p.h"
 #include "Interop/EventModeInterop.p.h"
 #include "EventBuilder.g.cpp"
+#include "FormField.p.h"
 
 #include <vector>
 
 namespace winrt::PersonalEventsBuilder::WinRt::implementation {
-    EventBuilder::EventBuilder() = default;
+    EventBuilder::EventBuilder(winrt::hstring const& personnelPath)
+        : eventBuilder{ std::wstring{ personnelPath } } {
+    }
 
     WinRt::IGridLayoutData EventBuilder::GetFormLayout() {
         return interop::st_ToWinRt(this->eventBuilder.GetFormLayout());
@@ -18,6 +23,41 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation {
     WinRt::IGridLayoutData EventBuilder::AddDocument() {
         this->eventBuilder.AddDocument();
         return this->GetFormLayout();
+    }
+
+    Windows::Foundation::IAsyncAction EventBuilder::ConfirmFieldAsync(WinRt::IFormField field) {
+        // Core сверяет привязку с текущим черновиком до перехода в пул потоков.
+        if (!field) {
+            throw winrt::hresult_invalid_argument();
+        }
+        auto queryFn = this->eventBuilder.ConfirmField(field.as<INativeFormField>()->FieldValue());
+        if (!queryFn) {
+            co_return;
+        }
+
+        // Уведомляем об очистке таблицы до начала чтения.
+        auto lifetime = this->get_strong();
+        const auto version = ++this->searchVersion;
+        this->candidatesChanged(*this, nullptr);
+        winrt::apartment_context ui;
+
+        co_await winrt::resume_background();
+        auto candidates = queryFn();
+
+        // За время чтения мог смениться режим или поисковый текст.
+        co_await ui;
+        if (version == this->searchVersion) {
+            this->eventBuilder.SetCandidates(std::move(candidates));
+            this->candidatesChanged(*this, nullptr);
+        }
+    }
+
+    winrt::event_token EventBuilder::CandidatesChanged(Windows::Foundation::EventHandler<Windows::Foundation::IInspectable> const& handler) {
+        return this->candidatesChanged.add(handler);
+    }
+
+    void EventBuilder::CandidatesChanged(winrt::event_token const& token) noexcept {
+        this->candidatesChanged.remove(token);
     }
 
     void EventBuilder::ApplyCandidate(int32_t index) {
@@ -42,6 +82,7 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation {
     }
 
     void EventBuilder::SelectMode(winrt::hstring const& id) {
+        ++this->searchVersion;
         this->eventBuilder.SelectMode({std::wstring{id}});
     }
 

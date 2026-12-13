@@ -30,19 +30,16 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace::form
         std::optional<int> column;
     };
 
-    template<auto... Members>
+    template<auto First, auto... Rest>
     consteval forms::FieldBinding bind(std::wstring CandidateRecord::*candidate = nullptr, const wchar_t* candidateTitle = nullptr) {
         return {
-            [](model::EventDraft& draft, model::Document&) -> std::wstring& { return (draft .* ... .* Members); },
-            candidate,
-            candidateTitle,
-        };
-    }
-
-    template<auto Member>
-    consteval forms::FieldBinding bindDocument(std::wstring CandidateRecord::*candidate = nullptr, const wchar_t* candidateTitle = nullptr) {
-        return {
-            [](model::EventDraft&, model::Document& document) -> std::wstring& { return document.*Member; },
+            [](auto& draft, auto& document) -> std::wstring& {
+                if constexpr (requires { draft.*First; }) {
+                    return ((draft.*First) .* ... .* Rest);
+                } else {
+                    return ((document.*First) .* ... .* Rest);
+                }
+            },
             candidate,
             candidateTitle,
         };

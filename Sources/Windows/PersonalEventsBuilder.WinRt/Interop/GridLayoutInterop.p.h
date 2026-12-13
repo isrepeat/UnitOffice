@@ -1,4 +1,5 @@
 #pragma once
+#include <unknwn.h>
 #include <winrt/PersonalEventsBuilder.WinRt.enums.h>
 #include <winrt/PersonalEventsBuilder.WinRt.h>
 

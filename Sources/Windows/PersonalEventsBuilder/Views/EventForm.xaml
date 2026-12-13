@@ -21,9 +21,13 @@
             <toolkit:Case Value="Primary"
                           Content="{StaticResource EventFormFieldBrush}" />
         </converters:SwitchConverter>
+        <XamlUICommand x:Key="ConfirmFieldCommand"
+                       Command="{x:Bind OnConfirmFieldCommand, Mode=OneWay}" />
         <DataTemplate x:Key="FieldTemplate"
                       x:DataType="winrt:IFormField">
             <eventFormControls:FormField Value="{x:Bind Value, Mode=TwoWay}"
+                                         OnConfirmFieldCommand="{StaticResource ConfirmFieldCommand}"
+                                         ConfirmParameter="{x:Bind}"
                                          Caption="{x:Bind FormFieldDesc.Caption, Converter={StaticResource cvrt_StringToLocalizedStringConvertor}}"
                                          FieldBrush="{x:Bind FormFieldDesc.Placement, Converter={StaticResource cvrt_SwitchConverter}}"
                                          IsReadOnly="{x:Bind FormFieldDesc.IsReadOnly}" />

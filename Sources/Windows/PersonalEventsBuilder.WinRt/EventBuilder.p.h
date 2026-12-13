@@ -1,13 +1,18 @@
 #pragma once
+#include <unknwn.h>
+
 #include <UnitOffice/PersonalEventsBuilder.Core/EventBuilder.h>
 
 #include "EventBuilder.g.h"
 
 namespace winrt::PersonalEventsBuilder::WinRt::implementation {
     struct EventBuilder : EventBuilderT<EventBuilder> {
-        EventBuilder();
+        explicit EventBuilder(winrt::hstring const& personnelPath);
         WinRt::IGridLayoutData GetFormLayout();
         WinRt::IGridLayoutData AddDocument();
+        Windows::Foundation::IAsyncAction ConfirmFieldAsync(WinRt::IFormField field);
+        winrt::event_token CandidatesChanged(Windows::Foundation::EventHandler<Windows::Foundation::IInspectable> const& handler);
+        void CandidatesChanged(winrt::event_token const& token) noexcept;
         void ApplyCandidate(int32_t index);
         WinRt::IGridLayoutData GetCandidateLayout();
         WinRt::EventModeDefinition SelectedMode();
@@ -19,6 +24,8 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation {
         static bool st_InitializeLogging(winrt::hstring const& filePath);
 
     private:
+        winrt::event<Windows::Foundation::EventHandler<Windows::Foundation::IInspectable>> candidatesChanged;
+        uint64_t searchVersion{};
         ::unitoffice::personaleventsbuilder::core::EventBuilder eventBuilder;
     };
 }

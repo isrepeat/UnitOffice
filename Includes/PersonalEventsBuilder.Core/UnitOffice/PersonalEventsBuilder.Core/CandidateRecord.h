@@ -28,6 +28,9 @@ namespace unitoffice::personaleventsbuilder::core {
     struct CandidateRecord {
         std::wstring name;
         std::wstring rank;
+        std::wstring taxId;
+        std::wstring positionCode;
+        std::wstring positionTitle;
         std::wstring documentType;
         std::wstring sourcePlace;
         std::wstring eventPlace;

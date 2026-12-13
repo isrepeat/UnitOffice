@@ -1,4 +1,6 @@
 #pragma once
+#include <unknwn.h>
+#undef GetCurrentTime
 #include <winrt/PersonalEventsBuilder.WinRt.enums.h>
 #include <winrt/PersonalEventsBuilder.WinRt.h>
 #include <winrt/Microsoft.UI.Xaml.Data.h>
@@ -11,13 +13,22 @@
 #include <memory>
 
 namespace winrt::PersonalEventsBuilder::WinRt::implementation {
-    struct FormField : winrt::implements<FormField, WinRt::IFormField, Microsoft::UI::Xaml::Data::INotifyPropertyChanged> {
+    // Доступ к привязке остаётся внутри DLL и не попадает в публичный контракт WinRT.
+    struct __declspec(uuid("8BFCF201-9426-43F7-BFFB-A81991EC2B16")) INativeFormField : ::IUnknown {
+        virtual const ::unitoffice::personaleventsbuilder::core::presentation::forms::FieldValue& STDMETHODCALLTYPE FieldValue() noexcept = 0;
+    };
+
+    struct FormField : winrt::implements<FormField, WinRt::IFormField, Microsoft::UI::Xaml::Data::INotifyPropertyChanged, INativeFormField> {
         using FormFieldDesc_t = ::unitoffice::personaleventsbuilder::core::presentation::forms::FormFieldDesc;
         using ChangedFn_t = ::unitoffice::personaleventsbuilder::core::presentation::forms::FieldValue::ChangedFn_t;
         using Handler_t = Microsoft::UI::Xaml::Data::PropertyChangedEventHandler;
 
         explicit FormField(FormFieldDesc_t formFieldDesc)
             : formFieldDesc{ std::move(formFieldDesc) } {
+        }
+
+        const ::unitoffice::personaleventsbuilder::core::presentation::forms::FieldValue& STDMETHODCALLTYPE FieldValue() noexcept override {
+            return *this->formFieldDesc.fieldValue;
         }
 
         WinRt::FormFieldDesc FormFieldDesc() const {

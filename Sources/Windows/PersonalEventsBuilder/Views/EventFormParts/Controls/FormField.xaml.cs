@@ -1,14 +1,18 @@
-using Windows.System;
+using System.Windows.Input;
 using Windows.UI.Core;
-using Microsoft.UI.Input;
+using Windows.System;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Automation;
+using Microsoft.UI.Input;
 
 namespace PersonalEventsBuilder.Views.EventFormParts.Controls {
-    public sealed partial class FormField : UserControl, UDK.WinUI.Grid.Navigation.INavigationTarget, UDK.IDisposableBase {
+    public sealed partial class FormField :
+        UserControl,
+        UDK.WinUI.Grid.Navigation.INavigationTarget,
+        UDK.IDisposableBase {
         //
         // INavigationTarget
         //
@@ -35,6 +39,7 @@ namespace PersonalEventsBuilder.Views.EventFormParts.Controls {
         public static readonly DependencyProperty FieldBrushProperty = DependencyProperty.Register(
             nameof(FieldBrush), typeof(Brush), typeof(FormField), new PropertyMetadata(null));
 
+        private bool isReadOnly;
         public bool IsReadOnly {
             get => this.isReadOnly;
             set {
@@ -47,11 +52,14 @@ namespace PersonalEventsBuilder.Views.EventFormParts.Controls {
             }
         }
 
+        public object? ConfirmParameter { get; set; }
+
         internal UDK.WinUI.Grid.GridArea NavigationBounds { get; set; }
 
-        private bool isReadOnly;
         private Control? returnFocus;
         private FormFieldEditor? activeEditor;
+
+        public ICommand? OnConfirmFieldCommand { get; set; }
 
         public FormField() {
             this.InitializeComponent();
@@ -157,8 +165,13 @@ namespace PersonalEventsBuilder.Views.EventFormParts.Controls {
         private void FinishInput(string? confirmedText, bool restoreFocus = true) {
             var target = this.returnFocus;
             this.CloseEditor();
-            if (confirmedText != null && !this.IsReadOnly && confirmedText != this.Value) {
-                this.Value = confirmedText;
+            if (confirmedText != null && !this.IsReadOnly) {
+                if (confirmedText != this.Value) {
+                    this.Value = confirmedText;
+                }
+                if (this.OnConfirmFieldCommand is { } command && command.CanExecute(this.ConfirmParameter)) {
+                    command.Execute(this.ConfirmParameter);
+                }
             }
             if (restoreFocus) {
                 target?.Focus(FocusState.Keyboard);

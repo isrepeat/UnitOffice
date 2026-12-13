@@ -1,9 +1,18 @@
 #pragma once
+#include <UnitOffice/Excel.Core/Export.g.h>
+
+#include "Table.h"
 
 namespace unitoffice::excel::core {
-    // Каркас работы с книгой Excel.
     class Workbook {
     public:
-        Workbook();
+        //
+        // Api
+        //
+        static UNIVERSALDEVKIT_EXCEL_CORE_API Table<std::wstring> st_Query(
+            const std::wstring& path,
+            const std::wstring& sql,
+            std::span<const std::wstring> parameters = {}
+        );
     };
 }
