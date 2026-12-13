@@ -1,8 +1,8 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
-using Microsoft.UI.Xaml.Markup;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Automation;
 
 namespace PersonalEventsBuilder.Views.EventFormParts.Controls {
     public sealed partial class FormField : UserControl, UDK.WinUI.Grid.Navigation.INavigationTarget, UDK.IDisposableBase {
@@ -53,7 +53,6 @@ namespace PersonalEventsBuilder.Views.EventFormParts.Controls {
         public FormField() {
             this.InitializeComponent();
             this.Header.Visibility = Visibility.Collapsed;
-            this.AddHandler(UIElement.DoubleTappedEvent, new DoubleTappedEventHandler(this.OnDoubleTapped), true);
         }
 
         //
@@ -73,28 +72,34 @@ namespace PersonalEventsBuilder.Views.EventFormParts.Controls {
         //
         // Internal
         //
-        private void OnDoubleTapped(object sender, DoubleTappedRoutedEventArgs args) {
-            if (this.BeginEditing(this.Value, FocusState.Pointer)) {
-                args.Handled = true;
-            }
-        }
-
-        internal bool BeginEditing(string text, FocusState focusState) {
-            if (this.IsReadOnly || this.activeEditor != null) {
+        internal bool BeginEditing(FormFieldEditor formFieldEditor, string text, FocusState focusState) {
+            if (this.IsReadOnly || !this.IsLoaded || formFieldEditor.Parent != null) {
                 return false;
             }
 
-            // Поиск по имени загружает отложенный редактор только при начале ввода.
-            var editor = (FormFieldEditor)this.FindName(nameof(this.Editor));
+            // Область значения задаёт размеры и положение общего редактора формы.
             this.returnFocus = FocusManager.GetFocusedElement(this.XamlRoot) as Control;
-            this.activeEditor = editor;
-            editor.InputFinished += this.OnInputFinished;
+            this.activeEditor = formFieldEditor;
+            this.Unloaded += this.OnFieldUnloaded;
+            this.DataContextChanged += this.OnFieldDataContextChanged;
+            formFieldEditor.InputFinished += this.OnInputFinished;
+            formFieldEditor.LostFocus += this.OnEditorLostFocus;
+            AutomationProperties.SetName(formFieldEditor, this.Caption);
             this.Display.Visibility = Visibility.Collapsed;
-            if (!editor.BeginEditing(text, focusState)) {
+            this.ValueArea.Children.Add(formFieldEditor);
+            if (!formFieldEditor.BeginEditing(text, focusState)) {
                 this.CloseEditor();
                 return false;
             }
             return true;
+        }
+
+        private void OnFieldUnloaded(object sender, RoutedEventArgs args) {
+            this.CloseEditor();
+        }
+
+        private void OnFieldDataContextChanged(FrameworkElement sender, DataContextChangedEventArgs args) {
+            this.CloseEditor();
         }
 
         private void OnInputFinished(string? text) {
@@ -118,9 +123,14 @@ namespace PersonalEventsBuilder.Views.EventFormParts.Controls {
             }
             this.returnFocus = null;
             this.activeEditor = null;
+            this.Unloaded -= this.OnFieldUnloaded;
+            this.DataContextChanged -= this.OnFieldDataContextChanged;
             editor.InputFinished -= this.OnInputFinished;
+            editor.LostFocus -= this.OnEditorLostFocus;
+            this.ValueArea.Children.Remove(editor);
+            editor.Text = string.Empty;
+            AutomationProperties.SetName(editor, string.Empty);
             this.Display.Visibility = Visibility.Visible;
-            XamlMarkupHelper.UnloadObject(editor);
         }
 
         private static void OnValueChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args) {

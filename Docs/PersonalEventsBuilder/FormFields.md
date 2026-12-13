@@ -71,7 +71,9 @@ interface IFormField requires Microsoft.UI.Xaml.Data.INotifyPropertyChanged {
 
 ### Редактирование и уведомления
 
-В шаблоне [EventForm.xaml](../../Sources/Windows/PersonalEventsBuilder/Views/EventForm.xaml) свойство `FormField.Value` связано с `IFormField.Value` через `{x:Bind Value, Mode=TwoWay}`. [Контрол поля](../../Sources/Windows/PersonalEventsBuilder/Views/EventFormParts/Controls/FormField.xaml.cs) становится логической целью `Navigator` при навигации и отображает подтверждённое значение через `TextBlock`. При начале ввода поле загружает редактор через `x:Load` и передаёт ему фокус. После потери фокуса редактор выгружается. Он не обращается к `EventBuilder` и не приводит `DataContext` к типу поля.
+В шаблоне [EventForm.xaml](../../Sources/Windows/PersonalEventsBuilder/Views/EventForm.xaml) свойство `FormField.Value` связано с `IFormField.Value` через `{x:Bind Value, Mode=TwoWay}`. [Контрол поля](../../Sources/Windows/PersonalEventsBuilder/Views/EventFormParts/Controls/FormField.xaml.cs) становится логической целью `Navigator` при навигации и отображает подтверждённое значение через `TextBlock`.
+
+[EventForm](../../Sources/Windows/PersonalEventsBuilder/Views/EventForm.xaml.cs) создаёт один `FormFieldEditor` на весь срок жизни формы. При начале ввода активное поле помещает редактор в `ValueArea` и скрывает текст. Область значения задаёт размеры редактора и перемещается вместе с полем. При завершении ввода поле отсоединяет редактор, очищает временный текст и восстанавливает отображение подтверждённого значения. При выгрузке поля или смене его контекста незавершённый ввод отменяется.
 
 | Действие | Результат |
 | --- | --- |

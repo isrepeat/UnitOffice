@@ -3,6 +3,8 @@ using System.Collections.Generic;
 
 using Windows.System;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Media;
 
 namespace PersonalEventsBuilder.Views {
     public sealed partial class EventForm : UDK.WinUI.Grid.Controls.GridSectionBase, UDK.WinUI.Grid.Navigation.INavigationSurface {
@@ -24,19 +26,24 @@ namespace PersonalEventsBuilder.Views {
         public static readonly DependencyProperty OnAddDocumentCommandProperty = DependencyProperty.Register(
             nameof(OnAddDocumentCommand), typeof(ICommand), typeof(EventForm), new PropertyMetadata(null));
 
+        private readonly EventFormParts.Controls.FormFieldEditor formFieldEditor = new();
+
         public EventForm() {
             this.InitializeComponent();
+            this.AddHandler(UIElement.DoubleTappedEvent, new DoubleTappedEventHandler(this.OnDoubleTapped), true);
         }
 
         //
         // INavigationSurface
         //
         public bool HandleKey(UDK.WinUI.Grid.Navigation.INavigationTarget target, VirtualKey key) {
-            return key == VirtualKey.F2 && target is EventFormParts.Controls.FormField field && field.BeginEditing(field.Value, FocusState.Keyboard);
+            return key == VirtualKey.F2 && target is EventFormParts.Controls.FormField field &&
+                field.BeginEditing(this.formFieldEditor, field.Value, FocusState.Keyboard);
         }
 
         public bool HandleCharacter(UDK.WinUI.Grid.Navigation.INavigationTarget target, char character) {
-            return !char.IsControl(character) && target is EventFormParts.Controls.FormField field && field.BeginEditing(character.ToString(), FocusState.Keyboard);
+            return !char.IsControl(character) && target is EventFormParts.Controls.FormField field &&
+                field.BeginEditing(this.formFieldEditor, character.ToString(), FocusState.Keyboard);
         }
 
         public bool AllowsMove(UDK.WinUI.Grid.Navigation.enums.NavigationDirection direction, long axisOffset) {
@@ -52,6 +59,22 @@ namespace PersonalEventsBuilder.Views {
                     formField.NavigationBounds = bounds;
                     yield return formField;
                 }
+            }
+        }
+
+        //
+        // Internal
+        //
+        private void OnDoubleTapped(object sender, DoubleTappedRoutedEventArgs args) {
+            var source = args.OriginalSource as DependencyObject;
+            while (source != null && source != this) {
+                if (source is EventFormParts.Controls.FormField field) {
+                    if (field.BeginEditing(this.formFieldEditor, field.Value, FocusState.Pointer)) {
+                        args.Handled = true;
+                    }
+                    return;
+                }
+                source = VisualTreeHelper.GetParent(source);
             }
         }
     }
