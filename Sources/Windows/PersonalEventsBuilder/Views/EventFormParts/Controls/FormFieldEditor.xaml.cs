@@ -1,21 +1,17 @@
-using Windows.System;
-using Windows.UI.Core;
-
-using Microsoft.UI.Input;
 using Microsoft.UI.Xaml;
-using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Controls;
 
 namespace PersonalEventsBuilder.Views.EventFormParts.Controls {
     public sealed partial class FormFieldEditor : TextBox, UDK.IDisposableBase {
-        internal event System.Action<string?>? InputFinished;
+        internal bool IsQuickInput { get; private set; }
 
         public FormFieldEditor() {
             this.InitializeComponent();
-            this.PreviewKeyDown += this.OnPreviewKeyDown;
         }
 
-        internal bool BeginEditing(string text, FocusState focusState) {
+        internal bool BeginEditing(string text, FocusState focusState, bool quickInput) {
+            this.ApplyTemplate();
+            this.SetQuickInput(quickInput);
             this.Text = text;
             if (!this.Focus(focusState)) {
                 return false;
@@ -24,26 +20,33 @@ namespace PersonalEventsBuilder.Views.EventFormParts.Controls {
             return true;
         }
 
+        internal bool TryEditText() {
+            if (!this.IsQuickInput) {
+                return false;
+            }
+            this.SetQuickInput(false);
+            this.Select(this.Text.Length, 0);
+            return true;
+        }
+
+        internal void InsertLineBreak() {
+            int caret = this.SelectionStart;
+            this.SelectedText = "\r";
+            this.Select(caret + 1, 0);
+        }
+
         //
         // Internal
         //
-        private void OnPreviewKeyDown(object sender, KeyRoutedEventArgs args) {
-            switch (args.Key) {
-                case VirtualKey.Escape:
-                    args.Handled = true;
-                    this.InputFinished?.Invoke(null);
-                    break;
-                case VirtualKey.Enter:
-                    args.Handled = true;
-                    if (InputKeyboardSource.GetKeyStateForCurrentThread(VirtualKey.Menu).HasFlag(CoreVirtualKeyStates.Down)) {
-                        int caret = this.SelectionStart;
-                        this.SelectedText = "\r";
-                        this.Select(caret + 1, 0);
-                    } else {
-                        this.InputFinished?.Invoke(this.Text);
-                    }
-                    break;
+        private void OnQuickValueSizeChanged(object sender, SizeChangedEventArgs args) {
+            if (this.GetTemplateChild("QuickValue") is ScrollViewer viewer) {
+                viewer.ChangeView(null, viewer.ScrollableHeight, null, true);
             }
+        }
+
+        private void SetQuickInput(bool quickInput) {
+            this.IsQuickInput = quickInput;
+            VisualStateManager.GoToState(this, quickInput ? "QuickInput" : "EditText", false);
         }
     }
 }

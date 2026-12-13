@@ -37,13 +37,11 @@ namespace PersonalEventsBuilder.Views {
         // INavigationSurface
         //
         public bool HandleKey(UDK.WinUI.Grid.Navigation.INavigationTarget target, VirtualKey key) {
-            return key == VirtualKey.F2 && target is EventFormParts.Controls.FormField field &&
-                field.BeginEditing(this.formFieldEditor, field.Value, FocusState.Keyboard);
+            return target is EventFormParts.Controls.FormField field && field.HandleKey(this.formFieldEditor, key);
         }
 
         public bool HandleCharacter(UDK.WinUI.Grid.Navigation.INavigationTarget target, char character) {
-            return !char.IsControl(character) && target is EventFormParts.Controls.FormField field &&
-                field.BeginEditing(this.formFieldEditor, character.ToString(), FocusState.Keyboard);
+            return target is EventFormParts.Controls.FormField field && field.HandleCharacter(this.formFieldEditor, character);
         }
 
         public bool AllowsMove(UDK.WinUI.Grid.Navigation.enums.NavigationDirection direction, long axisOffset) {
@@ -69,7 +67,7 @@ namespace PersonalEventsBuilder.Views {
             var source = args.OriginalSource as DependencyObject;
             while (source != null && source != this) {
                 if (source is EventFormParts.Controls.FormField field) {
-                    if (field.BeginEditing(this.formFieldEditor, field.Value, FocusState.Pointer)) {
+                    if (field.BeginEditing(this.formFieldEditor, FocusState.Pointer)) {
                         args.Handled = true;
                     }
                     return;

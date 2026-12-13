@@ -185,7 +185,7 @@ namespace PersonalEventsBuilder.Pages.WorkspacePageParts {
                 _ => null,
             };
             var area = this.GetFocusedArea();
-            if (area == null || (ReferenceEquals(area, this.navigator) && !this.HasGridInput())) {
+            if (area == null) {
                 return;
             }
 
@@ -194,10 +194,16 @@ namespace PersonalEventsBuilder.Pages.WorkspacePageParts {
             if (controlPressed || altPressed) {
                 return;
             }
+            bool gridChildFocused = ReferenceEquals(area, this.navigator) && !this.HasGridInput();
             if (direction != null) {
-                area.Move(direction.Value);
+                if (gridChildFocused && args.OriginalSource is not Views.EventFormParts.Controls.FormFieldEditor { IsQuickInput: true }) {
+                    return;
+                }
                 args.Handled = true;
-            } else if (ReferenceEquals(area, this.navigator)) {
+                if (area.Move(direction.Value) && gridChildFocused) {
+                    this.root.Focus(FocusState.Keyboard);
+                }
+            } else if (ReferenceEquals(area, this.navigator) && !gridChildFocused) {
                 args.Handled = this.navigator.HandleKey(args.Key);
             }
         }

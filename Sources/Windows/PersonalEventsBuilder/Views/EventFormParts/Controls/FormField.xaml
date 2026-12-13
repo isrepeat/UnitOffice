@@ -24,6 +24,8 @@
                        Text="{Binding Caption}" />
         </Border>
         <TextBlock x:Name="ReadOnlyText"
+                   MaxLines="3"
+                   TextTrimming="CharacterEllipsis"
                    Grid.Row="1"
                    VerticalAlignment="Center"
                    Style="{StaticResource WorkspaceValueTextStyle}"
@@ -37,6 +39,8 @@
                     BorderBrush="{StaticResource GridLineBrush}"
                     BorderThickness="1">
                 <TextBlock VerticalAlignment="Center"
+                           MaxLines="3"
+                           TextTrimming="CharacterEllipsis"
                            Foreground="{StaticResource SectionTabTextBrush}"
                            Style="{StaticResource WorkspaceValueTextStyle}"
                            Text="{Binding Value}" />

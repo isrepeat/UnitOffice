@@ -20,8 +20,40 @@
             <Grid Background="{TemplateBinding Background}"
                   BorderBrush="{TemplateBinding BorderBrush}"
                   BorderThickness="{TemplateBinding BorderThickness}">
-                <Border x:Name="ContentElement"
-                        Padding="{TemplateBinding Padding}" />
+                <VisualStateManager.VisualStateGroups>
+                    <VisualStateGroup>
+                        <VisualState x:Name="QuickInput">
+                            <VisualState.Setters>
+                                <Setter Target="ContentElement.Opacity" Value="0" />
+                                <Setter Target="QuickValue.Visibility" Value="Visible" />
+                            </VisualState.Setters>
+                        </VisualState>
+                        <VisualState x:Name="EditText" />
+                    </VisualStateGroup>
+                </VisualStateManager.VisualStateGroups>
+                <ScrollViewer x:Name="ContentElement"
+                              Padding="{TemplateBinding Padding}"
+                              IsTabStop="False"
+                              ZoomMode="Disabled"
+                              HorizontalScrollMode="Disabled"
+                              HorizontalScrollBarVisibility="Disabled"
+                              VerticalScrollMode="Auto"
+                              VerticalScrollBarVisibility="Hidden" />
+                <ScrollViewer x:Name="QuickValue"
+                              Margin="{TemplateBinding Padding}"
+                              IsTabStop="False"
+                              IsHitTestVisible="False"
+                              Visibility="Collapsed"
+                              ZoomMode="Disabled"
+                              HorizontalScrollMode="Disabled"
+                              HorizontalScrollBarVisibility="Disabled"
+                              VerticalScrollBarVisibility="Hidden">
+                    <TextBlock VerticalAlignment="Center"
+                               SizeChanged="OnQuickValueSizeChanged"
+                               Style="{StaticResource WorkspaceValueTextStyle}"
+                               Foreground="{TemplateBinding Foreground}"
+                               Text="{TemplateBinding Text}" />
+                </ScrollViewer>
             </Grid>
         </ControlTemplate>
     </TextBox.Template>

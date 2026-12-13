@@ -1,3 +1,6 @@
+using Windows.System;
+using Windows.UI.Core;
+using Microsoft.UI.Input;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
@@ -72,7 +75,44 @@ namespace PersonalEventsBuilder.Views.EventFormParts.Controls {
         //
         // Internal
         //
-        internal bool BeginEditing(FormFieldEditor formFieldEditor, string text, FocusState focusState) {
+        internal bool HandleKey(FormFieldEditor formFieldEditor, VirtualKey key) {
+            if (this.IsReadOnly) {
+                return false;
+            }
+
+            switch (key) {
+                case VirtualKey.F2:
+                    return this.BeginEditing(formFieldEditor, FocusState.Keyboard);
+                case VirtualKey.Delete when this.activeEditor == null || this.activeEditor.IsQuickInput:
+                    this.FinishInput(string.Empty);
+                    return true;
+                case VirtualKey.Escape when this.activeEditor != null:
+                    this.FinishInput(null);
+                    return true;
+                case VirtualKey.Enter when this.activeEditor != null:
+                    if (InputKeyboardSource.GetKeyStateForCurrentThread(VirtualKey.Menu).HasFlag(CoreVirtualKeyStates.Down)) {
+                        this.activeEditor.InsertLineBreak();
+                    } else {
+                        this.FinishInput(this.activeEditor.Text);
+                    }
+                    return true;
+                default:
+                    return false;
+            }
+        }
+
+        internal bool HandleCharacter(FormFieldEditor formFieldEditor, char character) {
+            return !char.IsControl(character) && this.OpenEditor(formFieldEditor, character.ToString(), FocusState.Keyboard, quickInput: true);
+        }
+
+        internal bool BeginEditing(FormFieldEditor formFieldEditor, FocusState focusState) {
+            if (this.activeEditor != null) {
+                return this.activeEditor.TryEditText();
+            }
+            return this.OpenEditor(formFieldEditor, this.Value, focusState, quickInput: false);
+        }
+
+        private bool OpenEditor(FormFieldEditor formFieldEditor, string text, FocusState focusState, bool quickInput) {
             if (this.IsReadOnly || !this.IsLoaded || formFieldEditor.Parent != null) {
                 return false;
             }
@@ -82,12 +122,12 @@ namespace PersonalEventsBuilder.Views.EventFormParts.Controls {
             this.activeEditor = formFieldEditor;
             this.Unloaded += this.OnFieldUnloaded;
             this.DataContextChanged += this.OnFieldDataContextChanged;
-            formFieldEditor.InputFinished += this.OnInputFinished;
+            formFieldEditor.PreviewKeyDown += this.OnEditorPreviewKeyDown;
             formFieldEditor.LostFocus += this.OnEditorLostFocus;
             AutomationProperties.SetName(formFieldEditor, this.Caption);
             this.Display.Visibility = Visibility.Collapsed;
             this.ValueArea.Children.Add(formFieldEditor);
-            if (!formFieldEditor.BeginEditing(text, focusState)) {
+            if (!formFieldEditor.BeginEditing(text, focusState, quickInput)) {
                 this.CloseEditor();
                 return false;
             }
@@ -102,18 +142,26 @@ namespace PersonalEventsBuilder.Views.EventFormParts.Controls {
             this.CloseEditor();
         }
 
-        private void OnInputFinished(string? text) {
-            if (text != null && !this.IsReadOnly && text != this.Value) {
-                this.Value = text;
-            }
-            if (this.returnFocus?.Focus(FocusState.Keyboard) != true) {
-                this.CloseEditor();
+        private void OnEditorPreviewKeyDown(object sender, KeyRoutedEventArgs args) {
+            if (sender is FormFieldEditor editor && this.HandleKey(editor, args.Key)) {
+                args.Handled = true;
             }
         }
 
         private void OnEditorLostFocus(object sender, RoutedEventArgs args) {
-            if (ReferenceEquals(sender, this.activeEditor)) {
-                this.CloseEditor();
+            if (this.activeEditor is { } editor && ReferenceEquals(sender, editor)) {
+                this.FinishInput(editor.IsQuickInput ? editor.Text : null, restoreFocus: false);
+            }
+        }
+
+        private void FinishInput(string? confirmedText, bool restoreFocus = true) {
+            var target = this.returnFocus;
+            this.CloseEditor();
+            if (confirmedText != null && !this.IsReadOnly && confirmedText != this.Value) {
+                this.Value = confirmedText;
+            }
+            if (restoreFocus) {
+                target?.Focus(FocusState.Keyboard);
             }
         }
 
@@ -125,7 +173,7 @@ namespace PersonalEventsBuilder.Views.EventFormParts.Controls {
             this.activeEditor = null;
             this.Unloaded -= this.OnFieldUnloaded;
             this.DataContextChanged -= this.OnFieldDataContextChanged;
-            editor.InputFinished -= this.OnInputFinished;
+            editor.PreviewKeyDown -= this.OnEditorPreviewKeyDown;
             editor.LostFocus -= this.OnEditorLostFocus;
             this.ValueArea.Children.Remove(editor);
             editor.Text = string.Empty;
