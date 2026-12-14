@@ -6,8 +6,8 @@
   </PropertyGroup>
   <ItemGroup Condition="'$(MSBuildProjectExtension)' == '.vcxproj'">
     <PackageReference Include="Microsoft.WindowsAppSDK.WinUI" Version="[$(__UniversalDevKitPebWinUIVersion)]" />
-    <PackageReference Include="UniversalDevKit.Helpers" Version="[0.1.1]" />
-    <PackageReference Include="UniversalDevKit.Diagnostic" Version="[0.1.1]" />
+    <PackageReference Include="UniversalDevKit.Helpers" Version="[0.1.2]" />
+    <PackageReference Include="UniversalDevKit.Diagnostic" Version="[0.1.2]" />
   </ItemGroup>
   <ItemGroup Condition="'$(MSBuildProjectExtension)' == '.csproj'">
     <PackageReference Include="Microsoft.WindowsAppSDK.WinUI" Version="[$(__UniversalDevKitPebWinUIVersion)]"
