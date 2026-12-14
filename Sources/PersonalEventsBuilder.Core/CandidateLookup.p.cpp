@@ -1,4 +1,4 @@
-#include "PersonnelLookup.p.h"
+#include "CandidateLookup.p.h"
 
 #include <Windows.h>
 
@@ -15,7 +15,15 @@
 #endif
 
 namespace unitoffice::personaleventsbuilder::core {
-    PersonnelLookup PersonnelLookup::st_Resolve(const model::EventDraft& eventDraft, const std::wstring& field) noexcept {
+    CandidateLookup CandidateLookup::st_Resolve(const model::EventDraft& eventDraft, const std::wstring& field) noexcept {
+        const auto& hospital = eventDraft.hospital;
+        if (&field == &hospital.name) {
+            return { &hospital.name, &CandidateRecord::sourcePlace };
+        }
+        if (&field == &hospital.shortName) {
+            return { &hospital.name, &CandidateRecord::sourcePlaceShortName };
+        }
+
         struct Mapping {
             const model::Person& person;
             std::wstring model::Person::*target;
@@ -36,18 +44,18 @@ namespace unitoffice::personaleventsbuilder::core {
         // Одинаковый текст у разных участников события не делает их поля общими.
         for (const auto& [person, target, source] : mappings) {
             if (&field == &(person.*target)) {
-                return { &person, source };
+                return { &person.fullName, source };
             }
         }
         return {};
     }
 
-    std::vector<CandidateRecord> PersonnelLookup::st_Find(
-        const PersonnelTable& personnelTable,
+    std::vector<CandidateRecord> CandidateLookup::st_Find(
+        const LookupTable& lookupTable,
         const std::wstring& text,
         std::stop_token stopToken
     ) {
-        // Профиль Personnel из VBA ограничивает длину поискового запроса снизу.
+        // Убираем пробелы по краям и проверяем длину запроса.
         constexpr auto whitespace = L" \r\n\t";
         const auto first = text.find_first_not_of(whitespace);
         if (first == std::wstring::npos) {
@@ -62,11 +70,11 @@ namespace unitoffice::personaleventsbuilder::core {
         const auto started = std::chrono::steady_clock::now();
 #endif
 
-        // При загрузке ACE уже упорядочил строки по ФИО и ІПН.
+        // Сохраняем порядок строк, заданный запросом источника.
         const auto indices = excel::core::TableQuery::Select(
-            personnelTable.GetTable(),
+            lookupTable.GetTable(),
             [&](auto row) {
-                const auto& value = personnelTable.GetFullName(row);
+                const auto& value = lookupTable.GetFullName(row);
                 return !value.empty() && ::FindNLSStringEx(
                     LOCALE_NAME_USER_DEFAULT,
                     FIND_FROMSTART | NORM_IGNORECASE,
@@ -87,7 +95,7 @@ namespace unitoffice::personaleventsbuilder::core {
         std::vector<CandidateRecord> candidates;
         candidates.reserve(indices.size());
         for (const auto index : indices) {
-            candidates.push_back(personnelTable.GetCandidate(index));
+            candidates.push_back(lookupTable.GetCandidate(index));
         }
 
 #if UNITOFFICE_PEB_SIMULATE_SLOW_SEARCH

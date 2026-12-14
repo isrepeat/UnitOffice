@@ -33,6 +33,7 @@ namespace unitoffice::personaleventsbuilder::core {
         std::wstring positionTitle;
         std::wstring documentType;
         std::wstring sourcePlace;
+        std::wstring sourcePlaceShortName;
         std::wstring eventPlace;
         std::wstring arrivalDate;
         std::wstring departureTerm;

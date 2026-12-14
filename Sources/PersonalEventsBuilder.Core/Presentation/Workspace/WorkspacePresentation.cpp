@@ -166,7 +166,7 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
         constexpr auto hospital = form::field(
             enums::RegionId::FieldHospital,
             L"Tr_Field_hospital",
-            form::bind<&model::EventDraft::hospital, &model::Hospital::name>(&CandidateRecord::sourcePlace)
+            form::bind<&model::EventDraft::hospital, &model::Hospital::name>()
         );
         constexpr auto hospitalShortName = form::field(
             enums::RegionId::FieldHospitalShortName,

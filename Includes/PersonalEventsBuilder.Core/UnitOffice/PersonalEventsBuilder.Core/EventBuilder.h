@@ -50,7 +50,7 @@ namespace unitoffice::personaleventsbuilder::core {
             };
             std::vector<CandidateTarget> targets;
 
-            void BindCandidate(const model::Person& person);
+            void BindCandidate(const std::wstring& trigger);
             void AddDocument();
             void BindFields(presentation::forms::FormLayout_t& layout, std::size_t first, model::Document& document);
         };

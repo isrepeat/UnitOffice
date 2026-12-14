@@ -4,7 +4,7 @@
 #include "UnitOffice/PersonalEventsBuilder.Core/Enums/OperationType.h"
 
 #include "DataSourceManager.p.h"
-#include "PersonnelLookup.p.h"
+#include "CandidateLookup.p.h"
 
 #include <stdexcept>
 #include <utility>
@@ -49,21 +49,22 @@ namespace unitoffice::personaleventsbuilder::core {
     std::optional<udk::Operation<std::vector<CandidateRecord>>> EventBuilder::ConfirmField(const presentation::forms::FieldValue& fieldValue) {
         // 1. Проверяем необходимость поиска.
         const auto& field = fieldValue.Get();
-        const auto personnelLookup = PersonnelLookup::st_Resolve(this->Draft(), field);
-        if (!personnelLookup.TriggersSearch()) {
+        const auto candidateLookup = CandidateLookup::st_Resolve(this->Draft(), field);
+        if (!candidateLookup.TriggersSearch(field)) {
             return {};
         }
 
         // 2. Получаем загруженную таблицу.
-        auto personnelTable = this->dataSourceManager->GetPersonnel();
-        if (!personnelTable) {
+        const auto& source = this->dataSourceManager->GetSource(candidateLookup);
+        auto lookupTable = source.lookupTable;
+        if (!lookupTable) {
             return {};
         }
 
         // 3. Регистрируем новый поиск до отмены предыдущего, чтобы таблица оставалась заблокированной.
         auto operationScope = this->operationManager.BeginOperation({
             .operationTypeId = static_cast<std::int32_t>(enums::OperationType::SearchCandidates),
-            .detail = this->dataSourceManager->GetPersonnelFileName(),
+            .detail = source.fileName,
             .cancellable = true,
         });
 
@@ -73,12 +74,12 @@ namespace unitoffice::personaleventsbuilder::core {
         // 5. Возвращаем описание операции.
         return udk::Operation<std::vector<CandidateRecord>>{
             .operationScope = std::move(operationScope),
-            .execute = [personnelTable = std::move(personnelTable), text = field](std::stop_token stopToken) {
-                return PersonnelLookup::st_Find(*personnelTable, text, stopToken);
+            .execute = [lookupTable = std::move(lookupTable), text = field](std::stop_token stopToken) {
+                return CandidateLookup::st_Find(*lookupTable, text, stopToken);
             },
-            .apply = [this, person = personnelLookup.person](std::vector<CandidateRecord> candidates) {
+            .apply = [this, trigger = candidateLookup.trigger](std::vector<CandidateRecord> candidates) {
                 auto& state = this->modesById.at(this->selectedMode.value);
-                state.BindCandidate(*person);
+                state.BindCandidate(*trigger);
                 state.candidates = std::move(candidates);
             },
         };
@@ -124,7 +125,7 @@ namespace unitoffice::personaleventsbuilder::core {
         this->selectedMode = mode.id;
     }
 
-    void EventBuilder::ModeState::BindCandidate(const model::Person& person) {
+    void EventBuilder::ModeState::BindCandidate(const std::wstring& trigger) {
         // Колонки и поля заполнения меняются вместе с результатами завершённого поиска.
         this->targets.clear();
         for (auto& entry : this->layout.entries) {
@@ -132,11 +133,11 @@ namespace unitoffice::personaleventsbuilder::core {
             if (!field) {
                 continue;
             }
-            const auto personnelLookup = PersonnelLookup::st_Resolve(*this->eventDraft, field->fieldValue->Get());
-            if (!personnelLookup.person) {
+            const auto candidateLookup = CandidateLookup::st_Resolve(*this->eventDraft, field->fieldValue->Get());
+            if (!candidateLookup.trigger) {
                 continue;
             }
-            const auto column = personnelLookup.person == &person ? personnelLookup.column : nullptr;
+            const auto column = candidateLookup.trigger == &trigger ? candidateLookup.column : nullptr;
             field->fieldBinding.candidate = column;
             if (!field->isReadOnly && column) {
                 this->targets.push_back({ field->fieldValue, column });
@@ -166,7 +167,7 @@ namespace unitoffice::personaleventsbuilder::core {
                 continue;
             }
             auto& value = field->fieldBinding.resolve(*this->eventDraft, document);
-            field->triggersCandidateSearch = !field->isReadOnly && PersonnelLookup::st_Resolve(*this->eventDraft, value).TriggersSearch();
+            field->triggersCandidateSearch = !field->isReadOnly && CandidateLookup::st_Resolve(*this->eventDraft, value).TriggersSearch(value);
             auto& fieldValue = values[&value];
             if (!fieldValue) {
                 fieldValue = std::make_shared<presentation::forms::FieldValue>(std::shared_ptr<std::wstring>{ this->eventDraft, &value });

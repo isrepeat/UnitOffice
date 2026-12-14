@@ -131,10 +131,10 @@
   <data name="Tr_CandidateColumnEventPlace" xml:space="preserve"><value>Место события</value></data>
   <data name="Tr_CandidateColumnArrivalDate" xml:space="preserve"><value>Дата прибытия</value></data>
   <data name="Tr_CandidateColumnDepartureTerm" xml:space="preserve"><value>Срок убытия</value></data>
-  <data name="Tr_LoadSources" xml:space="preserve"><value>Загрузка ШПО</value></data>
-  <data name="Tr_LoadButton" xml:space="preserve"><value>Загрузить ШПО</value></data>
-  <data name="Tr_RefreshButton" xml:space="preserve"><value>Обновить ШПО</value></data>
-  <data name="Tr_SourcesMissing" xml:space="preserve"><value>Для поиска загрузите ШПО</value></data>
+  <data name="Tr_LoadSources" xml:space="preserve"><value>Загрузка источников</value></data>
+  <data name="Tr_LoadButton" xml:space="preserve"><value>Загрузить источники</value></data>
+  <data name="Tr_RefreshButton" xml:space="preserve"><value>Обновить источники</value></data>
+  <data name="Tr_SourcesMissing" xml:space="preserve"><value>Для поиска загрузите источники</value></data>
   <data name="Tr_SourcesLoading" xml:space="preserve"><value>Загрузка…</value></data>
   <data name="Tr_SourceLoadError" xml:space="preserve"><value>Ошибка загрузки</value></data>
   <data name="Tr_OperationCompleted" xml:space="preserve"><value>Выполнено</value></data>
