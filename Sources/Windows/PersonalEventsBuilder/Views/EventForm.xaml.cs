@@ -6,7 +6,10 @@ using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 
 namespace PersonalEventsBuilder.Views {
-    public sealed partial class EventForm : UDK.WinUI.Grid.Controls.GridSectionBase, UDK.WinUI.Grid.Navigation.INavigationSurface {
+    public sealed partial class EventForm :
+        UDK.WinUI.Grid.Controls.GridSectionBase,
+        UDK.WinUI.Grid.Navigation.INavigationSurface,
+        UDK.WinUI.Grid.Navigation.INavigationAnchorProvider<WinRt.RegionKey> {
         public UDK.WinUI.Grid.GridLayoutData? GridLayoutData {
             get => (UDK.WinUI.Grid.GridLayoutData?)this.GetValue(GridLayoutDataProperty);
             set => this.SetValue(GridLayoutDataProperty, value);
@@ -40,6 +43,24 @@ namespace PersonalEventsBuilder.Views {
         }
 
         //
+        // INavigationAnchorProvider
+        //
+        public UDK.WinUI.Grid.Navigation.INavigationTarget? PrepareAnchor(WinRt.RegionKey nt_regionKey) {
+            if (this.GridLayoutData is not UDK.WinUI.Grid.GridLayoutData<WinRt.RegionKey> layout ||
+                layout.FindRegion(nt_regionKey)?.Data is not WinRt.IFormField nt_formField) {
+                return null;
+            }
+            foreach (var target in this.EnumerateNavigationTargets()) {
+                if (target is EventFormParts.Controls.FormField { IsLoaded: true, IsEnabled: true } formField &&
+                    ReferenceEquals(formField.DataContext, nt_formField)) {
+                    this.ConfirmInput();
+                    return formField;
+                }
+            }
+            return null;
+        }
+
+        //
         // INavigationSurface
         //
         public bool HandleKey(UDK.WinUI.Grid.Navigation.INavigationTarget target, VirtualKey key) {
@@ -69,6 +90,18 @@ namespace PersonalEventsBuilder.Views {
         //
         // Internal
         //
+        private void ConfirmInput() {
+            // При переходе по якорю сохраняем также текст редактора, открытого через F2.
+            var element = this.formFieldEditor.Parent;
+            while (element != null && element != this) {
+                if (element is EventFormParts.Controls.FormField formField) {
+                    formField.ConfirmInput();
+                    return;
+                }
+                element = VisualTreeHelper.GetParent(element);
+            }
+        }
+
         private void OnDoubleTapped(object sender, DoubleTappedRoutedEventArgs args) {
             var source = args.OriginalSource as DependencyObject;
             while (source != null && source != this) {

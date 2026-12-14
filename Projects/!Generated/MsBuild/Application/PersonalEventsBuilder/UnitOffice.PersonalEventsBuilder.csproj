@@ -91,6 +91,7 @@
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Grid\GridRegion.cs" Link="UDK\WinUI\Grid\GridRegion.cs" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Grid\ILookupScope.cs" Link="UDK\WinUI\Grid\ILookupScope.cs" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Grid\Navigation\Enums\NavigationDirection.cs" Link="UDK\WinUI\Grid\Navigation\Enums\NavigationDirection.cs" />
+    <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Grid\Navigation\INavigationAnchorProvider.cs" Link="UDK\WinUI\Grid\Navigation\INavigationAnchorProvider.cs" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Grid\Navigation\INavigationSurface.cs" Link="UDK\WinUI\Grid\Navigation\INavigationSurface.cs" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Grid\Navigation\INavigationTarget.cs" Link="UDK\WinUI\Grid\Navigation\INavigationTarget.cs" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Grid\Navigation\Navigator.cs" Link="UDK\WinUI\Grid\Navigation\Navigator.cs" />
@@ -115,7 +116,9 @@
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Layout\WeightedVirtualizingLayout.cs" Link="UDK\WinUI\Layout\WeightedVirtualizingLayout.cs" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Layout\Zone.cs" Link="UDK\WinUI\Layout\Zone.cs" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Navigation\IKeyboardNavigationArea.cs" Link="UDK\WinUI\Navigation\IKeyboardNavigationArea.cs" />
+    <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Navigation\KeyboardShortcut.cs" Link="UDK\WinUI\Navigation\KeyboardShortcut.cs" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Navigation\KeyRepeatDispatcher.cs" Link="UDK\WinUI\Navigation\KeyRepeatDispatcher.cs" />
+    <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Navigation\NavigationAnchorManager.cs" Link="UDK\WinUI\Navigation\NavigationAnchorManager.cs" />
     <Page Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Operations\Controls\OperationPresenter.xaml" Link="UDK\WinUI\Operations\Controls\OperationPresenter.xaml" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Operations\Controls\OperationPresenter.xaml.cs" Link="UDK\WinUI\Operations\Controls\OperationPresenter.xaml.cs" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Operations\IOperationState.cs" Link="UDK\WinUI\Operations\IOperationState.cs" />

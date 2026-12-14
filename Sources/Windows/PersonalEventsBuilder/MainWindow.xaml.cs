@@ -89,6 +89,11 @@ namespace PersonalEventsBuilder {
         }
 
         private void OnRootPreviewKeyDown(object sender, KeyRoutedEventArgs args) {
+            var keyboardShortcut = UDK.WinUI.Navigation.KeyboardShortcut.st_FromKey(args.Key);
+            if (MainWindow.st_PageManager.TryExecuteAnchor(keyboardShortcut, args.KeyStatus.WasKeyDown)) {
+                args.Handled = true;
+                return;
+            }
             if (args.Key == VirtualKey.Tab) {
                 args.Handled = true;
                 MainWindow.st_PageManager.DispatchKey(args.Key);

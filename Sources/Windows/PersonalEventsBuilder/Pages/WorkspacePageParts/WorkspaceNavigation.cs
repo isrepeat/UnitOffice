@@ -9,12 +9,14 @@ using Microsoft.UI.Xaml.Controls;
 
 namespace PersonalEventsBuilder.Pages.WorkspacePageParts {
     internal sealed class WorkspaceNavigation : UDK.IDisposableBase {
+        internal UDK.WinUI.Navigation.NavigationAnchorManager NavigationAnchorManager { get; }
+
         private bool attached;
         private bool frameUpdatePending;
         private readonly Control root;
         private readonly PointerEventHandler navigationPointerPressed;
-        private UDK.WinUI.Navigation.IKeyboardNavigationArea? activeArea;
         private readonly UDK.WinUI.Grid.Navigation.Navigator navigator;
+        private UDK.WinUI.Navigation.IKeyboardNavigationArea? activeArea;
         private readonly UDK.WinUI.Grid.Controls.GridFocusFrame gridFocusFrame;
         private readonly UDK.WinUI.Navigation.KeyRepeatDispatcher keyRepeatDispatcher;
         private readonly UDK.WinUI.Navigation.IKeyboardNavigationArea commandArea;
@@ -25,6 +27,7 @@ namespace PersonalEventsBuilder.Pages.WorkspacePageParts {
             UDK.WinUI.Navigation.IKeyboardNavigationArea commandArea,
             UDK.WinUI.Grid.Controls.GridFocusFrame gridFocusFrame
         ) {
+            this.NavigationAnchorManager = new UDK.WinUI.Navigation.NavigationAnchorManager();
             this.root = root;
             this.commandArea = commandArea;
             this.gridFocusFrame = gridFocusFrame;
@@ -62,6 +65,25 @@ namespace PersonalEventsBuilder.Pages.WorkspacePageParts {
         //
         // Internal
         //
+        internal bool TryExecuteAnchor(UDK.WinUI.Navigation.KeyboardShortcut keyboardShortcut, bool isRepeat) {
+            return this.attached && this.NavigationAnchorManager.TryExecute(keyboardShortcut, isRepeat, this.GetFocusedArea());
+        }
+
+        internal void NavigateTo<TKey>(UDK.WinUI.Grid.Navigation.INavigationAnchorProvider<TKey> provider, TKey key) {
+            if (provider.PrepareAnchor(key) is not { } target) {
+                return;
+            }
+            this.keyRepeatDispatcher.Stop();
+            if (this.root.Focus(FocusState.Keyboard)) {
+                this.SetActiveArea(this.navigator);
+                if (ReferenceEquals(this.navigator.Current, target)) {
+                    target.FocusElement.StartBringIntoView();
+                } else {
+                    this.navigator.TryActivate(target);
+                }
+            }
+        }
+
         private void OnLoaded(object sender, RoutedEventArgs args) {
             this.Attach();
         }
@@ -175,6 +197,10 @@ namespace PersonalEventsBuilder.Pages.WorkspacePageParts {
 
         private void OnWorkspaceCharacterReceived(UIElement sender, CharacterReceivedRoutedEventArgs args) {
             if (this.HasGridInput()) {
+                if (UDK.WinUI.Navigation.KeyRepeatDispatcher.st_IsDown(VirtualKey.Control) &&
+                    !UDK.WinUI.Navigation.KeyRepeatDispatcher.st_IsDown(VirtualKey.Menu)) {
+                    return;
+                }
                 args.Handled = this.navigator.HandleCharacter(args.Character);
             }
         }

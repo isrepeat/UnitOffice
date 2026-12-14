@@ -83,6 +83,12 @@ namespace PersonalEventsBuilder.Views.EventFormParts.Controls {
         //
         // Internal
         //
+        internal void ConfirmInput() {
+            if (this.activeEditor is { } editor) {
+                this.FinishInput(editor.Text, restoreFocus: false);
+            }
+        }
+
         internal bool HandleKey(FormFieldEditor formFieldEditor, VirtualKey key) {
             if (this.IsReadOnly) {
                 return false;

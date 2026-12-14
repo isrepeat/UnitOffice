@@ -6,12 +6,14 @@ namespace PersonalEventsBuilder.Pages {
     internal sealed class PageManager : UDK.IDisposableBase {
         public bool CanGoBack => this.frame.CanGoBack;
         public WorkspacePage? CurrentWorkspace => this.frame.Content as WorkspacePage;
+        internal UDK.WinUI.Navigation.NavigationAnchorManager NavigationAnchorManager { get; }
 
         private readonly Frame frame;
         private WorkspacePage? workspacePage;
         private UDK.IDisposableBase? transientPage;
 
         public PageManager(Frame frame) {
+            this.NavigationAnchorManager = new UDK.WinUI.Navigation.NavigationAnchorManager();
             this.frame = frame;
             this.frame.Navigated += this.OnNavigated;
         }
@@ -30,7 +32,6 @@ namespace PersonalEventsBuilder.Pages {
         //
         // API
         //
-
         public bool NavigateTo<TPage>() where TPage : Page {
             var pageType = typeof(TPage);
             return this.frame.CurrentSourcePageType != pageType && this.frame.Navigate(pageType);
@@ -51,6 +52,13 @@ namespace PersonalEventsBuilder.Pages {
         //
         // Internal
         //
+        internal bool TryExecuteAnchor(UDK.WinUI.Navigation.KeyboardShortcut keyboardShortcut, bool isRepeat) {
+            if (this.frame.Content is IPageKeyHandler handler && handler.TryExecuteAnchor(keyboardShortcut, isRepeat)) {
+                return true;
+            }
+            return this.NavigationAnchorManager.TryExecute(keyboardShortcut, isRepeat);
+        }
+
         private void OnNavigated(object sender, NavigationEventArgs args) {
             // Освобождаем временную страницу только после успешного перехода.
             var previousPage = this.transientPage;
