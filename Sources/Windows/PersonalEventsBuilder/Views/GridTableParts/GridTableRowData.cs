@@ -2,9 +2,9 @@ using System.Collections.Generic;
 using Microsoft.UI.Xaml;
 
 namespace PersonalEventsBuilder.Views.GridTableParts {
-    public sealed class GridTableRowData : ITableTrack {
+    public sealed class GridTableRowData : UDK.WinUI.Layout.IWeightedTrack {
         //
-        // ITableTrack
+        // UDK.WinUI.Layout.IWeightedTrack
         //
         public int Units { get; }
 

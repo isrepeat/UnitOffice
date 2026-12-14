@@ -55,7 +55,7 @@ namespace PersonalEventsBuilder.Views.GridTableParts {
         }
 
         private static int st_Units(UIElement child) {
-            return child is ContentPresenter { Content: ITableTrack track } ? track.Units : 1;
+            return child is ContentPresenter { Content: UDK.WinUI.Layout.IWeightedTrack track } ? track.Units : 1;
         }
     }
 }

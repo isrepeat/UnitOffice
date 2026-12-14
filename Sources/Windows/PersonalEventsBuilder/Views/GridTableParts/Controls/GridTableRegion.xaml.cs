@@ -54,8 +54,25 @@ namespace PersonalEventsBuilder.Views.GridTableParts.Controls {
         // Internal
         //
         internal IEnumerable<UDK.WinUI.Grid.Navigation.INavigationTarget> EnumerateNavigationTargets(int x, int y) {
-            foreach (GridTableCell gridTableCell in this.realizedCells) {
-                if (gridTableCell.DataContext is GridTableCellData gridTableCellData) {
+            // При автоповторе следующая клавиша может прийти до очередного прохода разметки.
+            if (this.activeGridTableCell?.DataContext is GridTableCellData activeCellData && this.Table != null) {
+                int index = activeCellData.Row.SourceIndex;
+                if ((index > 0 && this.RowsControl.TryGetElement(index - 1) == null) ||
+                    (index + 1 < this.Table.Rows.Count && this.RowsControl.TryGetElement(index + 1) == null)) {
+                    this.RowsControl.InvalidateMeasure();
+                    this.RowsControl.UpdateLayout();
+                }
+            }
+
+            if (this.Table == null) {
+                yield break;
+            }
+            // В пуле могут оставаться ячейки предыдущей выборки или невидимых строк.
+            foreach (var gridTableCell in this.realizedCells) {
+                if (gridTableCell.DataContext is GridTableCellData gridTableCellData &&
+                    gridTableCellData.Row.SourceIndex < this.Table.Rows.Count &&
+                    ReferenceEquals(this.Table.Rows[gridTableCellData.Row.SourceIndex], gridTableCellData.Row) &&
+                    this.RowsControl.TryGetElement(gridTableCellData.Row.SourceIndex) != null) {
                     var bounds = gridTableCellData.Bounds;
                     gridTableCell.NavigationBounds = new UDK.WinUI.Grid.GridArea(x + bounds.X, y + bounds.Y, bounds.Width, bounds.Height);
                     yield return gridTableCell;
@@ -63,15 +80,15 @@ namespace PersonalEventsBuilder.Views.GridTableParts.Controls {
             }
         }
 
-        private void OnCellLoaded(object sender, RoutedEventArgs args) {
-            var gridTableCell = (GridTableCell)sender;
+        private void OnCellPrepared(ItemsRepeater sender, ItemsRepeaterElementPreparedEventArgs args) {
+            var gridTableCell = (GridTableCell)args.Element;
             this.realizedCells.Add(gridTableCell);
             gridTableCell.Activated += this.OnCellActivated;
             gridTableCell.Deactivated += this.OnCellDeactivated;
         }
 
-        private void OnCellUnloaded(object sender, RoutedEventArgs args) {
-            var gridTableCell = (GridTableCell)sender;
+        private void OnCellClearing(ItemsRepeater sender, ItemsRepeaterElementClearingEventArgs args) {
+            var gridTableCell = (GridTableCell)args.Element;
             this.Unsubscribe(gridTableCell);
             this.realizedCells.Remove(gridTableCell);
         }
@@ -89,6 +106,8 @@ namespace PersonalEventsBuilder.Views.GridTableParts.Controls {
                 this.RowsControl.LayoutUpdated += this.OnRowsLayoutUpdated;
             }
             this.activeGridTableCell = (GridTableCell)sender!;
+            var gridTableCellData = (GridTableCellData)this.activeGridTableCell.DataContext;
+            this.RowLayout.SetActiveIndex(gridTableCellData.Row.SourceIndex);
             this.UpdateSelection(true);
         }
 
@@ -103,6 +122,7 @@ namespace PersonalEventsBuilder.Views.GridTableParts.Controls {
             if (this.activeGridTableCell != null) {
                 this.RowsControl.LayoutUpdated -= this.OnRowsLayoutUpdated;
                 this.activeGridTableCell = null;
+                this.RowLayout.SetActiveIndex(-1);
                 this.frameAnimator.Hide();
             }
         }
@@ -114,7 +134,7 @@ namespace PersonalEventsBuilder.Views.GridTableParts.Controls {
         private void UpdateSelection(bool animate) {
             // Контейнер включает и ячейки, и дополнительные сведения под ними.
             if (this.activeGridTableCell?.DataContext is not GridTableCellData gridTableCellData ||
-                this.RowsControl.ContainerFromItem(gridTableCellData.Row) is not FrameworkElement rowContainer) {
+                this.RowsControl.TryGetElement(gridTableCellData.Row.SourceIndex) is not FrameworkElement rowContainer) {
                 this.frameAnimator.Hide();
                 return;
             }

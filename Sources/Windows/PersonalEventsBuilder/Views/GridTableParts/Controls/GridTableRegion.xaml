@@ -1,7 +1,9 @@
 <UserControl x:Class="PersonalEventsBuilder.Views.GridTableParts.Controls.GridTableRegion"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:udkLayout="using:UDK.WinUI.Layout"
              xmlns:gridTable="using:PersonalEventsBuilder.Views.GridTableParts"
+             xmlns:udkConvertors="using:UDK.WinUI.Convertors"
              xmlns:gridTableControls="using:PersonalEventsBuilder.Views.GridTableParts.Controls">
     <UserControl.Resources>
         <Style x:Key="TableItemStyle"
@@ -12,17 +14,19 @@
                     Property="VerticalContentAlignment" />
         </Style>
         <Style x:Key="OddRowStyle"
-               BasedOn="{StaticResource TableItemStyle}"
-               TargetType="ContentPresenter">
+               TargetType="Grid">
             <Setter Value="#292622"
                     Property="Background" />
         </Style>
         <Style x:Key="EvenRowStyle"
-               BasedOn="{StaticResource TableItemStyle}"
-               TargetType="ContentPresenter">
+               BasedOn="{StaticResource OddRowStyle}"
+               TargetType="Grid">
             <Setter Value="#302D29"
                     Property="Background" />
         </Style>
+        <udkConvertors:BoolToStyleConvertor x:Key="cvrt_BoolToStyleConvertor"
+                                            TrueStyle="{StaticResource EvenRowStyle}"
+                                            FalseStyle="{StaticResource OddRowStyle}" />
         <Style x:Key="HeaderRowStyle"
                BasedOn="{StaticResource TableItemStyle}"
                TargetType="ContentPresenter">
@@ -33,9 +37,6 @@
             <Setter Value="SemiBold"
                     Property="FontWeight" />
         </Style>
-        <gridTable:TableRowStyleSelector x:Key="RowStyleSelector"
-                                         Odd="{StaticResource OddRowStyle}"
-                                         Even="{StaticResource EvenRowStyle}" />
         <ItemsPanelTemplate x:Key="ColumnPanel">
             <gridTable:WeightedStackPanel Orientation="Horizontal" />
         </ItemsPanelTemplate>
@@ -64,37 +65,36 @@
                 </DataTemplate>
             </ItemsControl.ItemTemplate>
         </ItemsControl>
-        <ItemsControl x:Name="RowsControl"
-                      Grid.Row="1"
-                      ItemsSource="{Binding Rows}"
-                      ItemContainerStyleSelector="{StaticResource RowStyleSelector}">
-            <ItemsControl.ItemsPanel>
-                <ItemsPanelTemplate>
-                    <gridTable:WeightedStackPanel Orientation="Vertical" />
-                </ItemsPanelTemplate>
-            </ItemsControl.ItemsPanel>
-            <ItemsControl.ItemTemplate>
-                <DataTemplate x:DataType="gridTable:GridTableRowData">
-                    <Grid>
+        <ItemsRepeater x:Name="RowsControl"
+                       Grid.Row="1"
+                       ItemsSource="{Binding Rows}"
+                       VerticalCacheLength="0">
+            <ItemsRepeater.Layout>
+                <udkLayout:WeightedVirtualizingLayout x:Name="RowLayout" />
+            </ItemsRepeater.Layout>
+            <ItemsRepeater.ItemTemplate>
+                <DataTemplate>
+                    <Grid Style="{Binding IsEven, Converter={StaticResource cvrt_BoolToStyleConvertor}}">
                         <Grid.RowDefinitions>
                             <RowDefinition Height="*" />
                             <RowDefinition Height="{Binding ExtensionHeight}" />
                         </Grid.RowDefinitions>
-                        <ItemsControl ItemsSource="{Binding Cells}"
-                                      ItemsPanel="{StaticResource ColumnPanel}"
-                                      ItemContainerStyle="{StaticResource TableItemStyle}">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate x:DataType="gridTable:GridTableCellData">
-                                    <gridTableControls:GridTableCell Loaded="OnCellLoaded"
-                                                                     Unloaded="OnCellUnloaded"
-                                                                     Text="{Binding Text}" />
+                        <ItemsRepeater ItemsSource="{Binding Cells}"
+                                       ElementClearing="OnCellClearing"
+                                       ElementPrepared="OnCellPrepared">
+                            <ItemsRepeater.Layout>
+                                <udkLayout:WeightedVirtualizingLayout Orientation="Horizontal" />
+                            </ItemsRepeater.Layout>
+                            <ItemsRepeater.ItemTemplate>
+                                <DataTemplate>
+                                    <gridTableControls:GridTableCell Text="{Binding Text}" />
                                 </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
+                            </ItemsRepeater.ItemTemplate>
+                        </ItemsRepeater>
                         <ItemsControl x:Name="RowExtensions"
-                                      x:Load="{x:Bind HasExtensions}"
                                       Grid.Row="1"
                                       Margin="10,0"
+                                      Visibility="{Binding HasExtensions, Converter={StaticResource cvrt_BoolToVisibilityConvertor}}"
                                       ItemsSource="{Binding Extensions}"
                                       ItemContainerStyle="{StaticResource TableItemStyle}">
                             <ItemsControl.ItemsPanel>
@@ -135,8 +135,8 @@
                         </ItemsControl>
                     </Grid>
                 </DataTemplate>
-            </ItemsControl.ItemTemplate>
-        </ItemsControl>
+            </ItemsRepeater.ItemTemplate>
+        </ItemsRepeater>
         <Canvas x:Name="SelectionLayer"
                 Grid.Row="1"
                 IsHitTestVisible="False">

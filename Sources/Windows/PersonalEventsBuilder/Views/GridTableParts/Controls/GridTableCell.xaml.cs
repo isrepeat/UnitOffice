@@ -40,7 +40,8 @@ namespace PersonalEventsBuilder.Views.GridTableParts.Controls {
         }
 
         public bool TryActivate() {
-            if (!this.IsLoaded || !this.IsEnabled || this.DataContext is not GridTableCellData) {
+            // При быстром переходе разметка уже готова, а событие Loaded ещё в очереди.
+            if (this.XamlRoot == null || !this.IsEnabled || this.DataContext is not GridTableCellData) {
                 return false;
             }
             this.Activated?.Invoke(this, EventArgs.Empty);

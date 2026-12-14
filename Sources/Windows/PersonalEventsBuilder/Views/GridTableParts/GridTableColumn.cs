@@ -1,5 +1,5 @@
 namespace PersonalEventsBuilder.Views.GridTableParts {
-    public sealed class GridTableColumn : ITableTrack {
+    public sealed class GridTableColumn : UDK.WinUI.Layout.IWeightedTrack {
         public int Units { get; }
         public string Title { get; }
 
