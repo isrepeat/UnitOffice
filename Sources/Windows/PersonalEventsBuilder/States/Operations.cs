@@ -1,18 +1,21 @@
 using System;
 using System.Linq;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 
 namespace PersonalEventsBuilder.States {
     internal sealed class Operations : UDK.IDisposableBase {
+        internal ObservableCollection<CompletedOperation> CompletedOperations { get; }
         internal OperationState GlobalOperationState { get; }
         internal WinRt.OperationManager nt_OperationManager { get; }
 
-        private readonly Dictionary<WinRt.enums.OperationResource, OperationState> operationStatesByResource;
+        private readonly Dictionary<WinRt.enums.OperationType, OperationState> operationStatesByType;
 
         internal Operations() {
+            this.CompletedOperations = new ObservableCollection<CompletedOperation>();
             this.nt_OperationManager = new WinRt.OperationManager();
             this.GlobalOperationState = new OperationState();
-            this.operationStatesByResource = new Dictionary<WinRt.enums.OperationResource, OperationState>();
+            this.operationStatesByType = new Dictionary<WinRt.enums.OperationType, OperationState>();
 
             this.nt_OperationManager.Changed += this.OnChanged;
         }
@@ -28,11 +31,11 @@ namespace PersonalEventsBuilder.States {
         //
         // Internal
         //
-        internal OperationState GetOperationState(WinRt.enums.OperationResource nt_operationResource) {
-            if (!this.operationStatesByResource.TryGetValue(nt_operationResource, out var operationState)) {
+        internal OperationState GetOperationState(WinRt.enums.OperationType nt_operationType) {
+            if (!this.operationStatesByType.TryGetValue(nt_operationType, out var operationState)) {
                 operationState = new OperationState();
-                this.operationStatesByResource.Add(nt_operationResource, operationState);
-                this.UpdateResourceOperationState(nt_operationResource, operationState);
+                this.operationStatesByType.Add(nt_operationType, operationState);
+                this.UpdateOperationState(nt_operationType, operationState);
             }
             return operationState;
         }
@@ -54,19 +57,35 @@ namespace PersonalEventsBuilder.States {
         }
 
         private void RefreshOperationStates() {
+            var previousOperations = this.GlobalOperationState.ActiveOperations.ToDictionary(activeOperation => activeOperation.Id);
+
             // Пустой массив структур WinRT может проецироваться в null.
             var activeOperations = this.nt_OperationManager.GetActiveOperations()?.Select(nt_operationInfo => {
-                return new ActiveOperation(nt_operationInfo);
+                previousOperations.Remove(nt_operationInfo.Id, out var previousOperation);
+                return new ActiveOperation(nt_operationInfo, previousOperation);
             }).ToArray() ?? Array.Empty<ActiveOperation>();
+
+            // Core синхронно уведомляет о завершении каждой отдельной области операции.
+            foreach (var activeOperation in previousOperations.Values) {
+                this.CompletedOperations.Insert(0, new CompletedOperation(
+                    activeOperation,
+                    this.nt_OperationManager.LastDuration,
+                    this.nt_OperationManager.LastFailed
+                ));
+                if (this.CompletedOperations.Count > 20) {
+                    this.CompletedOperations.RemoveAt(this.CompletedOperations.Count - 1);
+                }
+            }
             this.GlobalOperationState.Update(activeOperations);
-            foreach (var (nt_operationResource, operationState) in this.operationStatesByResource) {
-                this.UpdateResourceOperationState(nt_operationResource, operationState);
+            foreach (var (nt_operationType, operationState) in this.operationStatesByType) {
+                this.UpdateOperationState(nt_operationType, operationState);
             }
         }
 
-        private void UpdateResourceOperationState(WinRt.enums.OperationResource nt_operationResource, OperationState operationState) {
+        private void UpdateOperationState(WinRt.enums.OperationType nt_operationType, OperationState operationState) {
             operationState.Update(this.GlobalOperationState.ActiveOperations.Where(activeOperation => {
-                return (activeOperation.nt_OperationResources & nt_operationResource) != 0;
+                // Вытесненная операция остаётся в общей панели до фактического завершения.
+                return activeOperation.nt_OperationType == nt_operationType;
             }).ToArray());
         }
     }

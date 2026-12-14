@@ -1,8 +1,0 @@
-#include "../../../../../Includes/PersonalEventsBuilder.Core/UnitOffice/PersonalEventsBuilder.Core/Enums/OperationResourceMembers.h"
-
-namespace PersonalEventsBuilder.WinRt.enums {
-    [flags]
-    enum OperationResource {
-        UNITOFFICE_OPERATION_RESOURCE_MEMBERS
-    };
-}

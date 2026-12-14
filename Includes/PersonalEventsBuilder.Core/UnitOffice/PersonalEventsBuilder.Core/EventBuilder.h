@@ -1,10 +1,9 @@
 #pragma once
 #include "Presentation/Tables/PresentedTable.h"
 #include "Presentation/Forms/FormModel.h"
-#include "Operations/OperationManager.h"
+#include "Udk/Operation.h"
 #include "EventModeCatalog.h"
 
-#include <functional>
 #include <optional>
 #include <variant>
 #include <memory>
@@ -12,15 +11,17 @@
 #include <vector>
 #include <map>
 
+namespace unitoffice::excel::core {
+    class TableSnapshotSet;
+}
+
 namespace unitoffice::personaleventsbuilder::core {
+    class DataSourceManager;
+
     class EventBuilder {
     public:
-        struct CandidateQuery {
-            operations::OperationManager::Scope operationScope;
-            std::function<std::vector<CandidateRecord>()> execute;
-        };
-
-        EventBuilder(std::wstring personnelPath, operations::OperationManager& operationManager);
+        EventBuilder(std::wstring personnelPath, udk::OperationManager& operationManager);
+        ~EventBuilder();
 
         //
         // Api
@@ -30,8 +31,8 @@ namespace unitoffice::personaleventsbuilder::core {
         EventModeCatalog& Catalog() noexcept;
         const EventModeDefinition& SelectedMode() const;
         const model::EventDraft& Draft() const;
-        std::optional<CandidateQuery> ConfirmField(const presentation::forms::FieldValue& fieldValue);
-        void SetCandidates(std::vector<CandidateRecord> candidates);
+        udk::Operation<std::shared_ptr<const excel::core::TableSnapshotSet>> BeginSourceLoad();
+        std::optional<udk::Operation<std::vector<CandidateRecord>>> ConfirmField(const presentation::forms::FieldValue& fieldValue);
         void ApplyCandidate(std::size_t index);
         void AddDocument();
         void SelectMode(const EventModeId& eventModeId);
@@ -53,8 +54,8 @@ namespace unitoffice::personaleventsbuilder::core {
             void BindFields(presentation::forms::FormLayout_t& layout, std::size_t first, model::Document& document);
         };
 
-        std::wstring personnelPath;
-        operations::OperationManager& operationManager;
+        std::unique_ptr<DataSourceManager> dataSourceManager;
+        udk::OperationManager& operationManager;
 
         EventModeId selectedMode = modes::statuschange::st_TreatmentToMedicalLeave;
         std::uint64_t searchId{};

@@ -10,6 +10,7 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation {
         EventBuilder(winrt::hstring const& personnelPath, WinRt::OperationManager const& operationManager);
         WinRt::IGridLayoutData GetFormLayout();
         WinRt::IGridLayoutData AddDocument();
+        Windows::Foundation::IAsyncOperation<bool> LoadSourcesAsync();
         Windows::Foundation::IAsyncAction ConfirmFieldAsync(WinRt::IFormField field);
         winrt::event_token CandidatesChanged(Windows::Foundation::EventHandler<Windows::Foundation::IInspectable> const& handler);
         void CandidatesChanged(winrt::event_token const& token) noexcept;
@@ -24,6 +25,7 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation {
         static bool st_InitializeLogging(winrt::hstring const& filePath);
 
     private:
+        bool loadingSources{};
         WinRt::OperationManager operationManager;
 
         ::unitoffice::personaleventsbuilder::core::EventBuilder eventBuilder;

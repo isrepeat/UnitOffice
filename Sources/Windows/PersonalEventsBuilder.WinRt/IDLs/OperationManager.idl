@@ -1,11 +1,10 @@
-import "OperationResource.idl";
+import "OperationType.idl";
 
 namespace PersonalEventsBuilder.WinRt {
     struct OperationInfo {
         UInt64 Id;
-        String TitleKey;
+        PersonalEventsBuilder.WinRt.enums.OperationType OperationType;
         String Detail;
-        PersonalEventsBuilder.WinRt.enums.OperationResource Resources;
         Boolean Cancellable;
         Boolean CancellationRequested;
         Double Progress;
@@ -14,6 +13,8 @@ namespace PersonalEventsBuilder.WinRt {
     runtimeclass OperationManager {
         OperationManager();
         OperationInfo[] GetActiveOperations();
+        Double LastDuration { get; };
+        Boolean LastFailed { get; };
         void CancelOperation(UInt64 id);
         event Windows.Foundation.EventHandler<Object> Changed;
     }

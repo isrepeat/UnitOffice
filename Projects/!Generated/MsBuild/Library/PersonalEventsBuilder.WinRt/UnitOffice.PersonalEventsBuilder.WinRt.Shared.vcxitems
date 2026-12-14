@@ -44,6 +44,9 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Windows\PersonalEventsBuilder.WinRt\TableRow.p.h">
       <__UniversalDevKitFilter></__UniversalDevKitFilter>
     </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Windows\PersonalEventsBuilder.WinRt\Udk\OperationRunner.p.h">
+      <__UniversalDevKitFilter>Udk</__UniversalDevKitFilter>
+    </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Projects\!Generated\Includes\UnitOffice\PersonalEventsBuilder.WinRt\Export.g.h">
       <__UniversalDevKitFilter></__UniversalDevKitFilter>
     </ClInclude>
@@ -95,7 +98,7 @@
       <__UniversalDevKitComponent>PersonalEventsBuilder.WinRt</__UniversalDevKitComponent>
       <__UniversalDevKitFilter>IDLs\Enums</__UniversalDevKitFilter>
     </Midl>
-    <Midl Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Windows\PersonalEventsBuilder.WinRt\IDLs\Enums\OperationResource.idl">
+    <Midl Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Windows\PersonalEventsBuilder.WinRt\IDLs\Enums\OperationType.idl">
       <__UniversalDevKitComponent>PersonalEventsBuilder.WinRt</__UniversalDevKitComponent>
       <__UniversalDevKitFilter>IDLs\Enums</__UniversalDevKitFilter>
     </Midl>

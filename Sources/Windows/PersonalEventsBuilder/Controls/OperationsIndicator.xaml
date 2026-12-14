@@ -5,64 +5,95 @@
     <Button x:Uid="Tr_OperationsButton"
             Margin="0,0,8,0"
             Padding="10,4"
-            Style="{StaticResource SubtleButtonStyle}"
-            Visibility="{x:Bind GlobalOperationState.IsBusy, Mode=OneWay}">
+            Style="{StaticResource SubtleButtonStyle}">
         <StackPanel Orientation="Horizontal"
                     Spacing="8">
+            <FontIcon FontSize="16"
+                      Glyph="&#xE81C;"
+                      Visibility="{x:Bind GlobalOperationState.IsAvailable, Mode=OneWay}" />
             <ProgressRing Width="16"
+                          Visibility="{x:Bind GlobalOperationState.IsBusy, Mode=OneWay}"
                           Height="16"
                           Foreground="{StaticResource WorkspaceAccentBrush}"
                           IsActive="{x:Bind GlobalOperationState.IsBusy, Mode=OneWay}" />
-            <TextBlock Text="{x:Bind GlobalOperationState.ActiveCount, Mode=OneWay}" />
+            <TextBlock Visibility="{x:Bind GlobalOperationState.IsBusy, Mode=OneWay}"
+                       Text="{x:Bind GlobalOperationState.ActiveCount, Mode=OneWay}" />
         </StackPanel>
         <Button.Flyout>
             <Flyout x:Name="OperationsFlyout"
                     Placement="BottomEdgeAlignedRight">
-                <StackPanel Width="300"
+                <StackPanel Width="340"
                             Spacing="14">
                     <TextBlock x:Uid="Tr_OperationsHeader"
                                Style="{StaticResource BodyStrongTextBlockStyle}" />
                     <ScrollViewer MaxHeight="340"
                                   HorizontalScrollMode="Disabled">
-                        <ItemsControl ItemsSource="{x:Bind GlobalOperationState.ActiveOperations, Mode=OneWay}">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate x:DataType="states:ActiveOperation">
-                                    <Grid Padding="0,4,4,12"
-                                          ColumnSpacing="8"
-                                          RowDefinitions="Auto,Auto,Auto"
-                                          ColumnDefinitions="*,Auto,Auto">
-                                        <TextBlock Text="{x:Bind Title}"
-                                                   TextWrapping="Wrap" />
-                                        <TextBlock Grid.Row="1"
-                                                   Style="{StaticResource CaptionTextBlockStyle}"
-                                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                                   Text="{x:Bind Detail}"
-                                                   TextTrimming="CharacterEllipsis" />
-                                        <TextBlock Grid.Column="1"
-                                                   Grid.RowSpan="2"
-                                                   VerticalAlignment="Center"
-                                                   Text="{x:Bind PercentText}" />
-                                        <Button x:Uid="Tr_CancelOperation"
-                                                Grid.Column="2"
-                                                Grid.RowSpan="2"
-                                                Style="{StaticResource SubtleButtonStyle}"
-                                                Click="OnCancel"
-                                                IsEnabled="{x:Bind CanCancel}">
-                                            <FontIcon FontSize="12"
-                                                      Glyph="&#xE711;" />
-                                        </Button>
-                                        <ProgressBar Grid.Row="2"
-                                                     Grid.ColumnSpan="3"
-                                                     Margin="0,8,0,0"
-                                                     Value="{x:Bind Percent}"
-                                                     IsIndeterminate="{x:Bind IsIndeterminate}" />
-                                    </Grid>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
+                        <StackPanel Spacing="8">
+                            <ItemsControl ItemsSource="{x:Bind GlobalOperationState.ActiveOperations, Mode=OneWay}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="states:ActiveOperation">
+                                        <Grid Padding="0,4,4,12"
+                                              ColumnSpacing="8"
+                                              RowDefinitions="Auto,Auto,Auto"
+                                              ColumnDefinitions="*,Auto,Auto">
+                                            <TextBlock Text="{x:Bind Title}"
+                                                       TextWrapping="Wrap" />
+                                            <TextBlock Grid.Row="1"
+                                                       Style="{StaticResource CaptionTextBlockStyle}"
+                                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                                       Text="{x:Bind Detail}"
+                                                       TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Grid.Column="1"
+                                                       Text="{x:Bind Elapsed, Mode=OneWay}" />
+                                            <TextBlock Grid.Row="1"
+                                                       Grid.Column="1"
+                                                       HorizontalAlignment="Right"
+                                                       Style="{StaticResource CaptionTextBlockStyle}"
+                                                       Text="{x:Bind PercentText}" />
+                                            <Button x:Uid="Tr_CancelOperation"
+                                                    Grid.Column="2"
+                                                    Grid.RowSpan="2"
+                                                    Style="{StaticResource SubtleButtonStyle}"
+                                                    Click="OnCancel"
+                                                    IsEnabled="{x:Bind CanCancel}">
+                                                <FontIcon FontSize="12"
+                                                          Glyph="&#xE711;" />
+                                            </Button>
+                                            <ProgressBar Grid.Row="2"
+                                                         Grid.ColumnSpan="3"
+                                                         Margin="0,8,0,0"
+                                                         Value="{x:Bind Percent}"
+                                                         IsIndeterminate="{x:Bind IsIndeterminate}" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <TextBlock x:Uid="Tr_OperationHistory"
+                                       Style="{StaticResource BodyStrongTextBlockStyle}" />
+                            <ItemsControl ItemsSource="{x:Bind Operations.CompletedOperations}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="states:CompletedOperation">
+                                        <Grid Padding="0,6"
+                                              ColumnSpacing="8"
+                                              RowDefinitions="Auto,Auto"
+                                              ColumnDefinitions="*,Auto">
+                                            <TextBlock Text="{x:Bind Title}"
+                                                       TextWrapping="Wrap" />
+                                            <TextBlock Grid.Row="1"
+                                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                                       Style="{StaticResource CaptionTextBlockStyle}"
+                                                       Text="{x:Bind Status}" />
+                                            <TextBlock Grid.Column="1"
+                                                       Text="{x:Bind Duration}" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
                     </ScrollViewer>
                     <Button x:Uid="Tr_CancelAllOperations"
                             HorizontalAlignment="Right"
+                            Visibility="{x:Bind GlobalOperationState.IsBusy, Mode=OneWay}"
                             Click="OnCancelAll"
                             IsEnabled="{x:Bind GlobalOperationState.CanCancel, Mode=OneWay}" />
                 </StackPanel>

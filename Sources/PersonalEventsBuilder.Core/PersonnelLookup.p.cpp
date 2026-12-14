@@ -1,6 +1,8 @@
 #include "PersonnelLookup.p.h"
 
-#include <UnitOffice/Excel.Core/Workbook.h>
+#include <Windows.h>
+
+#include <UnitOffice/Excel.Core/TableQuery.h>
 
 #ifndef UNITOFFICE_PEB_SIMULATE_SLOW_SEARCH
 #define UNITOFFICE_PEB_SIMULATE_SLOW_SEARCH 0
@@ -11,7 +13,6 @@
 #include <chrono>
 #include <mutex>
 #endif
-#include <array>
 
 namespace unitoffice::personaleventsbuilder::core {
     bool PersonnelLookup::Matches(const model::EventDraft& eventDraft, const std::wstring& field) noexcept {
@@ -40,7 +41,11 @@ namespace unitoffice::personaleventsbuilder::core {
         return nullptr;
     }
 
-    std::vector<CandidateRecord> PersonnelLookup::Find(const std::wstring& path, const std::wstring& text, std::stop_token stopToken) {
+    std::vector<CandidateRecord> PersonnelLookup::Find(
+        const PersonnelTable& personnelTable,
+        const std::wstring& text,
+        std::stop_token stopToken
+    ) {
         // Профиль Personnel из VBA ограничивает длину поискового запроса снизу.
         constexpr auto whitespace = L" \r\n\t";
         const auto first = text.find_first_not_of(whitespace);
@@ -56,28 +61,32 @@ namespace unitoffice::personaleventsbuilder::core {
         const auto started = std::chrono::steady_clock::now();
 #endif
 
-        // InStr воспринимает символы шаблонов как обычный текст.
-        const std::array parameters{ text.substr(first, length) };
-        const auto table = excel::core::Workbook::st_Query(
-            path,
-            L"SELECT TOP 50 [Прізвище, ім’я, по батькові], [Військове звання фактично], [ІПН], [Код посади], [Посада] "
-            L"FROM [ОС$] WHERE InStr(1, [Прізвище, ім’я, по батькові], ?, 1) > 0 "
-            L"ORDER BY [Прізвище, ім’я, по батькові], [ІПН]",
-            parameters,
+        // При загрузке ACE уже упорядочил строки по ФИО и ІПН.
+        const auto indices = excel::core::TableQuery::Select(
+            personnelTable.GetTable(),
+            [&](auto row) {
+                const auto& name = personnelTable.GetFullName(row);
+                return !name.empty() && ::FindNLSStringEx(
+                    LOCALE_NAME_USER_DEFAULT,
+                    FIND_FROMSTART | NORM_IGNORECASE,
+                    name.data(),
+                    static_cast<int>(name.size()),
+                    text.data() + first,
+                    static_cast<int>(length),
+                    nullptr,
+                    nullptr,
+                    nullptr,
+                    0
+                ) >= 0;
+            },
+            50,
             stopToken
         );
 
-        // При совпадении ключей сортировки ACE может вернуть больше строк, чем задано в TOP.
         std::vector<CandidateRecord> candidates;
-        for (std::size_t index = 0; index < table.RowCount() && index < 50; ++index) {
-            const auto row = table.RowAt(index);
-            candidates.push_back({
-                .name = row[0],
-                .rank = row[1],
-                .taxId = row[2],
-                .positionCode = row[3],
-                .positionTitle = row[4],
-            });
+        candidates.reserve(indices.size());
+        for (const auto index : indices) {
+            candidates.push_back(personnelTable.GetCandidate(index));
         }
 
 #if UNITOFFICE_PEB_SIMULATE_SLOW_SEARCH

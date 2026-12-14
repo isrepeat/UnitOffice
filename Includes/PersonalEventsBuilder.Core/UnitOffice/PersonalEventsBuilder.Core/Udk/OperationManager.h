@@ -1,31 +1,23 @@
 #pragma once
-#include "../Enums/OperationResource.h"
+#include "OperationInfo.h"
 
 #include <functional>
 #include <stop_token>
 #include <algorithm>
+#include <exception>
 #include <cstdint>
 #include <utility>
-#include <string>
+#include <chrono>
 #include <vector>
 #include <map>
 
-namespace unitoffice::personaleventsbuilder::core::operations {
-    struct OperationInfo {
-        std::uint64_t id{};
-        std::wstring titleKey;
-        std::wstring detail;
-        enums::OperationResource operationResources{};
-        bool cancellable{};
-        bool cancellationRequested{};
-        double progress = -1;
-    };
-
+namespace unitoffice::personaleventsbuilder::core::udk {
     // Реестр и области живут в потоке владельца. Рабочие потоки получают только stop_token.
     class OperationManager {
         struct Entry {
             OperationInfo operationInfo;
             std::stop_source stopSource;
+            std::chrono::steady_clock::time_point started = std::chrono::steady_clock::now();
         };
 
     public:
@@ -42,6 +34,9 @@ namespace unitoffice::personaleventsbuilder::core::operations {
 
             ~Scope() {
                 if (this->operationManager) {
+                    const auto& entry = this->operationManager->operationEntriesById.at(this->id);
+                    this->operationManager->lastDuration = std::chrono::duration<double>(std::chrono::steady_clock::now() - entry.started).count();
+                    this->operationManager->lastFailed = std::uncaught_exceptions() > 0;
                     this->operationManager->operationEntriesById.erase(this->id);
                     this->operationManager->Notify();
                 }
@@ -106,17 +101,22 @@ namespace unitoffice::personaleventsbuilder::core::operations {
             return operationInfos;
         }
 
-        void CancelOperation(std::uint64_t id, bool releaseResources = false) {
+        double GetLastDuration() const noexcept {
+            return this->lastDuration;
+        }
+
+        bool GetLastFailed() const noexcept {
+            return this->lastFailed;
+        }
+
+        void CancelOperation(std::uint64_t id) {
             auto it = this->operationEntriesById.find(id);
             if (it == this->operationEntriesById.end() || !it->second.operationInfo.cancellable) {
                 return;
             }
             auto& operationInfo = it->second.operationInfo;
-            if (operationInfo.cancellationRequested && !releaseResources) {
+            if (operationInfo.cancellationRequested) {
                 return;
-            }
-            if (releaseResources) {
-                operationInfo.operationResources = enums::OperationResource::None;
             }
             operationInfo.cancellationRequested = true;
             it->second.stopSource.request_stop();
@@ -135,6 +135,8 @@ namespace unitoffice::personaleventsbuilder::core::operations {
     private:
         std::function<void()> changedFn;
 
+        double lastDuration{};
+        bool lastFailed{};
         std::uint64_t lastId{};
         std::map<std::uint64_t, Entry> operationEntriesById;
     };

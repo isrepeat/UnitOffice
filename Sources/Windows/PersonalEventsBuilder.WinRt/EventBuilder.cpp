@@ -6,14 +6,17 @@
 
 #include "Interop/GridLayoutInterop.p.h"
 #include "Interop/EventModeInterop.p.h"
+#include "Udk/OperationRunner.p.h"
 #include "EventBuilder.g.cpp"
 #include "OperationManager.p.h"
 #include "FormField.p.h"
 
-#include <exception>
+#include <utility>
 #include <vector>
 
 namespace winrt::PersonalEventsBuilder::WinRt::implementation {
+    namespace udk = ::unitoffice::personaleventsbuilder::core::udk;
+
     EventBuilder::EventBuilder(winrt::hstring const& personnelPath, WinRt::OperationManager const& operationManager)
         : operationManager{ operationManager ? operationManager : throw winrt::hresult_invalid_argument() }
         , eventBuilder{ std::wstring{ personnelPath }, winrt::get_self<implementation::OperationManager>(operationManager)->operationManager } {
@@ -28,38 +31,38 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation {
         return this->GetFormLayout();
     }
 
+    Windows::Foundation::IAsyncOperation<bool> EventBuilder::LoadSourcesAsync() {
+        auto lifetime = this->get_strong();
+        if (this->loadingSources) {
+            throw winrt::hresult_illegal_method_call();
+        }
+        struct LoadingGuard {
+            bool& loadingSources;
+
+            ~LoadingGuard() {
+                this->loadingSources = false;
+            }
+        };
+        this->loadingSources = true;
+        LoadingGuard loadingGuard{ this->loadingSources };
+        co_return co_await udk::OperationRunner::RunAsync(this->eventBuilder.BeginSourceLoad());
+    }
+
     Windows::Foundation::IAsyncAction EventBuilder::ConfirmFieldAsync(WinRt::IFormField field) {
         // Core сверяет привязку с текущим черновиком до перехода в пул потоков.
         if (!field) {
             throw winrt::hresult_invalid_argument();
         }
         auto lifetime = this->get_strong();
-        auto candidateQuery = this->eventBuilder.ConfirmField(field.as<INativeFormField>()->FieldValue());
-        if (!candidateQuery) {
-            co_return;
+        auto operation = this->eventBuilder.ConfirmField(field.as<INativeFormField>()->FieldValue());
+        if (operation) {
+            co_await udk::OperationRunner::RunAsync(
+                std::move(*operation),
+                [this] {
+                    this->candidatesChanged(*this, nullptr);
+                }
+            );
         }
-
-        // Даже при ошибке ADO область операции должна завершиться в потоке владельца.
-        winrt::apartment_context ui;
-        std::exception_ptr failure;
-        std::vector<::unitoffice::personaleventsbuilder::core::CandidateRecord> candidates;
-        co_await winrt::resume_background();
-        try {
-            candidates = candidateQuery->execute();
-        } catch (...) {
-            failure = std::current_exception();
-        }
-
-        // Отменённый или вытесненный запрос не меняет прежние строки.
-        co_await ui;
-        if (candidateQuery->operationScope.StopToken().stop_requested()) {
-            co_return;
-        }
-        if (failure) {
-            std::rethrow_exception(failure);
-        }
-        this->eventBuilder.SetCandidates(std::move(candidates));
-        this->candidatesChanged(*this, nullptr);
     }
 
     winrt::event_token EventBuilder::CandidatesChanged(Windows::Foundation::EventHandler<Windows::Foundation::IInspectable> const& handler) {

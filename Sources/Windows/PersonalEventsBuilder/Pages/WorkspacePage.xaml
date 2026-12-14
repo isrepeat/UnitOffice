@@ -34,7 +34,17 @@
                                             HitTestSize="{StaticResource MainSplitterHitTestSize}" />
                         <udkLayout:Zone Style="{StaticResource ZonePanelStyle}"
                                         Size="9*">
-                            <TextBlock Text="Новое событие" />
+                            <StackPanel Margin="4"
+                                        Spacing="6">
+                                <TextBlock Text="Новое событие" />
+                                <Button HorizontalAlignment="Stretch"
+                                        Padding="4,6"
+                                        Command="{Binding OnLoadSourcesCommand}"
+                                        IsEnabled="{Binding LoadSourcesOperationState.IsAvailable}" />
+                                <TextBlock Style="{StaticResource CaptionTextBlockStyle}"
+                                           Text="{Binding SourceStatus}"
+                                           TextWrapping="Wrap" />
+                            </StackPanel>
                         </udkLayout:Zone>
                         <udkLayout:Splitter Thickness="{StaticResource MainSplitterThickness}"
                                             HitTestSize="{StaticResource MainSplitterHitTestSize}" />

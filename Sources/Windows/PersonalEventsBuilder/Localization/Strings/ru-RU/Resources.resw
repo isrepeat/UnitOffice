@@ -131,12 +131,22 @@
   <data name="Tr_CandidateColumnEventPlace" xml:space="preserve"><value>Место события</value></data>
   <data name="Tr_CandidateColumnArrivalDate" xml:space="preserve"><value>Дата прибытия</value></data>
   <data name="Tr_CandidateColumnDepartureTerm" xml:space="preserve"><value>Срок убытия</value></data>
+  <data name="Tr_LoadSources" xml:space="preserve"><value>Загрузка ШПО</value></data>
+  <data name="Tr_LoadButton" xml:space="preserve"><value>Загрузить ШПО</value></data>
+  <data name="Tr_RefreshButton" xml:space="preserve"><value>Обновить ШПО</value></data>
+  <data name="Tr_SourcesMissing" xml:space="preserve"><value>Для поиска загрузите ШПО</value></data>
+  <data name="Tr_SourcesLoading" xml:space="preserve"><value>Загрузка…</value></data>
+  <data name="Tr_SourceLoadError" xml:space="preserve"><value>Ошибка загрузки</value></data>
+  <data name="Tr_OperationCompleted" xml:space="preserve"><value>Выполнено</value></data>
+  <data name="Tr_OperationCancelled" xml:space="preserve"><value>Отменено</value></data>
+  <data name="Tr_OperationFailed" xml:space="preserve"><value>Ошибка</value></data>
+  <data name="Tr_OperationHistory.Text" xml:space="preserve"><value>История за сеанс</value></data>
   <data name="Tr_SearchCandidates" xml:space="preserve"><value>Поиск кандидатов</value></data>
   <data name="Tr_Cancelling" xml:space="preserve"><value>Отмена…</value></data>
   <data name="Tr_OperationsTitle" xml:space="preserve"><value>Активные операции</value></data>
-  <data name="Tr_OperationsHeader.Text" xml:space="preserve"><value>Активные операции</value></data>
-  <data name="Tr_OperationsButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Активные операции</value></data>
-  <data name="Tr_OperationsButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Активные операции</value></data>
+  <data name="Tr_OperationsHeader.Text" xml:space="preserve"><value>Операции</value></data>
+  <data name="Tr_OperationsButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Операции</value></data>
+  <data name="Tr_OperationsButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Операции</value></data>
   <data name="Tr_CancelOperation.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Отменить операцию</value></data>
   <data name="Tr_CancelOperation.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Отменить операцию</value></data>
   <data name="Tr_CancelAllOperations.Content" xml:space="preserve"><value>Отменить все</value></data>

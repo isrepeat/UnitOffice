@@ -1,0 +1,7 @@
+#include "../../../../../Includes/PersonalEventsBuilder.Core/UnitOffice/PersonalEventsBuilder.Core/Enums/OperationTypeMembers.h"
+
+namespace PersonalEventsBuilder.WinRt.enums {
+    enum OperationType {
+        UNITOFFICE_OPERATION_TYPE_MEMBERS
+    };
+}

@@ -16,6 +16,7 @@ namespace PersonalEventsBuilder.Pages.ViewModels {
 
         internal string SelectedModeId => this.nt_eventBuilder.SelectedMode.Id;
 
+        public States.OperationState LoadSourcesOperationState { get; }
         public States.OperationState CandidatesOperationState { get; }
 
         public UDK.WinUI.Grid.GridLayoutData<WinRt.RegionKey> FormLayoutData { get; private set; }
@@ -25,6 +26,8 @@ namespace PersonalEventsBuilder.Pages.ViewModels {
         private readonly WinRt.EventBuilder nt_eventBuilder;
         private readonly Dictionary<string, ModeLayouts> modeLayouts;
 
+        public string SourceStatus { get; private set; }
+        public XamlUICommand OnLoadSourcesCommand { get; }
         public XamlUICommand OnSelectModeCommand { get; }
         public XamlUICommand OnAddDocumentCommand { get; }
         public XamlUICommand OnConfirmFieldCommand { get; }
@@ -36,10 +39,16 @@ namespace PersonalEventsBuilder.Pages.ViewModels {
                 @"C:\WORK\Windows\Projects\ExcelPrototype\PROJECTS_EXCEL\workbook\Dependencies\ШПО.xlsx",
                 operations.nt_OperationManager
             );
-            this.CandidatesOperationState = operations.GetOperationState(WinRt.enums.OperationResource.Candidates);
+            this.LoadSourcesOperationState = operations.GetOperationState(WinRt.enums.OperationType.LoadSources);
+            this.CandidatesOperationState = operations.GetOperationState(WinRt.enums.OperationType.SearchCandidates);
             this.modeLayouts = new Dictionary<string, ModeLayouts>();
             (this.FormLayoutData, this.CandidateLayoutData) = this.GetModeLayouts();
 
+            this.SourceStatus = Localization.UiStrings.st_Get("Tr_SourcesMissing");
+            this.OnLoadSourcesCommand = new XamlUICommand {
+                Label = Localization.UiStrings.st_Get("Tr_LoadButton"),
+            };
+            this.OnLoadSourcesCommand.ExecuteRequested += this.OnLoadSources;
             this.OnSelectModeCommand = new XamlUICommand();
             this.OnAddDocumentCommand = new XamlUICommand();
             this.OnConfirmFieldCommand = new XamlUICommand();
@@ -55,6 +64,33 @@ namespace PersonalEventsBuilder.Pages.ViewModels {
             this.OnConfirmFieldCommand.ExecuteRequested += this.OnConfirmField;
             this.OnApplyCandidateCommand.ExecuteRequested += this.OnApplyCandidate;
             this.OnSelectModeCommand.ExecuteRequested += this.OnSelectMode;
+        }
+
+        private async void OnLoadSources(XamlUICommand sender, ExecuteRequestedEventArgs args) {
+            if (this.LoadSourcesOperationState.IsBusy) {
+                return;
+            }
+            var previousStatus = this.SourceStatus;
+
+            this.SourceStatus = Localization.UiStrings.st_Get("Tr_SourcesLoading");
+            this.NotifySourceStatus();
+            try {
+                if (await this.nt_eventBuilder.LoadSourcesAsync()) {
+                    this.SourceStatus = DateTime.Now.ToString("HH:mm:ss");
+                    this.OnLoadSourcesCommand.Label = Localization.UiStrings.st_Get("Tr_RefreshButton");
+                } else {
+                    this.SourceStatus = previousStatus;
+                }
+            } catch (Exception exception) {
+                this.SourceStatus = Localization.UiStrings.st_Get("Tr_SourceLoadError");
+                App.st_LogError(exception);
+            } finally {
+                this.NotifySourceStatus();
+            }
+        }
+
+        private void NotifySourceStatus() {
+            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(this.SourceStatus)));
         }
 
         private void OnAddDocument(XamlUICommand sender, ExecuteRequestedEventArgs args) {

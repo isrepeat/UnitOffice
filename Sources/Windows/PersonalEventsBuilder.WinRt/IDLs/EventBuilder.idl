@@ -9,6 +9,7 @@ namespace PersonalEventsBuilder.WinRt {
         IGridLayoutData GetCandidateLayout();
         IGridLayoutData GetFormLayout();
         IGridLayoutData AddDocument();
+        Windows.Foundation.IAsyncOperation<Boolean> LoadSourcesAsync();
         Windows.Foundation.IAsyncAction ConfirmFieldAsync(IFormField field);
         event Windows.Foundation.EventHandler<Object> CandidatesChanged;
         void ApplyCandidate(Int32 index);

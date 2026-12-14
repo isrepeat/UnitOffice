@@ -131,12 +131,22 @@
   <data name="Tr_CandidateColumnEventPlace" xml:space="preserve"><value>Місце події</value></data>
   <data name="Tr_CandidateColumnArrivalDate" xml:space="preserve"><value>Дата прибуття</value></data>
   <data name="Tr_CandidateColumnDepartureTerm" xml:space="preserve"><value>Строк вибуття</value></data>
+  <data name="Tr_LoadSources" xml:space="preserve"><value>Завантаження ШПО</value></data>
+  <data name="Tr_LoadButton" xml:space="preserve"><value>Завантажити ШПО</value></data>
+  <data name="Tr_RefreshButton" xml:space="preserve"><value>Оновити ШПО</value></data>
+  <data name="Tr_SourcesMissing" xml:space="preserve"><value>Для пошуку завантажте ШПО</value></data>
+  <data name="Tr_SourcesLoading" xml:space="preserve"><value>Завантаження…</value></data>
+  <data name="Tr_SourceLoadError" xml:space="preserve"><value>Помилка завантаження</value></data>
+  <data name="Tr_OperationCompleted" xml:space="preserve"><value>Виконано</value></data>
+  <data name="Tr_OperationCancelled" xml:space="preserve"><value>Скасовано</value></data>
+  <data name="Tr_OperationFailed" xml:space="preserve"><value>Помилка</value></data>
+  <data name="Tr_OperationHistory.Text" xml:space="preserve"><value>Історія за сеанс</value></data>
   <data name="Tr_SearchCandidates" xml:space="preserve"><value>Пошук кандидатів</value></data>
   <data name="Tr_Cancelling" xml:space="preserve"><value>Скасування…</value></data>
   <data name="Tr_OperationsTitle" xml:space="preserve"><value>Активні операції</value></data>
-  <data name="Tr_OperationsHeader.Text" xml:space="preserve"><value>Активні операції</value></data>
-  <data name="Tr_OperationsButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Активні операції</value></data>
-  <data name="Tr_OperationsButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Активні операції</value></data>
+  <data name="Tr_OperationsHeader.Text" xml:space="preserve"><value>Операції</value></data>
+  <data name="Tr_OperationsButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Операції</value></data>
+  <data name="Tr_OperationsButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Операції</value></data>
   <data name="Tr_CancelOperation.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Скасувати операцію</value></data>
   <data name="Tr_CancelOperation.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Скасувати операцію</value></data>
   <data name="Tr_CancelAllOperations.Content" xml:space="preserve"><value>Скасувати всі</value></data>

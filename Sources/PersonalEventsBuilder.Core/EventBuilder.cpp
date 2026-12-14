@@ -1,19 +1,22 @@
 #include "UnitOffice/PersonalEventsBuilder.Core/EventBuilder.h"
 
 #include "UnitOffice/PersonalEventsBuilder.Core/Presentation/Workspace/WorkspacePresentation.h"
+#include "UnitOffice/PersonalEventsBuilder.Core/Enums/OperationType.h"
 
+#include "DataSourceManager.p.h"
 #include "PersonnelLookup.p.h"
 
-#include <filesystem>
 #include <stdexcept>
 #include <utility>
 
 namespace unitoffice::personaleventsbuilder::core {
-    EventBuilder::EventBuilder(std::wstring personnelPath, operations::OperationManager& operationManager)
-        : personnelPath{ std::move(personnelPath) }
+    EventBuilder::EventBuilder(std::wstring personnelPath, udk::OperationManager& operationManager)
+        : dataSourceManager{ std::make_unique<DataSourceManager>(std::move(personnelPath)) }
         , operationManager{ operationManager } {
         this->SelectMode(this->selectedMode);
     }
+
+    EventBuilder::~EventBuilder() = default;
 
     //
     // Api
@@ -39,30 +42,43 @@ namespace unitoffice::personaleventsbuilder::core {
         return *this->modesById.at(this->selectedMode.value).eventDraft;
     }
 
-    std::optional<EventBuilder::CandidateQuery> EventBuilder::ConfirmField(const presentation::forms::FieldValue& fieldValue) {
+    udk::Operation<std::shared_ptr<const excel::core::TableSnapshotSet>> EventBuilder::BeginSourceLoad() {
+        return this->dataSourceManager->BeginSourceLoad(this->operationManager);
+    }
+
+    std::optional<udk::Operation<std::vector<CandidateRecord>>> EventBuilder::ConfirmField(const presentation::forms::FieldValue& fieldValue) {
+        // 1. Проверяем необходимость поиска.
         const auto& field = fieldValue.Get();
         if (!PersonnelLookup::Matches(this->Draft(), field)) {
             return {};
         }
-        // Новый поиск принимает блокировку до освобождения предыдущей.
+
+        // 2. Получаем загруженную таблицу.
+        auto personnelTable = this->dataSourceManager->GetPersonnel();
+        if (!personnelTable) {
+            return {};
+        }
+
+        // 3. Регистрируем новый поиск до отмены предыдущего, чтобы таблица оставалась заблокированной.
         auto operationScope = this->operationManager.BeginOperation({
-            .titleKey = L"Tr_SearchCandidates",
-            .detail = std::filesystem::path{ this->personnelPath }.filename().wstring(),
-            .operationResources = enums::OperationResource::Candidates,
+            .operationTypeId = static_cast<std::int32_t>(enums::OperationType::SearchCandidates),
+            .detail = this->dataSourceManager->GetPersonnelFileName(),
             .cancellable = true,
         });
-        this->operationManager.CancelOperation(std::exchange(this->searchId, operationScope.Id()), true);
-        auto stopToken = operationScope.StopToken();
-        return CandidateQuery{
-            std::move(operationScope),
-            [path = this->personnelPath, text = field, stopToken] {
-                return PersonnelLookup::Find(path, text, stopToken);
+
+        // 4. Сохраняем идентификатор нового поиска и запрашиваем отмену предыдущего.
+        this->operationManager.CancelOperation(std::exchange(this->searchId, operationScope.Id()));
+
+        // 5. Возвращаем описание операции.
+        return udk::Operation<std::vector<CandidateRecord>>{
+            .operationScope = std::move(operationScope),
+            .execute = [personnelTable = std::move(personnelTable), text = field](std::stop_token stopToken) {
+                return PersonnelLookup::Find(*personnelTable, text, stopToken);
+            },
+            .apply = [this](std::vector<CandidateRecord> candidates) {
+                this->modesById.at(this->selectedMode.value).candidates = std::move(candidates);
             },
         };
-    }
-
-    void EventBuilder::SetCandidates(std::vector<CandidateRecord> candidates) {
-        this->modesById.at(this->selectedMode.value).candidates = std::move(candidates);
     }
 
     void EventBuilder::ApplyCandidate(std::size_t index) {
@@ -101,7 +117,7 @@ namespace unitoffice::personaleventsbuilder::core {
             }
             this->modesById.emplace(mode.id.value, std::move(state));
         }
-        this->operationManager.CancelOperation(std::exchange(this->searchId, 0), true);
+        this->operationManager.CancelOperation(std::exchange(this->searchId, 0));
         this->selectedMode = mode.id;
     }
 

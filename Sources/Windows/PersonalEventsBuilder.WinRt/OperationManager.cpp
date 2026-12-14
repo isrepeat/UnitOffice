@@ -18,15 +18,22 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation {
             const auto& operationInfo = activeOperationInfos[index];
             operationInfos[index] = {
                 .Id = operationInfo.id,
-                .TitleKey = winrt::hstring{ operationInfo.titleKey },
+                .OperationType = static_cast<WinRt::enums::OperationType>(operationInfo.operationTypeId),
                 .Detail = winrt::hstring{ operationInfo.detail },
-                .Resources = static_cast<WinRt::enums::OperationResource>(operationInfo.operationResources),
                 .Cancellable = operationInfo.cancellable,
                 .CancellationRequested = operationInfo.cancellationRequested,
                 .Progress = operationInfo.progress,
             };
         }
         return operationInfos;
+    }
+
+    double OperationManager::LastDuration() const noexcept {
+        return this->operationManager.GetLastDuration();
+    }
+
+    bool OperationManager::LastFailed() const noexcept {
+        return this->operationManager.GetLastFailed();
     }
 
     void OperationManager::CancelOperation(uint64_t id) {

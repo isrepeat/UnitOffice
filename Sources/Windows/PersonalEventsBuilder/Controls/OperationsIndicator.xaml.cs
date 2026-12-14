@@ -1,4 +1,5 @@
-using System.ComponentModel;
+using System;
+
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 
@@ -7,19 +8,28 @@ namespace PersonalEventsBuilder.Controls {
         private States.Operations Operations => States.AppData.st_AppSessionState.Operations;
         private States.OperationState GlobalOperationState => this.Operations.GlobalOperationState;
 
+        private readonly DispatcherTimer elapsedTimer;
+
         public OperationsIndicator() {
             this.InitializeComponent();
-            this.Loaded += (_, _) => {
-                this.GlobalOperationState.PropertyChanged += this.OnGlobalOperationStateChanged;
+            this.elapsedTimer = new DispatcherTimer {
+                Interval = TimeSpan.FromMilliseconds(100),
+            };
+            this.elapsedTimer.Tick += this.OnTick;
+            this.OperationsFlyout.Opened += (_, _) => {
+                this.elapsedTimer.Start();
+            };
+            this.OperationsFlyout.Closed += (_, _) => {
+                this.elapsedTimer.Stop();
             };
             this.Unloaded += (_, _) => {
-                this.GlobalOperationState.PropertyChanged -= this.OnGlobalOperationStateChanged;
+                this.elapsedTimer.Stop();
             };
         }
 
-        private void OnGlobalOperationStateChanged(object? sender, PropertyChangedEventArgs args) {
-            if (!this.GlobalOperationState.IsBusy) {
-                this.OperationsFlyout.Hide();
+        private void OnTick(object? sender, object args) {
+            foreach (var activeOperation in this.GlobalOperationState.ActiveOperations) {
+                activeOperation.UpdateElapsed();
             }
         }
 
