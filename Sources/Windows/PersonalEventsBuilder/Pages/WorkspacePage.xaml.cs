@@ -1,6 +1,7 @@
 using Windows.System;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Navigation;
 
 namespace PersonalEventsBuilder.Pages {
     public sealed partial class WorkspacePage :
@@ -15,6 +16,7 @@ namespace PersonalEventsBuilder.Pages {
 
         public WorkspacePage() {
             this.InitializeComponent();
+            this.NavigationCacheMode = NavigationCacheMode.Required;
             this.EventGrids = new UDK.WinUI.Grid.GridComposition(
                 columnAxis: new UDK.WinUI.Grid.SharedGridAxis { Step = 90 },
                 rowAxis: new UDK.WinUI.Grid.SharedGridAxis()
@@ -30,6 +32,7 @@ namespace PersonalEventsBuilder.Pages {
         //
         void UDK.IDisposableBase.DisposeCore() {
             this.Loaded -= this.OnInitialLoad;
+            ((UDK.IDisposableBase)this.WorkspacePageViewModel).Dispose();
             ((UDK.IDisposableBase)this.workspaceNavigation).Dispose();
             ((UDK.IDisposableBase)this.NavigationFrame).Dispose();
         }

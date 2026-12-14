@@ -30,6 +30,20 @@ namespace PersonalEventsBuilder {
             this.Closed += this.OnClosed;
         }
 
+        //
+        // UDK.IDisposableBase
+        //
+        void UDK.IDisposableBase.DisposeCore() {
+            this.Closed -= this.OnClosed;
+            this.AppWindow.Changed -= this.OnAppWindowChanged;
+            this.WindowTitleBar.CloseRequested -= this.Close;
+            this.PageFrame.Navigated -= this.OnPageNavigated;
+            ((UDK.IDisposableBase)States.AppData.st_AppSessionState).Dispose();
+        }
+
+        //
+        // Internal
+        //
         private void RestoreWindowState() {
             var appWindow = this.AppWindow;
             this.restoredSize = appWindow.Size;
@@ -64,10 +78,7 @@ namespace PersonalEventsBuilder {
         }
 
         private void OnClosed(object sender, WindowEventArgs args) {
-            this.Closed -= this.OnClosed;
-            this.AppWindow.Changed -= this.OnAppWindowChanged;
-            this.WindowTitleBar.CloseRequested -= this.Close;
-            ((UDK.IDisposableBase)States.AppData.st_AppSessionState.Operations).Dispose();
+            ((UDK.IDisposableBase)this).Dispose();
             try {
                 Helpers.UserSettings.st_Write(st_WindowWidthValue, this.restoredSize.Width);
                 Helpers.UserSettings.st_Write(st_WindowHeightValue, this.restoredSize.Height);

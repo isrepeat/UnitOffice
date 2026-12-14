@@ -48,24 +48,35 @@ namespace PersonalEventsBuilder.Pages.ViewModels {
             this.OnLoadSourcesCommand = new XamlUICommand {
                 Label = Localization.UiStrings.st_Get("Tr_LoadButton"),
             };
-            this.OnLoadSourcesCommand.ExecuteRequested += this.OnLoadSources;
             this.OnSelectModeCommand = new XamlUICommand();
             this.OnAddDocumentCommand = new XamlUICommand();
             this.OnConfirmFieldCommand = new XamlUICommand();
             this.OnApplyCandidateCommand = new XamlUICommand();
 
-            var owner = new WeakReference<WorkspacePageViewModel>(this);
-            this.nt_eventBuilder.CandidatesChanged += (_, _) => {
-                if (owner.TryGetTarget(out var viewModel)) {
-                    viewModel.UpdateCandidates();
-                }
-            };
+            this.nt_eventBuilder.CandidatesChanged += this.OnCandidatesChanged;
+            this.OnLoadSourcesCommand.ExecuteRequested += this.OnLoadSources;
             this.OnAddDocumentCommand.ExecuteRequested += this.OnAddDocument;
             this.OnConfirmFieldCommand.ExecuteRequested += this.OnConfirmField;
             this.OnApplyCandidateCommand.ExecuteRequested += this.OnApplyCandidate;
             this.OnSelectModeCommand.ExecuteRequested += this.OnSelectMode;
         }
 
+        //
+        // UDK.IDisposableBase
+        //
+        void UDK.IDisposableBase.DisposeCore() {
+            this.nt_eventBuilder.CandidatesChanged -= this.OnCandidatesChanged;
+            this.OnLoadSourcesCommand.ExecuteRequested -= this.OnLoadSources;
+            this.OnAddDocumentCommand.ExecuteRequested -= this.OnAddDocument;
+            this.OnConfirmFieldCommand.ExecuteRequested -= this.OnConfirmField;
+            this.OnApplyCandidateCommand.ExecuteRequested -= this.OnApplyCandidate;
+            this.OnSelectModeCommand.ExecuteRequested -= this.OnSelectMode;
+            this.modeLayouts.Clear();
+        }
+
+        //
+        // Internal
+        //
         private async void OnLoadSources(XamlUICommand sender, ExecuteRequestedEventArgs args) {
             if (this.LoadSourcesOperationState.IsBusy) {
                 return;
@@ -75,18 +86,24 @@ namespace PersonalEventsBuilder.Pages.ViewModels {
             this.SourceStatus = Localization.UiStrings.st_Get("Tr_SourcesLoading");
             this.NotifySourceStatus();
             try {
-                if (await this.nt_eventBuilder.LoadSourcesAsync()) {
+                var loaded = await this.nt_eventBuilder.LoadSourcesAsync();
+                if (((UDK.IDisposableBase)this).IsDisposed) {
+                    return;
+                }
+                if (loaded) {
                     this.SourceStatus = DateTime.Now.ToString("HH:mm:ss");
                     this.OnLoadSourcesCommand.Label = Localization.UiStrings.st_Get("Tr_RefreshButton");
                 } else {
                     this.SourceStatus = previousStatus;
                 }
             } catch (Exception exception) {
-                this.SourceStatus = Localization.UiStrings.st_Get("Tr_SourceLoadError");
                 App.st_LogError(exception);
-            } finally {
-                this.NotifySourceStatus();
+                if (((UDK.IDisposableBase)this).IsDisposed) {
+                    return;
+                }
+                this.SourceStatus = Localization.UiStrings.st_Get("Tr_SourceLoadError");
             }
+            this.NotifySourceStatus();
         }
 
         private void NotifySourceStatus() {
@@ -123,7 +140,7 @@ namespace PersonalEventsBuilder.Pages.ViewModels {
             }
         }
 
-        private void UpdateCandidates() {
+        private void OnCandidatesChanged(object? sender, object args) {
             var mode = this.SelectedModeId;
             this.CandidateLayoutData = this.nt_eventBuilder.GetCandidateLayout().ex_ToWinUI(mode);
             this.modeLayouts[mode] = (this.FormLayoutData, this.CandidateLayoutData);
