@@ -11,6 +11,11 @@
             <convertors:BoolToVisibilityConvertor x:Key="cvrt_BoolToVisibilityConvertor" />
             <convertors:StringToLocalizedStringConvertor x:Key="cvrt_StringToLocalizedStringConvertor" />
             <states:WorkspaceContentMode x:Key="WorkspaceContentMode" />
+
+            <Color x:Key="TransparentColor">Transparent</Color>
+            <SolidColorBrush x:Key="TransparentBrush"
+                             Color="{StaticResource TransparentColor}" />
+
             <SolidColorBrush x:Key="WorkspaceBackgroundBrush"
                              Color="#28241F" />
             <SolidColorBrush x:Key="PanelBrush"
@@ -19,6 +24,20 @@
                              Color="#201C17" />
             <SolidColorBrush x:Key="WorkspaceAccentBrush"
                              Color="#D9B287" />
+            <SolidColorBrush x:Key="WorkspaceTextBrush"
+                             Color="#D7D5D2" />
+            <SolidColorBrush x:Key="SectionTabTextBrush"
+                             Color="#B8B3AC" />
+            <SolidColorBrush x:Key="HoverOverlayBrush"
+                             Color="#0DFFFFFF" />
+            <SolidColorBrush x:Key="OperationOverlayBrush"
+                             Color="#88000000" />
+
+            <SolidColorBrush x:Key="CommandBrush"
+                             Color="#3E3934" />
+            <SolidColorBrush x:Key="CommandTextBrush"
+                             Color="#D9B287" />
+
             <SolidColorBrush x:Key="PrimaryFieldBrush"
                              Color="#38332E" />
             <SolidColorBrush x:Key="LowerFieldBrush"
@@ -27,16 +46,34 @@
                              Color="#49443F" />
             <SolidColorBrush x:Key="EventFormFieldBrush"
                              Color="#211F1D" />
-            <SolidColorBrush x:Key="CommandBrush"
-                             Color="#3E3934" />
-            <SolidColorBrush x:Key="CommandTextBrush"
-                             Color="#D9B287" />
-            <SolidColorBrush x:Key="SectionTabTextBrush"
-                             Color="#B8B3AC" />
-            <SolidColorBrush x:Key="WorkspaceTextBrush"
-                             Color="#D7D5D2" />
-            <SolidColorBrush x:Key="HoverOverlayBrush"
-                             Color="#0DFFFFFF" />
+            <SolidColorBrush x:Key="FormFieldHeaderBrush"
+                             Color="#3A352F" />
+
+            <SolidColorBrush x:Key="GridLineBrush"
+                             Color="#3F3B36" />
+            <SolidColorBrush x:Key="GridDebugStrokeBrush"
+                             Color="#BBA982C9" />
+            <SolidColorBrush x:Key="GridDebugTextBrush"
+                             Color="White" />
+
+            <SolidColorBrush x:Key="TableGridLineBrush"
+                             Color="#8C3F3B36" />
+            <SolidColorBrush x:Key="TableHeaderBrush"
+                             Color="#1C1717" />
+            <SolidColorBrush x:Key="TableOddRowBrush"
+                             Color="#292622" />
+            <SolidColorBrush x:Key="TableEvenRowBrush"
+                             Color="#302D29" />
+            <SolidColorBrush x:Key="TableMetadataSeparatorBrush"
+                             Color="#55504B" />
+            <SolidColorBrush x:Key="TableMetadataTextBrush"
+                             Color="#A49688" />
+
+            <SolidColorBrush x:Key="ZoneSplitterBrush"
+                             Color="#332F2A" />
+            <SolidColorBrush x:Key="ZoneSplitterHoverBrush"
+                             Color="#4A4641" />
+
             <ScalarTransition x:Key="HoverTransition"
                               Duration="0:0:0.14" />
             <Style x:Key="HoverLayerStyle"
@@ -81,14 +118,6 @@
                 <Setter Value="Center"
                         Property="VerticalAlignment" />
             </Style>
-            <SolidColorBrush x:Key="GridLineBrush"
-                             Color="#3F3B36" />
-            <SolidColorBrush x:Key="TableGridLineBrush"
-                             Color="#8C3F3B36" />
-            <SolidColorBrush x:Key="ZoneSplitterBrush"
-                             Color="#332F2A" />
-            <SolidColorBrush x:Key="ZoneSplitterHoverBrush"
-                             Color="#4A4641" />
             <Style x:Key="ZoneSplitterStyle"
                    TargetType="Thumb">
                 <Setter Value="{StaticResource ZoneSplitterBrush}"

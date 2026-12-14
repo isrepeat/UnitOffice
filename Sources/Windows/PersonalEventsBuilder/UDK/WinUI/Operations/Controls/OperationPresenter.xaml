@@ -7,7 +7,7 @@
                         Content="{x:Bind Child, Mode=OneWay}"
                         IsEnabled="{x:Bind OperationState.IsAvailable, Mode=OneWay}"
                         IsTabStop="False" />
-        <Grid Background="#88000000"
+        <Grid Background="{StaticResource OperationOverlayBrush}"
               Visibility="{x:Bind OperationState.IsBusy, Mode=OneWay}">
             <Canvas>
                 <Border x:Name="Badge"

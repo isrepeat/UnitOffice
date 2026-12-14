@@ -74,7 +74,7 @@
                            IsHitTestVisible="False" />
                 </DataTemplate>
                 <ControlTemplate x:Key="SplitterHitArea" TargetType="Thumb">
-                    <Grid Background="Transparent" />
+                    <Grid Background="{StaticResource TransparentBrush}" />
                 </ControlTemplate>
             </Border.Resources>
         </Border>

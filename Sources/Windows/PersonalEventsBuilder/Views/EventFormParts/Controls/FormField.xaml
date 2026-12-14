@@ -11,7 +11,7 @@
         <Border x:Name="Header"
                 Height="40"
                 Padding="2,0"
-                Background="#3A352F"
+                Background="{StaticResource FormFieldHeaderBrush}"
                 BorderBrush="{StaticResource GridLineBrush}"
                 BorderThickness="1,1,1,0">
             <TextBlock VerticalAlignment="Center"

@@ -11,7 +11,7 @@
         </TitleBar.IconSource>
         <TitleBar.Content>
             <MenuBar HorizontalAlignment="Left"
-                     Background="Transparent">
+                     Background="{StaticResource TransparentBrush}">
                 <MenuBarItem x:Uid="Tr_FileMenu">
                     <MenuFlyoutItem x:Name="LoadDatabaseItem"
                                     x:Uid="Tr_LoadDatabaseMenu" />

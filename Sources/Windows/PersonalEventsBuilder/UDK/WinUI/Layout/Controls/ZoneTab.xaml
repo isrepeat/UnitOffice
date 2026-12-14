@@ -5,14 +5,14 @@
       PointerExited="OnTabExited"
       Unloaded="OnTabUnloaded"
       Visibility="{x:Bind TargetZone.IsAvailable, Mode=OneWay}"
-      Background="Transparent"
+      Background="{StaticResource TransparentBrush}"
       ColumnDefinitions="*,30,30">
     <Grid.Resources>
         <Style TargetType="Button">
             <Setter Property="MinWidth" Value="0" />
             <Setter Property="MinHeight" Value="30" />
             <Setter Property="Padding" Value="1" />
-            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Background" Value="{StaticResource TransparentBrush}" />
             <Setter Property="BorderThickness" Value="0" />
             <Setter Property="CornerRadius" Value="0" />
             <Setter Property="VerticalAlignment" Value="Stretch" />
@@ -55,7 +55,8 @@
             Opacity="{x:Bind LabelOpacity(TargetZone.IsExpanded), Mode=OneWay}"
             Click="OnReveal">
         <Button.Resources>
-            <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="Transparent" />
+            <SolidColorBrush x:Key="ButtonBackgroundPointerOver"
+                             Color="{StaticResource TransparentColor}" />
         </Button.Resources>
         <TextBlock FontSize="12"
                    Foreground="{StaticResource SectionTabTextBrush}"

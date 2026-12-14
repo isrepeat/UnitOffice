@@ -7,7 +7,7 @@
          MinHeight="0"
          VerticalContentAlignment="Center"
          FontSize="12"
-         Background="Transparent"
+         Background="{StaticResource TransparentBrush}"
          Foreground="{StaticResource SectionTabTextBrush}"
          BorderBrush="{StaticResource GridLineBrush}"
          CornerRadius="0"
