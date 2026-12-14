@@ -1,7 +1,6 @@
 using System;
 using System.IO;
 using System.Security;
-
 using Windows.System;
 using Windows.Graphics;
 using Microsoft.UI.Xaml;
@@ -65,6 +64,10 @@ namespace PersonalEventsBuilder {
         }
 
         private void OnClosed(object sender, WindowEventArgs args) {
+            this.Closed -= this.OnClosed;
+            this.AppWindow.Changed -= this.OnAppWindowChanged;
+            this.WindowTitleBar.CloseRequested -= this.Close;
+            ((UDK.IDisposableBase)States.AppData.st_AppSessionState.Operations).Dispose();
             try {
                 Helpers.UserSettings.st_Write(st_WindowWidthValue, this.restoredSize.Width);
                 Helpers.UserSettings.st_Write(st_WindowHeightValue, this.restoredSize.Height);

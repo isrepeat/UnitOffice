@@ -2,10 +2,11 @@
       xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
       xmlns:views="using:PersonalEventsBuilder.Views"
-      xmlns:gridControls="using:UDK.WinUI.Grid.Controls"
       xmlns:udkGrid="using:UDK.WinUI.Grid"
       xmlns:udkLayout="using:UDK.WinUI.Layout"
+      xmlns:udkGridControls="using:UDK.WinUI.Grid.Controls"
       xmlns:udkLayoutControls="using:UDK.WinUI.Layout.Controls"
+      xmlns:udkOperationsControls="using:UDK.WinUI.Operations.Controls"
       Style="{StaticResource WorkspacePageStyle}">
     <Grid>
         <udkLayoutControls:WorkspaceHost x:Name="Workspace"
@@ -20,8 +21,8 @@
                        TargetType="TextBlock" />
             </udkLayoutControls:WorkspaceHost.Resources>
             <udkLayout:Zone Direction="Columns">
-                <udkLayout:Zone Direction="Rows"
-                                Size="91.5*">
+                <udkLayout:Zone Size="91.5*"
+                                Direction="Rows">
                     <udkLayout:Zone Size="Auto"
                                     MinSize="48"
                                     Direction="Columns">
@@ -44,20 +45,20 @@
                     </udkLayout:Zone>
                     <udkLayout:Splitter Thickness="{StaticResource MainSplitterThickness}"
                                         HitTestSize="{StaticResource MainSplitterHitTestSize}" />
-                    <udkLayout:Zone Direction="Rows"
-                                    MinSize="96"
+                    <udkLayout:Zone MinSize="96"
+                                    Direction="Rows"
                                     SequentialScroll="True">
                         <udkLayout:Zone x:Name="FormZone"
                                         Style="{StaticResource ZonePanelStyle}"
-                                        CanCollapse="False"
+                                        Size="Auto"
                                         Title="Форма події"
-                                        Size="Auto">
+                                        CanCollapse="False">
                             <views:EventForm x:Name="EventForm"
                                              Composition="{x:Bind EventGrids}"
                                              GridLayoutData="{Binding FormLayoutData}"
                                              CompositionOrder="0"
-                                             OnConfirmFieldCommand="{Binding OnConfirmFieldCommand}"
-                                             OnAddDocumentCommand="{Binding OnAddDocumentCommand}">
+                                             OnAddDocumentCommand="{Binding OnAddDocumentCommand}"
+                                             OnConfirmFieldCommand="{Binding OnConfirmFieldCommand}">
                                 <views:EventForm.RowAxis>
                                     <udkGrid:GridAxis Step="30" />
                                 </views:EventForm.RowAxis>
@@ -67,16 +68,22 @@
                                             HitTestSize="{StaticResource MainSplitterHitTestSize}" />
                         <udkLayout:Zone x:Name="CandidatesZone"
                                         Style="{StaticResource ZonePanelStyle}"
-                                        Title="Кандидати"
-                                        Size="Auto">
-                            <views:GridTable Composition="{x:Bind EventGrids}"
-                                             GridLayoutData="{Binding CandidateLayoutData}"
-                                             CompositionOrder="1"
-                                             OnAcceptRowCommand="{Binding OnApplyCandidateCommand}">
-                                <views:GridTable.RowAxis>
-                                    <udkGrid:GridAxis Step="8" />
-                                </views:GridTable.RowAxis>
-                            </views:GridTable>
+                                        Size="Auto"
+                                        Title="Кандидати">
+                            <udkOperationsControls:OperationPresenter MinHeight="144"
+                                                                      OperationState="{Binding CandidatesOperationState}">
+                                <udkOperationsControls:OperationPresenter.Child>
+                                    <views:GridTable VerticalAlignment="Top"
+                                                     Composition="{x:Bind EventGrids}"
+                                                     GridLayoutData="{Binding CandidateLayoutData}"
+                                                     CompositionOrder="1"
+                                                     OnAcceptRowCommand="{Binding OnApplyCandidateCommand}">
+                                        <views:GridTable.RowAxis>
+                                            <udkGrid:GridAxis Step="8" />
+                                        </views:GridTable.RowAxis>
+                                    </views:GridTable>
+                                </udkOperationsControls:OperationPresenter.Child>
+                            </udkOperationsControls:OperationPresenter>
                         </udkLayout:Zone>
                     </udkLayout:Zone>
                 </udkLayout:Zone>
@@ -88,17 +95,17 @@
                     <udkLayout:Zone Style="{StaticResource ZonePanelStyle}"
                                     Size="3*">
                         <Grid RowDefinitions="Auto,Auto">
-                            <ToggleButton Grid.Row="0"
-                                          x:Uid="Tr_ShowPlaceholders"
+                            <ToggleButton x:Uid="Tr_ShowPlaceholders"
+                                          Grid.Row="0"
                                           Margin="6"
                                           HorizontalAlignment="Right"
                                           IsChecked="{Binding ShowPlaceholders, Mode=TwoWay, Source={StaticResource WorkspaceContentMode}}" />
-                            <ToggleButton Grid.Row="1"
-                                          x:Uid="Tr_GridDebugLayer"
+                            <ToggleButton x:Uid="Tr_GridDebugLayer"
+                                          Grid.Row="1"
                                           Margin="6,0,6,6"
                                           HorizontalAlignment="Right"
-                                          Visibility="{Binding DebugControlsVisibility, Source={StaticResource WorkspaceContentMode}}"
-                                          IsChecked="{Binding ShowGridDebugLayer, Mode=TwoWay, Source={StaticResource WorkspaceContentMode}}" />
+                                          IsChecked="{Binding ShowGridDebugLayer, Mode=TwoWay, Source={StaticResource WorkspaceContentMode}}"
+                                          Visibility="{Binding DebugControlsVisibility, Source={StaticResource WorkspaceContentMode}}" />
                         </Grid>
                     </udkLayout:Zone>
                     <udkLayout:Splitter Thickness="{StaticResource MainSplitterThickness}"
@@ -106,8 +113,8 @@
                     <udkLayout:Zone Style="{StaticResource ZonePanelStyle}"
                                     Size="1*">
                         <ScrollViewer HorizontalContentAlignment="Stretch"
-                                      HorizontalScrollBarVisibility="Disabled"
-                                      VerticalScrollBarVisibility="Auto">
+                                      VerticalScrollBarVisibility="Auto"
+                                      HorizontalScrollBarVisibility="Disabled">
                             <StackPanel>
                                 <udkLayoutControls:ZoneTab TargetZone="{x:Bind FormZone}" />
                                 <udkLayoutControls:ZoneTab TargetZone="{x:Bind CandidatesZone}" />
@@ -117,6 +124,6 @@
                 </udkLayout:Zone>
             </udkLayout:Zone>
         </udkLayoutControls:WorkspaceHost>
-        <gridControls:GridFocusFrame x:Name="NavigationFrame" />
+        <udkGridControls:GridFocusFrame x:Name="NavigationFrame" />
     </Grid>
 </Page>

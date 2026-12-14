@@ -131,4 +131,13 @@
   <data name="Tr_CandidateColumnEventPlace" xml:space="preserve"><value>Место события</value></data>
   <data name="Tr_CandidateColumnArrivalDate" xml:space="preserve"><value>Дата прибытия</value></data>
   <data name="Tr_CandidateColumnDepartureTerm" xml:space="preserve"><value>Срок убытия</value></data>
+  <data name="Tr_SearchCandidates" xml:space="preserve"><value>Поиск кандидатов</value></data>
+  <data name="Tr_Cancelling" xml:space="preserve"><value>Отмена…</value></data>
+  <data name="Tr_OperationsTitle" xml:space="preserve"><value>Активные операции</value></data>
+  <data name="Tr_OperationsHeader.Text" xml:space="preserve"><value>Активные операции</value></data>
+  <data name="Tr_OperationsButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Активные операции</value></data>
+  <data name="Tr_OperationsButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Активные операции</value></data>
+  <data name="Tr_CancelOperation.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Отменить операцию</value></data>
+  <data name="Tr_CancelOperation.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Отменить операцию</value></data>
+  <data name="Tr_CancelAllOperations.Content" xml:space="preserve"><value>Отменить все</value></data>
 </root>

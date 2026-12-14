@@ -5,6 +5,8 @@ using Microsoft.UI.Xaml.Input;
 
 using static PersonalEventsBuilder.Interop.Ex.GridLayoutDataEx;
 
+using ModeLayouts = (UDK.WinUI.Grid.GridLayoutData<PersonalEventsBuilder.WinRt.RegionKey> Form, UDK.WinUI.Grid.GridLayoutData<PersonalEventsBuilder.WinRt.RegionKey> Candidates);
+
 namespace PersonalEventsBuilder.Pages.ViewModels {
     public sealed class WorkspacePageViewModel : INotifyPropertyChanged, UDK.IDisposableBase {
         //
@@ -14,22 +16,35 @@ namespace PersonalEventsBuilder.Pages.ViewModels {
 
         internal string SelectedModeId => this.nt_eventBuilder.SelectedMode.Id;
 
-        public UDK.WinUI.Grid.GridLayoutData<WinRt.RegionKey> FormLayoutData { get; private set; } = null!;
+        public States.OperationState CandidatesOperationState { get; }
 
-        public UDK.WinUI.Grid.GridLayoutData<WinRt.RegionKey> CandidateLayoutData { get; private set; } = null!;
+        public UDK.WinUI.Grid.GridLayoutData<WinRt.RegionKey> FormLayoutData { get; private set; }
 
-        private readonly WinRt.EventBuilder nt_eventBuilder = new WinRt.EventBuilder(
-            @"C:\WORK\Windows\Projects\ExcelPrototype\PROJECTS_EXCEL\workbook\Dependencies\ШПО.xlsx"
-        );
-        private readonly Dictionary<string, (UDK.WinUI.Grid.GridLayoutData<WinRt.RegionKey> Form, UDK.WinUI.Grid.GridLayoutData<WinRt.RegionKey> Candidates)> modeLayouts =
-            new Dictionary<string, (UDK.WinUI.Grid.GridLayoutData<WinRt.RegionKey> Form, UDK.WinUI.Grid.GridLayoutData<WinRt.RegionKey> Candidates)>();
+        public UDK.WinUI.Grid.GridLayoutData<WinRt.RegionKey> CandidateLayoutData { get; private set; }
 
-        public XamlUICommand OnSelectModeCommand { get; } = new XamlUICommand();
-        public XamlUICommand OnAddDocumentCommand { get; } = new XamlUICommand();
-        public XamlUICommand OnConfirmFieldCommand { get; } = new XamlUICommand();
-        public XamlUICommand OnApplyCandidateCommand { get; } = new XamlUICommand();
+        private readonly WinRt.EventBuilder nt_eventBuilder;
+        private readonly Dictionary<string, ModeLayouts> modeLayouts;
+
+        public XamlUICommand OnSelectModeCommand { get; }
+        public XamlUICommand OnAddDocumentCommand { get; }
+        public XamlUICommand OnConfirmFieldCommand { get; }
+        public XamlUICommand OnApplyCandidateCommand { get; }
 
         public WorkspacePageViewModel() {
+            var operations = States.AppData.st_AppSessionState.Operations;
+            this.nt_eventBuilder = new WinRt.EventBuilder(
+                @"C:\WORK\Windows\Projects\ExcelPrototype\PROJECTS_EXCEL\workbook\Dependencies\ШПО.xlsx",
+                operations.nt_OperationManager
+            );
+            this.CandidatesOperationState = operations.GetOperationState(WinRt.enums.OperationResource.Candidates);
+            this.modeLayouts = new Dictionary<string, ModeLayouts>();
+            (this.FormLayoutData, this.CandidateLayoutData) = this.GetModeLayouts();
+
+            this.OnSelectModeCommand = new XamlUICommand();
+            this.OnAddDocumentCommand = new XamlUICommand();
+            this.OnConfirmFieldCommand = new XamlUICommand();
+            this.OnApplyCandidateCommand = new XamlUICommand();
+
             var owner = new WeakReference<WorkspacePageViewModel>(this);
             this.nt_eventBuilder.CandidatesChanged += (_, _) => {
                 if (owner.TryGetTarget(out var viewModel)) {
@@ -40,7 +55,6 @@ namespace PersonalEventsBuilder.Pages.ViewModels {
             this.OnConfirmFieldCommand.ExecuteRequested += this.OnConfirmField;
             this.OnApplyCandidateCommand.ExecuteRequested += this.OnApplyCandidate;
             this.OnSelectModeCommand.ExecuteRequested += this.OnSelectMode;
-            this.UpdateLayouts();
         }
 
         private void OnAddDocument(XamlUICommand sender, ExecuteRequestedEventArgs args) {
@@ -61,7 +75,7 @@ namespace PersonalEventsBuilder.Pages.ViewModels {
         }
 
         private void OnApplyCandidate(XamlUICommand sender, ExecuteRequestedEventArgs args) {
-            if (args.Parameter is int index) {
+            if (this.CandidatesOperationState.IsAvailable && args.Parameter is int index) {
                 this.nt_eventBuilder.ApplyCandidate(index);
             }
         }
@@ -80,7 +94,7 @@ namespace PersonalEventsBuilder.Pages.ViewModels {
             this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(this.CandidateLayoutData)));
         }
 
-        private void UpdateLayouts() {
+        private ModeLayouts GetModeLayouts() {
             var mode = this.SelectedModeId;
             if (!this.modeLayouts.TryGetValue(mode, out var layouts)) {
                 layouts = (
@@ -89,8 +103,11 @@ namespace PersonalEventsBuilder.Pages.ViewModels {
                 );
                 this.modeLayouts.Add(mode, layouts);
             }
-            this.FormLayoutData = layouts.Form;
-            this.CandidateLayoutData = layouts.Candidates;
+            return layouts;
+        }
+
+        private void UpdateLayouts() {
+            (this.FormLayoutData, this.CandidateLayoutData) = this.GetModeLayouts();
             this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(this.FormLayoutData)));
             this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(this.CandidateLayoutData)));
         }

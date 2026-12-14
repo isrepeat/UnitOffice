@@ -131,4 +131,13 @@
   <data name="Tr_CandidateColumnEventPlace" xml:space="preserve"><value>Місце події</value></data>
   <data name="Tr_CandidateColumnArrivalDate" xml:space="preserve"><value>Дата прибуття</value></data>
   <data name="Tr_CandidateColumnDepartureTerm" xml:space="preserve"><value>Строк вибуття</value></data>
+  <data name="Tr_SearchCandidates" xml:space="preserve"><value>Пошук кандидатів</value></data>
+  <data name="Tr_Cancelling" xml:space="preserve"><value>Скасування…</value></data>
+  <data name="Tr_OperationsTitle" xml:space="preserve"><value>Активні операції</value></data>
+  <data name="Tr_OperationsHeader.Text" xml:space="preserve"><value>Активні операції</value></data>
+  <data name="Tr_OperationsButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Активні операції</value></data>
+  <data name="Tr_OperationsButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Активні операції</value></data>
+  <data name="Tr_CancelOperation.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Скасувати операцію</value></data>
+  <data name="Tr_CancelOperation.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Скасувати операцію</value></data>
+  <data name="Tr_CancelAllOperations.Content" xml:space="preserve"><value>Скасувати всі</value></data>
 </root>

@@ -1,10 +1,11 @@
 import "EventModeDefinition.idl";
+import "OperationManager.idl";
 import "IGridLayoutData.idl";
 import "IFormField.idl";
 
 namespace PersonalEventsBuilder.WinRt {
     runtimeclass EventBuilder {
-        EventBuilder(String personnelPath);
+        EventBuilder(String personnelPath, OperationManager operationManager);
         IGridLayoutData GetCandidateLayout();
         IGridLayoutData GetFormLayout();
         IGridLayoutData AddDocument();

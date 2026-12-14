@@ -2,6 +2,15 @@
 
 #include <UnitOffice/Excel.Core/Workbook.h>
 
+#ifndef UNITOFFICE_PEB_SIMULATE_SLOW_SEARCH
+#define UNITOFFICE_PEB_SIMULATE_SLOW_SEARCH 1
+#endif
+
+#if UNITOFFICE_PEB_SIMULATE_SLOW_SEARCH
+#include <condition_variable>
+#include <chrono>
+#include <mutex>
+#endif
 #include <array>
 
 namespace unitoffice::personaleventsbuilder::core {
@@ -31,7 +40,7 @@ namespace unitoffice::personaleventsbuilder::core {
         return nullptr;
     }
 
-    std::vector<CandidateRecord> PersonnelLookup::Find(const std::wstring& path, const std::wstring& text) {
+    std::vector<CandidateRecord> PersonnelLookup::Find(const std::wstring& path, const std::wstring& text, std::stop_token stopToken) {
         // Профиль Personnel из VBA ограничивает длину поискового запроса снизу.
         constexpr auto whitespace = L" \r\n\t";
         const auto first = text.find_first_not_of(whitespace);
@@ -43,6 +52,10 @@ namespace unitoffice::personaleventsbuilder::core {
             return {};
         }
 
+#if UNITOFFICE_PEB_SIMULATE_SLOW_SEARCH
+        const auto started = std::chrono::steady_clock::now();
+#endif
+
         // InStr воспринимает символы шаблонов как обычный текст.
         const std::array parameters{ text.substr(first, length) };
         const auto table = excel::core::Workbook::st_Query(
@@ -50,7 +63,8 @@ namespace unitoffice::personaleventsbuilder::core {
             L"SELECT TOP 50 [Прізвище, ім’я, по батькові], [Військове звання фактично], [ІПН], [Код посади], [Посада] "
             L"FROM [ОС$] WHERE InStr(1, [Прізвище, ім’я, по батькові], ?, 1) > 0 "
             L"ORDER BY [Прізвище, ім’я, по батькові], [ІПН]",
-            parameters
+            parameters,
+            stopToken
         );
 
         // При совпадении ключей сортировки ACE может вернуть больше строк, чем задано в TOP.
@@ -65,6 +79,25 @@ namespace unitoffice::personaleventsbuilder::core {
                 .positionTitle = row[4],
             });
         }
+
+#if UNITOFFICE_PEB_SIMULATE_SLOW_SEARCH
+        // Временно для проверки отмены: увеличиваем общее время поиска втрое.
+        const auto elapsed = std::chrono::steady_clock::now() - started;
+        std::mutex mutex;
+        std::unique_lock lock{ mutex };
+        std::condition_variable_any delay;
+        delay.wait_until(
+            lock,
+            stopToken,
+            started + elapsed * 3,
+            [] {
+                return false;
+            }
+        );
+        if (stopToken.stop_requested()) {
+            return {};
+        }
+#endif
         return candidates;
     }
 }

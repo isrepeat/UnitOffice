@@ -3,6 +3,8 @@
 
 #include "Table.h"
 
+#include <stop_token>
+
 namespace unitoffice::excel::core {
     class Workbook {
     public:
@@ -12,7 +14,8 @@ namespace unitoffice::excel::core {
         static UNIVERSALDEVKIT_EXCEL_CORE_API Table<std::wstring> st_Query(
             const std::wstring& path,
             const std::wstring& sql,
-            std::span<const std::wstring> parameters = {}
+            std::span<const std::wstring> parameters = {},
+            std::stop_token stopToken = {}
         );
     };
 }

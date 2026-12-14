@@ -4,12 +4,14 @@
 
 #include "PersonnelLookup.p.h"
 
+#include <filesystem>
 #include <stdexcept>
 #include <utility>
 
 namespace unitoffice::personaleventsbuilder::core {
-    EventBuilder::EventBuilder(std::wstring personnelPath)
-        : personnelPath{ std::move(personnelPath) } {
+    EventBuilder::EventBuilder(std::wstring personnelPath, operations::OperationManager& operationManager)
+        : personnelPath{ std::move(personnelPath) }
+        , operationManager{ operationManager } {
         this->SelectMode(this->selectedMode);
     }
 
@@ -37,14 +39,25 @@ namespace unitoffice::personaleventsbuilder::core {
         return *this->modesById.at(this->selectedMode.value).eventDraft;
     }
 
-    EventBuilder::CandidateQueryFn_t EventBuilder::ConfirmField(const presentation::forms::FieldValue& fieldValue) {
+    std::optional<EventBuilder::CandidateQuery> EventBuilder::ConfirmField(const presentation::forms::FieldValue& fieldValue) {
         const auto& field = fieldValue.Get();
         if (!PersonnelLookup::Matches(this->Draft(), field)) {
             return {};
         }
-        this->SetCandidates({});
-        return [path = this->personnelPath, text = field] {
-            return PersonnelLookup::Find(path, text);
+        // Новый поиск принимает блокировку до освобождения предыдущей.
+        auto operationScope = this->operationManager.BeginOperation({
+            .titleKey = L"Tr_SearchCandidates",
+            .detail = std::filesystem::path{ this->personnelPath }.filename().wstring(),
+            .operationResources = enums::OperationResource::Candidates,
+            .cancellable = true,
+        });
+        this->operationManager.CancelOperation(std::exchange(this->searchId, operationScope.Id()), true);
+        auto stopToken = operationScope.StopToken();
+        return CandidateQuery{
+            std::move(operationScope),
+            [path = this->personnelPath, text = field, stopToken] {
+                return PersonnelLookup::Find(path, text, stopToken);
+            },
         };
     }
 
@@ -88,6 +101,7 @@ namespace unitoffice::personaleventsbuilder::core {
             }
             this->modesById.emplace(mode.id.value, std::move(state));
         }
+        this->operationManager.CancelOperation(std::exchange(this->searchId, 0), true);
         this->selectedMode = mode.id;
     }
 

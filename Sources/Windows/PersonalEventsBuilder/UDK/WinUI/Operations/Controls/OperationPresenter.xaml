@@ -1,0 +1,31 @@
+<UserControl x:Class="UDK.WinUI.Operations.Controls.OperationPresenter"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid>
+        <ContentControl VerticalContentAlignment="Stretch"
+                        HorizontalContentAlignment="Stretch"
+                        Content="{x:Bind Child, Mode=OneWay}"
+                        IsEnabled="{x:Bind OperationState.IsAvailable, Mode=OneWay}"
+                        IsTabStop="False" />
+        <Grid Background="#88000000"
+              Visibility="{x:Bind OperationState.IsBusy, Mode=OneWay}">
+            <Canvas>
+                <Border x:Name="Badge"
+                        Padding="12,6"
+                        Background="{ThemeResource SolidBackgroundFillColorSecondaryBrush}"
+                        CornerRadius="6"
+                        SizeChanged="OnContentSizeChanged">
+                    <StackPanel Orientation="Horizontal"
+                                Spacing="10">
+                        <ProgressRing Width="22"
+                                      Height="22"
+                                      IsActive="{x:Bind OperationState.IsBusy, Mode=OneWay}" />
+                        <TextBlock VerticalAlignment="Center"
+                                   Text="{x:Bind OperationState.Description, Mode=OneWay}"
+                                   AutomationProperties.LiveSetting="Polite" />
+                    </StackPanel>
+                </Border>
+            </Canvas>
+        </Grid>
+    </Grid>
+</UserControl>

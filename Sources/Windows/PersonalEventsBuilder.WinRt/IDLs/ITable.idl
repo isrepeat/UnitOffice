@@ -1,5 +1,5 @@
-import "ITableRow.idl";
 import "ITableColumn.idl";
+import "ITableRow.idl";
 
 namespace PersonalEventsBuilder.WinRt {
     interface ITable {

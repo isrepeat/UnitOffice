@@ -7,7 +7,7 @@
 
 namespace winrt::PersonalEventsBuilder::WinRt::implementation {
     struct EventBuilder : EventBuilderT<EventBuilder> {
-        explicit EventBuilder(winrt::hstring const& personnelPath);
+        EventBuilder(winrt::hstring const& personnelPath, WinRt::OperationManager const& operationManager);
         WinRt::IGridLayoutData GetFormLayout();
         WinRt::IGridLayoutData AddDocument();
         Windows::Foundation::IAsyncAction ConfirmFieldAsync(WinRt::IFormField field);
@@ -24,9 +24,10 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation {
         static bool st_InitializeLogging(winrt::hstring const& filePath);
 
     private:
-        winrt::event<Windows::Foundation::EventHandler<Windows::Foundation::IInspectable>> candidatesChanged;
-        uint64_t searchVersion{};
+        WinRt::OperationManager operationManager;
+
         ::unitoffice::personaleventsbuilder::core::EventBuilder eventBuilder;
+        winrt::event<Windows::Foundation::EventHandler<Windows::Foundation::IInspectable>> candidatesChanged;
     };
 }
 

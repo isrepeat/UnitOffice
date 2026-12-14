@@ -1,5 +1,5 @@
-import "GridArea.idl";
 import "GridPresentationParams.idl";
+import "GridArea.idl";
 
 namespace PersonalEventsBuilder.WinRt {
     interface IGridRegion {

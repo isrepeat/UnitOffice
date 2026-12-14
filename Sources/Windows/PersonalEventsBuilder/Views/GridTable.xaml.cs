@@ -1,18 +1,15 @@
 using System.Windows.Input;
 using System.Collections.Generic;
-
 using Windows.System;
 using Microsoft.UI.Xaml;
 
 namespace PersonalEventsBuilder.Views {
-    public sealed partial class GridTable :
-        UDK.WinUI.Grid.Controls.GridSectionBase,
-        UDK.WinUI.Grid.Navigation.INavigationSurface {
+    public sealed partial class GridTable : UDK.WinUI.Grid.Controls.GridSectionBase, UDK.WinUI.Grid.Navigation.INavigationSurface {
         public UDK.WinUI.Grid.GridLayoutData? GridLayoutData {
-            get => (UDK.WinUI.Grid.GridLayoutData?)this.GetValue(st_GridLayoutDataProperty);
-            set => this.SetValue(st_GridLayoutDataProperty, value);
+            get => (UDK.WinUI.Grid.GridLayoutData?)this.GetValue(GridLayoutDataProperty);
+            set => this.SetValue(GridLayoutDataProperty, value);
         }
-        public static readonly DependencyProperty st_GridLayoutDataProperty = DependencyProperty.Register(
+        public static readonly DependencyProperty GridLayoutDataProperty = DependencyProperty.Register(
             nameof(GridLayoutData),
             typeof(UDK.WinUI.Grid.GridLayoutData),
             typeof(GridTable),
@@ -38,6 +35,9 @@ namespace PersonalEventsBuilder.Views {
         // INavigationSurface
         //
         public IEnumerable<UDK.WinUI.Grid.Navigation.INavigationTarget> EnumerateNavigationTargets() {
+            if (!this.IsEnabled) {
+                yield break;
+            }
             foreach (var (bounds, element) in this.TableCanvas.GetRealizedRegions()) {
                 if (element is GridTableParts.Controls.GridTableRegion gridTableRegion) {
                     foreach (var navigationTarget in gridTableRegion.EnumerateNavigationTargets(bounds.X, bounds.Y)) {
@@ -48,7 +48,7 @@ namespace PersonalEventsBuilder.Views {
         }
 
         public bool HandleKey(UDK.WinUI.Grid.Navigation.INavigationTarget target, VirtualKey key) {
-            if (key != VirtualKey.Enter || this.OnAcceptRowCommand is not { } command
+            if (!this.IsEnabled || key != VirtualKey.Enter || this.OnAcceptRowCommand is not { } command
                 || target is not GridTableParts.Controls.GridTableCell { DataContext: GridTableParts.GridTableCellData cell }
                 || !command.CanExecute(cell.Row.SourceIndex)) {
                 return false;

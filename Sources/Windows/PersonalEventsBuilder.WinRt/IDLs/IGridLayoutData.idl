@@ -1,6 +1,6 @@
-import "GridArea.idl";
-import "RegionKey.idl";
 import "IGridRegion.idl";
+import "RegionKey.idl";
+import "GridArea.idl";
 
 namespace PersonalEventsBuilder.WinRt {
     interface IGridLayoutData {

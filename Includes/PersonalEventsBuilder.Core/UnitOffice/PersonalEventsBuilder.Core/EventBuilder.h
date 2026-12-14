@@ -1,9 +1,11 @@
 #pragma once
 #include "Presentation/Tables/PresentedTable.h"
 #include "Presentation/Forms/FormModel.h"
+#include "Operations/OperationManager.h"
 #include "EventModeCatalog.h"
 
 #include <functional>
+#include <optional>
 #include <variant>
 #include <memory>
 #include <string>
@@ -13,9 +15,12 @@
 namespace unitoffice::personaleventsbuilder::core {
     class EventBuilder {
     public:
-        using CandidateQueryFn_t = std::function<std::vector<CandidateRecord>()>;
+        struct CandidateQuery {
+            operations::OperationManager::Scope operationScope;
+            std::function<std::vector<CandidateRecord>()> execute;
+        };
 
-        explicit EventBuilder(std::wstring personnelPath);
+        EventBuilder(std::wstring personnelPath, operations::OperationManager& operationManager);
 
         //
         // Api
@@ -25,7 +30,7 @@ namespace unitoffice::personaleventsbuilder::core {
         EventModeCatalog& Catalog() noexcept;
         const EventModeDefinition& SelectedMode() const;
         const model::EventDraft& Draft() const;
-        CandidateQueryFn_t ConfirmField(const presentation::forms::FieldValue& fieldValue);
+        std::optional<CandidateQuery> ConfirmField(const presentation::forms::FieldValue& fieldValue);
         void SetCandidates(std::vector<CandidateRecord> candidates);
         void ApplyCandidate(std::size_t index);
         void AddDocument();
@@ -49,7 +54,10 @@ namespace unitoffice::personaleventsbuilder::core {
         };
 
         std::wstring personnelPath;
+        operations::OperationManager& operationManager;
+
         EventModeId selectedMode = modes::statuschange::st_TreatmentToMedicalLeave;
+        std::uint64_t searchId{};
         EventModeCatalog eventModeCatalog;
         std::map<std::wstring, ModeState> modesById;
     };
