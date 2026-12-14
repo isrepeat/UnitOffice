@@ -15,33 +15,34 @@
 #endif
 
 namespace unitoffice::personaleventsbuilder::core {
-    bool PersonnelLookup::Matches(const model::EventDraft& eventDraft, const std::wstring& field) noexcept {
-        return &field == &eventDraft.person.fullName;
-    }
-
-    std::wstring CandidateRecord::* PersonnelLookup::Column(const model::EventDraft& eventDraft, const std::wstring& field) noexcept {
+    PersonnelLookup PersonnelLookup::st_Resolve(const model::EventDraft& eventDraft, const std::wstring& field) noexcept {
         struct Mapping {
+            const model::Person& person;
             std::wstring model::Person::*target;
             std::wstring CandidateRecord::*source;
         };
-        static constexpr Mapping mappings[] = {
-            { &model::Person::fullName, &CandidateRecord::name },
-            { &model::Person::rank, &CandidateRecord::rank },
-            { &model::Person::taxId, &CandidateRecord::taxId },
-            { &model::Person::positionCode, &CandidateRecord::positionCode },
-            { &model::Person::positionTitle, &CandidateRecord::positionTitle },
+        const auto& author = eventDraft.report.author;
+        const Mapping mappings[] = {
+            { eventDraft.person, &model::Person::fullName, &CandidateRecord::name },
+            { eventDraft.person, &model::Person::rank, &CandidateRecord::rank },
+            { eventDraft.person, &model::Person::taxId, &CandidateRecord::taxId },
+            { eventDraft.person, &model::Person::positionCode, &CandidateRecord::positionCode },
+            { eventDraft.person, &model::Person::positionTitle, &CandidateRecord::positionTitle },
+            { author, &model::Person::fullName, &CandidateRecord::name },
+            { author, &model::Person::rank, &CandidateRecord::rank },
+            { author, &model::Person::positionCode, &CandidateRecord::positionCode },
         };
 
         // Одинаковый текст у разных участников события не делает их поля общими.
-        for (const auto& [target, source] : mappings) {
-            if (&field == &(eventDraft.person.*target)) {
-                return source;
+        for (const auto& [person, target, source] : mappings) {
+            if (&field == &(person.*target)) {
+                return { &person, source };
             }
         }
-        return nullptr;
+        return {};
     }
 
-    std::vector<CandidateRecord> PersonnelLookup::Find(
+    std::vector<CandidateRecord> PersonnelLookup::st_Find(
         const PersonnelTable& personnelTable,
         const std::wstring& text,
         std::stop_token stopToken
@@ -65,12 +66,12 @@ namespace unitoffice::personaleventsbuilder::core {
         const auto indices = excel::core::TableQuery::Select(
             personnelTable.GetTable(),
             [&](auto row) {
-                const auto& name = personnelTable.GetFullName(row);
-                return !name.empty() && ::FindNLSStringEx(
+                const auto& value = personnelTable.GetFullName(row);
+                return !value.empty() && ::FindNLSStringEx(
                     LOCALE_NAME_USER_DEFAULT,
                     FIND_FROMSTART | NORM_IGNORECASE,
-                    name.data(),
-                    static_cast<int>(name.size()),
+                    value.data(),
+                    static_cast<int>(value.size()),
                     text.data() + first,
                     static_cast<int>(length),
                     nullptr,

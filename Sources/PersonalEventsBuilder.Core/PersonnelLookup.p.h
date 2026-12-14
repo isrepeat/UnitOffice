@@ -8,8 +8,14 @@
 
 namespace unitoffice::personaleventsbuilder::core {
     struct PersonnelLookup {
-        static bool Matches(const model::EventDraft& eventDraft, const std::wstring& field) noexcept;
-        static std::wstring CandidateRecord::* Column(const model::EventDraft& eventDraft, const std::wstring& field) noexcept;
-        static std::vector<CandidateRecord> Find(const PersonnelTable& personnelTable, const std::wstring& text, std::stop_token stopToken);
+        const model::Person* person{};
+        std::wstring CandidateRecord::*column{};
+
+        bool TriggersSearch() const noexcept {
+            return this->column == &CandidateRecord::name;
+        }
+
+        static PersonnelLookup st_Resolve(const model::EventDraft& eventDraft, const std::wstring& field) noexcept;
+        static std::vector<CandidateRecord> st_Find(const PersonnelTable& personnelTable, const std::wstring& text, std::stop_token stopToken);
     };
 }
