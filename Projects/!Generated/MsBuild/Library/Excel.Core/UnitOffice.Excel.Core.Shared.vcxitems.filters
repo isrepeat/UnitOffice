@@ -3,13 +3,57 @@
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
     <Filter Include="Build" />
+    <Filter Include="OleDb" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Excel.Core\OleDb\Cell.p.cpp">
+      <Filter>OleDb</Filter>
+    </ClCompile>
+    <ClCompile Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Excel.Core\OleDb\Command.p.cpp">
+      <Filter>OleDb</Filter>
+    </ClCompile>
+    <ClCompile Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Excel.Core\OleDb\Query.p.cpp">
+      <Filter>OleDb</Filter>
+    </ClCompile>
+    <ClCompile Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Excel.Core\OleDb\Rowset.p.cpp">
+      <Filter>OleDb</Filter>
+    </ClCompile>
     <ClCompile Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Excel.Core\Workbook.cpp" />
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\Excel.Core\UnitOffice\Excel.Core\HeaderTableView.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\Excel.Core\UnitOffice\Excel.Core\Table.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\Excel.Core\UnitOffice\Excel.Core\Workbook.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Projects\!Generated\Includes\UnitOffice\Excel.Core\Export.g.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Excel.Core\OleDb\Accessor.p.h">
+      <Filter>OleDb</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Excel.Core\OleDb\Cell.p.h">
+      <Filter>OleDb</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Excel.Core\OleDb\ColumnInfo.p.h">
+      <Filter>OleDb</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Excel.Core\OleDb\ComApartment.p.h">
+      <Filter>OleDb</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Excel.Core\OleDb\Command.p.h">
+      <Filter>OleDb</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Excel.Core\OleDb\Parameter.p.h">
+      <Filter>OleDb</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Excel.Core\OleDb\Query.p.h">
+      <Filter>OleDb</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Excel.Core\OleDb\QueryResult.p.h">
+      <Filter>OleDb</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Excel.Core\OleDb\RowBatch.p.h">
+      <Filter>OleDb</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Excel.Core\OleDb\Rowset.p.h">
+      <Filter>OleDb</Filter>
+    </ClInclude>
+    <None Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Excel.Core\Excel.Core.Packages.props" />
     <None Include="$(MSBuildThisFileDirectory)UnitOffice.Excel.Core.Dependencies.g.props">
       <Filter>Build</Filter>
     </None>

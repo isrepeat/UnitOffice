@@ -6,6 +6,7 @@
     <ItemsProjectGuid>{1B237096-9F34-4339-9197-9136E329384B}</ItemsProjectGuid>
   </PropertyGroup>
   <Import Project="$(MSBuildThisFileDirectory)..\..\UnitOffice.Sources.Public.g.props" Condition="'$(__IsUniversalDevKitPublicPropsImported)' != 'true'" />
+  <Import Project="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Excel.Core\Excel.Core.Packages.props" />
   <ItemGroup>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\Excel.Core\UnitOffice\Excel.Core\HeaderTableView.h">
       <__UniversalDevKitFilter></__UniversalDevKitFilter>
@@ -16,9 +17,55 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\Excel.Core\UnitOffice\Excel.Core\Workbook.h">
       <__UniversalDevKitFilter></__UniversalDevKitFilter>
     </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Excel.Core\OleDb\Accessor.p.h">
+      <__UniversalDevKitFilter>OleDb</__UniversalDevKitFilter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Excel.Core\OleDb\Cell.p.h">
+      <__UniversalDevKitFilter>OleDb</__UniversalDevKitFilter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Excel.Core\OleDb\ColumnInfo.p.h">
+      <__UniversalDevKitFilter>OleDb</__UniversalDevKitFilter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Excel.Core\OleDb\ComApartment.p.h">
+      <__UniversalDevKitFilter>OleDb</__UniversalDevKitFilter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Excel.Core\OleDb\Command.p.h">
+      <__UniversalDevKitFilter>OleDb</__UniversalDevKitFilter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Excel.Core\OleDb\Parameter.p.h">
+      <__UniversalDevKitFilter>OleDb</__UniversalDevKitFilter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Excel.Core\OleDb\Query.p.h">
+      <__UniversalDevKitFilter>OleDb</__UniversalDevKitFilter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Excel.Core\OleDb\QueryResult.p.h">
+      <__UniversalDevKitFilter>OleDb</__UniversalDevKitFilter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Excel.Core\OleDb\RowBatch.p.h">
+      <__UniversalDevKitFilter>OleDb</__UniversalDevKitFilter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Excel.Core\OleDb\Rowset.p.h">
+      <__UniversalDevKitFilter>OleDb</__UniversalDevKitFilter>
+    </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Projects\!Generated\Includes\UnitOffice\Excel.Core\Export.g.h">
       <__UniversalDevKitFilter></__UniversalDevKitFilter>
     </ClInclude>
+    <ClCompile Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Excel.Core\OleDb\Cell.p.cpp">
+      <__UniversalDevKitComponent>Excel.Core</__UniversalDevKitComponent>
+      <__UniversalDevKitFilter>OleDb</__UniversalDevKitFilter>
+    </ClCompile>
+    <ClCompile Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Excel.Core\OleDb\Command.p.cpp">
+      <__UniversalDevKitComponent>Excel.Core</__UniversalDevKitComponent>
+      <__UniversalDevKitFilter>OleDb</__UniversalDevKitFilter>
+    </ClCompile>
+    <ClCompile Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Excel.Core\OleDb\Query.p.cpp">
+      <__UniversalDevKitComponent>Excel.Core</__UniversalDevKitComponent>
+      <__UniversalDevKitFilter>OleDb</__UniversalDevKitFilter>
+    </ClCompile>
+    <ClCompile Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Excel.Core\OleDb\Rowset.p.cpp">
+      <__UniversalDevKitComponent>Excel.Core</__UniversalDevKitComponent>
+      <__UniversalDevKitFilter>OleDb</__UniversalDevKitFilter>
+    </ClCompile>
     <ClCompile Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Excel.Core\Workbook.cpp">
       <__UniversalDevKitComponent>Excel.Core</__UniversalDevKitComponent>
       <__UniversalDevKitFilter></__UniversalDevKitFilter>
@@ -36,6 +83,9 @@
   </ItemGroup>
   <Import Project="$(MSBuildThisFileDirectory)..\..\UnitOffice.Sources.Requirements.g.targets" Condition="'$(__IsUniversalDevKitRequirementsImported)' != 'true'" />
   <ItemGroup>
+    <None Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Excel.Core\Excel.Core.Packages.props">
+      <__UniversalDevKitFilter></__UniversalDevKitFilter>
+    </None>
     <None Include="$(MSBuildThisFileDirectory)UnitOffice.Excel.Core.Dependencies.g.props">
       <__UniversalDevKitFilter>Build</__UniversalDevKitFilter>
     </None>
