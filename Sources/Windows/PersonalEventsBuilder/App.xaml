@@ -46,6 +46,14 @@
                              Color="#49443F" />
             <SolidColorBrush x:Key="EventFormFieldBrush"
                              Color="#211F1D" />
+            <SolidColorBrush x:Key="CandidateSearchFieldBrush"
+                             Color="#272522" />
+            <SolidColorBrush x:Key="CandidateSearchHeaderBrush"
+                             Color="#493D30" />
+            <SolidColorBrush x:Key="CandidateSearchCaptionBrush"
+                             Color="#F2D2A0" />
+            <SolidColorBrush x:Key="CandidateSearchIconBrush"
+                             Color="#E1BC87" />
             <SolidColorBrush x:Key="FormFieldHeaderBrush"
                              Color="#3A352F" />
 

@@ -143,6 +143,7 @@ namespace unitoffice::personaleventsbuilder::core {
                 continue;
             }
             auto& value = field->fieldBinding.resolve(*this->eventDraft, document);
+            field->triggersCandidateSearch = !field->isReadOnly && PersonnelLookup::Matches(*this->eventDraft, value);
             const auto column = PersonnelLookup::Column(*this->eventDraft, value);
             if (column) {
                 field->fieldBinding.candidate = column;

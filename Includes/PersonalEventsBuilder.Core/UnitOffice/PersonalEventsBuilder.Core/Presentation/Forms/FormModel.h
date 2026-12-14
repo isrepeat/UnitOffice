@@ -68,6 +68,7 @@ namespace unitoffice::personaleventsbuilder::core::presentation::forms {
         enums::Placement placement;
         FieldBinding fieldBinding;
         bool isReadOnly{};
+        bool triggersCandidateSearch{};
         std::shared_ptr<FieldValue> fieldValue{};
 
         void SetValue(std::wstring value) const {

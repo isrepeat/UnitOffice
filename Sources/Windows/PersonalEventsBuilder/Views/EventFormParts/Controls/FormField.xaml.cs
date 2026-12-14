@@ -39,6 +39,15 @@ namespace PersonalEventsBuilder.Views.EventFormParts.Controls {
         public static readonly DependencyProperty FieldBrushProperty = DependencyProperty.Register(
             nameof(FieldBrush), typeof(Brush), typeof(FormField), new PropertyMetadata(null));
 
+        private bool triggersCandidateSearch;
+        public bool TriggersCandidateSearch {
+            get => this.triggersCandidateSearch;
+            set {
+                this.triggersCandidateSearch = value;
+                VisualStateManager.GoToState(this, value ? "CandidateSearchField" : "RegularField", false);
+            }
+        }
+
         private bool isReadOnly;
         public bool IsReadOnly {
             get => this.isReadOnly;

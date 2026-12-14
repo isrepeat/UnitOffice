@@ -36,6 +36,7 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation {
                 .Caption = winrt::hstring{ this->formFieldDesc.caption },
                 .Placement = static_cast<WinRt::enums::Placement>(this->formFieldDesc.placement),
                 .IsReadOnly = this->formFieldDesc.isReadOnly,
+                .TriggersCandidateSearch = this->formFieldDesc.triggersCandidateSearch,
             };
         }
 

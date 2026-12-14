@@ -8,20 +8,54 @@
           Margin="2,1"
           Background="{Binding FieldBrush}"
           RowDefinitions="Auto,*">
+        <VisualStateManager.VisualStateGroups>
+            <VisualStateGroup x:Name="FieldStates">
+                <VisualState x:Name="RegularField" />
+                <VisualState x:Name="CandidateSearchField">
+                    <VisualState.Setters>
+                        <Setter Value="{StaticResource CandidateSearchFieldBrush}"
+                                Target="ValueArea.Background" />
+                        <Setter Value="{StaticResource CandidateSearchHeaderBrush}"
+                                Target="Header.Background" />
+                        <Setter Value="{StaticResource CandidateSearchCaptionBrush}"
+                                Target="HeaderText.Foreground" />
+                        <Setter Value="SemiBold"
+                                Target="HeaderText.FontWeight" />
+                        <Setter Value="Visible"
+                                Target="SearchIcon.Visibility" />
+                    </VisualState.Setters>
+                </VisualState>
+            </VisualStateGroup>
+        </VisualStateManager.VisualStateGroups>
         <Border x:Name="Header"
                 Height="40"
                 Padding="2,0"
                 Background="{StaticResource FormFieldHeaderBrush}"
                 BorderBrush="{StaticResource GridLineBrush}"
                 BorderThickness="1,1,1,0">
-            <TextBlock VerticalAlignment="Center"
-                       FontSize="11"
-                       Foreground="{StaticResource SectionTabTextBrush}"
-                       LineHeight="13"
-                       TextWrapping="Wrap"
-                       TextAlignment="Center"
-                       LineStackingStrategy="BlockLineHeight"
-                       Text="{Binding Caption}" />
+            <Grid HorizontalAlignment="Center"
+                  VerticalAlignment="Center"
+                  ColumnDefinitions="*,Auto">
+                <TextBlock x:Name="HeaderText"
+                           VerticalAlignment="Center"
+                           FontSize="11"
+                           Foreground="{StaticResource SectionTabTextBrush}"
+                           LineHeight="13"
+                           TextWrapping="Wrap"
+                           TextAlignment="Center"
+                           LineStackingStrategy="BlockLineHeight"
+                           Text="{Binding Caption}" />
+                <FontIcon x:Name="SearchIcon"
+                          Grid.Column="1"
+                          Margin="6,0,0,0"
+                          VerticalAlignment="Center"
+                          FontSize="13"
+                          Foreground="{StaticResource CandidateSearchIconBrush}"
+                          Glyph="&#xE721;"
+                          Visibility="Collapsed"
+                          IsHitTestVisible="False"
+                          AutomationProperties.AccessibilityView="Raw" />
+            </Grid>
         </Border>
         <TextBlock x:Name="ReadOnlyText"
                    MaxLines="3"
