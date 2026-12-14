@@ -9,6 +9,7 @@
                    Margin="4,0"
                    VerticalAlignment="Center"
                    Style="{StaticResource WorkspaceValueTextStyle}"
-                   Text="{Binding Text}" />
+                   Text="{Binding Text}"
+                   TextTrimming="CharacterEllipsis" />
     </Border>
 </UserControl>
