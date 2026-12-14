@@ -71,6 +71,7 @@
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\States\OperationState.cs" Link="States\OperationState.cs" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\States\WorkspaceContentMode.cs" Link="States\WorkspaceContentMode.cs" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\IDisposableBase.cs" Link="UDK\IDisposableBase.cs" />
+    <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Animations\FrameAnimator.cs" Link="UDK\WinUI\Animations\FrameAnimator.cs" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Controls\TemplateCase.cs" Link="UDK\WinUI\Controls\TemplateCase.cs" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Controls\TypeTemplateSelector.cs" Link="UDK\WinUI\Controls\TypeTemplateSelector.cs" />
     <Page Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Grid\Controls\GridCanvas.xaml" Link="UDK\WinUI\Grid\Controls\GridCanvas.xaml" />

@@ -64,7 +64,8 @@
                 </DataTemplate>
             </ItemsControl.ItemTemplate>
         </ItemsControl>
-        <ItemsControl Grid.Row="1"
+        <ItemsControl x:Name="RowsControl"
+                      Grid.Row="1"
                       ItemsSource="{Binding Rows}"
                       ItemContainerStyleSelector="{StaticResource RowStyleSelector}">
             <ItemsControl.ItemsPanel>
@@ -132,14 +133,17 @@
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
-                        <Rectangle Grid.RowSpan="2"
-                                   Visibility="{x:Bind IsActive, Mode=OneWay}"
-                                   Stroke="{StaticResource SectionTabTextBrush}"
-                                   StrokeDashArray="3,3"
-                                   IsHitTestVisible="False" />
                     </Grid>
                 </DataTemplate>
             </ItemsControl.ItemTemplate>
         </ItemsControl>
+        <Canvas x:Name="SelectionLayer"
+                Grid.Row="1"
+                IsHitTestVisible="False">
+            <Rectangle x:Name="SelectionFrame"
+                       Stroke="{StaticResource SectionTabTextBrush}"
+                       StrokeDashArray="3,3"
+                       Visibility="Collapsed" />
+        </Canvas>
     </Grid>
 </UserControl>

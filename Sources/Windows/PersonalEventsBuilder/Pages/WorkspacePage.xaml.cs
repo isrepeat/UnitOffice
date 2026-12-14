@@ -31,6 +31,7 @@ namespace PersonalEventsBuilder.Pages {
         void UDK.IDisposableBase.DisposeCore() {
             this.Loaded -= this.OnInitialLoad;
             ((UDK.IDisposableBase)this.workspaceNavigation).Dispose();
+            ((UDK.IDisposableBase)this.NavigationFrame).Dispose();
         }
 
         //
