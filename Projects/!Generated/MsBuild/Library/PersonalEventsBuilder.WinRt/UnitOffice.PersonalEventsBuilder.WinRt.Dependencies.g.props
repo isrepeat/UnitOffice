@@ -7,6 +7,8 @@
     </ClCompile>
   </ItemDefinitionGroup>
   <ItemGroup Condition="'$(ConfigurationType)' == 'DynamicLibrary'">
+  </ItemGroup>
+  <ItemGroup Condition="'$(ConfigurationType)' == 'DynamicLibrary'">
     <__UniversalDevKitCompileRequirement Include="Excel.Core">
       <MinimumStandard>20</MinimumStandard>
     </__UniversalDevKitCompileRequirement>

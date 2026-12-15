@@ -27,7 +27,7 @@ namespace unitoffice::personaleventsbuilder::core {
 
     presentation::grid::GridLayoutData<std::variant<std::monostate, presentation::tables::PresentedTable>, presentation::grid::RegionKey> EventBuilder::GetCandidateLayout() const {
         const auto& state = this->modesById.at(this->selectedMode.value);
-        return presentation::workspace::WorkspacePresentation::st_CreateCandidateLayout(state.layout, state.candidates);
+        return presentation::workspace::WorkspacePresentation::st_CreateCandidateLayout(state.layout, state.candidates, state.candidateGroup);
     }
 
     EventModeCatalog& EventBuilder::Catalog() noexcept {
@@ -48,14 +48,13 @@ namespace unitoffice::personaleventsbuilder::core {
 
     std::optional<udk::Operation<std::vector<CandidateRecord>>> EventBuilder::ConfirmField(const presentation::forms::FieldValue& fieldValue) {
         // 1. Проверяем необходимость поиска.
-        const auto& field = fieldValue.Get();
-        const auto candidateLookup = CandidateLookup::st_Resolve(this->Draft(), field);
-        if (!candidateLookup.TriggersSearch(field)) {
+        const auto candidateGroup = this->modesById.at(this->selectedMode.value).SearchGroup(fieldValue);
+        if (candidateGroup == enums::CandidateGroup::None) {
             return {};
         }
 
         // 2. Получаем загруженную таблицу.
-        const auto& source = this->dataSourceManager->GetSource(candidateLookup);
+        const auto& source = this->dataSourceManager->GetSource(candidateGroup);
         auto lookupTable = source.lookupTable;
         if (!lookupTable) {
             return {};
@@ -74,12 +73,12 @@ namespace unitoffice::personaleventsbuilder::core {
         // 5. Возвращаем описание операции.
         return udk::Operation<std::vector<CandidateRecord>>{
             .operationScope = std::move(operationScope),
-            .execute = [lookupTable = std::move(lookupTable), text = field](std::stop_token stopToken) {
+            .execute = [lookupTable = std::move(lookupTable), text = fieldValue.Get()](std::stop_token stopToken) {
                 return CandidateLookup::st_Find(*lookupTable, text, stopToken);
             },
-            .apply = [this, trigger = candidateLookup.trigger](std::vector<CandidateRecord> candidates) {
+            .apply = [this, candidateGroup](std::vector<CandidateRecord> candidates) {
                 auto& state = this->modesById.at(this->selectedMode.value);
-                state.BindCandidate(*trigger);
+                state.candidateGroup = candidateGroup;
                 state.candidates = std::move(candidates);
             },
         };
@@ -92,9 +91,14 @@ namespace unitoffice::personaleventsbuilder::core {
             throw std::out_of_range("Invalid candidate index");
         }
         std::vector<std::shared_ptr<presentation::forms::FieldValue>> changed;
-        for (const auto& [fieldValue, member] : state.targets) {
-            if (fieldValue->Set(candidates[index].*member)) {
-                changed.push_back(fieldValue);
+        for (const auto& entry : state.layout.entries) {
+            const auto* field = std::get_if<presentation::forms::FormFieldDesc>(&entry.region.data);
+            if (!field || field->isReadOnly) {
+                continue;
+            }
+            const auto reader = field->fieldBinding.CandidateFor(state.candidateGroup);
+            if (reader && field->fieldValue->Set(reader(candidates[index]))) {
+                changed.push_back(field->fieldValue);
             }
         }
 
@@ -125,24 +129,14 @@ namespace unitoffice::personaleventsbuilder::core {
         this->selectedMode = mode.id;
     }
 
-    void EventBuilder::ModeState::BindCandidate(const std::wstring& trigger) {
-        // Колонки и поля заполнения меняются вместе с результатами завершённого поиска.
-        this->targets.clear();
-        for (auto& entry : this->layout.entries) {
-            auto* field = std::get_if<presentation::forms::FormFieldDesc>(&entry.region.data);
-            if (!field) {
-                continue;
-            }
-            const auto candidateLookup = CandidateLookup::st_Resolve(*this->eventDraft, field->fieldValue->Get());
-            if (!candidateLookup.trigger) {
-                continue;
-            }
-            const auto column = candidateLookup.trigger == &trigger ? candidateLookup.column : nullptr;
-            field->fieldBinding.candidate = column;
-            if (!field->isReadOnly && column) {
-                this->targets.push_back({ field->fieldValue, column });
+    enums::CandidateGroup EventBuilder::ModeState::SearchGroup(const presentation::forms::FieldValue& fieldValue) const noexcept {
+        for (const auto& entry : this->layout.entries) {
+            const auto* field = std::get_if<presentation::forms::FormFieldDesc>(&entry.region.data);
+            if (field && field->triggersCandidateSearch && field->fieldValue.get() == &fieldValue) {
+                return field->fieldBinding.candidateGroup;
             }
         }
+        return enums::CandidateGroup::None;
     }
 
     void EventBuilder::ModeState::AddDocument() {
@@ -167,7 +161,7 @@ namespace unitoffice::personaleventsbuilder::core {
                 continue;
             }
             auto& value = field->fieldBinding.resolve(*this->eventDraft, document);
-            field->triggersCandidateSearch = !field->isReadOnly && CandidateLookup::st_Resolve(*this->eventDraft, value).TriggersSearch(value);
+            field->triggersCandidateSearch = !field->isReadOnly && field->fieldBinding.search;
             auto& fieldValue = values[&value];
             if (!fieldValue) {
                 fieldValue = std::make_shared<presentation::forms::FieldValue>(std::shared_ptr<std::wstring>{ this->eventDraft, &value });

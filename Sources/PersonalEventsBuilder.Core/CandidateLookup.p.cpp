@@ -15,41 +15,6 @@
 #endif
 
 namespace unitoffice::personaleventsbuilder::core {
-    CandidateLookup CandidateLookup::st_Resolve(const model::EventDraft& eventDraft, const std::wstring& field) noexcept {
-        const auto& hospital = eventDraft.hospital;
-        if (&field == &hospital.name) {
-            return { &hospital.name, &CandidateRecord::sourcePlace };
-        }
-        if (&field == &hospital.shortName) {
-            return { &hospital.name, &CandidateRecord::sourcePlaceShortName };
-        }
-
-        struct Mapping {
-            const model::Person& person;
-            std::wstring model::Person::*target;
-            std::wstring CandidateRecord::*source;
-        };
-        const auto& author = eventDraft.report.author;
-        const Mapping mappings[] = {
-            { eventDraft.person, &model::Person::fullName, &CandidateRecord::name },
-            { eventDraft.person, &model::Person::rank, &CandidateRecord::rank },
-            { eventDraft.person, &model::Person::taxId, &CandidateRecord::taxId },
-            { eventDraft.person, &model::Person::positionCode, &CandidateRecord::positionCode },
-            { eventDraft.person, &model::Person::positionTitle, &CandidateRecord::positionTitle },
-            { author, &model::Person::fullName, &CandidateRecord::name },
-            { author, &model::Person::rank, &CandidateRecord::rank },
-            { author, &model::Person::positionCode, &CandidateRecord::positionCode },
-        };
-
-        // Одинаковый текст у разных участников события не делает их поля общими.
-        for (const auto& [person, target, source] : mappings) {
-            if (&field == &(person.*target)) {
-                return { &person.fullName, source };
-            }
-        }
-        return {};
-    }
-
     std::vector<CandidateRecord> CandidateLookup::st_Find(
         const LookupTable& lookupTable,
         const std::wstring& text,

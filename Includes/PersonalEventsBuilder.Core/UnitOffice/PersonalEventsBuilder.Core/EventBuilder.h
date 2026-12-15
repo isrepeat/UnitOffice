@@ -44,13 +44,9 @@ namespace unitoffice::personaleventsbuilder::core {
 
             std::vector<CandidateRecord> candidates;
 
-            struct CandidateTarget {
-                std::shared_ptr<presentation::forms::FieldValue> fieldValue;
-                std::wstring CandidateRecord::*member;
-            };
-            std::vector<CandidateTarget> targets;
+            enums::CandidateGroup candidateGroup{};
 
-            void BindCandidate(const std::wstring& trigger);
+            enums::CandidateGroup SearchGroup(const presentation::forms::FieldValue& fieldValue) const noexcept;
             void AddDocument();
             void BindFields(presentation::forms::FormLayout_t& layout, std::size_t first, model::Document& document);
         };

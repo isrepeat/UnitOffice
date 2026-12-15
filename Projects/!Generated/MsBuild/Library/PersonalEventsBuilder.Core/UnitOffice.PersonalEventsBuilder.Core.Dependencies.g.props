@@ -3,9 +3,14 @@
 <Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemDefinitionGroup Condition="'$(ConfigurationType)' == 'StaticLibrary'">
     <ClCompile>
-      <AdditionalIncludeDirectories>$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\Excel.Core;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\Bindings.Core;$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\Excel.Core;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
   </ItemDefinitionGroup>
+  <ItemGroup Condition="'$(ConfigurationType)' == 'StaticLibrary'">
+    <__UniversalDevKitCompileRequirement Include="Bindings.Core">
+      <MinimumStandard>20</MinimumStandard>
+    </__UniversalDevKitCompileRequirement>
+  </ItemGroup>
   <ItemGroup Condition="'$(ConfigurationType)' == 'StaticLibrary'">
     <__UniversalDevKitCompileRequirement Include="Excel.Core">
       <MinimumStandard>20</MinimumStandard>

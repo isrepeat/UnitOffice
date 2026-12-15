@@ -17,7 +17,8 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
         static void st_AppendDocument(forms::FormLayout_t& layout);
         static grid::GridLayoutData<std::variant<std::monostate, tables::PresentedTable>, grid::RegionKey> st_CreateCandidateLayout(
             const forms::FormLayout_t& formLayout,
-            std::span<const CandidateRecord> candidates
+            std::span<const CandidateRecord> candidates,
+            enums::CandidateGroup candidateGroup
         );
     };
 }

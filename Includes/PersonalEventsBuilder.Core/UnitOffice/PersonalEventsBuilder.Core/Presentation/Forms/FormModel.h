@@ -1,7 +1,8 @@
 #pragma once
 #include "../../Model/EventDraft.h"
-#include "../../Enums/RegionId.h"
+#include "../../Enums/CandidateGroup.h"
 #include "../../Enums/Placement.h"
+#include "../../Enums/RegionId.h"
 #include "../../CandidateRecord.h"
 #include "../Grid/GridLayoutData.h"
 #include "../Grid/RegionKey.h"
@@ -16,10 +17,23 @@
 #include <string>
 
 namespace unitoffice::personaleventsbuilder::core::presentation::forms {
+    using CandidateReader_t = const std::wstring& (*)(const CandidateRecord&);
+
     struct FieldBinding {
         std::wstring& (*resolve)(model::EventDraft&, model::Document&);
-        std::wstring CandidateRecord::*candidate;
-        const wchar_t* candidateTitle;
+        CandidateReader_t candidate{};
+        const wchar_t* candidateTitle{};
+        enums::CandidateGroup candidateGroup{};
+        bool search{};
+
+        CandidateReader_t CandidateFor(enums::CandidateGroup group) const noexcept {
+            return group != enums::CandidateGroup::None && this->candidateGroup == group ? this->candidate : nullptr;
+        }
+
+        CandidateReader_t ColumnFor(enums::CandidateGroup group) const noexcept {
+            // Колонки без группы участвуют только в показе данных.
+            return this->candidateGroup == enums::CandidateGroup::None ? this->candidate : this->CandidateFor(group);
+        }
     };
 
     class FieldValue {

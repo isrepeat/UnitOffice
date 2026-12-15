@@ -8,6 +8,9 @@
              projectGuid="{7A55B9D0-4152-4E52-9336-74F2BB02AB55}">
       <Variants>static</Variants>
       <Dependencies>
+        <Dependency target="Bindings.Core.Native"
+                    visibility="private"
+                    linkage="same" />
         <Dependency target="Excel.Core.Native"
                     visibility="public"
                     linkage="same" />

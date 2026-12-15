@@ -6,6 +6,7 @@
 
 #include "WorkspaceGeometry.p.h"
 
+#include <type_traits>
 #include <optional>
 #include <cstddef>
 #include <limits>
@@ -30,19 +31,33 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace::form
         std::optional<int> column;
     };
 
-    template<auto First, auto... Rest>
-    consteval forms::FieldBinding bind(std::wstring CandidateRecord::*candidate = nullptr, const wchar_t* candidateTitle = nullptr) {
+    template<auto Target>
+    consteval forms::FieldBinding bind() {
         return {
-            [](auto& draft, auto& document) -> std::wstring& {
-                if constexpr (requires { draft.*First; }) {
-                    return ((draft.*First) .* ... .* Rest);
+            .resolve = [](model::EventDraft& eventDraft, model::Document& document) -> std::wstring& {
+                if constexpr (std::is_same_v<typename decltype(Target)::Root_t, model::EventDraft>) {
+                    return Target.Get(eventDraft);
                 } else {
-                    return ((document.*First) .* ... .* Rest);
+                    return Target.Get(document);
                 }
             },
-            candidate,
-            candidateTitle,
         };
+    }
+
+    template<auto Target, auto Source>
+    consteval forms::FieldBinding map(enums::CandidateGroup candidateGroup, const wchar_t* title = nullptr) {
+        auto fieldBinding = form::bind<Target>();
+        fieldBinding.candidate = [](const CandidateRecord& candidateRecord) -> const std::wstring& {
+            return Source.Get(candidateRecord);
+        };
+        fieldBinding.candidateTitle = title;
+        fieldBinding.candidateGroup = candidateGroup;
+        return fieldBinding;
+    }
+
+    consteval forms::FieldBinding search(forms::FieldBinding fieldBinding) {
+        fieldBinding.search = true;
+        return fieldBinding;
     }
 
     consteval FieldSpec field(enums::RegionId regionId, const wchar_t* caption, forms::FieldBinding fieldBinding) {

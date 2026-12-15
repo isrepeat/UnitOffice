@@ -1,10 +1,11 @@
 #pragma once
 #include <UnitOffice/Excel.Core/TableSnapshotManager.h>
 
+#include "UnitOffice/PersonalEventsBuilder.Core/Enums/CandidateGroup.h"
 #include "UnitOffice/PersonalEventsBuilder.Core/Enums/OperationType.h"
 #include "UnitOffice/PersonalEventsBuilder.Core/Udk/Operation.h"
 
-#include "CandidateLookup.p.h"
+#include "LookupTable.p.h"
 
 #include <filesystem>
 #include <utility>
@@ -38,8 +39,8 @@ namespace unitoffice::personaleventsbuilder::core {
             } {
         }
 
-        const Source& GetSource(const CandidateLookup& candidateLookup) const noexcept {
-            return candidateLookup.column == &CandidateRecord::sourcePlace ? this->hospitals : this->personnel;
+        const Source& GetSource(enums::CandidateGroup candidateGroup) const noexcept {
+            return candidateGroup == enums::CandidateGroup::Hospital ? this->hospitals : this->personnel;
         }
 
         udk::Operation<std::shared_ptr<const excel::core::TableSnapshotSet>> BeginSourceLoad(udk::OperationManager& operationManager) {
