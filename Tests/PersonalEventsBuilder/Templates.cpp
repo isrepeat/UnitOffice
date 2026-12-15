@@ -21,6 +21,75 @@ namespace tests {
         bind::field<bind::root<Sample>() / &Sample::name>(L"name")
     );
 
+    void CheckComposition() {
+        struct Batch {
+            Sample primary;
+            std::vector<Sample> items;
+        };
+        constexpr auto batch = bind::root<Batch>();
+        constexpr auto batchSchema = bind::object<Batch>(
+            bind::field<batch / &Batch::primary>(L"primary", tests::schema),
+            bind::collection<batch / &Batch::items>(L"items", tests::schema)
+        );
+        int calls = 0;
+        int loads = 0;
+        const templates::Formatters_t formatters{
+            { L"count", [&calls](std::wstring_view value) {
+                ++calls;
+                return std::wstring{ value };
+            } },
+        };
+        const auto document = templates::TemplateParser::st_Parse(
+            "<template id='Main'><paragraph>{#let label = [primary.name]|count}"
+            "{#if [$label]}{[$label]}{[$label]}{#endif}</paragraph>"
+            "<paragraph>{#include Common::Row([primary])}"
+            "{#for entry in items}{#let current = entry.[name]}"
+            "{#if [$current]}{#include Common::Row}{[$label]}{#endif}{#endfor}</paragraph></template>"
+        );
+        const auto compiled = templates::TemplateCompiler::st_Compile(
+            document,
+            batchSchema,
+            formatters,
+            nullptr,
+            [&loads](std::wstring_view id) {
+                ++loads;
+                if (id == L"Common::Row") {
+                    return templates::TemplateParser::st_Parse(
+                        "<template id='Common::Row'><paragraph>{#include Name()}</paragraph></template>"
+                    );
+                }
+                return templates::TemplateParser::st_Parse(
+                    "<template id='Name'><paragraph>{#let label=[name]}({[$label]})</paragraph></template>"
+                );
+            }
+        );
+        if (compiled.Render({ { L"A" }, { { L"B" }, { L"" }, { L"C" } } }) != L"AA\n(A)(B)A(C)A"
+            || compiled.Render({ { L"D" }, {} }) != L"DD\n(D)" || calls != 2 || loads != 2) {
+            throw std::logic_error("Unexpected variable scope or include cache");
+        }
+
+        // Reject indirect cycles while compiling, even in an inactive branch.
+        try {
+            templates::TemplateCompiler::st_Compile(
+                templates::TemplateParser::st_Parse("<template id='A'><paragraph>{#include B}</paragraph></template>"),
+                tests::schema,
+                {},
+                nullptr,
+                [](std::wstring_view) {
+                    return templates::TemplateParser::st_Parse(
+                        "<template id='B'><paragraph>{#if [name]}{#include A}{#endif}</paragraph></template>",
+                        L"B.xml"
+                    );
+                }
+            );
+            throw std::logic_error("Expected an include cycle");
+        } catch (const templates::TemplateError& error) {
+            if (!error.message.starts_with(L"B.xml(") || error.message.find(L"Cyclic include") == std::wstring::npos) {
+                throw;
+            }
+        }
+    }
+
     void CheckLocalization() {
         constexpr loc::ResourceKey book{ L"Tr_TestBook" };
         constexpr loc::ResourceKey genitive{ L"Genitive" };
@@ -126,6 +195,15 @@ namespace tests {
 int main() {
     ::_set_abort_behavior(0, _WRITE_ABORT_MSG | _CALL_REPORTFAULT);
     tests::CheckLocalization();
+    tests::CheckComposition();
+    tests::CheckError("<template id='t'><paragraph>{[$x]}{#let x=[name]}</paragraph></template>", L"Unknown variable");
+    tests::CheckError("<template id='t'><paragraph>{#let x=[name]}{#let x=[name]}</paragraph></template>", L"Duplicate variable");
+    tests::CheckError("<template id='t'><paragraph>{#if name}{#let x=name}{#endif}{[$x]}</paragraph></template>", L"Unknown variable");
+    tests::CheckError("<template id='t'><paragraph>{#let 2x=name}</paragraph></template>", L"Expected #let");
+    tests::CheckError("<template id='t'><paragraph>{#include ../test}</paragraph></template>", L"Invalid template id");
+    tests::CheckError("<template id='t'><paragraph>{#include t}</paragraph></template>", L"Cyclic include");
+    tests::CheckError("<template id='t'><paragraph>{#include Foo(name)}</paragraph></template>", L"Expected #include");
+    tests::CheckError("<template id='t'><paragraph>{#include Missing}</paragraph></template>", L"No loader");
     // После компиляции исходная разметка больше не нужна.
     const auto compiled = templates::TemplateCompiler::st_Compile(
         templates::TemplateParser::st_Parse(

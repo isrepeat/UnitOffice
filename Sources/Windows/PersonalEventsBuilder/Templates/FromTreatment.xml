@@ -14,10 +14,11 @@
             {#if [person.positionTitle]}, {[person.positionTitle]|lowerFirstLetter}{#endif}.
             {#newline}{#newline}
         {#endif}
+        {#let author = [report.author.fullName]}
         Підстава: рапорт
-        {#if [report.author.fullName] #and #not [report.author.fullName]|isEqualIgnoreCase(@Tr_Self)}
+        {#if [$author] #and #not [$author]|isEqualIgnoreCase(@Tr_Self)}
             {#if [report.author.rank]}{#space}{[report.author.rank]|lowerFirstLetter}{#endif}
-            {#space}{[report.author.fullName]|initials}
+            {#space}{[$author]|initials}
         {#else}
             {#if [person.rank]}{#space}{[person.rank]|lowerFirstLetter}{#endif}
             {#if [person.fullName]}{#space}{[person.fullName]|initials}{#endif}
@@ -27,21 +28,9 @@
             {#if [report.incomingNumber]}{#space}№ {[report.incomingNumber]}{#endif}
             {#if [report.incomingDate]}{#space}від {[report.incomingDate]}{#endif})
         {#endif}
-        {#if [primaryDocument.type]}
-            {#if [primaryDocument.number] #or [primaryDocument.date]}
-                ; {[primaryDocument.type]|lowerFirstLetter}
-                {#if [primaryDocument.number]}{#space}№ {[primaryDocument.number]}{#endif}
-                {#if [primaryDocument.date]}{#space}від {[primaryDocument.date]}{#endif}
-            {#endif}
-        {#endif}
+        {#include Common::Document([primaryDocument])}
         {#for item in documents}
-            {#if item.[type]}
-                {#if item.[number] #or item.[date]}
-                    ; {item.[type]|lowerFirstLetter}
-                    {#if item.[number]}{#space}№ {item.[number]}{#endif}
-                    {#if item.[date]}{#space}від {item.[date]}{#endif}
-                {#endif}
-            {#endif}
+            {#include Common::Document([item])}
         {#endfor}.
     ]]></paragraph>
 </template>

@@ -154,6 +154,7 @@
     <None Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Localization\Strings\uk-UA\Documents.xml" Link="Localization\Strings\uk-UA\Documents.xml" />
     <None Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Localization\Strings\uk-UA\Resources.xml" Link="Localization\Strings\uk-UA\Resources.xml" />
     <None Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Localization\GenerateResources.ps1" Link="Localization\GenerateResources.ps1" />
+    <None Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Templates\Common.Document.xml" Link="Templates\Common.Document.xml" />
     <None Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Templates\FromTreatment.xml" Link="Templates\FromTreatment.xml" />
     <None Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Layout\Cursors\HorizontalSplitter.svg" Link="UDK\WinUI\Layout\Cursors\HorizontalSplitter.svg" />
     <None Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Layout\Cursors\VerticalSplitter.svg" Link="UDK\WinUI\Layout\Cursors\VerticalSplitter.svg" />

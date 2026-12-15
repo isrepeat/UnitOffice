@@ -117,7 +117,14 @@ namespace unitoffice::personaleventsbuilder::core {
                 document,
                 details::eventSchema,
                 details::formatters,
-                localization ? &*localization : nullptr
+                localization ? &*localization : nullptr,
+                [&directory](std::wstring_view id) {
+                    std::wstring fileName{ id };
+                    for (auto pos = fileName.find(L"::"); pos != fileName.npos; pos = fileName.find(L"::", pos + 1)) {
+                        fileName.replace(pos, 2, L".");
+                    }
+                    return templates::core::TemplateParser::st_Load(directory / (fileName + L".xml"));
+                }
             );
         }
         if (stopToken.stop_requested()) {
