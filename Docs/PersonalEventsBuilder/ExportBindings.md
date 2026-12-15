@@ -5,12 +5,12 @@
 ```cpp
 namespace bind = unitoffice::bindings::core;
 
-constexpr auto name = bindings::eventDraft / &model::EventDraft::report / &model::Report::author / &model::Person::fullName;
+constexpr auto name = bind::root<model::EventDraft>() / &model::EventDraft::report / &model::Report::author / &model::Person::fullName;
 name.Set(eventDraft, L"Приклад");
 const auto& value = name.Get(eventDraft);
 ```
 
-В [реестре](../../Sources/PersonalEventsBuilder.Core/BindingPaths.p.h) объявлены три корня — `bindings::eventDraft`, `bindings::document` и `bindings::candidateRecord`. Оператор `/` добавляет член текущего объекта. Для формы и схемы составной путь передаётся как параметр шаблона, чтобы значение каждого указателя сохранялось при компиляции.
+Корень пути задаётся на месте через `bind::root<T>()`. Оператор `/` добавляет член текущего объекта. Для формы и схемы составной путь передаётся как параметр шаблона, чтобы значение каждого указателя сохранялось при компиляции.
 
 `Get` сохраняет константность корня и возвращает ссылку на член. `Set` доступен для присваиваемых значений. Уведомлениями модели управляет PEB через `FieldValue`.
 
@@ -56,10 +56,11 @@ constexpr auto document = bind::object<model::Document>(
 );
 
 constexpr auto event = bind::object<model::EventDraft>(
-    bind::field<bindings::eventDraft / &model::EventDraft::person>(L"person", person),
-    bind::field<bindings::eventDraft / &model::EventDraft::report>(L"report", report),
-    bind::field<bindings::eventDraft / &model::EventDraft::hospital>(L"hospital", hospital),
-    bind::field<bindings::eventDraft / &model::EventDraft::primaryDocument>(L"primaryDocument", document)
+    bind::field<bind::root<model::EventDraft>() / &model::EventDraft::person>(L"person", person),
+    bind::field<bind::root<model::EventDraft>() / &model::EventDraft::report>(L"report", report),
+    bind::field<bind::root<model::EventDraft>() / &model::EventDraft::hospital>(L"hospital", hospital),
+    bind::field<bind::root<model::EventDraft>() / &model::EventDraft::primaryDocument>(L"primaryDocument", document),
+    bind::collection<bind::root<model::EventDraft>() / &model::EventDraft::documents>(L"documents", document)
 );
 ```
 
@@ -86,30 +87,62 @@ const auto second = shortName.Read(secondEvent);
 | --- | --- |
 | `Resolve<T>(path)` | Возвращает `std::variant<Binding<Root, T>, BindingError>`. Проверяет все сегменты и тип конечного значения. |
 | `Binding<Root, T>::Read(const Root&)` | Возвращает `T`. Выполняет сохранённую цепочку доступа без разбора пути и поиска имён. |
-| `ResolveCollection(path)` | Следующий этап. Возвращает описание коллекции со схемой элемента и обходом в исходном порядке. |
+| `ResolveCollection<TItem>(path)` | Возвращает `std::variant<CollectionBinding<Root, TItem>, BindingError>`. Проверяет тип элемента. |
+| `Describe()` | Возвращает дерево опубликованных полей в порядке объявления. |
 
 Поддерживается чтение точного типа значения по копии и `std::wstring_view` для строк `std::wstring`. Привязка владеет цепочкой доступа, не хранит ссылок на исходную схему, строку пути или событие. Строковое представление действительно в течение жизни неизменяемого снимка. Чтение из временного корневого объекта запрещено. План записи, который переживает снимок, копирует нужные значения.
 
-В первой версии обязательный путь после успешного разрешения всегда читается. Пустая строка допустима. Обязательность заполнения определяет конкретный профиль экспорта. При добавлении необязательных объектов отсутствие значения должно выражаться через `std::optional<T>` и отличаться от ошибки в имени поля.
+### Коллекции
+
+Для обхода нужны две привязки. Путь к коллекции начинается от события. Путь к номеру документа начинается от элемента. Оба разрешаются один раз, даже если в момент проверки шаблона ещё нет документов.
+
+```cpp
+auto documents = event.ResolveCollection<model::Document>(L"documents");
+auto number = document.Resolve<std::wstring_view>(L"number");
+if (std::holds_alternative<bind::BindingError>(documents) || std::holds_alternative<bind::BindingError>(number)) {
+    return;
+}
+std::vector<std::wstring> numbers;
+const bool present = std::get<0>(documents).ForEach(
+    eventDraft,
+    [&](const model::Document& item) {
+        numbers.emplace_back(std::get<0>(number).Read(item));
+    }
+);
+```
+
+[CollectionBinding](../../Includes/Bindings.Core/UnitOffice/Bindings.Core/CollectionBinding.h) поддерживает константные диапазоны с многопроходным обходом и ссылками `const TItem&`, включая `std::deque` и `std::vector`. Обход синхронный, в порядке источника, без копирования элементов. Возвращаемое значение `false` означает отсутствие коллекции или её родителя. Для существующей пустой коллекции результат равен `true`, а обработчик не вызывается.
+
+### Необязательные значения
+
+Если у поля или одного из родителей тип `std::optional`, запросите `Resolve<std::optional<T>>`. При отсутствии любого звена `Read` возвращает `std::nullopt`. Пустая строка и ноль остаются значениями. Для `std::optional<std::wstring>` поддерживается чтение `std::optional<std::wstring_view>`. Чтение обязательного поля как необязательного также допустимо.
+
+Необязательный объект регистрируется через `field` с вложенной схемой его содержимого. В месте перехода через `std::optional` начинается отдельная схема. Оператор `/` предназначен для последовательности прямых членов C++.
+
+### Описание свойств
+
+`Describe()` возвращает собственную копию дерева [FieldInfo](../../Includes/Bindings.Core/UnitOffice/Bindings.Core/FieldInfo.h). У каждого поля есть имя, вид (`Value`, `Object`, `Collection`), `std::type_index`, признак необязательности и дочерние поля. Тип указывается без оболочки `std::optional`, для коллекции указан тип элемента. Признак `isOptional` относится к самому полю. При разрешении полного пути учитывается и отсутствие родителей. Для построения описания экземпляр события не нужен.
 
 ### Правила путей
 
 - Сегменты разделены точкой. Регистр значим, пробелы автоматически не удаляются.
 - Путь начинается от корня текущей схемы. Пустой сегмент, индекс, вызов функции или выражение запрещены.
 - Вложенный объект раскрывается только через опубликованную схему. Проход через строку или коллекцию как через объект запрещён.
-- После добавления коллекций у `documents` область элемента задаёт потребитель. Для цикла `for document in documents` шаблонизатор разрешает `number` относительно схемы элемента. Имя переменной `document` известно только шаблонизатору.
+- У `documents` область элемента задаёт потребитель. Для цикла `for document in documents` шаблонизатор разрешает `number` относительно схемы элемента. Имя переменной `document` известно только шаблонизатору.
 - В текущей модели `primaryDocument` хранится отдельно, а `documents` содержит только дополнительные документы. Если нужен единый список оснований, его состав и порядок задаёт подготовка события в PEB.
 
 ### Диагностика
 
-`BindingError` хранит код, полный путь, номер проблемного сегмента с нуля. Значения события в ошибку не включаются.
+`BindingError` хранит код, полный путь, имя проблемного сегмента и его индекс с нуля. В `expectedType` хранится запрошенный тип. Если поле найдено, `actualField` содержит его описание. Для `InvalidPath` и `UnknownField` поле `availableNames` перечисляет допустимые имена текущего уровня. Значения события в ошибку не включаются.
 
 | Вход | Результат |
 | --- | --- |
 | `hospital..name` | `InvalidPath`, сегмент 1 |
 | `hospital.shortname` | `UnknownField`, сегмент 1 |
 | `person.rank.name` | `NotObject`, продолжение после скалярного `rank` невозможно |
-| `documents.number` | `UnknownField`, коллекция пока не опубликована |
+| `documents.number` | `CollectionScopeRequired`, требуется перейти к схеме элемента |
+| `ResolveCollection<model::Document>(L"hospital.name")` | `NotCollection`, найдена строка |
+| Чтение необязательного поля как обязательного | `OptionalRequired`, нужен `std::optional<T>` |
 | `hospital` как строка | `TypeMismatch`, найден объект |
 
 Потребитель добавляет к ошибке имя шаблона, строку и позицию либо идентификатор таблицы и столбца. При обновлении набора правил новые привязки публикуются вместе после успешной проверки всех ссылок. Действующий набор остаётся доступным при ошибке.
@@ -141,4 +174,4 @@ cl /EHsc /std:c++20 /utf-8 /MDd /I Includes\Bindings.Core /I Includes\PersonalEv
 !artifacts\BindingsTest.exe
 ```
 
-Следующий этап — обход коллекций и текстовый предпросмотр на снимке подтверждённого черновика.
+Следующий этап — текстовый предпросмотр на снимке подтверждённого черновика.

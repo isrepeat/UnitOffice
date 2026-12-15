@@ -6,5 +6,8 @@ namespace unitoffice::bindings::core::enums {
         UnknownField,
         NotObject,
         TypeMismatch,
+        CollectionScopeRequired,
+        NotCollection,
+        OptionalRequired,
     };
 }

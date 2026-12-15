@@ -1,6 +1,6 @@
 #include "UnitOffice/PersonalEventsBuilder.Core/Presentation/Workspace/WorkspacePresentation.h"
 
-#include "../../BindingPaths.p.h"
+#include <UnitOffice/Bindings.Core/Path.h>
 
 #include "FormDescription.p.h"
 
@@ -13,6 +13,8 @@
 #include <span>
 
 namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
+    namespace bind = unitoffice::bindings::core;
+
     namespace details {
         using Layout_t = grid::GridLayout<forms::FormRegionData_t>;
         using Group_t = grid::GridGroup<forms::FormRegionData_t>;
@@ -104,8 +106,8 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
             enums::RegionId::FieldRank,
             L"Tr_Field_person_rank",
             form::map<
-                bindings::eventDraft / &model::EventDraft::person / &model::Person::rank,
-                bindings::candidateRecord / &CandidateRecord::rank
+                bind::root<model::EventDraft>() / &model::EventDraft::person / &model::Person::rank,
+                bind::root<CandidateRecord>() / &CandidateRecord::rank
             >(enums::CandidateGroup::Person)
         );
         constexpr auto name = form::field(
@@ -113,8 +115,8 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
             L"Tr_Field_person_fullName",
             form::search(
                 form::map<
-                    bindings::eventDraft / &model::EventDraft::person / &model::Person::fullName,
-                    bindings::candidateRecord / &CandidateRecord::name
+                    bind::root<model::EventDraft>() / &model::EventDraft::person / &model::Person::fullName,
+                    bind::root<CandidateRecord>() / &CandidateRecord::name
                 >(
                     enums::CandidateGroup::Person,
                     L"Tr_CandidateColumnName"
@@ -125,32 +127,32 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
             enums::RegionId::FieldTaxId,
             L"Tr_Field_person_taxId",
             form::map<
-                bindings::eventDraft / &model::EventDraft::person / &model::Person::taxId,
-                bindings::candidateRecord / &CandidateRecord::taxId
+                bind::root<model::EventDraft>() / &model::EventDraft::person / &model::Person::taxId,
+                bind::root<CandidateRecord>() / &CandidateRecord::taxId
             >(enums::CandidateGroup::Person)
         );
         constexpr auto positionCode = form::field(
             enums::RegionId::FieldPositionCode,
             L"Tr_Field_position_code",
             form::map<
-                bindings::eventDraft / &model::EventDraft::person / &model::Person::positionCode,
-                bindings::candidateRecord / &CandidateRecord::positionCode
+                bind::root<model::EventDraft>() / &model::EventDraft::person / &model::Person::positionCode,
+                bind::root<CandidateRecord>() / &CandidateRecord::positionCode
             >(enums::CandidateGroup::Person)
         );
         constexpr auto positionTitle = form::field(
             enums::RegionId::FieldPositionTitle,
             L"Tr_Field_position_title",
             form::map<
-                bindings::eventDraft / &model::EventDraft::person / &model::Person::positionTitle,
-                bindings::candidateRecord / &CandidateRecord::positionTitle
+                bind::root<model::EventDraft>() / &model::EventDraft::person / &model::Person::positionTitle,
+                bind::root<CandidateRecord>() / &CandidateRecord::positionTitle
             >(enums::CandidateGroup::Person)
         );
         constexpr auto reportRank = form::field(
             enums::RegionId::FieldReportRank,
             L"Tr_Field_report_rank",
             form::map<
-                bindings::eventDraft / &model::EventDraft::report / &model::Report::author / &model::Person::rank,
-                bindings::candidateRecord / &CandidateRecord::rank
+                bind::root<model::EventDraft>() / &model::EventDraft::report / &model::Report::author / &model::Person::rank,
+                bind::root<CandidateRecord>() / &CandidateRecord::rank
             >(enums::CandidateGroup::ReportAuthor)
         );
         constexpr auto reportName = form::field(
@@ -158,8 +160,8 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
             L"Tr_Field_report_fullName",
             form::search(
                 form::map<
-                    bindings::eventDraft / &model::EventDraft::report / &model::Report::author / &model::Person::fullName,
-                    bindings::candidateRecord / &CandidateRecord::name
+                    bind::root<model::EventDraft>() / &model::EventDraft::report / &model::Report::author / &model::Person::fullName,
+                    bind::root<CandidateRecord>() / &CandidateRecord::name
                 >(enums::CandidateGroup::ReportAuthor)
             )
         );
@@ -167,26 +169,26 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
             enums::RegionId::FieldReportPositionCode,
             L"Tr_Field_report_positionCode",
             form::map<
-                bindings::eventDraft / &model::EventDraft::report / &model::Report::author / &model::Person::positionCode,
-                bindings::candidateRecord / &CandidateRecord::positionCode
+                bind::root<model::EventDraft>() / &model::EventDraft::report / &model::Report::author / &model::Person::positionCode,
+                bind::root<CandidateRecord>() / &CandidateRecord::positionCode
             >(enums::CandidateGroup::ReportAuthor)
         );
         constexpr auto incomingNumber = form::field(
             enums::RegionId::FieldIncomingNumber,
             L"Tr_Field_incoming_number",
-            form::bind<bindings::eventDraft / &model::EventDraft::report / &model::Report::incomingNumber>()
+            form::bind<bind::root<model::EventDraft>() / &model::EventDraft::report / &model::Report::incomingNumber>()
         );
         constexpr auto incomingDate = form::field(
             enums::RegionId::FieldIncomingDate,
             L"Tr_Field_incoming_date",
-            form::bind<bindings::eventDraft / &model::EventDraft::report / &model::Report::incomingDate>()
+            form::bind<bind::root<model::EventDraft>() / &model::EventDraft::report / &model::Report::incomingDate>()
         );
         constexpr auto documentType = form::field(
             enums::RegionId::FieldDocumentType,
             L"Tr_Field_document_type",
             form::map<
-                bindings::document / &model::Document::type,
-                bindings::candidateRecord / &CandidateRecord::documentType
+                bind::root<model::Document>() / &model::Document::type,
+                bind::root<CandidateRecord>() / &CandidateRecord::documentType
             >(
                 enums::CandidateGroup::None,
                 L"Tr_CandidateColumnDocumentType"
@@ -195,20 +197,20 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
         constexpr auto documentNumber = form::field(
             enums::RegionId::FieldDocumentNumber,
             L"Tr_Field_number",
-            form::bind<bindings::document / &model::Document::number>()
+            form::bind<bind::root<model::Document>() / &model::Document::number>()
         );
         constexpr auto documentDate = form::field(
             enums::RegionId::FieldDocumentDate,
             L"Tr_Field_date",
-            form::bind<bindings::document / &model::Document::date>()
+            form::bind<bind::root<model::Document>() / &model::Document::date>()
         );
         constexpr auto hospital = form::field(
             enums::RegionId::FieldHospital,
             L"Tr_Field_hospital",
             form::search(
                 form::map<
-                    bindings::eventDraft / &model::EventDraft::hospital / &model::Hospital::name,
-                    bindings::candidateRecord / &CandidateRecord::sourcePlace
+                    bind::root<model::EventDraft>() / &model::EventDraft::hospital / &model::Hospital::name,
+                    bind::root<CandidateRecord>() / &CandidateRecord::sourcePlace
                 >(enums::CandidateGroup::Hospital)
             )
         );
@@ -216,16 +218,16 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
             enums::RegionId::FieldHospitalShortName,
             L"Tr_Field_hospital_shortName",
             form::map<
-                bindings::eventDraft / &model::EventDraft::hospital / &model::Hospital::shortName,
-                bindings::candidateRecord / &CandidateRecord::sourcePlaceShortName
+                bind::root<model::EventDraft>() / &model::EventDraft::hospital / &model::Hospital::shortName,
+                bind::root<CandidateRecord>() / &CandidateRecord::sourcePlaceShortName
             >(enums::CandidateGroup::Hospital)
         );
         constexpr auto eventPlace = form::field(
             enums::RegionId::FieldEventPlace,
             L"Tr_Field_event_place",
             form::map<
-                bindings::eventDraft / &model::EventDraft::place,
-                bindings::candidateRecord / &CandidateRecord::eventPlace
+                bind::root<model::EventDraft>() / &model::EventDraft::place,
+                bind::root<CandidateRecord>() / &CandidateRecord::eventPlace
             >(
                 enums::CandidateGroup::None,
                 L"Tr_CandidateColumnEventPlace"
@@ -235,8 +237,8 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
             enums::RegionId::FieldArrivalDate,
             L"Tr_Field_arrival_date",
             form::map<
-                bindings::eventDraft / &model::EventDraft::eventDate,
-                bindings::candidateRecord / &CandidateRecord::arrivalDate
+                bind::root<model::EventDraft>() / &model::EventDraft::eventDate,
+                bind::root<CandidateRecord>() / &CandidateRecord::arrivalDate
             >(
                 enums::CandidateGroup::None,
                 L"Tr_CandidateColumnArrivalDate"
@@ -245,14 +247,14 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
         constexpr auto departureDate = form::field(
             enums::RegionId::FieldDepartureDate,
             L"Tr_Field_departure_date",
-            form::bind<bindings::eventDraft / &model::EventDraft::eventDate>()
+            form::bind<bind::root<model::EventDraft>() / &model::EventDraft::eventDate>()
         );
         constexpr auto departureTerm = form::field(
             enums::RegionId::FieldDepartureTerm,
             L"Tr_Field_departure_term",
             form::map<
-                bindings::eventDraft / &model::EventDraft::duration,
-                bindings::candidateRecord / &CandidateRecord::departureTerm
+                bind::root<model::EventDraft>() / &model::EventDraft::duration,
+                bind::root<CandidateRecord>() / &CandidateRecord::departureTerm
             >(
                 enums::CandidateGroup::None,
                 L"Tr_CandidateColumnDepartureTerm"
@@ -262,8 +264,8 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
             enums::RegionId::FieldStatusChangeDate,
             L"Tr_Field_status_changeDate",
             form::map<
-                bindings::eventDraft / &model::EventDraft::eventDate,
-                bindings::candidateRecord / &CandidateRecord::statusChangeDate
+                bind::root<model::EventDraft>() / &model::EventDraft::eventDate,
+                bind::root<CandidateRecord>() / &CandidateRecord::statusChangeDate
             >(enums::CandidateGroup::None)
         );
 

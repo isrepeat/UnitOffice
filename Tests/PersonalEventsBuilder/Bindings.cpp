@@ -4,6 +4,7 @@
 
 #include <type_traits>
 #include <stdexcept>
+#include <optional>
 #include <cassert>
 
 namespace peb = unitoffice::personaleventsbuilder::core;
@@ -32,6 +33,14 @@ namespace tests {
 
     static_assert(tests::CheckPath());
 
+    constexpr auto DocumentSchema() {
+        using Document_t = peb::model::Document;
+        return bind::object<Document_t>(
+            bind::field<bind::root<Document_t>() / &Document_t::number>(L"number"),
+            bind::field<bind::root<Document_t>() / &Document_t::date>(L"date")
+        );
+    }
+
     constexpr auto EventSchema() {
         using Person_t = peb::model::Person;
         using Report_t = peb::model::Report;
@@ -47,7 +56,8 @@ namespace tests {
             bind::field(L"person", bind::path<&Draft_t::person>(), person),
             bind::field<bind::root<Draft_t>() / &Draft_t::report>(L"report", report),
             bind::field<bind::root<Draft_t>() / &Draft_t::report / &Report_t::author / &Person_t::fullName>(L"authorName"),
-            bind::field<bind::root<Draft_t>() / &Draft_t::report / &Report_t::author / &Person_t::rank>(L"authorRank")
+            bind::field<bind::root<Draft_t>() / &Draft_t::report / &Report_t::author / &Person_t::rank>(L"authorRank"),
+            bind::collection<bind::root<Draft_t>() / &Draft_t::documents>(L"documents", tests::DocumentSchema())
         );
     }
 
@@ -79,6 +89,99 @@ namespace tests {
         checkError(L"report..fullName", Code_t::InvalidPath, 1);
         checkError(L"report.author", Code_t::TypeMismatch, 1);
         checkError(L"person.fullName.part", Code_t::NotObject, 1);
+        checkError(L"documents.number", Code_t::CollectionScopeRequired, 0);
+        checkError(L"documents", Code_t::CollectionScopeRequired, 0);
+
+        const auto unknown = tests::EventSchema().Resolve<int>(L"report.author.missing");
+        const auto& bindingError = std::get<bind::BindingError>(unknown);
+        assert(bindingError.segmentName == L"missing" && bindingError.segment == 2);
+        assert((bindingError.availableNames == std::vector<std::wstring>{ L"fullName", L"positionCode" }));
+        const auto& mismatchError = std::get<bind::BindingError>(mismatch);
+        assert(mismatchError.expectedType == typeid(int));
+        assert(mismatchError.actualField->typeIndex == typeid(std::wstring));
+    }
+
+    void CheckDocuments() {
+        using Draft_t = peb::model::EventDraft;
+        using Document_t = peb::model::Document;
+        using Code_t = bind::enums::BindingErrorCode;
+        const auto fields = tests::EventSchema().Describe();
+        const auto& documents = fields.back();
+        assert(documents.name == L"documents" && documents.fieldKind == bind::enums::FieldKind::Collection);
+        assert(documents.typeIndex == typeid(Document_t) && !documents.isOptional);
+        assert(documents.children.size() == 2 && documents.children.front().name == L"number");
+        assert(fields[1].fieldKind == bind::enums::FieldKind::Object && fields[1].children.front().name == L"author");
+
+        // Оба пути разрешаются до появления данных и переживают временные схемы.
+        const auto result = tests::EventSchema().ResolveCollection<Document_t>(L"documents");
+        const auto& collectionBinding = std::get<bind::CollectionBinding<Draft_t, Document_t>>(result);
+        const auto numberResult = tests::DocumentSchema().Resolve<std::wstring_view>(L"number");
+        const auto& numberBinding = std::get<bind::Binding<Document_t, std::wstring_view>>(numberResult);
+        Draft_t eventDraft;
+        eventDraft.primaryDocument.number = L"primary";
+        std::vector<std::wstring> numbers;
+        auto append = [&](const Document_t& document) {
+            numbers.emplace_back(numberBinding.Read(document));
+        };
+        assert(collectionBinding.ForEach(eventDraft, append) && numbers.empty());
+        eventDraft.documents.emplace_back().number = L"002";
+        eventDraft.documents.emplace_back().number = L"001";
+        assert(collectionBinding.ForEach(eventDraft, append));
+        assert((numbers == std::vector<std::wstring>{ L"002", L"001" }));
+        const auto wrongItem = tests::EventSchema().ResolveCollection<Item>(L"documents");
+        assert(std::get<bind::BindingError>(wrongItem).bindingErrorCode == Code_t::TypeMismatch);
+        const auto wrongKind = tests::EventSchema().ResolveCollection<Document_t>(L"person.fullName");
+        assert(std::get<bind::BindingError>(wrongKind).bindingErrorCode == Code_t::NotCollection);
+    }
+
+    struct Section {
+        std::optional<std::wstring> title;
+        int count{};
+        std::optional<std::vector<Item>> items;
+    };
+
+    struct Page {
+        std::optional<Section> section;
+    };
+
+    void CheckOptional() {
+        constexpr auto itemSchema = bind::object<Item>(
+            bind::field(L"number", bind::path<&Item::number>())
+        );
+        constexpr auto sectionSchema = bind::object<Section>(
+            bind::field(L"title", bind::path<&Section::title>()),
+            bind::field(L"count", bind::path<&Section::count>()),
+            bind::collection(L"items", bind::path<&Section::items>(), itemSchema)
+        );
+        constexpr auto pageSchema = bind::object<Page>(
+            bind::field(L"section", bind::path<&Page::section>(), sectionSchema)
+        );
+        const auto fields = pageSchema.Describe();
+        assert(fields.front().isOptional && fields.front().children.front().isOptional);
+        assert(!fields.front().children[1].isOptional && fields.front().children[2].isOptional);
+        const auto required = pageSchema.Resolve<int>(L"section.count");
+        assert(std::get<bind::BindingError>(required).bindingErrorCode == bind::enums::BindingErrorCode::OptionalRequired);
+
+        // Отсутствие родителя распространяется на все дочерние привязки.
+        const auto title = std::get<0>(pageSchema.Resolve<std::optional<std::wstring_view>>(L"section.title"));
+        const auto count = std::get<0>(pageSchema.Resolve<std::optional<int>>(L"section.count"));
+        const auto items = std::get<0>(pageSchema.ResolveCollection<Item>(L"section.items"));
+        Page page;
+        int sum = 0;
+        auto add = [&](const Item& item) {
+            sum += item.number;
+        };
+        assert(!title.Read(page) && !count.Read(page) && !items.ForEach(page, add));
+        auto& section = page.section.emplace();
+        assert(!title.Read(page) && count.Read(page) == 0 && !items.ForEach(page, add));
+        section.title.emplace();
+        section.items.emplace();
+        assert(title.Read(page).value().empty() && items.ForEach(page, add) && sum == 0);
+        section.title = L"Title";
+        section.items->push_back({ 42 });
+        assert(title.Read(page) == L"Title" && items.ForEach(page, add) && sum == 42);
+        page.section.reset();
+        assert(!title.Read(page) && !items.ForEach(page, add));
     }
 
     std::shared_ptr<const excel::TableSnapshotSet> Sources() {
@@ -137,6 +240,8 @@ namespace tests {
 
 int main() {
     tests::CheckSchema();
+    tests::CheckDocuments();
+    tests::CheckOptional();
 
     // Основной и дополнительный документы используют один путь с разными корнями.
     peb::udk::OperationManager operations{ [] {} };

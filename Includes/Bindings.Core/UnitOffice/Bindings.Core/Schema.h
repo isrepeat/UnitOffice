@@ -1,23 +1,20 @@
 #pragma once
-#include "Enums/BindingErrorCode.h"
-
+#include "CollectionBinding.h"
+#include "FieldInfo.h"
 #include "Path.h"
 
 #include <string_view>
 #include <type_traits>
+#include <optional>
 #include <variant>
-#include <cstddef>
+#include <utility>
+#include <memory>
+#include <ranges>
 #include <string>
 #include <array>
 #include <tuple>
 
 namespace unitoffice::bindings::core {
-    struct BindingError {
-        enums::BindingErrorCode bindingErrorCode;
-        std::wstring path;
-        std::size_t segment;
-    };
-
     template<class TRoot, class TValue>
     class Binding {
     public:
@@ -47,59 +44,162 @@ namespace unitoffice::bindings::core {
             return !name.empty() && name.find_first_of(L". \t\r\n[]()") == std::wstring_view::npos;
         }
 
-        template<class TPath, class TSchema = std::monostate>
+        template<class TPath, class TSchema = std::monostate, bool Collection = false>
         struct Field {
             using Path_t = TPath;
+            using Member_t = Value_t<typename TPath::Value_t>;
+            using Type_t = typename Member_t::Type_t;
+
+            static constexpr auto kind = Collection ? enums::FieldKind::Collection
+                : std::is_same_v<TSchema, std::monostate> ? enums::FieldKind::Value : enums::FieldKind::Object;
+
             std::wstring_view name;
             TSchema schema;
+
+            FieldInfo Describe() const {
+                if constexpr (kind == enums::FieldKind::Value) {
+                    return { std::wstring{ this->name }, kind, typeid(Type_t), Member_t::isOptional, {} };
+                } else {
+                    return { std::wstring{ this->name }, kind, typeid(typename TSchema::Root_t), Member_t::isOptional, this->schema.Describe() };
+                }
+            }
         };
 
-        template<class TRoot, class TValue, class TFields, class TGetter>
-        Resolution_t<TRoot, TValue> Resolve(const TFields& fields, std::wstring_view path, std::size_t segment, TGetter) {
-            // Разбираем очередной сегмент только при загрузке правила.
-            const auto dot = path.find(L'.');
-            const auto name = path.substr(0, dot);
+        // Цепочка доступа не хранит указателей на схему и экземпляры модели.
+        template<class TRoot, class TParent, class TField>
+        struct Access {
+            using Member_t = typename TField::Member_t;
+            static constexpr bool isOptional = TParent::isOptional || Member_t::isOptional;
+
+            const typename TField::Type_t* operator()(const TRoot& root) const {
+                const auto* parent = TParent{}(root);
+                if (!parent) {
+                    return nullptr;
+                }
+                const auto& value = typename TField::Path_t{}.Get(*parent);
+                if constexpr (Member_t::isOptional) {
+                    return value ? std::addressof(*value) : nullptr;
+                } else {
+                    return std::addressof(value);
+                }
+            }
+        };
+
+        template<class TRoot>
+        struct Identity {
+            static constexpr bool isOptional = false;
+
+            const TRoot* operator()(const TRoot& root) const noexcept {
+                return std::addressof(root);
+            }
+        };
+
+        template<class TRoot, class TValue, bool Collection>
+        struct Resolver {
+            using Requested_t = Value_t<TValue>;
+            using Type_t = typename Requested_t::Type_t;
+            using Target_t = std::conditional_t<Collection, CollectionBinding<TRoot, TValue>, Binding<TRoot, TValue>>;
+            using Result_t = std::variant<Target_t, BindingError>;
             using Code_t = enums::BindingErrorCode;
-            using Result_t = Resolution_t<TRoot, TValue>;
-            if (!details::ValidName(name)) {
-                return BindingError{ Code_t::InvalidPath, {}, segment };
+
+            std::wstring_view path;
+
+            template<class TFields, class TParent>
+            Result_t Resolve(const TFields& fields, std::wstring_view remaining, std::size_t segment, TParent parent) const {
+                // Имена проверяются при подготовке правила, до чтения экземпляров модели.
+                const auto dot = remaining.find(L'.');
+                const auto name = remaining.substr(0, dot);
+                const auto valid = details::ValidName(name);
+                if (valid) {
+                    std::optional<Result_t> result;
+                    auto match = [&](const auto& field) {
+                        if (field.name != name) {
+                            return false;
+                        }
+                        result.emplace(this->Bind(field, parent, remaining, dot, segment));
+                        return true;
+                    };
+                    std::apply(
+                        [&](const auto&... field) {
+                            static_cast<void>((match(field) || ...));
+                        },
+                        fields
+                    );
+                    if (result) {
+                        return std::move(*result);
+                    }
+                }
+
+                // Предлагаем имена только из текущей области.
+                auto bindingError = this->Error(valid ? Code_t::UnknownField : Code_t::InvalidPath, segment, name);
+                std::apply(
+                    [&](const auto&... field) {
+                        (bindingError.availableNames.emplace_back(field.name), ...);
+                    },
+                    fields
+                );
+                return bindingError;
             }
 
-            // В готовую привязку попадает только цепочка доступа без данных схемы.
-            auto resolveField = [&]<class TPath, class TSchema>(const Field<TPath, TSchema>& field) -> Result_t {
-                auto get = [](const TRoot& root) -> decltype(auto) {
-                    return TPath{}.Get(TGetter{}(root));
+        private:
+            BindingError Error(Code_t code, std::size_t segment, std::wstring_view name) const {
+                return {
+                    .bindingErrorCode = code,
+                    .path = std::wstring{ this->path },
+                    .segment = segment,
+                    .segmentName = std::wstring{ name },
+                    .expectedType = typeid(TValue),
                 };
-                if constexpr (std::is_same_v<TSchema, std::monostate>) {
-                    if (dot != path.npos) {
-                        return BindingError{ Code_t::NotObject, {}, segment };
-                    }
-                    using Member_t = std::remove_cv_t<typename TPath::Value_t>;
-                    if constexpr (std::is_same_v<Member_t, TValue> || (std::is_same_v<Member_t, std::wstring> && std::is_same_v<TValue, std::wstring_view>)) {
-                        return Binding<TRoot, TValue>{ get };
-                    }
-                } else if (dot != path.npos) {
-                    return details::Resolve<TRoot, TValue>(field.schema.fields, path.substr(dot + 1), segment + 1, get);
-                }
-                return BindingError{ Code_t::TypeMismatch, {}, segment };
-            };
+            }
 
-            Result_t result = BindingError{ Code_t::UnknownField, {}, segment };
-            auto match = [&](const auto& field) {
-                if (field.name != name) {
-                    return false;
+            template<class TField, class TParent>
+            Result_t Bind(const TField& field, TParent, std::wstring_view remaining, std::size_t dot, std::size_t segment) const {
+                using Access_t = Access<TRoot, TParent, TField>;
+                auto error = [&](Code_t code) {
+                    auto bindingError = this->Error(code, segment, field.name);
+                    bindingError.actualField = field.Describe();
+                    return bindingError;
+                };
+
+                // Продолжать тот же путь разрешено только внутри объекта.
+                if (dot != remaining.npos) {
+                    if constexpr (TField::kind == enums::FieldKind::Object) {
+                        return this->Resolve(field.schema.fields, remaining.substr(dot + 1), segment + 1, Access_t{});
+                    }
+                    return error(TField::kind == enums::FieldKind::Collection ? Code_t::CollectionScopeRequired : Code_t::NotObject);
                 }
-                result = resolveField(field);
-                return true;
-            };
-            std::apply(
-                [&](const auto&... field) {
-                    static_cast<void>((match(field) || ...));
-                },
-                fields
-            );
-            return result;
-        }
+
+                // Тип конечного значения определяет способ чтения.
+                if constexpr (TField::kind == enums::FieldKind::Collection) {
+                    if constexpr (!Collection) {
+                        return error(Code_t::CollectionScopeRequired);
+                    } else if constexpr (std::is_same_v<TValue, typename decltype(field.schema)::Root_t>) {
+                        return Target_t{ Access_t{} };
+                    }
+                } else if constexpr (Collection) {
+                    return error(Code_t::NotCollection);
+                } else if constexpr (TField::kind == enums::FieldKind::Value) {
+                    using Member_t = typename TField::Type_t;
+                    constexpr bool view = std::is_same_v<Member_t, std::wstring> && std::is_same_v<Type_t, std::wstring_view>;
+                    if constexpr (std::is_same_v<Member_t, Type_t> || view) {
+                        if constexpr (Access_t::isOptional && !Requested_t::isOptional) {
+                            return error(Code_t::OptionalRequired);
+                        } else {
+                            return Target_t{ [](const TRoot& root) -> TValue {
+                                const auto* value = Access_t{}(root);
+                                if constexpr (Requested_t::isOptional) {
+                                    if (!value) {
+                                        return std::nullopt;
+                                    }
+                                }
+                                return Type_t(*value);
+                            } };
+                        }
+                    }
+                }
+                return error(Code_t::TypeMismatch);
+            }
+        };
     }
 
     template<class TRoot, class... TFields>
@@ -107,18 +207,38 @@ namespace unitoffice::bindings::core {
         using Root_t = TRoot;
         std::tuple<TFields...> fields;
 
+        std::vector<FieldInfo> Describe() const {
+            return std::apply(
+                [](const auto&... field) {
+                    return std::vector<FieldInfo>{ field.Describe()... };
+                },
+                this->fields
+            );
+        }
+
         template<class TValue>
         Resolution_t<TRoot, TValue> Resolve(std::wstring_view path) const {
-            auto identity = [](const TRoot& root) -> const TRoot& {
-                return root;
-            };
-            auto result = details::Resolve<TRoot, TValue>(this->fields, path, 0, identity);
-            if (auto* error = std::get_if<BindingError>(&result)) {
-                error->path = path;
-            }
-            return result;
+            return details::Resolver<TRoot, TValue, false>{ path }.Resolve(this->fields, path, 0, details::Identity<TRoot>{});
+        }
+
+        template<class TItem>
+        std::variant<CollectionBinding<TRoot, TItem>, BindingError> ResolveCollection(std::wstring_view path) const {
+            return details::Resolver<TRoot, TItem, true>{ path }.Resolve(this->fields, path, 0, details::Identity<TRoot>{});
         }
     };
+
+    template<class TPath, class TSchema>
+    consteval auto collection(std::wstring_view name, TPath, TSchema schema) requires std::is_empty_v<TPath> {
+        using Range_t = typename details::Value_t<typename TPath::Value_t>::Type_t;
+        static_assert(std::ranges::forward_range<const Range_t>);
+        static_assert(std::is_same_v<std::ranges::range_reference_t<const Range_t>, const typename TSchema::Root_t&>);
+        return details::Field<TPath, TSchema, true>{ name, schema };
+    }
+
+    template<auto Route, class TSchema>
+    consteval auto collection(std::wstring_view name, TSchema schema) {
+        return core::collection(name, StaticPath<Route>{}, schema);
+    }
 
     template<class TPath>
     consteval auto field(std::wstring_view name, TPath) requires std::is_empty_v<TPath> {
@@ -127,7 +247,7 @@ namespace unitoffice::bindings::core {
 
     template<class TPath, class TSchema>
     consteval auto field(std::wstring_view name, TPath, TSchema schema) requires std::is_empty_v<TPath> {
-        static_assert(std::is_same_v<std::remove_cv_t<typename TPath::Value_t>, typename TSchema::Root_t>);
+        static_assert(std::is_same_v<typename details::Value_t<typename TPath::Value_t>::Type_t, typename TSchema::Root_t>);
         return details::Field<TPath, TSchema>{ name, schema };
     }
 

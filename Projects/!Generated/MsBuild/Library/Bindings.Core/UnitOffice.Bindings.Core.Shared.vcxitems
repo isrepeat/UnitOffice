@@ -12,8 +12,17 @@
     </ClCompile>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\Bindings.Core\UnitOffice\Bindings.Core\CollectionBinding.h">
+      <__UniversalDevKitFilter></__UniversalDevKitFilter>
+    </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\Bindings.Core\UnitOffice\Bindings.Core\Enums\BindingErrorCode.h">
       <__UniversalDevKitFilter>Enums</__UniversalDevKitFilter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\Bindings.Core\UnitOffice\Bindings.Core\Enums\FieldKind.h">
+      <__UniversalDevKitFilter>Enums</__UniversalDevKitFilter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\Bindings.Core\UnitOffice\Bindings.Core\FieldInfo.h">
+      <__UniversalDevKitFilter></__UniversalDevKitFilter>
     </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\Bindings.Core\UnitOffice\Bindings.Core\Path.h">
       <__UniversalDevKitFilter></__UniversalDevKitFilter>

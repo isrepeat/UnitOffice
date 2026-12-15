@@ -19,13 +19,15 @@
 В [описании формы](../../Sources/PersonalEventsBuilder.Core/Presentation/Workspace/WorkspacePresentation.cpp) для ФИО задано одно соответствие.
 
 ```cpp
+namespace bind = unitoffice::bindings::core;
+
 constexpr auto name = form::field(
     enums::RegionId::FieldName,
     L"Tr_Field_person_fullName",
     form::search(
         form::map<
-            bindings::eventDraft / &model::EventDraft::person / &model::Person::fullName,
-            bindings::candidateRecord / &CandidateRecord::name
+            bind::root<model::EventDraft>() / &model::EventDraft::person / &model::Person::fullName,
+            bind::root<CandidateRecord>() / &CandidateRecord::name
         >(
             enums::CandidateGroup::Person,
             L"Tr_CandidateColumnName"
@@ -106,7 +108,7 @@ Core остаётся независимым от WinUI. Для нативной
 
 [GridTable](../../Sources/Windows/PersonalEventsBuilder/Views/GridTable.xaml.cs) передаёт в команду `SourceIndex` выбранной строки. Заголовок не участвует. Индекс относится к исходному набору кандидатов и действителен, пока этот набор сохраняет порядок. Координата колонки влияет на отображение таблицы, но не определяет, куда записать значение.
 
-Три корня путей определены в [BindingPaths.p.h](../../Sources/PersonalEventsBuilder.Core/BindingPaths.p.h). Пути [Bindings.Core](ExportBindings.md) задают доступ к свойствам модели. `form::map` связывает путь поля с путём чтения кандидата и группой. `form::search` разрешает запуск поиска при подтверждении доступного для ввода поля. Список результатов запоминает группу только после успешного завершения операции.
+Тип корня указан в каждом пути через `bind::root<T>()`. Пути [Bindings.Core](ExportBindings.md) задают доступ к свойствам модели. `form::map` связывает путь поля с путём чтения кандидата и группой. `form::search` разрешает запуск поиска при подтверждении доступного для ввода поля. Список результатов запоминает группу только после успешного завершения операции.
 
 | Группа | Поле поиска | Заполняемые поля |
 | --- | --- | --- |
@@ -118,7 +120,7 @@ Core остаётся независимым от WinUI. Для нативной
 
 ## Документы и время жизни
 
-Основной документ хранится в `primaryDocument`, дополнительные — в `documents`. Для каждого используется одно описание типа, номера и даты. Например, `form::bind<bindings::document / &model::Document::number>()` получает конкретный документ при создании группы. `GroupKey.Occurrence` различает группы в сетке. При последующей записи номера искать документ по позиции не нужно.
+Основной документ хранится в `primaryDocument`, дополнительные — в `documents`. Для каждого используется одно описание типа, номера и даты. Например, `form::bind<bind::root<model::Document>() / &model::Document::number>()` получает конкретный документ при создании группы. `GroupKey.Occurrence` различает группы в сетке. При последующей записи номера искать документ по позиции не нужно.
 
 Начальные группы `FormExDocument` из режима и команда добавления используют `ModeState::AddDocument()`. Размещение следующей группы под основным документом определяет нативная сетка с политикой `FindFree`. К уже существующим полям привязки заново не создаются.
 
