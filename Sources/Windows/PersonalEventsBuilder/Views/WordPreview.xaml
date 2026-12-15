@@ -3,14 +3,20 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:controls="using:PersonalEventsBuilder.Controls"
              IsTabStop="False">
-    <Grid DataContext="{x:Bind}"
-          Margin="7"
+    <Grid Margin="7"
           RowSpacing="4"
           RowDefinitions="Auto,*">
-        <TextBlock x:Uid="Tr_WordPreviewHeading"
-                   HorizontalAlignment="Left"
-                   FontWeight="SemiBold"
-                   Foreground="{StaticResource WorkspaceTextBrush}" />
+        <Grid ColumnDefinitions="*,Auto">
+            <TextBlock x:Uid="Tr_WordPreviewHeading"
+                       HorizontalAlignment="Left"
+                       VerticalAlignment="Center"
+                       FontWeight="SemiBold"
+                       Foreground="{StaticResource WorkspaceTextBrush}" />
+            <Button Grid.Column="1"
+                    Padding="8,3"
+                    Command="{Binding OnReloadCommand}"
+                    IsEnabled="{Binding HasPreview}" />
+        </Grid>
         <Border Grid.Row="1"
                 Padding="10"
                 Background="{StaticResource WorkspaceDeepBrush}"
@@ -20,10 +26,17 @@
                 <controls:PlaceholderLines VerticalAlignment="Top"
                                            LineWidths="30,55"
                                            Visibility="{Binding PlaceholderVisibility, Source={StaticResource WorkspaceContentMode}}" />
-                <TextBlock Text="{Binding PreviewText}"
-                           Foreground="{StaticResource WorkspaceTextBrush}"
-                           TextWrapping="Wrap"
-                           Visibility="{Binding DataVisibility, Source={StaticResource WorkspaceContentMode}}" />
+                <ScrollViewer MaxHeight="190"
+                              HorizontalContentAlignment="Stretch"
+                              HorizontalScrollMode="Disabled"
+                              VerticalScrollBarVisibility="Auto"
+                              Visibility="{Binding DataVisibility, Source={StaticResource WorkspaceContentMode}}">
+                    <TextBlock Text="{Binding PreviewText}"
+                               HorizontalAlignment="Stretch"
+                               Foreground="{StaticResource WorkspaceTextBrush}"
+                               IsTextSelectionEnabled="True"
+                               TextWrapping="Wrap" />
+                </ScrollViewer>
             </Grid>
         </Border>
     </Grid>

@@ -3,6 +3,7 @@
 #include <winrt/Windows.Foundation.h>
 
 #include <UniversalDevKit/Diagnostic/Logging.h>
+#include <UnitOffice/Templates.Core/TemplateError.h>
 
 #include "Interop/GridLayoutInterop.p.h"
 #include "Interop/EventModeInterop.p.h"
@@ -19,7 +20,13 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation {
 
     EventBuilder::EventBuilder(winrt::hstring const& personnelPath, WinRt::OperationManager const& operationManager)
         : operationManager{ operationManager ? operationManager : throw winrt::hresult_invalid_argument() }
-        , eventBuilder{ std::wstring{ personnelPath }, winrt::get_self<implementation::OperationManager>(operationManager)->operationManager } {
+        , eventBuilder{
+            std::wstring{ personnelPath },
+            winrt::get_self<implementation::OperationManager>(operationManager)->operationManager,
+            [this] {
+                this->draftChanged(*this, nullptr);
+            }
+        } {
     }
 
     WinRt::IGridLayoutData EventBuilder::GetFormLayout() {
@@ -29,6 +36,30 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation {
     WinRt::IGridLayoutData EventBuilder::AddDocument() {
         this->eventBuilder.AddDocument();
         return this->GetFormLayout();
+    }
+
+    bool EventBuilder::HasPreview() const {
+        return !this->eventBuilder.SelectedMode().previewTemplateId.empty();
+    }
+
+    Windows::Foundation::IAsyncOperation<winrt::hstring> EventBuilder::RenderPreviewAsync(winrt::hstring directory, bool reload) {
+        auto lifetime = this->get_strong();
+        winrt::hstring text;
+        auto operation = this->eventBuilder.BeginPreview(
+            std::wstring{ directory },
+            reload,
+            [&text](const std::wstring& previewText) {
+                text = winrt::hstring{ previewText };
+            }
+        );
+        try {
+            if (!(co_await udk::OperationRunner::RunAsync(std::move(operation)))) {
+                throw winrt::hresult_canceled();
+            }
+        } catch (const ::unitoffice::templates::core::TemplateError& templateError) {
+            throw winrt::hresult_invalid_argument{ winrt::hstring{ templateError.message } };
+        }
+        co_return text;
     }
 
     Windows::Foundation::IAsyncOperation<bool> EventBuilder::LoadSourcesAsync() {
@@ -71,6 +102,14 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation {
 
     void EventBuilder::CandidatesChanged(winrt::event_token const& token) noexcept {
         this->candidatesChanged.remove(token);
+    }
+
+    winrt::event_token EventBuilder::DraftChanged(Windows::Foundation::EventHandler<Windows::Foundation::IInspectable> const& handler) {
+        return this->draftChanged.add(handler);
+    }
+
+    void EventBuilder::DraftChanged(winrt::event_token const& token) noexcept {
+        this->draftChanged.remove(token);
     }
 
     void EventBuilder::ApplyCandidate(int32_t index) {

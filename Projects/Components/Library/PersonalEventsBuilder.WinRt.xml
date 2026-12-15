@@ -39,6 +39,9 @@
         <Dependency component="PersonalEventsBuilder.Core"
                     visibility="private"
                     linkage="static" />
+        <Dependency component="Templates.Core"
+                    visibility="private"
+                    linkage="static" />
       </Dependencies>
       <Extension buildSystem="MSBuild">
         <Files.Input role="msbuild-props">Sources/Windows/PersonalEventsBuilder.WinRt/PersonalEventsBuilder.WinRt.Packages.props</Files.Input>

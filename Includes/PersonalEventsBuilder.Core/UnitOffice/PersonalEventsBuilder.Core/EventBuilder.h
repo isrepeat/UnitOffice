@@ -4,6 +4,7 @@
 #include "Udk/Operation.h"
 #include "EventModeCatalog.h"
 
+#include <functional>
 #include <optional>
 #include <variant>
 #include <memory>
@@ -17,10 +18,11 @@ namespace unitoffice::excel::core {
 
 namespace unitoffice::personaleventsbuilder::core {
     class DataSourceManager;
+    class EventWordPreview;
 
     class EventBuilder {
     public:
-        EventBuilder(std::wstring personnelPath, udk::OperationManager& operationManager);
+        EventBuilder(std::wstring personnelPath, udk::OperationManager& operationManager, std::function<void()> draftChanged = {});
         ~EventBuilder();
 
         //
@@ -31,6 +33,7 @@ namespace unitoffice::personaleventsbuilder::core {
         EventModeCatalog& Catalog() noexcept;
         const EventModeDefinition& SelectedMode() const;
         const model::EventDraft& Draft() const;
+        udk::Operation<std::wstring> BeginPreview(std::wstring directory, bool reload, std::function<void(std::wstring)> apply);
         udk::Operation<std::shared_ptr<const excel::core::TableSnapshotSet>> BeginSourceLoad();
         std::optional<udk::Operation<std::vector<CandidateRecord>>> ConfirmField(const presentation::forms::FieldValue& fieldValue);
         void ApplyCandidate(std::size_t index);
@@ -41,6 +44,7 @@ namespace unitoffice::personaleventsbuilder::core {
         struct ModeState {
             std::shared_ptr<model::EventDraft> eventDraft = std::make_shared<model::EventDraft>();
             presentation::forms::FormLayout_t layout;
+            std::shared_ptr<presentation::forms::FieldValue::ChangedFn_t> onValueChanged;
 
             std::vector<CandidateRecord> candidates;
 
@@ -52,10 +56,13 @@ namespace unitoffice::personaleventsbuilder::core {
         };
 
         std::unique_ptr<DataSourceManager> dataSourceManager;
+        std::shared_ptr<EventWordPreview> eventWordPreview;
         udk::OperationManager& operationManager;
+        std::function<void()> draftChanged;
 
         EventModeId selectedMode = modes::statuschange::st_TreatmentToMedicalLeave;
-        std::uint64_t searchId{};
+        std::uint64_t lastCandidateSearchOperationId{};
+        std::uint64_t lastPreviewRenderOperationId{};
         EventModeCatalog eventModeCatalog;
         std::map<std::wstring, ModeState> modesById;
     };

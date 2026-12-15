@@ -9,6 +9,10 @@
     <_CursorToolProject>$(MSBuildThisFileDirectory)..\..\..\Projects\!Generated\MsBuild\Application\CursorGenerator\UnitOffice.CursorGenerator.vcxproj</_CursorToolProject>
   </PropertyGroup>
   <ItemGroup>
+    <None Update="$(MSBuildThisFileDirectory)Templates\*.xml"
+          TargetPath="Templates\%(Filename)%(Extension)"
+          CopyToOutputDirectory="PreserveNewest"
+          CopyToPublishDirectory="PreserveNewest" />
     <ProjectReference Include="$(_CursorToolProject)" Condition="'$(BuildingInsideVisualStudio)' == 'true'"
                       ReferenceOutputAssembly="false" SkipGetTargetFrameworkProperties="true" />
     <_CursorSvg Include="$(MSBuildThisFileDirectory)UDK\WinUI\Layout\Cursors\*.svg" />

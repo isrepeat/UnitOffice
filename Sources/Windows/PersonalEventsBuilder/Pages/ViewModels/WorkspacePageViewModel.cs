@@ -1,6 +1,7 @@
 using System;
-using System.ComponentModel;
 using System.Collections.Generic;
+using System.ComponentModel;
+
 using Microsoft.UI.Xaml.Input;
 
 using static PersonalEventsBuilder.Interop.Ex.GridLayoutDataEx;
@@ -14,22 +15,20 @@ namespace PersonalEventsBuilder.Pages.ViewModels {
         //
         public event PropertyChangedEventHandler? PropertyChanged;
 
-        internal string SelectedModeId => this.nt_eventBuilder.SelectedMode.Id;
-
-        public States.OperationState LoadSourcesOperationState { get; }
+        public string SourceStatus { get; private set; }
+        public string SelectedModeId => this.nt_eventBuilder.SelectedMode.Id;
         public States.OperationState CandidatesOperationState { get; }
-
+        public States.OperationState LoadSourcesOperationState { get; }
+        public Model.WordPreviewModel WordPreviewModel { get; }
         public UDK.WinUI.Grid.GridLayoutData<WinRt.RegionKey> FormLayoutData { get; private set; }
-
         public UDK.WinUI.Grid.GridLayoutData<WinRt.RegionKey> CandidateLayoutData { get; private set; }
 
         private readonly WinRt.EventBuilder nt_eventBuilder;
         private readonly Dictionary<string, ModeLayouts> modeLayouts;
 
-        public string SourceStatus { get; private set; }
-        public XamlUICommand OnLoadSourcesCommand { get; }
         public XamlUICommand OnSelectModeCommand { get; }
         public XamlUICommand OnAddDocumentCommand { get; }
+        public XamlUICommand OnLoadSourcesCommand { get; }
         public XamlUICommand OnConfirmFieldCommand { get; }
         public XamlUICommand OnApplyCandidateCommand { get; }
 
@@ -41,8 +40,10 @@ namespace PersonalEventsBuilder.Pages.ViewModels {
             );
             this.LoadSourcesOperationState = operations.GetOperationState(WinRt.enums.OperationType.LoadSources);
             this.CandidatesOperationState = operations.GetOperationState(WinRt.enums.OperationType.SearchCandidates);
+
             this.modeLayouts = new Dictionary<string, ModeLayouts>();
             (this.FormLayoutData, this.CandidateLayoutData) = this.GetModeLayouts();
+            this.WordPreviewModel = new Model.WordPreviewModel(this.nt_eventBuilder);
 
             this.SourceStatus = Localization.UiStrings.st_Get("Tr_SourcesMissing");
             this.OnLoadSourcesCommand = new XamlUICommand {
@@ -71,6 +72,7 @@ namespace PersonalEventsBuilder.Pages.ViewModels {
             this.OnConfirmFieldCommand.ExecuteRequested -= this.OnConfirmField;
             this.OnApplyCandidateCommand.ExecuteRequested -= this.OnApplyCandidate;
             this.OnSelectModeCommand.ExecuteRequested -= this.OnSelectMode;
+            ((UDK.IDisposableBase)this.WordPreviewModel).Dispose();
             this.modeLayouts.Clear();
         }
 
@@ -84,7 +86,7 @@ namespace PersonalEventsBuilder.Pages.ViewModels {
             var previousStatus = this.SourceStatus;
 
             this.SourceStatus = Localization.UiStrings.st_Get("Tr_SourcesLoading");
-            this.NotifySourceStatus();
+            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(this.SourceStatus)));
             try {
                 var loaded = await this.nt_eventBuilder.LoadSourcesAsync();
                 if (((UDK.IDisposableBase)this).IsDisposed) {
@@ -103,10 +105,6 @@ namespace PersonalEventsBuilder.Pages.ViewModels {
                 }
                 this.SourceStatus = Localization.UiStrings.st_Get("Tr_SourceLoadError");
             }
-            this.NotifySourceStatus();
-        }
-
-        private void NotifySourceStatus() {
             this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(this.SourceStatus)));
         }
 

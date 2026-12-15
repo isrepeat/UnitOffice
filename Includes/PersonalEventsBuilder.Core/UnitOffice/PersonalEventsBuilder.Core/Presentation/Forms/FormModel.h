@@ -84,6 +84,7 @@ namespace unitoffice::personaleventsbuilder::core::presentation::forms {
         bool isReadOnly{};
         bool triggersCandidateSearch{};
         std::shared_ptr<FieldValue> fieldValue{};
+        std::weak_ptr<FieldValue::ChangedFn_t> onValueChanged;
 
         void SetValue(std::wstring value) const {
             if (this->isReadOnly) {
@@ -91,6 +92,9 @@ namespace unitoffice::personaleventsbuilder::core::presentation::forms {
             }
             if (this->fieldValue->Set(std::move(value))) {
                 this->fieldValue->Notify();
+                if (auto changedFn = this->onValueChanged.lock()) {
+                    (*changedFn)();
+                }
             }
         }
     };

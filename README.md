@@ -8,4 +8,5 @@ Excel-прототип использует книгу с макросами, и
 
 - [Архитектура формы и контракт IFormField](Docs/PersonalEventsBuilder/FormFields.md) — хранение черновиков, редактирование, подстановка кандидатов и добавление документов.
 - [Bindings.Core](Docs/PersonalEventsBuilder/ExportBindings.md) — типизированные пути формы, кандидатов и именованные привязки.
+- [Templates.Core](Docs/PersonalEventsBuilder/Templates.md) — XML-шаблоны и текстовый предпросмотр события.
 - [Сквозная сетка](Docs/PersonalEventsBuilder/GridLayout.md) — раскладки, шаблоны регионов, общие оси и кэш визуальных слоёв.

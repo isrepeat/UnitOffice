@@ -10,10 +10,14 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation {
         EventBuilder(winrt::hstring const& personnelPath, WinRt::OperationManager const& operationManager);
         WinRt::IGridLayoutData GetFormLayout();
         WinRt::IGridLayoutData AddDocument();
+        bool HasPreview() const;
+        Windows::Foundation::IAsyncOperation<winrt::hstring> RenderPreviewAsync(winrt::hstring directory, bool reload);
         Windows::Foundation::IAsyncOperation<bool> LoadSourcesAsync();
         Windows::Foundation::IAsyncAction ConfirmFieldAsync(WinRt::IFormField field);
         winrt::event_token CandidatesChanged(Windows::Foundation::EventHandler<Windows::Foundation::IInspectable> const& handler);
         void CandidatesChanged(winrt::event_token const& token) noexcept;
+        winrt::event_token DraftChanged(Windows::Foundation::EventHandler<Windows::Foundation::IInspectable> const& handler);
+        void DraftChanged(winrt::event_token const& token) noexcept;
         void ApplyCandidate(int32_t index);
         WinRt::IGridLayoutData GetCandidateLayout();
         WinRt::EventModeDefinition SelectedMode();
@@ -30,6 +34,7 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation {
 
         ::unitoffice::personaleventsbuilder::core::EventBuilder eventBuilder;
         winrt::event<Windows::Foundation::EventHandler<Windows::Foundation::IInspectable>> candidatesChanged;
+        winrt::event<Windows::Foundation::EventHandler<Windows::Foundation::IInspectable>> draftChanged;
     };
 }
 

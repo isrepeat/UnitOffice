@@ -142,6 +142,7 @@
   <data name="Tr_OperationFailed" xml:space="preserve"><value>Ошибка</value></data>
   <data name="Tr_OperationHistory.Text" xml:space="preserve"><value>История за сеанс</value></data>
   <data name="Tr_SearchCandidates" xml:space="preserve"><value>Поиск кандидатов</value></data>
+  <data name="Tr_RenderPreview" xml:space="preserve"><value>Формирование предпросмотра</value></data>
   <data name="Tr_Cancelling" xml:space="preserve"><value>Отмена…</value></data>
   <data name="Tr_OperationsTitle" xml:space="preserve"><value>Активные операции</value></data>
   <data name="Tr_OperationsHeader.Text" xml:space="preserve"><value>Операции</value></data>
@@ -150,4 +151,7 @@
   <data name="Tr_CancelOperation.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Отменить операцию</value></data>
   <data name="Tr_CancelOperation.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Отменить операцию</value></data>
   <data name="Tr_CancelAllOperations.Content" xml:space="preserve"><value>Отменить все</value></data>
+  <data name="Tr_ReloadTemplate" xml:space="preserve"><value>Обновить шаблон</value></data>
+  <data name="Tr_NoPreviewTemplate" xml:space="preserve"><value>Для выбранного события шаблон пока не задан.</value></data>
+  <data name="Tr_PreviewError" xml:space="preserve"><value>Ошибка предпросмотра</value></data>
 </root>

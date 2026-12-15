@@ -1,4 +1,6 @@
+#include <UnitOffice/PersonalEventsBuilder.Core/Enums/OperationType.h>
 #include <UnitOffice/PersonalEventsBuilder.Core/EventBuilder.h>
+#include <UnitOffice/Templates.Core/TemplateError.h>
 #include <UnitOffice/Bindings.Core/Schema.h>
 #include <UnitOffice/Excel.Core/TableSnapshotSet.h>
 
@@ -245,14 +247,28 @@ int main() {
 
     // Основной и дополнительный документы используют один путь с разными корнями.
     peb::udk::OperationManager operations{ [] {} };
-    peb::EventBuilder builder{ L"Test.xlsx", operations };
+    int draftChanges = 0;
+    peb::EventBuilder builder{
+        L"Test.xlsx",
+        operations,
+        [&] {
+            ++draftChanges;
+        }
+    };
     builder.SelectMode(peb::modes::statuschange::st_TreatmentToMedicalLeave);
     builder.BeginSourceLoad().apply(tests::Sources());
     const auto& draft = builder.Draft();
-    tests::Field(builder, draft.primaryDocument.number).SetValue(L"001");
+    assert(draftChanges == 0);
+    const auto primaryNumber = tests::Field(builder, draft.primaryDocument.number);
+    primaryNumber.SetValue(L"001");
+    primaryNumber.SetValue(L"001");
+    assert(draftChanges == 1);
     tests::Field(builder, draft.documents.front().number).SetValue(L"002");
+    assert(draftChanges == 2);
     builder.AddDocument();
+    assert(draftChanges == 3);
     tests::Field(builder, draft.documents.back().number).SetValue(L"003");
+    assert(draftChanges == 4);
 
     // Совпадающие строки принадлежат разным участникам.
     const auto& author = draft.report.author;
@@ -267,10 +283,11 @@ int main() {
         assert(author.rank == L"Rank" && author.positionCode == L"0012");
         ++notifications;
     });
+    const auto beforeCandidate = draftChanges;
     tests::Select(builder, author.fullName);
     assert(author.fullName == L"Example" && draft.person.fullName == L"ex" && draft.person.rank.empty());
     tests::Select(builder, author.fullName);
-    assert(notifications == 1);
+    assert(notifications == 1 && draftChanges == beforeCandidate + 1);
 
     // Последующие поиски не меняют чужие поля.
     tests::Field(builder, draft.hospital.name).SetValue(L"MED");
@@ -282,4 +299,65 @@ int main() {
     assert(draft.hospital.name == L"Medical Centre" && draft.hospital.shortName == L"MC");
     assert(draft.primaryDocument.number == L"001");
     assert(draft.documents.front().number == L"002" && draft.documents.back().number == L"003");
+
+    // Предпросмотр фиксирует значения до фонового выполнения.
+    const std::wstring directory = L"Sources/Windows/PersonalEventsBuilder/Templates";
+    const auto beforeModeChange = draftChanges;
+    assert(builder.SelectedMode().previewTemplateId.empty());
+    builder.SelectMode(peb::modes::arrival::st_FromTreatment);
+    assert(draftChanges == beforeModeChange + 1);
+    primaryNumber.SetValue(L"004");
+    assert(draftChanges == beforeModeChange + 1);
+    const auto& arrival = builder.Draft();
+    tests::Field(builder, arrival.person.fullName).SetValue(L"First");
+    tests::Field(builder, arrival.report.author.fullName).SetValue(L"Author");
+    tests::Field(builder, arrival.hospital.name).SetValue(L"Hospital");
+    tests::Field(builder, arrival.eventDate).SetValue(L"15.12.2026");
+    std::wstring preview;
+    auto apply = [&preview](std::wstring text) {
+        preview = std::move(text);
+    };
+    {
+        auto operation = builder.BeginPreview(directory, false, apply);
+        const auto active = operations.GetActiveOperations();
+        assert(active.size() == 1 && active.front().cancellable);
+        assert(active.front().operationTypeId == static_cast<std::int32_t>(peb::enums::OperationType::RenderPreview));
+        tests::Field(builder, arrival.person.fullName).SetValue(L"Second");
+        operation.apply(operation.execute(operation.operationScope.StopToken()));
+        assert(preview.find(L"First") != std::wstring::npos);
+        assert(preview.find(L"Second") == std::wstring::npos && preview.find(L"Author") != std::wstring::npos);
+        assert(preview.find(L"Hospital") != std::wstring::npos && preview.find(L"15.12.2026") != std::wstring::npos);
+    }
+
+    // Новый запрос и смена режима отменяют незавершённые операции.
+    {
+        auto first = builder.BeginPreview(directory, false, apply);
+        auto second = builder.BeginPreview(directory, false, apply);
+        assert(first.operationScope.StopToken().stop_requested());
+        assert(!second.operationScope.StopToken().stop_requested());
+        assert(first.execute(first.operationScope.StopToken()).empty());
+        builder.SelectMode(peb::modes::departure::st_ToMedicalLeave);
+        assert(second.operationScope.StopToken().stop_requested());
+    }
+    assert(operations.GetActiveOperations().empty());
+
+    // Возврат в режим, ошибка загрузки и восстановление.
+    builder.SelectMode(peb::modes::arrival::st_FromTreatment);
+    auto render = [&](const std::wstring& path, bool reload) {
+        auto operation = builder.BeginPreview(path, reload, apply);
+        operation.apply(operation.execute(operation.operationScope.StopToken()));
+    };
+    render(directory, false);
+    assert(preview.find(L"Second") != std::wstring::npos);
+    preview.clear();
+    try {
+        render(directory + L"/missing", true);
+        assert(false);
+    } catch (const unitoffice::templates::core::TemplateError& templateError) {
+        assert(templateError.message.find(L"FromTreatment.xml") != std::wstring::npos);
+        assert(operations.GetLastFailed() && preview.empty());
+    }
+    render(directory, true);
+    assert(!operations.GetLastFailed() && !preview.empty());
+    assert(operations.GetActiveOperations().empty());
 }

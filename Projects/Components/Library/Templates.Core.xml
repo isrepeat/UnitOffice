@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Component name="Templates.Core">
+  <Projects>
+    <Project id="native"
+             kind="library"
+             projectType="native"
+             target="Templates.Core.Native"
+             projectGuid="{ED5E56F8-128A-4917-BE3C-EB29698E9421}">
+      <Variants>static</Variants>
+      <Dependencies>
+        <Dependency target="Bindings.Core.Native"
+                    visibility="public"
+                    linkage="same" />
+      </Dependencies>
+      <Files>
+        <Input role="header">Includes/Templates.Core/UnitOffice/Templates.Core/**/*.h</Input>
+        <Input role="header">Sources/Templates.Core/**/*.p.h</Input>
+        <Input role="source">Sources/Templates.Core/**/*.cpp</Input>
+        <Group id="BuildFiles">
+          <Ref tag="Output" id="ROOT-Dependencies" />
+        </Group>
+      </Files>
+      <Filters>
+        <Filter filter="{Tree:Project}"
+                preserveTree="true">
+          <Match>Includes/Templates.Core/UnitOffice/Templates.Core/**/*</Match>
+          <Match>Sources/Templates.Core/**/*</Match>
+        </Filter>
+        <Filter filter="{Tree:Project}/Build">
+          <Ref tag="Group" id="BuildFiles" />
+        </Filter>
+      </Filters>
+      <Requirements cxxStandard="20" />
+      <Compile>
+        <IncludeDirectories>
+          <IncludeDirectory>Includes/Templates.Core</IncludeDirectory>
+        </IncludeDirectories>
+        <PrecompiledHeader>notUsing</PrecompiledHeader>
+      </Compile>
+    </Project>
+  </Projects>
+</Component>

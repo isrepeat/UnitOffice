@@ -14,6 +14,9 @@
         <Dependency target="Excel.Core.Native"
                     visibility="public"
                     linkage="same" />
+        <Dependency target="Templates.Core.Native"
+                    visibility="private"
+                    linkage="same" />
       </Dependencies>
       <Files>
         <Input role="header">Includes/PersonalEventsBuilder.Core/UnitOffice/PersonalEventsBuilder.Core/**/*.h</Input>

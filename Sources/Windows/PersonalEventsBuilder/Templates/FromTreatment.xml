@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<template id="FromTreatment">
+    <paragraph>Дата прибуття з лікування: {eventDate}</paragraph>
+    <paragraph>Військовослужбовець: {person.rank} {person.fullName}</paragraph>
+    <paragraph>Посада: {person.positionTitle}</paragraph>
+    <paragraph>Лікувальний заклад: {hospital.name}</paragraph>
+    <paragraph>Рапорт: {report.author.rank} {report.author.fullName}</paragraph>
+    <paragraph>Підстава: {primaryDocument.type} {primaryDocument.number} {primaryDocument.date}</paragraph>
+</template>

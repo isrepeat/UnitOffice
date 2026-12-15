@@ -15,6 +15,7 @@ namespace unitoffice::personaleventsbuilder::core {
                         enums::GroupId::FormHospital,
                         enums::GroupId::FormArrivalDate,
                     },
+                    .previewTemplateId = L"FromTreatment",
                 },
                 {
                     .id = modes::arrival::st_FromAnnualLeave,

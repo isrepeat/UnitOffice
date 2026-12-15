@@ -5,14 +5,17 @@
 
 #include "DataSourceManager.p.h"
 #include "CandidateLookup.p.h"
+#include "EventWordPreview.p.h"
 
 #include <stdexcept>
 #include <utility>
 
 namespace unitoffice::personaleventsbuilder::core {
-    EventBuilder::EventBuilder(std::wstring personnelPath, udk::OperationManager& operationManager)
+    EventBuilder::EventBuilder(std::wstring personnelPath, udk::OperationManager& operationManager, std::function<void()> draftChanged)
         : dataSourceManager{ std::make_unique<DataSourceManager>(std::move(personnelPath)) }
-        , operationManager{ operationManager } {
+        , eventWordPreview{ std::make_shared<EventWordPreview>() }
+        , operationManager{ operationManager }
+        , draftChanged{ std::move(draftChanged) } {
         this->SelectMode(this->selectedMode);
     }
 
@@ -42,6 +45,37 @@ namespace unitoffice::personaleventsbuilder::core {
         return *this->modesById.at(this->selectedMode.value).eventDraft;
     }
 
+    udk::Operation<std::wstring> EventBuilder::BeginPreview(std::wstring directory, bool reload, std::function<void(std::wstring)> apply) {
+        // Фиксируем режим и подтверждённые значения до уведомления наблюдателей.
+        const auto previewTemplateId = this->SelectedMode().previewTemplateId;
+        if (previewTemplateId.empty()) {
+            throw std::logic_error("No preview template for this mode");
+        }
+        auto eventDraft = this->Draft();
+
+        // Заменяем предыдущий запрос, не прерывая отслеживание операции.
+        auto operationScope = this->operationManager.BeginOperation({
+            .operationTypeId = static_cast<std::int32_t>(enums::OperationType::RenderPreview),
+            .detail = previewTemplateId,
+            .cancellable = true,
+        });
+        this->operationManager.CancelOperation(std::exchange(this->lastPreviewRenderOperationId, operationScope.Id()));
+
+        return {
+            .operationScope = std::move(operationScope),
+            .execute = [
+                eventWordPreview = this->eventWordPreview,
+                directory = std::move(directory),
+                previewTemplateId,
+                eventDraft = std::move(eventDraft),
+                reload
+            ](std::stop_token stopToken) {
+                return eventWordPreview->Render(directory, previewTemplateId, eventDraft, reload, stopToken);
+            },
+            .apply = std::move(apply),
+        };
+    }
+
     udk::Operation<std::shared_ptr<const excel::core::TableSnapshotSet>> EventBuilder::BeginSourceLoad() {
         return this->dataSourceManager->BeginSourceLoad(this->operationManager);
     }
@@ -68,7 +102,7 @@ namespace unitoffice::personaleventsbuilder::core {
         });
 
         // 4. Сохраняем идентификатор нового поиска и запрашиваем отмену предыдущего.
-        this->operationManager.CancelOperation(std::exchange(this->searchId, operationScope.Id()));
+        this->operationManager.CancelOperation(std::exchange(this->lastCandidateSearchOperationId, operationScope.Id()));
 
         // 5. Возвращаем описание операции.
         return udk::Operation<std::vector<CandidateRecord>>{
@@ -106,16 +140,28 @@ namespace unitoffice::personaleventsbuilder::core {
         for (const auto& fieldValue : changed) {
             fieldValue->Notify();
         }
+        if (!changed.empty() && this->draftChanged) {
+            this->draftChanged();
+        }
     }
 
     void EventBuilder::AddDocument() {
         this->modesById.at(this->selectedMode.value).AddDocument();
+        if (this->draftChanged) {
+            this->draftChanged();
+        }
     }
 
     void EventBuilder::SelectMode(const EventModeId& eventModeId) {
         const auto& mode = this->eventModeCatalog.Find(eventModeId);
         if (!this->modesById.contains(mode.id.value)) {
             ModeState state;
+            // Сохранённые раскладки других режимов не меняют активный предпросмотр.
+            state.onValueChanged = std::make_shared<presentation::forms::FieldValue::ChangedFn_t>([this, modeId = mode.id] {
+                if (this->selectedMode == modeId && this->draftChanged) {
+                    this->draftChanged();
+                }
+            });
             state.layout = presentation::workspace::WorkspacePresentation::st_CreateFormLayout(mode.formGroups);
             state.BindFields(state.layout, 0, state.eventDraft->primaryDocument);
             for (const auto group : mode.formGroups) {
@@ -125,8 +171,14 @@ namespace unitoffice::personaleventsbuilder::core {
             }
             this->modesById.emplace(mode.id.value, std::move(state));
         }
-        this->operationManager.CancelOperation(std::exchange(this->searchId, 0));
-        this->selectedMode = mode.id;
+        this->operationManager.CancelOperation(std::exchange(this->lastCandidateSearchOperationId, 0));
+        this->operationManager.CancelOperation(std::exchange(this->lastPreviewRenderOperationId, 0));
+        if (this->selectedMode != mode.id) {
+            this->selectedMode = mode.id;
+            if (this->draftChanged) {
+                this->draftChanged();
+            }
+        }
     }
 
     enums::CandidateGroup EventBuilder::ModeState::SearchGroup(const presentation::forms::FieldValue& fieldValue) const noexcept {
@@ -167,6 +219,7 @@ namespace unitoffice::personaleventsbuilder::core {
                 fieldValue = std::make_shared<presentation::forms::FieldValue>(std::shared_ptr<std::wstring>{ this->eventDraft, &value });
             }
             field->fieldValue = fieldValue;
+            field->onValueChanged = this->onValueChanged;
         }
     }
 }
