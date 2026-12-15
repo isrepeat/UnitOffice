@@ -326,7 +326,7 @@ int main() {
         operation.apply(operation.execute(operation.operationScope.StopToken()));
         assert(preview.find(L"First") != std::wstring::npos);
         assert(preview.find(L"Second") == std::wstring::npos && preview.find(L"Author") != std::wstring::npos);
-        assert(preview.find(L"Hospital") != std::wstring::npos && preview.find(L"15.12.2026") != std::wstring::npos);
+        assert(preview == L"З 15 грудня 2026 року:\n\nЗ Hospital:\n\nFirst.\n\nПідстава: рапорт Author.");
     }
 
     // Новый запрос и смена режима отменяют незавершённые операции.
@@ -359,5 +359,17 @@ int main() {
     }
     render(directory, true);
     assert(!operations.GetLastFailed() && !preview.empty());
+    tests::Field(builder, arrival.person.fullName).SetValue(L"Іваненко Іван Петрович");
+    tests::Field(builder, arrival.report.author.fullName).SetValue(L"САМ");
+    tests::Field(builder, arrival.report.incomingNumber).SetValue(L"012");
+    tests::Field(builder, arrival.primaryDocument.type).SetValue(L"Довідка");
+    tests::Field(builder, arrival.primaryDocument.number).SetValue(L"7");
+    builder.AddDocument();
+    tests::Field(builder, arrival.documents.back().type).SetValue(L"Без реквізитів");
+    builder.AddDocument();
+    tests::Field(builder, arrival.documents.back().type).SetValue(L"Виписка");
+    tests::Field(builder, arrival.documents.back().date).SetValue(L"10.12.2026");
+    render(directory, false);
+    assert(preview.ends_with(L"Підстава: рапорт Іваненко І. П. (вх. № 012); довідка № 7; виписка від 10.12.2026."));
     assert(operations.GetActiveOperations().empty());
 }

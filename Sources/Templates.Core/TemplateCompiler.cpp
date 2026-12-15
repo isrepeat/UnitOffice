@@ -1,6 +1,32 @@
 #include "UnitOffice/Templates.Core/TemplateCompiler.h"
 
 namespace unitoffice::templates::core {
+    bool TemplateCompiler::Consume(std::wstring_view token) {
+        if (this->index == this->paragraph.size()) {
+            return false;
+        }
+        const auto* placeholder = std::get_if<Placeholder>(&this->paragraph[this->index]);
+        if (!placeholder || placeholder->path != token) {
+            return false;
+        }
+        ++this->index;
+        return true;
+    }
+
+    std::vector<FormatterFn_t> TemplateCompiler::ParseFormatters(std::wstring_view expression, Location location) const {
+        std::vector<FormatterFn_t> chain;
+        for (auto separator = expression.find(L'|'); separator != expression.npos; separator = expression.find(L'|')) {
+            expression.remove_prefix(separator + 1);
+            const auto name = expression.substr(0, expression.find(L'|'));
+            const auto found = this->formatters.find(name);
+            if (found == this->formatters.end()) {
+                throw TemplateError(this->source, location, L"Unknown formatter: " + std::wstring{ name });
+            }
+            chain.push_back(found->second);
+        }
+        return chain;
+    }
+
     std::wstring TemplateCompiler::st_Describe(const bindings::core::BindingError& bindingError) {
         using Code_t = bindings::core::enums::BindingErrorCode;
         std::wstring message = L"{" + bindingError.path + L"}: ";

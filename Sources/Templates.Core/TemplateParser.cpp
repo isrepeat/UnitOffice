@@ -56,8 +56,8 @@ namespace unitoffice::templates::core {
                         ++index;
                         ++location.column;
                     }
-                    if (index < text.size() && (!paragraph.empty() || !literal.empty()) && !literal.ends_with(L' ')) {
-                        literal += L' ';
+                    while (!literal.empty() && (literal.back() == L' ' || literal.back() == L'\t')) {
+                        literal.pop_back();
                     }
                     continue;
                 }
@@ -86,7 +86,12 @@ namespace unitoffice::templates::core {
                     paragraph.emplace_back(std::move(literal));
                     literal.clear();
                 }
-                paragraph.emplace_back(Placeholder{ std::wstring{ text.substr(index + 1, end - index - 1) }, location });
+                const auto token = text.substr(index + 1, end - index - 1);
+                if (token == L"#space" || token == L"#newline") {
+                    paragraph.emplace_back(token == L"#space" ? L" " : L"\n");
+                } else {
+                    paragraph.emplace_back(Placeholder{ std::wstring{ token }, location });
+                }
                 location.column += static_cast<int>(end - index + 1);
                 index = end + 1;
             }

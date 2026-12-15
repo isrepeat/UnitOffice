@@ -1,9 +1,47 @@
 <?xml version="1.0" encoding="utf-8"?>
 <template id="FromTreatment">
-    <paragraph>Дата прибуття з лікування: {eventDate}</paragraph>
-    <paragraph>Військовослужбовець: {person.rank} {person.fullName}</paragraph>
-    <paragraph>Посада: {person.positionTitle}</paragraph>
-    <paragraph>Лікувальний заклад: {hospital.name}</paragraph>
-    <paragraph>Рапорт: {report.author.rank} {report.author.fullName}</paragraph>
-    <paragraph>Підстава: {primaryDocument.type} {primaryDocument.number} {primaryDocument.date}</paragraph>
+    <paragraph><![CDATA[
+        {#if [eventDate]}
+            З {[eventDate]|longDate}:{#newline}{#newline}
+        {#endif}
+        {#if [hospital.name]}
+            З {[hospital.name]|lowerFirstLetter}:{#newline}{#newline}
+        {#endif}
+        {#if [person.fullName]}
+            {#if [person.rank]}{[person.rank]|lowerFirstLetter}{#space}{#endif}
+            {[person.fullName]}
+            {#if [person.taxId]}, {[person.taxId]}{#endif}
+            {#if [person.positionTitle]}, {[person.positionTitle]|lowerFirstLetter}{#endif}.
+            {#newline}{#newline}
+        {#endif}
+        Підстава: рапорт
+        {#if [report.author.fullName]|reporter}
+            {#if [report.author.rank]}{#space}{[report.author.rank]|lowerFirstLetter}{#endif}
+            {#space}{[report.author.fullName]|reporter|initials}
+        {#else}
+            {#if [person.rank]}{#space}{[person.rank]|lowerFirstLetter}{#endif}
+            {#if [person.fullName]}{#space}{[person.fullName]|initials}{#endif}
+        {#endif}
+        {#if [report.incomingNumber] #or [report.incomingDate]}
+            {#space}(вх.
+            {#if [report.incomingNumber]}{#space}№ {[report.incomingNumber]}{#endif}
+            {#if [report.incomingDate]}{#space}від {[report.incomingDate]}{#endif})
+        {#endif}
+        {#if [primaryDocument.type]}
+            {#if [primaryDocument.number] #or [primaryDocument.date]}
+                ; {[primaryDocument.type]|lowerFirstLetter}
+                {#if [primaryDocument.number]}{#space}№ {[primaryDocument.number]}{#endif}
+                {#if [primaryDocument.date]}{#space}від {[primaryDocument.date]}{#endif}
+            {#endif}
+        {#endif}
+        {#for item in documents}
+            {#if item.[type]}
+                {#if item.[number] #or item.[date]}
+                    ; {item.[type]|lowerFirstLetter}
+                    {#if item.[number]}{#space}№ {item.[number]}{#endif}
+                    {#if item.[date]}{#space}від {item.[date]}{#endif}
+                {#endif}
+            {#endif}
+        {#endfor}.
+    ]]></paragraph>
 </template>
