@@ -64,7 +64,6 @@
                    VerticalAlignment="Center"
                    Style="{StaticResource WorkspaceValueTextStyle}"
                    Visibility="Collapsed"
-                   TextAlignment="Center"
                    Text="{Binding Value}" />
         <Grid x:Name="ValueArea"
               Grid.Row="1">

@@ -119,6 +119,8 @@ namespace PersonalEventsBuilder.Views.EventFormParts.Controls {
                         this.FinishInput(this.activeEditor.Text);
                     }
                     return true;
+                case VirtualKey.Enter when this.TriggersCandidateSearch:
+                    return this.ConfirmField();
                 default:
                     return false;
             }
@@ -184,13 +186,19 @@ namespace PersonalEventsBuilder.Views.EventFormParts.Controls {
                 if (confirmedText != this.Value) {
                     this.Value = confirmedText;
                 }
-                if (this.OnConfirmFieldCommand is { } command && command.CanExecute(this.ConfirmParameter)) {
-                    command.Execute(this.ConfirmParameter);
-                }
+                this.ConfirmField();
             }
             if (restoreFocus) {
                 target?.Focus(FocusState.Keyboard);
             }
+        }
+
+        private bool ConfirmField() {
+            if (this.OnConfirmFieldCommand is not { } command || !command.CanExecute(this.ConfirmParameter)) {
+                return false;
+            }
+            command.Execute(this.ConfirmParameter);
+            return true;
         }
 
         private void CloseEditor() {
