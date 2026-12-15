@@ -4,8 +4,10 @@ import "IGridLayoutData.idl";
 import "IFormField.idl";
 
 namespace PersonalEventsBuilder.WinRt {
+    delegate Object ResourceLookup(String culture, String key);
+
     runtimeclass EventBuilder {
-        EventBuilder(String personnelPath, OperationManager operationManager);
+        EventBuilder(String personnelPath, OperationManager operationManager, ResourceLookup resourceLookup);
         IGridLayoutData GetCandidateLayout();
         IGridLayoutData GetFormLayout();
         IGridLayoutData AddDocument();

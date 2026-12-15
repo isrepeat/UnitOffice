@@ -167,9 +167,10 @@ const bool present = std::get<0>(documents).ForEach(
 [Тест](../../Tests/PersonalEventsBuilder/Bindings.cpp) использует снимок в памяти. После сборки решения Debug x64 запустите из корня UnitOffice в x64 Native Tools Command Prompt с отключённым отложенным раскрытием переменных.
 
 ```cmd
-cl /EHsc /std:c++20 /utf-8 /MDd /I Includes\Bindings.Core /I Includes\Templates.Core /I Includes\PersonalEventsBuilder.Core /I Includes\Excel.Core ^
+cl /EHsc /std:c++20 /utf-8 /MDd /I Includes\Bindings.Core /I Includes\Templates.Core /I Includes\Localization.Core /I Includes\PersonalEventsBuilder.Core /I Includes\Excel.Core ^
   /Fo!artifacts\BindingsTest.obj /Fe!artifacts\BindingsTest.exe Tests\PersonalEventsBuilder\Bindings.cpp ^
   !artifacts\projects\x64\msbuild\UnitOffice.PersonalEventsBuilder.Core.Static\Debug\bin\UnitOffice.PersonalEventsBuilder.Core.Static.lib ^
+  !artifacts\projects\x64\msbuild\UnitOffice.Localization.Core.Static\Debug\bin\UnitOffice.Localization.Core.Static.lib ^
   !artifacts\projects\x64\msbuild\UnitOffice.Templates.Core.Static\Debug\bin\UnitOffice.Templates.Core.Static.lib ^
   !artifacts\projects\x64\msbuild\UnitOffice.Excel.Core.Static\Debug\bin\UnitOffice.Excel.Core.Static.lib ole32.lib oleaut32.lib uuid.lib
 !artifacts\BindingsTest.exe

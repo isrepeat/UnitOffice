@@ -13,6 +13,8 @@
     <Filter Include="Presentation\Workspace" />
     <Filter Include="Presentation\Workspace\Enums" />
     <Filter Include="Udk" />
+    <Filter Include="Udk\Helpers" />
+    <Filter Include="Udk\Helpers\Text" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\CandidateLookup.p.cpp" />
@@ -114,6 +116,9 @@
     </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Presentation\Workspace\WorkspacePresentation.h">
       <Filter>Presentation\Workspace</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Udk\Helpers\Text\Characters.h">
+      <Filter>Udk\Helpers\Text</Filter>
     </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Udk\Operation.h">
       <Filter>Udk</Filter>

@@ -42,9 +42,58 @@
 - `{[person.fullName]}` и `{person.fullName}` читают поле события. В цикле `doc.[type]` относится к элементу, а `[person.fullName]` по-прежнему относится к событию.
 - `{#if [path]}…{#else}…{#endif}` проверяет наличие непробельного текста. Ветка `#else` необязательна. Приоритет операций от высшего к низшему — `#not`, `#and`, `#or`. Между операндами и операторами ставьте один пробел.
 - Цикл обходит корневую коллекцию в порядке формы. Пустая коллекция ничего не выводит. Вложенные циклы не поддерживаются. Блоки закрываются в том же абзаце.
-- Форматтеры после `|` выполняются слева направо. PEB предоставляет `longDate` для дат ДД.ММ.ГГГГ, `lowerFirstLetter` для украинских букв, `reporter` для замены «сам» пустым значением и `initials` для ФИО с фамилией в начале.
+- Форматтеры после `|` выполняются слева направо. PEB предоставляет `initials` для ФИО с фамилией в начале. Операции с языком документа описаны ниже.
 
 «З лікування» соответствует одиночному событию FromHospital. Основной документ идёт перед дополнительными. Для вывода документа нужны тип и хотя бы один реквизит — номер или дата. Падежные формы, история рапортов и сведения о временном исполнении обязанностей в черновике отсутствуют. Используются введённые формы слов. Группировка, `#let`, `#include` и создание DOCX пока не реализованы.
+
+## Локализация документа
+
+Имена булевых функций DSL начинаются с `is`, соответствующих методов C++ — с `Is`.
+
+Аргументы форматтера указываются в круглых скобках. Если обязательных аргументов нет, скобки можно опустить. Например, `|initials` и `|initials()` равнозначны. При вызове без аргументов применяются значения по умолчанию, если они предусмотрены форматтером. Для `format`, `lookup` и `isEqualIgnoreCase` нужен один ресурс.
+
+В динамических ключах DSL, C++ и C# разделяйте части через `::`. В записи `Підстава: {@Tr_Self}` одиночное двоеточие вне скобок попадёт в документ как обычный знак препинания.
+
+Атрибут `culture` задаёт язык документа независимо от языка интерфейса. В [украинской](../../Sources/Windows/PersonalEventsBuilder/Localization/Strings/uk-UA/Documents.xml) и [русской](../../Sources/Windows/PersonalEventsBuilder/Localization/Strings/ru-RU/Documents.xml) картах ключи совпадают. Текст, написанный непосредственно в XML, остаётся на исходном языке. Шаблоны без ресурсов могут не указывать локаль.
+
+```xml
+<template id="Example" culture="uk-UA">
+    <paragraph>Підстава: рапорт</paragraph>
+    <paragraph>{[eventDate]|format(@Tr_Date::Official)}</paragraph>
+    <paragraph>{#if [report.author.fullName]|isEqualIgnoreCase(@Tr_Self)}{[person.fullName]}{#endif}</paragraph>
+</template>
+```
+
+| Выражение | Результат |
+| --- | --- |
+| `{@Tr_Date::Official}` | Строка из ключа `Tr_Date_Official` |
+| `{[eventDate]\|format(@Tr_Date::Official)}` | Дата ДД.ММ.ГГГГ по маске Windows из `Tr_Date_Official`. Незавершённая или ошибочная дата остаётся без изменений |
+| `{[hospital.name]\|lowerFirstLetter}` | Первая буква в нижнем регистре с учётом локали |
+| `{[report.author.fullName]\|isEqualIgnoreCase(@Tr_Self)}` | Строка `1` при совпадении без учёта регистра и крайних пробелов, иначе пусто |
+| `{[primaryDocument.type]\|lookup(@Tr_Document)}` | Для кода `Extract` читает `Tr_Document_Extract`. Сначала добавьте такой ключ в карту. Пустое поле даёт пустую строку |
+
+### Генерация ресурсов
+
+Редактируйте `Resources.xml` для интерфейса и `Documents.xml` для шаблонов в `Sources/Windows/PersonalEventsBuilder/Localization/Strings/<culture>`. Обычная строка задаётся через `<string id="Tr_Self">сам</string>`. Для `noun` ключ образуют идентификатор, падеж и число. Именительный падеж и единственное число опускаются. Для `format` имя варианта становится суффиксом ключа, например `official` даёт `_Official`.
+
+При сборке [GenerateResources.ps1](../../Sources/Windows/PersonalEventsBuilder/Localization/GenerateResources.ps1) объединяет все XML одной локали в одну карту `Resources.resw` в промежуточном каталоге проекта. Генератор отклоняет повторяющиеся ключи, включая совпадения между файлами, и проверяет совпадение наборов ключей между языками. Для нового языка добавьте каталог с ресурсами и обновите проекты.
+
+WinUI и предпросмотр используют карту `Resources` в `PersonalEventsBuilder.pri`. [UiStrings](../../Sources/Windows/PersonalEventsBuilder/Localization/UiStrings.cs) оставляет для интерфейса системный контекст MRT, а для документа задаёт `Language` в отдельном контексте. Через делегат WinRT `ResourceLookup` библиотека `Localization.Core` запрашивает строку по языку и ключу. При отсутствии ключа шаблонизатор сообщает об ошибке. Базовая форма автоматически не подставляется.
+
+После изменения ресурсов пересоберите и перезапустите приложение. Кнопка обновления перечитывает только XML шаблона. Тесты Templates и Bindings используют тестовый поставщик строк без PRI.
+
+В [Localization.Core](../../Includes/Localization.Core/UnitOffice/Localization.Core/Localization.h) один ключ можно получить из статических частей или динамической строки.
+
+```cpp
+namespace loc = unitoffice::localization::core;
+constexpr loc::ResourceKey date{ L"Tr_Date" };
+constexpr loc::ResourceKey official{ L"Official" };
+const loc::Localization localization{ L"uk-UA", resourceProvider };
+const auto text = localization.Get(date / official);
+const auto translation = localization.Find(L"Tr_Date::Official");
+```
+
+Порядок модификаторов значим. Составной ключ формируется при компиляции, наличие перевода проверяется при чтении. Для внешнего источника можно передать готовый словарь в конструктор `Localization`. Системные названия месяцев и регистр обрабатывает Windows. Формы предметных слов задаёт автор карты.
 
 ## Выполнение
 
@@ -59,8 +108,9 @@
 После сборки Debug x64 запустите из корня UnitOffice в x64 Native Tools Command Prompt.
 
 ```cmd
-cl /EHsc /std:c++20 /utf-8 /MDd /I Includes\Bindings.Core /I Includes\Templates.Core ^
+cl /EHsc /std:c++20 /utf-8 /MDd /I Includes\Bindings.Core /I Includes\Templates.Core /I Includes\Localization.Core ^
   /Fo!artifacts\TemplatesTest.obj /Fe!artifacts\TemplatesTest.exe Tests\PersonalEventsBuilder\Templates.cpp ^
+  !artifacts\projects\x64\msbuild\UnitOffice.Localization.Core.Static\Debug\bin\UnitOffice.Localization.Core.Static.lib ^
   !artifacts\projects\x64\msbuild\UnitOffice.Templates.Core.Static\Debug\bin\UnitOffice.Templates.Core.Static.lib
 !artifacts\TemplatesTest.exe
 ```

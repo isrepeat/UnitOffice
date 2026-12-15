@@ -36,7 +36,8 @@ namespace PersonalEventsBuilder.Pages.ViewModels {
             var operations = States.AppData.st_AppSessionState.Operations;
             this.nt_eventBuilder = new WinRt.EventBuilder(
                 @"C:\WORK\Windows\Projects\ExcelPrototype\PROJECTS_EXCEL\workbook\Dependencies\ШПО.xlsx",
-                operations.nt_OperationManager
+                operations.nt_OperationManager,
+                Localization.UiStrings.st_GetDocumentResource
             );
             this.LoadSourcesOperationState = operations.GetOperationState(WinRt.enums.OperationType.LoadSources);
             this.CandidatesOperationState = operations.GetOperationState(WinRt.enums.OperationType.SearchCandidates);

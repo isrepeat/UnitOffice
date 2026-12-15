@@ -8,6 +8,9 @@
              projectGuid="{ED5E56F8-128A-4917-BE3C-EB29698E9421}">
       <Variants>static</Variants>
       <Dependencies>
+        <Dependency target="Localization.Core.Native"
+                    visibility="public"
+                    linkage="same" />
         <Dependency target="Bindings.Core.Native"
                     visibility="public"
                     linkage="same" />

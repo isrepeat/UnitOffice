@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<template id="FromTreatment">
+<template id="FromTreatment" culture="uk-UA">
     <paragraph><![CDATA[
         {#if [eventDate]}
-            З {[eventDate]|longDate}:{#newline}{#newline}
+            З {[eventDate]|format(@Tr_Date::Official)}:{#newline}{#newline}
         {#endif}
         {#if [hospital.name]}
             З {[hospital.name]|lowerFirstLetter}:{#newline}{#newline}
@@ -15,9 +15,9 @@
             {#newline}{#newline}
         {#endif}
         Підстава: рапорт
-        {#if [report.author.fullName]|reporter}
+        {#if [report.author.fullName] #and #not [report.author.fullName]|isEqualIgnoreCase(@Tr_Self)}
             {#if [report.author.rank]}{#space}{[report.author.rank]|lowerFirstLetter}{#endif}
-            {#space}{[report.author.fullName]|reporter|initials}
+            {#space}{[report.author.fullName]|initials}
         {#else}
             {#if [person.rank]}{#space}{[person.rank]|lowerFirstLetter}{#endif}
             {#if [person.fullName]}{#space}{[person.fullName]|initials}{#endif}

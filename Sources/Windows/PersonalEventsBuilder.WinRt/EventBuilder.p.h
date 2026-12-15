@@ -7,7 +7,7 @@
 
 namespace winrt::PersonalEventsBuilder::WinRt::implementation {
     struct EventBuilder : EventBuilderT<EventBuilder> {
-        EventBuilder(winrt::hstring const& personnelPath, WinRt::OperationManager const& operationManager);
+        EventBuilder(winrt::hstring const& personnelPath, WinRt::OperationManager const& operationManager, WinRt::ResourceLookup const& resourceLookup);
         WinRt::IGridLayoutData GetFormLayout();
         WinRt::IGridLayoutData AddDocument();
         bool HasPreview() const;

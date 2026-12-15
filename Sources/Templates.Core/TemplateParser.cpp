@@ -107,10 +107,19 @@ namespace unitoffice::templates::core {
             details::Check(reader.GetAttributeCount(&count), reader, source);
             const auto name = details::Name(reader, source);
             if (depth == 0 && name == L"template" && document.id.empty()) {
-                if (count != 1 || reader.MoveToFirstAttribute() != S_OK || details::Name(reader, source) != L"id") {
-                    throw TemplateError(source, location, L"Expected <template id=\"...\">");
+                if (!count || count > 2 || reader.MoveToFirstAttribute() != S_OK) {
+                    throw TemplateError(source, location, L"Expected template id and optional culture");
                 }
-                document.id = details::Value(reader, source);
+                do {
+                    const auto attribute = details::Name(reader, source);
+                    if (attribute == L"id") {
+                        document.id = details::Value(reader, source);
+                    } else if (attribute == L"culture" && !details::Value(reader, source).empty()) {
+                        document.culture = details::Value(reader, source);
+                    } else {
+                        throw TemplateError(source, location, L"Expected template id and optional culture");
+                    }
+                } while (reader.MoveToNextAttribute() == S_OK);
                 details::Check(reader.MoveToElement(), reader, source);
                 if (document.id.find_first_not_of(L" \t\r\n") == document.id.npos) {
                     throw TemplateError(source, location, L"Empty template id");
@@ -155,7 +164,7 @@ namespace unitoffice::templates::core {
             }
             return document;
         }
-    }
+    } // namespace details
 
     Template TemplateParser::st_Parse(std::string_view xml, std::wstring_view source) {
         // Ограничиваем размер до передачи буфера в WinAPI.

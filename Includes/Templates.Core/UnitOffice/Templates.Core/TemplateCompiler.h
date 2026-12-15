@@ -1,4 +1,5 @@
 #pragma once
+#include <UnitOffice/Localization.Core/Localization.h>
 #include <UnitOffice/Bindings.Core/Schema.h>
 
 #include "TemplateError.h"
@@ -36,14 +37,22 @@ namespace unitoffice::templates::core {
     class TemplateCompiler {
     public:
         template<class TSchema>
-        static CompiledTemplate<typename TSchema::Root_t> st_Compile(const Template& document, const TSchema& schema, const Formatters_t& formatters = {}) {
+        static CompiledTemplate<typename TSchema::Root_t> st_Compile(
+            const Template& document,
+            const TSchema& schema,
+            const Formatters_t& formatters = {},
+            const localization::core::Localization* localization = nullptr
+        ) {
+            if (!document.culture.empty() && (!localization || localization->Culture() != document.culture)) {
+                throw TemplateError(document.source, {}, L"Expected localization for " + document.culture);
+            }
             using Compiled_t = CompiledTemplate<typename TSchema::Root_t>;
             std::vector<typename Compiled_t::RenderFn_t> parts;
             for (const auto& paragraph : document.paragraphs) {
                 if (&paragraph != &document.paragraphs.front()) {
                     parts.emplace_back([](auto& text, const auto&, const auto&) { text += L'\n'; });
                 }
-                TemplateCompiler compiler{ document.source, paragraph, formatters };
+                TemplateCompiler compiler{ document.source, paragraph, formatters, localization };
                 parts.emplace_back(compiler.Block(schema, schema, {}, {}, 0));
             }
             return Compiled_t{ std::move(parts) };
@@ -59,13 +68,21 @@ namespace unitoffice::templates::core {
         std::wstring_view source;
         const Paragraph_t& paragraph;
         const Formatters_t& formatters;
+        const localization::core::Localization* localization;
         std::size_t index{};
 
-        TemplateCompiler(std::wstring_view source, const Paragraph_t& paragraph, const Formatters_t& formatters)
-            : source{ source }, paragraph{ paragraph }, formatters{ formatters } {
+        TemplateCompiler(
+            std::wstring_view source,
+            const Paragraph_t& paragraph,
+            const Formatters_t& formatters,
+            const localization::core::Localization* localization
+        )
+            : source{ source }, paragraph{ paragraph }, formatters{ formatters }, localization{ localization } {
         }
 
         static std::wstring st_Describe(const bindings::core::BindingError& bindingError);
+        std::wstring Resource(std::wstring_view key, Location location) const;
+        FormatterFn_t Formatter(std::wstring_view name, Location location) const;
         std::vector<FormatterFn_t> ParseFormatters(std::wstring_view expression, Location location) const;
 
         template<class TSchema>
@@ -84,7 +101,9 @@ namespace unitoffice::templates::core {
         auto Expression(const TSchema& schema, const TScope& scope, std::wstring_view alias, std::wstring_view expression, Location location) const {
             const auto path = expression.substr(0, expression.find(L'|'));
             ReadFn_t<typename TSchema::Root_t, typename TScope::Root_t> readFn;
-            if (!alias.empty() && path.starts_with(alias) && path.substr(alias.size()).starts_with(L'.')) {
+            if (path.starts_with(L'@')) {
+                readFn = [value = this->Resource(path.substr(1), location)](const auto&, const auto&) { return value; };
+            } else if (!alias.empty() && path.starts_with(alias) && path.substr(alias.size()).starts_with(L'.')) {
                 const auto binding = this->Resolve(scope, path.substr(alias.size() + 1), location);
                 readFn = [binding](const auto&, const auto& item) { return std::wstring{ binding.Read(item) }; };
             } else {
@@ -178,12 +197,14 @@ namespace unitoffice::templates::core {
                     auto conditionFn = this->Condition(schema, scope, alias, token.substr(4), location);
                     auto thenFn = this->Block(schema, scope, alias, L"#endif", depth + 1);
                     PartFn_t elseFn;
-                    if (this->Consume(L"#else")) {
+                    if (this->IsCurrentToken(L"#else")) {
+                        ++this->index;
                         elseFn = this->Block(schema, scope, alias, L"#endif", depth + 1);
                     }
-                    if (!this->Consume(L"#endif")) {
+                    if (!this->IsCurrentToken(L"#endif")) {
                         throw TemplateError(this->source, location, L"Expected #endif");
                     }
+                    ++this->index;
                     parts.emplace_back([conditionFn, thenFn, elseFn](auto& text, const auto& root, const auto& item) {
                         if (conditionFn(root, item)) {
                             thenFn(text, root, item);
@@ -232,9 +253,10 @@ namespace unitoffice::templates::core {
                     using Item_t = typename decltype(field.schema)::Root_t;
                     const auto collection = std::get<0>(schema.template ResolveCollection<Item_t>(name));
                     auto bodyFn = this->Block(schema, field.schema, alias, L"#endfor", depth + 1);
-                    if (!this->Consume(L"#endfor")) {
+                    if (!this->IsCurrentToken(L"#endfor")) {
                         throw TemplateError(this->source, location, L"Expected #endfor");
                     }
+                    ++this->index;
                     loopFn = [collection, bodyFn](auto& text, const auto& root, const auto&) {
                         collection.ForEach(root, [&](const auto& item) { bodyFn(text, root, item); });
                     };
@@ -247,6 +269,6 @@ namespace unitoffice::templates::core {
             return loopFn;
         }
 
-        bool Consume(std::wstring_view token);
+        bool IsCurrentToken(std::wstring_view token) const;
     };
 }

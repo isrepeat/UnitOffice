@@ -4,9 +4,12 @@
 #include <UnitOffice/Bindings.Core/Schema.h>
 #include <UnitOffice/Excel.Core/TableSnapshotSet.h>
 
+#include "TestResources.h"
+
 #include <type_traits>
 #include <stdexcept>
 #include <optional>
+#include <cstdlib>
 #include <cassert>
 
 namespace peb = unitoffice::personaleventsbuilder::core;
@@ -22,7 +25,7 @@ namespace tests {
         Item item;
     };
 
-    constexpr bool CheckPath() {
+    constexpr bool IsPathValid() {
         constexpr auto numberPath = bind::root<Record>() / &Record::item / &Item::number;
         constexpr auto originalPath = bind::path<&Record::item, &Item::number>();
         Record record{};
@@ -33,7 +36,7 @@ namespace tests {
         return originalPath.Get(constRecord) == 42 && numberPath.Get(constRecord) == 42 && &numberPath.Get(constRecord) == &record.item.number;
     }
 
-    static_assert(tests::CheckPath());
+    static_assert(tests::IsPathValid());
 
     constexpr auto DocumentSchema() {
         using Document_t = peb::model::Document;
@@ -241,6 +244,7 @@ namespace tests {
 }
 
 int main() {
+    ::_set_abort_behavior(0, _WRITE_ABORT_MSG | _CALL_REPORTFAULT);
     tests::CheckSchema();
     tests::CheckDocuments();
     tests::CheckOptional();
@@ -251,6 +255,7 @@ int main() {
     peb::EventBuilder builder{
         L"Test.xlsx",
         operations,
+        tests::LookupResource,
         [&] {
             ++draftChanges;
         }
@@ -326,7 +331,7 @@ int main() {
         operation.apply(operation.execute(operation.operationScope.StopToken()));
         assert(preview.find(L"First") != std::wstring::npos);
         assert(preview.find(L"Second") == std::wstring::npos && preview.find(L"Author") != std::wstring::npos);
-        assert(preview == L"З 15 грудня 2026 року:\n\nЗ Hospital:\n\nFirst.\n\nПідстава: рапорт Author.");
+        assert(preview == L"З 15 грудня 2026 року:\n\nЗ hospital:\n\nFirst.\n\nПідстава: рапорт Author.");
     }
 
     // Новый запрос и смена режима отменяют незавершённые операции.

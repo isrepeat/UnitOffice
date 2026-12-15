@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Component name="Localization.Core">
+  <Projects>
+    <Project id="native"
+             kind="library"
+             projectType="native"
+             target="Localization.Core.Native"
+             projectGuid="{8D0677DB-89E7-4537-95FC-171806BFE50A}">
+      <Variants>static</Variants>
+      <Files>
+        <Input role="header">Includes/Localization.Core/UnitOffice/Localization.Core/**/*.h</Input>
+        <Input role="header">Sources/Localization.Core/**/*.p.h</Input>
+        <Input role="source">Sources/Localization.Core/**/*.cpp</Input>
+        <Group id="BuildFiles">
+          <Ref tag="Output" id="ROOT-Dependencies" />
+        </Group>
+      </Files>
+      <Filters>
+        <Filter filter="{Tree:Project}"
+                preserveTree="true">
+          <Match>Includes/Localization.Core/UnitOffice/Localization.Core/**/*</Match>
+          <Match>Sources/Localization.Core/**/*</Match>
+        </Filter>
+        <Filter filter="{Tree:Project}/Build">
+          <Ref tag="Group" id="BuildFiles" />
+        </Filter>
+      </Filters>
+      <Requirements cxxStandard="20" />
+      <Compile>
+        <IncludeDirectories>
+          <IncludeDirectory>Includes/Localization.Core</IncludeDirectory>
+        </IncludeDirectories>
+        <PrecompiledHeader>notUsing</PrecompiledHeader>
+      </Compile>
+    </Project>
+  </Projects>
+</Component>

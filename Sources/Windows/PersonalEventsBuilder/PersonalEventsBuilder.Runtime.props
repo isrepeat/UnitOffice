@@ -6,9 +6,19 @@
     <VCToolsInstallDir Condition="Exists('$(VsInstallRoot)\VC\Tools\MSVC\$(_DefaultVCToolsVersion)\bin\Hostx64\x64\vcmeta.dll')">$(VsInstallRoot)\VC\Tools\MSVC\$(_DefaultVCToolsVersion)\</VCToolsInstallDir>
   </PropertyGroup>
   <PropertyGroup>
+    <_ResourceOutput>$(BaseIntermediateOutputPath)$(Configuration)\Localization\Strings</_ResourceOutput>
     <_CursorToolProject>$(MSBuildThisFileDirectory)..\..\..\Projects\!Generated\MsBuild\Application\CursorGenerator\UnitOffice.CursorGenerator.vcxproj</_CursorToolProject>
   </PropertyGroup>
   <ItemGroup>
+    <_ResourceXml Include="$(MSBuildThisFileDirectory)Localization\Strings\**\*.xml">
+      <CulturePath>%(RecursiveDir)</CulturePath>
+    </_ResourceXml>
+    <UpToDateCheckInput Include="@(_ResourceXml);$(MSBuildThisFileDirectory)Localization\GenerateResources.ps1" />
+    <_ResourceCulture Include="@(_ResourceXml->Metadata('CulturePath')->Distinct())">
+      <CulturePath>%(Identity)</CulturePath>
+    </_ResourceCulture>
+    <PRIResource Include="@(_ResourceCulture->'$(_ResourceOutput)\%(Identity)Resources.resw')"
+                 Link="Localization\Strings\%(CulturePath)Resources.resw" Visible="false" />
     <None Update="$(MSBuildThisFileDirectory)Templates\*.xml"
           TargetPath="Templates\%(Filename)%(Extension)"
           CopyToOutputDirectory="PreserveNewest"
@@ -28,6 +38,9 @@
              CopyToOutputDirectory="PreserveNewest"
              CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
+  <Target Name="GenerateLocalizationResources" BeforeTargets="PrepareForBuild;AssignTargetPaths">
+    <Exec Command="powershell.exe -NoProfile -ExecutionPolicy Bypass -File &quot;$(MSBuildThisFileDirectory)Localization\GenerateResources.ps1&quot; -OutputDirectory &quot;$(_ResourceOutput)&quot;" />
+  </Target>
   <Target Name="CollectCursorInputs">
     <MSBuild Projects="$(_CursorToolProject)" Targets="Build;GetTargetPath"
              Properties="Configuration=$(Configuration);Platform=x64"

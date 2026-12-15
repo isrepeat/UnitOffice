@@ -11,9 +11,14 @@
 #include <utility>
 
 namespace unitoffice::personaleventsbuilder::core {
-    EventBuilder::EventBuilder(std::wstring personnelPath, udk::OperationManager& operationManager, std::function<void()> draftChanged)
+    EventBuilder::EventBuilder(
+        std::wstring personnelPath,
+        udk::OperationManager& operationManager,
+        localization::core::Localization::ProviderFn_t resourceProvider,
+        std::function<void()> draftChanged
+    )
         : dataSourceManager{ std::make_unique<DataSourceManager>(std::move(personnelPath)) }
-        , eventWordPreview{ std::make_shared<EventWordPreview>() }
+        , eventWordPreview{ std::make_shared<EventWordPreview>(std::move(resourceProvider)) }
         , operationManager{ operationManager }
         , draftChanged{ std::move(draftChanged) } {
         this->SelectMode(this->selectedMode);

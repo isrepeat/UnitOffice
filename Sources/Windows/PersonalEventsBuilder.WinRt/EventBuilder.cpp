@@ -18,11 +18,18 @@
 namespace winrt::PersonalEventsBuilder::WinRt::implementation {
     namespace udk = ::unitoffice::personaleventsbuilder::core::udk;
 
-    EventBuilder::EventBuilder(winrt::hstring const& personnelPath, WinRt::OperationManager const& operationManager)
+    EventBuilder::EventBuilder(winrt::hstring const& personnelPath, WinRt::OperationManager const& operationManager, WinRt::ResourceLookup const& resourceLookup)
         : operationManager{ operationManager ? operationManager : throw winrt::hresult_invalid_argument() }
         , eventBuilder{
             std::wstring{ personnelPath },
             winrt::get_self<implementation::OperationManager>(operationManager)->operationManager,
+            [resourceLookup](std::wstring_view culture, std::wstring_view key) -> std::optional<std::wstring> {
+                const auto value = resourceLookup(winrt::hstring{ culture }, winrt::hstring{ key });
+                if (!value) {
+                    return std::nullopt;
+                }
+                return std::wstring{ winrt::unbox_value<winrt::hstring>(value) };
+            },
             [this] {
                 this->draftChanged(*this, nullptr);
             }

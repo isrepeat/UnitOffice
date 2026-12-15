@@ -2,8 +2,9 @@
 
 #include <UnitOffice/Templates.Core/TemplateParser.h>
 
-#include <chrono>
-#include <format>
+#include "UnitOffice/PersonalEventsBuilder.Core/Udk/Helpers/Text/Characters.h"
+
+#include <utility>
 
 namespace unitoffice::personaleventsbuilder::core {
     namespace details {
@@ -49,59 +50,6 @@ namespace unitoffice::personaleventsbuilder::core {
             bind::collection<eventDraft / &model::EventDraft::documents>(L"documents", details::documentSchema)
         );
 
-        std::wstring LongDate(std::wstring_view value) {
-            static constexpr std::wstring_view months[]{
-                L"січня", L"лютого", L"березня", L"квітня", L"травня", L"червня",
-                L"липня", L"серпня", L"вересня", L"жовтня", L"листопада", L"грудня"
-            };
-            if (value.size() != 10 || value[2] != L'.' || value[5] != L'.') {
-                return std::wstring{ value };
-            }
-            const auto numberFn = [](std::wstring_view digits) {
-                unsigned result = 0;
-                for (const auto digit : digits) {
-                    if (digit < L'0' || digit > L'9') {
-                        return 0u;
-                    }
-                    result = result * 10 + (digit - L'0');
-                }
-                return result;
-            };
-            const auto day = numberFn(value.substr(0, 2));
-            const auto month = numberFn(value.substr(3, 2));
-            const auto year = numberFn(value.substr(6));
-            if (!year || !(std::chrono::year{ static_cast<int>(year) } / month / day).ok()) {
-                return std::wstring{ value };
-            }
-            return std::format(L"{} {} {} року", value.substr(0, 2), months[month - 1], value.substr(6));
-        }
-
-        std::wstring LowerFirstLetter(std::wstring_view value) {
-            constexpr std::wstring_view upper = L"АБВГҐДЕЄЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЬЮЯ";
-            constexpr std::wstring_view lower = L"абвгґдеєжзиіїйклмнопрстуфхцчшщьюя";
-            std::wstring result{ value };
-            if (!value.empty()) {
-                const auto index = upper.find(value.front());
-                if (index != upper.npos) {
-                    result.front() = lower[index];
-                }
-            }
-            return result;
-        }
-
-        std::wstring Reporter(std::wstring_view value) {
-            const auto start = value.find_first_not_of(L" \t");
-            if (start == value.npos) {
-                return {};
-            }
-            value = value.substr(start, value.find_last_not_of(L" \t") - start + 1);
-            if (value.size() == 3 && (value[0] == L'С' || value[0] == L'с')
-                && (value[1] == L'А' || value[1] == L'а') && (value[2] == L'М' || value[2] == L'м')) {
-                return {};
-            }
-            return std::wstring{ value };
-        }
-
         std::wstring Initials(std::wstring_view value) {
             const auto start = value.find_first_not_of(L" \t");
             if (start == value.npos) {
@@ -115,7 +63,7 @@ namespace unitoffice::personaleventsbuilder::core {
                 if (pos == value.npos) {
                     break;
                 }
-                result += L' ';
+                result += udk::helpers::text::nonBreakingSpace;
                 result += value[pos];
                 result += L'.';
             }
@@ -123,11 +71,12 @@ namespace unitoffice::personaleventsbuilder::core {
         }
 
         const templates::core::Formatters_t formatters{
-            { L"longDate", details::LongDate },
-            { L"lowerFirstLetter", details::LowerFirstLetter },
-            { L"reporter", details::Reporter },
             { L"initials", details::Initials }
         };
+    } // namespace details
+
+    EventWordPreview::EventWordPreview(localization::core::Localization::ProviderFn_t resourceProvider)
+        : resourceProvider{ std::move(resourceProvider) } {
     }
 
     std::wstring EventWordPreview::Render(
@@ -151,7 +100,25 @@ namespace unitoffice::personaleventsbuilder::core {
                 throw templates::core::TemplateError(path.wstring(), {}, L"Expected template id: " + previewTemplateId);
             }
             this->templatePath = path;
-            this->compiledTemplate = templates::core::TemplateCompiler::st_Compile(document, details::eventSchema, details::formatters);
+            std::optional<localization::core::Localization> localization;
+            if (!document.culture.empty()) {
+                try {
+                    localization.emplace(document.culture, this->resourceProvider);
+                } catch (const std::exception& error) {
+                    const std::string_view reason = error.what();
+                    throw templates::core::TemplateError(
+                        path.wstring(),
+                        {},
+                        std::wstring{ reason.begin(), reason.end() } + L": " + document.culture
+                    );
+                }
+            }
+            this->compiledTemplate = templates::core::TemplateCompiler::st_Compile(
+                document,
+                details::eventSchema,
+                details::formatters,
+                localization ? &*localization : nullptr
+            );
         }
         if (stopToken.stop_requested()) {
             return {};

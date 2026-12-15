@@ -3,7 +3,7 @@
 <Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemDefinitionGroup Condition="'$(ConfigurationType)' == 'StaticLibrary'">
     <ClCompile>
-      <AdditionalIncludeDirectories>$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\Bindings.Core;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\Bindings.Core;$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\Localization.Core;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
   </ItemDefinitionGroup>
   <ItemGroup Condition="'$(ConfigurationType)' == 'StaticLibrary'">
@@ -12,5 +12,14 @@
     </__UniversalDevKitCompileRequirement>
   </ItemGroup>
   <ItemGroup Condition="'$(ConfigurationType)' == 'StaticLibrary'">
+    <__UniversalDevKitCompileRequirement Include="Localization.Core">
+      <MinimumStandard>20</MinimumStandard>
+    </__UniversalDevKitCompileRequirement>
+  </ItemGroup>
+  <ItemGroup Condition="'$(ConfigurationType)' == 'StaticLibrary'">
+    <ProjectReference Include="$(MSBuildThisFileDirectory)..\Localization.Core\UnitOffice.Localization.Core.Static.vcxproj">
+      <Project>{729D39DE-DAC9-2B45-3483-C3F3DC73AC3D}</Project>
+      <LinkLibraryDependencies>false</LinkLibraryDependencies>
+    </ProjectReference>
   </ItemGroup>
 </Project>

@@ -1,4 +1,6 @@
 #pragma once
+#include <UnitOffice/Localization.Core/Localization.h>
+
 #include "Presentation/Tables/PresentedTable.h"
 #include "Presentation/Forms/FormModel.h"
 #include "Udk/Operation.h"
@@ -22,7 +24,12 @@ namespace unitoffice::personaleventsbuilder::core {
 
     class EventBuilder {
     public:
-        EventBuilder(std::wstring personnelPath, udk::OperationManager& operationManager, std::function<void()> draftChanged = {});
+        EventBuilder(
+            std::wstring personnelPath,
+            udk::OperationManager& operationManager,
+            localization::core::Localization::ProviderFn_t resourceProvider,
+            std::function<void()> draftChanged = {}
+        );
         ~EventBuilder();
 
         //

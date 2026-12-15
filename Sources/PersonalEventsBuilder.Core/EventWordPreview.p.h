@@ -12,6 +12,8 @@
 namespace unitoffice::personaleventsbuilder::core {
     class EventWordPreview {
     public:
+        explicit EventWordPreview(localization::core::Localization::ProviderFn_t resourceProvider);
+
         std::wstring Render(
             const std::filesystem::path& directory,
             const std::wstring& previewTemplateId,
@@ -21,6 +23,7 @@ namespace unitoffice::personaleventsbuilder::core {
         );
 
     private:
+        localization::core::Localization::ProviderFn_t resourceProvider;
         std::mutex mutex;
         std::filesystem::path templatePath;
         std::optional<templates::core::CompiledTemplate<model::EventDraft>> compiledTemplate;
