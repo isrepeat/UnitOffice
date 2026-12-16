@@ -217,11 +217,11 @@ namespace unitoffice::personaleventsbuilder::core {
             if (!field) {
                 continue;
             }
-            auto& value = field->fieldBinding.resolve(*this->eventDraft, document);
+            auto fieldText = field->fieldBinding.resolve(*this->eventDraft, document);
             field->triggersCandidateSearch = !field->isReadOnly && field->fieldBinding.search;
-            auto& fieldValue = values[&value];
+            auto& fieldValue = values[&fieldText.text];
             if (!fieldValue) {
-                fieldValue = std::make_shared<presentation::forms::FieldValue>(std::shared_ptr<std::wstring>{ this->eventDraft, &value });
+                fieldValue = std::make_shared<presentation::forms::FieldValue>(this->eventDraft, fieldText);
             }
             field->fieldValue = fieldValue;
             field->onValueChanged = this->onValueChanged;

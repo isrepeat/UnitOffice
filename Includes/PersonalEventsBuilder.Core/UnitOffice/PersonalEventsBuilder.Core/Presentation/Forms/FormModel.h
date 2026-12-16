@@ -17,10 +17,24 @@
 #include <string>
 
 namespace unitoffice::personaleventsbuilder::core::presentation::forms {
-    using CandidateReader_t = const std::wstring& (*)(const CandidateRecord&);
+    template<class TString, class TForms>
+    struct TextRef {
+        TString& text;
+        TForms* forms{};
+
+        TextRef(TString& text) : text{ text } {
+        }
+
+        TextRef(TForms& forms) : text{ forms.nominative }, forms{ &forms } {
+        }
+    };
+
+    using FieldText_t = TextRef<std::wstring, model::DeclinableText>;
+    using CandidateText_t = TextRef<const std::wstring, const model::DeclinableText>;
+    using CandidateReader_t = CandidateText_t (*)(const CandidateRecord&);
 
     struct FieldBinding {
-        std::wstring& (*resolve)(model::EventDraft&, model::Document&);
+        FieldText_t (*resolve)(model::EventDraft&, model::Document&);
         CandidateReader_t candidate{};
         const wchar_t* candidateTitle{};
         enums::CandidateGroup candidateGroup{};
@@ -40,8 +54,9 @@ namespace unitoffice::personaleventsbuilder::core::presentation::forms {
     public:
         using ChangedFn_t = std::function<void()>;
 
-        explicit FieldValue(std::shared_ptr<std::wstring> value)
-            : value{ std::move(value) } {
+        FieldValue(const std::shared_ptr<model::EventDraft>& eventDraft, FieldText_t fieldText)
+            : value{ eventDraft, &fieldText.text }
+            , forms{ fieldText.forms } {
         }
 
         const std::wstring& Get() const noexcept {
@@ -52,7 +67,21 @@ namespace unitoffice::personaleventsbuilder::core::presentation::forms {
             if (*this->value == value) {
                 return false;
             }
+            if (this->forms) {
+                *this->forms = {};
+            }
             *this->value = std::move(value);
+            return true;
+        }
+
+        bool Set(CandidateText_t candidateText) {
+            if (!this->forms || !candidateText.forms) {
+                return this->Set(candidateText.text);
+            }
+            if (*this->forms == *candidateText.forms) {
+                return false;
+            }
+            *this->forms = *candidateText.forms;
             return true;
         }
 
@@ -74,6 +103,7 @@ namespace unitoffice::personaleventsbuilder::core::presentation::forms {
 
     private:
         std::shared_ptr<std::wstring> value;
+        model::DeclinableText* forms;
         std::vector<std::weak_ptr<ChangedFn_t>> subscriptions;
     };
 

@@ -1,4 +1,6 @@
 #pragma once
+#include "Model/DeclinableText.h"
+
 #include <variant>
 #include <string>
 #include <vector>
@@ -26,13 +28,13 @@ namespace unitoffice::personaleventsbuilder::core {
     using CandidateExtension_t = std::variant<CandidateDocument, ActingDuty, ReportingPerson, DeparturePlace>;
 
     struct CandidateRecord {
-        std::wstring name;
-        std::wstring rank;
+        model::DeclinableText name;
+        model::DeclinableText rank;
         std::wstring taxId;
         std::wstring positionCode;
-        std::wstring positionTitle;
+        model::DeclinableText positionTitle;
         std::wstring documentType;
-        std::wstring sourcePlace;
+        model::DeclinableText sourcePlace;
         std::wstring sourcePlaceShortName;
         std::wstring eventPlace;
         std::wstring arrivalDate;

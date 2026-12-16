@@ -1,9 +1,11 @@
 #pragma once
+#include <UnitOffice/Bindings.Core/Path.h>
 #include <UnitOffice/Excel.Core/Table.h>
 
 #include "UnitOffice/PersonalEventsBuilder.Core/CandidateRecord.h"
 
 #include <string_view>
+#include <functional>
 #include <stdexcept>
 #include <optional>
 #include <utility>
@@ -15,11 +17,25 @@ namespace unitoffice::personaleventsbuilder::core {
     public:
         struct Column {
             std::wstring_view header;
-            std::wstring CandidateRecord::*member;
+            std::wstring& (*member)(CandidateRecord&);
         };
 
-        LookupTable(std::shared_ptr<const excel::core::Table<std::wstring>> table, std::span<const Column> columns)
-            : table{ std::move(table) } {
+        template<auto... Members>
+        static consteval Column st_Column(std::wstring_view header) {
+            return { header, [](CandidateRecord& candidateRecord) -> std::wstring& {
+                return bindings::core::path<Members...>().Get(candidateRecord);
+            } };
+        }
+
+        using EnrichFn_t = std::function<void(CandidateRecord&)>;
+
+        LookupTable(
+            std::shared_ptr<const excel::core::Table<std::wstring>> table,
+            std::span<const Column> columns,
+            EnrichFn_t enrichFn
+        )
+            : table{ std::move(table) }
+            , enrichFn{ std::move(enrichFn) } {
             if (columns.empty()) {
                 throw std::invalid_argument("Missing lookup columns");
             }
@@ -41,7 +57,10 @@ namespace unitoffice::personaleventsbuilder::core {
             const auto row = this->table->RowAt(index);
             CandidateRecord candidateRecord;
             for (const auto& binding : this->bindings) {
-                candidateRecord.*binding.member = row[binding.index];
+                binding.member(candidateRecord) = row[binding.index];
+            }
+            if (this->enrichFn) {
+                this->enrichFn(candidateRecord);
             }
             return candidateRecord;
         }
@@ -67,10 +86,12 @@ namespace unitoffice::personaleventsbuilder::core {
     private:
         struct Binding {
             std::size_t index;
-            std::wstring CandidateRecord::*member;
+            std::wstring& (*member)(CandidateRecord&);
         };
 
         std::shared_ptr<const excel::core::Table<std::wstring>> table;
+        EnrichFn_t enrichFn;
+
         std::vector<Binding> bindings;
     };
 }

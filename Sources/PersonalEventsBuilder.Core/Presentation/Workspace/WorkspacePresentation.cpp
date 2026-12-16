@@ -392,7 +392,7 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
             });
             rowExtensions.push_back(candidate.extensions);
             for (const auto member : members) {
-                row.push_back(member ? member(candidate) : std::wstring{});
+                row.push_back(member ? member(candidate).text : std::wstring{});
             }
         }
         tables::CandidateTable table(

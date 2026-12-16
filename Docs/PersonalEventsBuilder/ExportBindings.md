@@ -6,7 +6,7 @@
 namespace bind = unitoffice::bindings::core;
 
 constexpr auto name = bind::root<model::EventDraft>() / &model::EventDraft::report / &model::Report::author / &model::Person::fullName;
-name.Set(eventDraft, L"Приклад");
+name.Set(eventDraft, model::DeclinableText{ .nominative = L"Приклад" });
 const auto& value = name.Get(eventDraft);
 ```
 
@@ -26,16 +26,21 @@ const auto& value = name.Get(eventDraft);
 | Шаблонизатор | Разбирает подстановки, управляет областью видимости цикла, форматирует значения и указывает место ошибки в файле. |
 | Табличный экспортёр | Сопоставляет поля со столбцами, проверяет обязательность, выбирает строки и планирует изменения. |
 
-Существующий [form::bind](../../Sources/PersonalEventsBuilder.Core/Presentation/Workspace/FormDescription.p.h) возвращает изменяемую ссылку на строку черновика либо текущего документа. У экспорта другой жизненный цикл. Скомпилированный путь читает произвольный неизменяемый экземпляр модели и может пережить закрытие формы.
+Существующий [form::bind](../../Sources/PersonalEventsBuilder.Core/Presentation/Workspace/FormDescription.p.h) описывает доступ к тексту и связанным с ним падежным формам. У экспорта другой жизненный цикл. Скомпилированный путь читает произвольный неизменяемый экземпляр модели и может пережить закрытие формы.
 
 ## Схема в PEB.Core
 
 Первую проверку API можно выполнить на копии существующего [EventDraft](../../Includes/PersonalEventsBuilder.Core/UnitOffice/PersonalEventsBuilder.Core/Model/EventDraft.h). Для этого не требуется создавать вторую модель с теми же строками. Ниже `bind` обозначает пространство имён библиотеки привязок.
 
 ```cpp
+constexpr auto text = bind::object<model::DeclinableText>(
+    bind::defaultField<bind::root<model::DeclinableText>() / &model::DeclinableText::nominative>(L"nominative"),
+    bind::field(L"genitive", bind::path<&model::DeclinableText::genitive>())
+);
+
 constexpr auto person = bind::object<model::Person>(
-    bind::field(L"fullName", bind::path<&model::Person::fullName>()),
-    bind::field(L"rank", bind::path<&model::Person::rank>()),
+    bind::field(L"fullName", bind::path<&model::Person::fullName>(), text),
+    bind::field(L"rank", bind::path<&model::Person::rank>(), text),
     bind::field(L"positionCode", bind::path<&model::Person::positionCode>())
 );
 
@@ -45,7 +50,7 @@ constexpr auto report = bind::object<model::Report>(
 );
 
 constexpr auto hospital = bind::object<model::Hospital>(
-    bind::field(L"name", bind::path<&model::Hospital::name>()),
+    bind::field(L"name", bind::path<&model::Hospital::name>(), text),
     bind::field(L"shortName", bind::path<&model::Hospital::shortName>())
 );
 
@@ -65,6 +70,8 @@ constexpr auto event = bind::object<model::EventDraft>(
 ```
 
 Схема хранит описания вложенных полей по значению. Имена в этом API задаются строковыми литералами. Тип корня, принадлежность члена классу и совместимость вложенной схемы проверяются при компиляции C++. Пустые и повторяющиеся имена внутри одного объекта отклоняются при создании схемы.
+
+`bind::defaultField` задаёт единственное свойство, которое читается при обращении к объекту как к значению. Путь `hospital.name` разрешается так же, как `hospital.name.nominative`. Явное свойство `hospital.name.genitive` выбирается независимо от значения по умолчанию.
 
 Одна схема `person` используется по двум путям. У путей `person.fullName` и `report.author.fullName` разные цепочки доступа даже при совпадающих ФИО. Поле `taxId` в примере намеренно не опубликовано. Наличие члена в C++ само по себе не даёт доступа к нему через шаблон.
 
@@ -167,13 +174,18 @@ const bool present = std::get<0>(documents).ForEach(
 [Тест](../../Tests/PersonalEventsBuilder/Bindings.cpp) использует снимок в памяти. После сборки решения Debug x64 запустите из корня UnitOffice в x64 Native Tools Command Prompt с отключённым отложенным раскрытием переменных.
 
 ```cmd
+set "UDK_DIAGNOSTIC=%USERPROFILE%\.nuget\packages\universaldevkit.diagnostic\0.1.2\binaries\Dynamic\Debug"
+set "PATH=%UDK_DIAGNOSTIC%;%PATH%"
 cl /EHsc /std:c++20 /utf-8 /MDd /I Includes\Bindings.Core /I Includes\Templates.Core /I Includes\Localization.Core /I Includes\PersonalEventsBuilder.Core /I Includes\Excel.Core ^
   /Fo!artifacts\BindingsTest.obj /Fe!artifacts\BindingsTest.exe Tests\PersonalEventsBuilder\Bindings.cpp ^
   !artifacts\projects\x64\msbuild\UnitOffice.PersonalEventsBuilder.Core.Static\Debug\bin\UnitOffice.PersonalEventsBuilder.Core.Static.lib ^
   !artifacts\projects\x64\msbuild\UnitOffice.Localization.Core.Static\Debug\bin\UnitOffice.Localization.Core.Static.lib ^
   !artifacts\projects\x64\msbuild\UnitOffice.Templates.Core.Static\Debug\bin\UnitOffice.Templates.Core.Static.lib ^
-  !artifacts\projects\x64\msbuild\UnitOffice.Excel.Core.Static\Debug\bin\UnitOffice.Excel.Core.Static.lib ole32.lib oleaut32.lib uuid.lib
+  !artifacts\projects\x64\msbuild\UnitOffice.Excel.Core.Static\Debug\bin\UnitOffice.Excel.Core.Static.lib ole32.lib oleaut32.lib uuid.lib ^
+  "%UDK_DIAGNOSTIC%\universaldevkit_diagnostic_dynamicd.lib"
 !artifacts\BindingsTest.exe
 ```
+
+Для дополнительной проверки реальных книг передайте `BindingsTest.exe` полный путь к `ШПО.xlsx`. Рядом должна лежать `Установи.xlsx`. Тест выводит количество найденных форм для первых 50 результатов каждого запроса.
 
 Проверка включает [текстовый предпросмотр](Templates.md) на снимке подтверждённого черновика.

@@ -55,6 +55,7 @@ namespace unitoffice::bindings::core {
 
             std::wstring_view name;
             TSchema schema;
+            bool isDefault{};
 
             FieldInfo Describe() const {
                 if constexpr (kind == enums::FieldKind::Value) {
@@ -178,6 +179,10 @@ namespace unitoffice::bindings::core {
                     }
                 } else if constexpr (Collection) {
                     return error(Code_t::NotCollection);
+                } else if constexpr (TField::kind == enums::FieldKind::Object) {
+                    if (!field.schema.defaultName.empty()) {
+                        return this->Resolve(field.schema.fields, field.schema.defaultName, segment, Access_t{});
+                    }
                 } else if constexpr (TField::kind == enums::FieldKind::Value) {
                     using Member_t = typename TField::Type_t;
                     constexpr bool view = std::is_same_v<Member_t, std::wstring> && std::is_same_v<Type_t, std::wstring_view>;
@@ -206,6 +211,7 @@ namespace unitoffice::bindings::core {
     struct Schema {
         using Root_t = TRoot;
         std::tuple<TFields...> fields;
+        std::wstring_view defaultName;
 
         std::vector<FieldInfo> Describe() const {
             return std::apply(
@@ -256,6 +262,15 @@ namespace unitoffice::bindings::core {
         return core::field(name, StaticPath<Route>{}, args...);
     }
 
+    template<auto Route>
+    consteval auto defaultField(std::wstring_view name) {
+        return details::Field<StaticPath<Route>>{
+            .name = name,
+            .schema = {},
+            .isDefault = true,
+        };
+    }
+
     template<class TRoot, class... TFields>
     consteval auto object(TFields... fields) {
         static_assert((std::is_same_v<TRoot, typename TFields::Path_t::Root_t> && ...));
@@ -270,6 +285,15 @@ namespace unitoffice::bindings::core {
                 }
             }
         }
-        return Schema<TRoot, TFields...>{ { fields... } };
+        std::wstring_view defaultName;
+        for (const auto name : std::array{ (fields.isDefault ? fields.name : std::wstring_view{})... }) {
+            if (!name.empty()) {
+                if (!defaultName.empty()) {
+                    throw "Duplicate default field";
+                }
+                defaultName = name;
+            }
+        }
+        return Schema<TRoot, TFields...>{ { fields... }, defaultName };
     }
 }

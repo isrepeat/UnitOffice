@@ -27,6 +27,18 @@
 | `hospital` | `name`, `shortName` |
 | `primaryDocument` и элементы `documents` | `type`, `number`, `date` |
 
+## Падежи из справочников
+
+У `hospital.name`, а также у `fullName`, `rank` и `positionTitle` объекта `person` или `report.author` есть свойства `nominative`, `genitive`, `dative`, `accusative`, `instrumental`, `locative`, `vocative`. Короткий путь `{[hospital.name]}` равнозначен `{[hospital.name.nominative]}`.
+
+```text
+З {[hospital.name.genitive]|lowerFirstLetter}
+{[person.rank.genitive]} {[person.fullName.accusative]}
+{[report.author.fullName.genitive]|initials}
+```
+
+ШПО предоставляет родительный, дательный и винительный падежи. В «Установи.xlsx» для полного названия есть родительный и винительный. Если запрошенной формы нет, предпросмотр возвращает именительный падеж и пишет предупреждение в журнал PersonalEventsBuilder. Пустое исходное поле остаётся пустым. Автоматического склонения нет.
+
 ## Синтаксис текста
 
 Физические переносы строк внутри абзаца и прилегающие отступы удаляются. Для пробела на стыке строк используйте `{#space}`, для перевода строки — `{#newline}`. Маркеры VBA `#_` и `#^` не обрабатываются. Содержимое полей выводится буквально.

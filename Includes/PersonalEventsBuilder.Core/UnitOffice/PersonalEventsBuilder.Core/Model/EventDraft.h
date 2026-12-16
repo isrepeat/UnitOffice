@@ -1,14 +1,16 @@
 #pragma once
+#include "DeclinableText.h"
+
 #include <string>
 #include <deque>
 
 namespace unitoffice::personaleventsbuilder::core::model {
     struct Person {
-        std::wstring rank;
-        std::wstring fullName;
+        DeclinableText rank;
+        DeclinableText fullName;
         std::wstring taxId;
         std::wstring positionCode;
-        std::wstring positionTitle;
+        DeclinableText positionTitle;
     };
 
     struct Report {
@@ -18,7 +20,7 @@ namespace unitoffice::personaleventsbuilder::core::model {
     };
 
     struct Hospital {
-        std::wstring name;
+        DeclinableText name;
         std::wstring shortName;
     };
 

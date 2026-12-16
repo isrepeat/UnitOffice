@@ -11,6 +11,7 @@
 #include <optional>
 #include <cstdlib>
 #include <cassert>
+#include <cstdio>
 
 namespace peb = unitoffice::personaleventsbuilder::core;
 namespace bind = unitoffice::bindings::core;
@@ -50,8 +51,13 @@ namespace tests {
         using Person_t = peb::model::Person;
         using Report_t = peb::model::Report;
         using Draft_t = peb::model::EventDraft;
+        using Text_t = peb::model::DeclinableText;
+        constexpr auto text = bind::object<Text_t>(
+            bind::defaultField<bind::root<Text_t>() / &Text_t::nominative>(L"nominative"),
+            bind::field<bind::root<Text_t>() / &Text_t::genitive>(L"genitive")
+        );
         constexpr auto person = bind::object<Person_t>(
-            bind::field(L"fullName", bind::path<&Person_t::fullName>()),
+            bind::field(L"fullName", bind::path<&Person_t::fullName>(), text),
             bind::field(L"positionCode", bind::path<&Person_t::positionCode>())
         );
         constexpr auto report = bind::object<Report_t>(
@@ -60,8 +66,8 @@ namespace tests {
         return bind::object<Draft_t>(
             bind::field(L"person", bind::path<&Draft_t::person>(), person),
             bind::field<bind::root<Draft_t>() / &Draft_t::report>(L"report", report),
-            bind::field<bind::root<Draft_t>() / &Draft_t::report / &Report_t::author / &Person_t::fullName>(L"authorName"),
-            bind::field<bind::root<Draft_t>() / &Draft_t::report / &Report_t::author / &Person_t::rank>(L"authorRank"),
+            bind::field<bind::root<Draft_t>() / &Draft_t::report / &Report_t::author / &Person_t::fullName>(L"authorName", text),
+            bind::field<bind::root<Draft_t>() / &Draft_t::report / &Report_t::author / &Person_t::rank>(L"authorRank", text),
             bind::collection<bind::root<Draft_t>() / &Draft_t::documents>(L"documents", tests::DocumentSchema())
         );
     }
@@ -73,15 +79,20 @@ namespace tests {
         const auto& binding = std::get<Binding_t>(result);
         peb::model::EventDraft firstEventDraft;
         peb::model::EventDraft secondEventDraft;
-        firstEventDraft.person.fullName = L"Other";
-        secondEventDraft.report.author.fullName = L"Author";
+        firstEventDraft.person.fullName.nominative = L"Other";
+        secondEventDraft.report.author.fullName.nominative = L"Author";
         assert(binding.Read(firstEventDraft).empty());
         assert(binding.Read(secondEventDraft) == L"Author");
-        secondEventDraft.report.author.rank = L"Rank";
+        secondEventDraft.report.author.rank.nominative = L"Rank";
         const auto authorNameResult = tests::EventSchema().Resolve<std::wstring_view>(L"authorName");
         const auto authorRankResult = tests::EventSchema().Resolve<std::wstring_view>(L"authorRank");
         assert(std::get<Binding_t>(authorNameResult).Read(secondEventDraft) == L"Author");
         assert(std::get<Binding_t>(authorRankResult).Read(secondEventDraft) == L"Rank");
+        secondEventDraft.report.author.fullName.genitive = L"Genitive";
+        const auto explicitName = tests::EventSchema().Resolve<std::wstring_view>(L"authorName.nominative");
+        const auto genitive = tests::EventSchema().Resolve<std::wstring_view>(L"authorName.genitive");
+        assert(std::get<Binding_t>(explicitName).Read(secondEventDraft) == binding.Read(secondEventDraft));
+        assert(std::get<Binding_t>(genitive).Read(secondEventDraft) == L"Genitive");
         auto mismatch = tests::EventSchema().Resolve<int>(L"person.fullName");
         assert(std::get<bind::BindingError>(mismatch).bindingErrorCode == Code_t::TypeMismatch);
 
@@ -93,7 +104,7 @@ namespace tests {
         checkError(L"person.taxId", Code_t::UnknownField, 1);
         checkError(L"report..fullName", Code_t::InvalidPath, 1);
         checkError(L"report.author", Code_t::TypeMismatch, 1);
-        checkError(L"person.fullName.part", Code_t::NotObject, 1);
+        checkError(L"person.fullName.part", Code_t::UnknownField, 2);
         checkError(L"documents.number", Code_t::CollectionScopeRequired, 0);
         checkError(L"documents", Code_t::CollectionScopeRequired, 0);
 
@@ -199,11 +210,23 @@ namespace tests {
                 { { L"123", L"Title", L"0012", L"Rank", L"Example" } }
             )
         );
+        auto addForms = [&](const wchar_t* id, const wchar_t* key, const wchar_t* genitive) {
+            tables.emplace(
+                id,
+                Table_t::st_FromRows(
+                    { L"Key", L"Родовий", L"Давальний", L"Знахідний" },
+                    { { key, genitive, L"Dative", L"Accusative" } }
+                )
+            );
+        };
+        addForms(L"Names", L"123", L"NameGen");
+        addForms(L"Ranks", L"Rank", L"RankGen");
+        addForms(L"Positions", L"0012", L"TitleGen");
         tables.emplace(
             L"Hospitals",
             Table_t::st_FromRows(
-                { L"Позначення", L"Назва" },
-                { { L"MC", L"Medical Centre" } }
+                { L"Позначення", L"Назва", L"Знахідний", L"Родовий" },
+                { { L"MC", L"Medical Centre", L"CentreAcc", L"CentreGen" } }
             )
         );
         return std::make_shared<const excel::TableSnapshotSet>(1, std::move(tables));
@@ -231,7 +254,7 @@ namespace tests {
         assert(!layout.entries.empty());
         const auto& table = std::get<peb::presentation::tables::PresentedTable>(layout.entries.front().region.data).table;
         const auto& draft = eventBuilder.Draft();
-        const auto expected = &value == &draft.hospital.name ? 2 : &value == &draft.report.author.fullName ? 3 : 5;
+        const auto expected = &value == &draft.hospital.name.nominative ? 2 : &value == &draft.report.author.fullName.nominative ? 3 : 5;
         int populated = 0;
         for (const auto& cell : table.RowAt(0)) {
             if (!cell.empty()) {
@@ -243,7 +266,7 @@ namespace tests {
     }
 }
 
-int main() {
+int wmain(int argc, wchar_t** argv) {
     ::_set_abort_behavior(0, _WRITE_ABORT_MSG | _CALL_REPORTFAULT);
     tests::CheckSchema();
     tests::CheckDocuments();
@@ -251,6 +274,33 @@ int main() {
 
     // Основной и дополнительный документы используют один путь с разными корнями.
     peb::udk::OperationManager operations{ [] {} };
+    // Необязательная проверка локальных книг без вывода персональных данных.
+    if (argc == 2) {
+        peb::EventBuilder live{ argv[1], operations, tests::LookupResource, [] {} };
+        live.SelectMode(peb::modes::arrival::st_FromTreatment);
+        auto load = live.BeginSourceLoad();
+        load.apply(load.execute({}));
+        const auto& eventDraft = live.Draft();
+        auto search = [&](const std::wstring& text, const wchar_t* query) {
+            const auto& field = tests::Field(live, text);
+            field.SetValue(query);
+            auto operation = live.ConfirmField(*field.fieldValue);
+            assert(operation);
+            return operation->execute({});
+        };
+        int names = 0, ranks = 0, positions = 0, hospitals = 0;
+        for (const auto& candidate : search(eventDraft.person.fullName.nominative, L"ен")) {
+            names += !candidate.name.accusative.empty();
+            ranks += !candidate.rank.genitive.empty();
+            positions += !candidate.positionTitle.genitive.empty();
+        }
+        for (const auto& candidate : search(eventDraft.hospital.name.nominative, L"лікар")) {
+            hospitals += !candidate.sourcePlace.genitive.empty();
+        }
+        std::printf("Names %d, ranks %d, positions %d, hospitals %d\n", names, ranks, positions, hospitals);
+        return names && ranks && positions && hospitals ? 0 : 1;
+    }
+
     int draftChanges = 0;
     peb::EventBuilder builder{
         L"Test.xlsx",
@@ -277,33 +327,46 @@ int main() {
 
     // Совпадающие строки принадлежат разным участникам.
     const auto& author = draft.report.author;
-    tests::Field(builder, draft.person.fullName).SetValue(L"ex");
-    tests::Field(builder, author.fullName).SetValue(L"ex");
-    for (const auto* value : { &author.rank, &author.positionCode, &draft.person.rank, &draft.hospital.shortName }) {
+    tests::Field(builder, draft.person.fullName.nominative).SetValue(L"ex");
+    tests::Field(builder, author.fullName.nominative).SetValue(L"ex");
+    for (const auto* value : { &author.rank.nominative, &author.positionCode, &draft.person.rank.nominative, &draft.hospital.shortName }) {
         const auto& field = tests::Field(builder, *value);
         assert(!field.triggersCandidateSearch && !builder.ConfirmField(*field.fieldValue));
     }
     int notifications = 0;
-    auto subscription = tests::Field(builder, author.fullName).fieldValue->Subscribe([&] {
-        assert(author.rank == L"Rank" && author.positionCode == L"0012");
+    auto subscription = tests::Field(builder, author.fullName.nominative).fieldValue->Subscribe([&] {
+        assert(author.rank.nominative == L"Rank" && author.positionCode == L"0012");
         ++notifications;
     });
     const auto beforeCandidate = draftChanges;
-    tests::Select(builder, author.fullName);
-    assert(author.fullName == L"Example" && draft.person.fullName == L"ex" && draft.person.rank.empty());
-    tests::Select(builder, author.fullName);
+    tests::Select(builder, author.fullName.nominative);
+    assert(author.fullName.nominative == L"Example" && draft.person.fullName.nominative == L"ex" && draft.person.rank.nominative.empty());
+    tests::Select(builder, author.fullName.nominative);
     assert(notifications == 1 && draftChanges == beforeCandidate + 1);
 
     // Последующие поиски не меняют чужие поля.
-    tests::Field(builder, draft.hospital.name).SetValue(L"MED");
-    tests::Select(builder, draft.hospital.name);
-    assert(draft.person.fullName == L"ex" && author.fullName == L"Example");
-    tests::Select(builder, draft.person.fullName);
-    assert(draft.person.taxId == L"123" && draft.person.positionTitle == L"Title");
-    assert(draft.person.fullName == L"Example" && draft.person.positionCode == L"0012");
-    assert(draft.hospital.name == L"Medical Centre" && draft.hospital.shortName == L"MC");
+    tests::Field(builder, draft.hospital.name.nominative).SetValue(L"MED");
+    tests::Select(builder, draft.hospital.name.nominative);
+    assert(draft.person.fullName.nominative == L"ex" && author.fullName.nominative == L"Example");
+    tests::Select(builder, draft.person.fullName.nominative);
+    assert(draft.person.taxId == L"123" && draft.person.positionTitle.nominative == L"Title");
+    assert(draft.person.fullName.nominative == L"Example" && draft.person.positionCode == L"0012");
+    assert(draft.hospital.name.nominative == L"Medical Centre" && draft.hospital.shortName == L"MC");
     assert(draft.primaryDocument.number == L"001");
     assert(draft.documents.front().number == L"002" && draft.documents.back().number == L"003");
+
+    assert(author.fullName.genitive == L"NameGen" && author.rank.genitive == L"RankGen");
+    assert(draft.person.positionTitle.genitive == L"TitleGen" && draft.person.fullName.dative == L"Dative");
+    assert(draft.hospital.name.accusative == L"CentreAcc");
+    const auto& hospital = tests::Field(builder, draft.hospital.name.nominative);
+    hospital.SetValue(L"Medical Centre");
+    assert(draft.hospital.name.genitive == L"CentreGen");
+    hospital.SetValue(L"MED");
+    assert(draft.hospital.name.genitive.empty() && draft.hospital.name.accusative.empty());
+    hospital.SetValue(L"Medical Centre");
+    const auto beforeRestore = draftChanges;
+    tests::Select(builder, draft.hospital.name.nominative);
+    assert(draft.hospital.name.genitive == L"CentreGen" && draftChanges == beforeRestore + 1);
 
     // Предпросмотр фиксирует значения до фонового выполнения.
     const std::wstring directory = L"Sources/Windows/PersonalEventsBuilder/Templates";
@@ -314,9 +377,9 @@ int main() {
     primaryNumber.SetValue(L"004");
     assert(draftChanges == beforeModeChange + 1);
     const auto& arrival = builder.Draft();
-    tests::Field(builder, arrival.person.fullName).SetValue(L"First");
-    tests::Field(builder, arrival.report.author.fullName).SetValue(L"Author");
-    tests::Field(builder, arrival.hospital.name).SetValue(L"Hospital");
+    tests::Field(builder, arrival.person.fullName.nominative).SetValue(L"First");
+    tests::Field(builder, arrival.report.author.fullName.nominative).SetValue(L"Author");
+    tests::Field(builder, arrival.hospital.name.nominative).SetValue(L"Hospital");
     tests::Field(builder, arrival.eventDate).SetValue(L"15.12.2026");
     std::wstring preview;
     auto apply = [&preview](std::wstring text) {
@@ -327,7 +390,7 @@ int main() {
         const auto active = operations.GetActiveOperations();
         assert(active.size() == 1 && active.front().cancellable);
         assert(active.front().operationTypeId == static_cast<std::int32_t>(peb::enums::OperationType::RenderPreview));
-        tests::Field(builder, arrival.person.fullName).SetValue(L"Second");
+        tests::Field(builder, arrival.person.fullName.nominative).SetValue(L"Second");
         operation.apply(operation.execute(operation.operationScope.StopToken()));
         assert(preview.find(L"First") != std::wstring::npos);
         assert(preview.find(L"Second") == std::wstring::npos && preview.find(L"Author") != std::wstring::npos);
@@ -364,8 +427,20 @@ int main() {
     }
     render(directory, true);
     assert(!operations.GetLastFailed() && !preview.empty());
-    tests::Field(builder, arrival.person.fullName).SetValue(L"Іваненко Іван Петрович");
-    tests::Field(builder, arrival.report.author.fullName).SetValue(L"САМ");
+    tests::Field(builder, arrival.person.fullName.nominative).SetValue(L"ex");
+    tests::Select(builder, arrival.person.fullName.nominative);
+    tests::Field(builder, arrival.hospital.name.nominative).SetValue(L"MED");
+    tests::Select(builder, arrival.hospital.name.nominative);
+    render(directory, false);
+    assert(preview.find(L"З centreGen:") != std::wstring::npos);
+    assert(preview.find(L"rankGen Accusative, 123, titleGen.") != std::wstring::npos);
+    tests::Field(builder, arrival.report.author.fullName.nominative).SetValue(L"ex");
+    tests::Select(builder, arrival.report.author.fullName.nominative);
+    render(directory, false);
+    assert(preview.ends_with(L"Підстава: рапорт rankGen NameGen."));
+    tests::Field(builder, arrival.person.rank.nominative).SetValue(L"");
+    tests::Field(builder, arrival.person.fullName.nominative).SetValue(L"Іваненко Іван Петрович");
+    tests::Field(builder, arrival.report.author.fullName.nominative).SetValue(L"САМ");
     tests::Field(builder, arrival.report.incomingNumber).SetValue(L"012");
     tests::Field(builder, arrival.primaryDocument.type).SetValue(L"Довідка");
     tests::Field(builder, arrival.primaryDocument.number).SetValue(L"7");

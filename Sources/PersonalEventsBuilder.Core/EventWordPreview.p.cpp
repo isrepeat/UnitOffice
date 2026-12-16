@@ -1,5 +1,7 @@
 #include "EventWordPreview.p.h"
 
+#include <UniversalDevKit/Diagnostic/Logging.h>
+
 #include <UnitOffice/Templates.Core/TemplateParser.h>
 
 #include "UnitOffice/PersonalEventsBuilder.Core/Udk/Helpers/Text/Characters.h"
@@ -16,12 +18,39 @@ namespace unitoffice::personaleventsbuilder::core {
         constexpr auto document = bind::root<model::Document>();
         constexpr auto eventDraft = bind::root<model::EventDraft>();
 
+        // Предупреждаем только при фактическом чтении отсутствующей формы.
+        template<auto Member>
+        struct CasePath {
+            using Root_t = model::DeclinableText;
+            using Value_t = std::wstring;
+
+            const std::wstring& Get(const model::DeclinableText& declinableText) const noexcept {
+                const auto& value = declinableText.*Member;
+                if (!value.empty() || declinableText.nominative.empty()) {
+                    return value;
+                }
+                UDK_LOG_WARNING("PersonalEventsBuilder", L"Нет запрошенной падежной формы. В предпросмотре использован именительный падеж.");
+                return declinableText.nominative;
+            }
+        };
+
+        constexpr auto declinableText = bind::root<model::DeclinableText>();
+        constexpr auto declinableTextSchema = bind::object<model::DeclinableText>(
+            bind::defaultField<declinableText / &model::DeclinableText::nominative>(L"nominative"),
+            bind::field(L"genitive", CasePath<&model::DeclinableText::genitive>{}),
+            bind::field(L"dative", CasePath<&model::DeclinableText::dative>{}),
+            bind::field(L"accusative", CasePath<&model::DeclinableText::accusative>{}),
+            bind::field(L"instrumental", CasePath<&model::DeclinableText::instrumental>{}),
+            bind::field(L"locative", CasePath<&model::DeclinableText::locative>{}),
+            bind::field(L"vocative", CasePath<&model::DeclinableText::vocative>{})
+        );
+
         constexpr auto personSchema = bind::object<model::Person>(
-            bind::field<person / &model::Person::fullName>(L"fullName"),
-            bind::field<person / &model::Person::rank>(L"rank"),
+            bind::field<person / &model::Person::fullName>(L"fullName", details::declinableTextSchema),
+            bind::field<person / &model::Person::rank>(L"rank", details::declinableTextSchema),
             bind::field<person / &model::Person::taxId>(L"taxId"),
             bind::field<person / &model::Person::positionCode>(L"positionCode"),
-            bind::field<person / &model::Person::positionTitle>(L"positionTitle")
+            bind::field<person / &model::Person::positionTitle>(L"positionTitle", details::declinableTextSchema)
         );
 
         constexpr auto reportSchema = bind::object<model::Report>(
@@ -31,7 +60,7 @@ namespace unitoffice::personaleventsbuilder::core {
         );
 
         constexpr auto hospitalSchema = bind::object<model::Hospital>(
-            bind::field<hospital / &model::Hospital::name>(L"name"),
+            bind::field<hospital / &model::Hospital::name>(L"name", details::declinableTextSchema),
             bind::field<hospital / &model::Hospital::shortName>(L"shortName")
         );
 

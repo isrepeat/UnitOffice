@@ -34,7 +34,7 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace::form
     template<auto Target>
     consteval forms::FieldBinding bind() {
         return {
-            .resolve = [](model::EventDraft& eventDraft, model::Document& document) -> std::wstring& {
+            .resolve = [](model::EventDraft& eventDraft, model::Document& document) -> forms::FieldText_t {
                 if constexpr (std::is_same_v<typename decltype(Target)::Root_t, model::EventDraft>) {
                     return Target.Get(eventDraft);
                 } else {
@@ -47,7 +47,7 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace::form
     template<auto Target, auto Source>
     consteval forms::FieldBinding map(enums::CandidateGroup candidateGroup, const wchar_t* title = nullptr) {
         auto fieldBinding = form::bind<Target>();
-        fieldBinding.candidate = [](const CandidateRecord& candidateRecord) -> const std::wstring& {
+        fieldBinding.candidate = [](const CandidateRecord& candidateRecord) -> forms::CandidateText_t {
             return Source.Get(candidateRecord);
         };
         fieldBinding.candidateTitle = title;
