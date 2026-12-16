@@ -1,7 +1,5 @@
 #include "EventWordPreview.p.h"
 
-#include <UniversalDevKit/Diagnostic/Logging.h>
-
 #include <UnitOffice/Templates.Core/TemplateParser.h>
 
 #include "UnitOffice/PersonalEventsBuilder.Core/Udk/Helpers/Text/Characters.h"
@@ -10,73 +8,50 @@
 
 namespace unitoffice::personaleventsbuilder::core {
     namespace details {
-        namespace bind = unitoffice::bindings::core;
+        namespace refl = unitoffice::reflaction::core;
 
-        constexpr auto person = bind::root<model::Person>();
-        constexpr auto report = bind::root<model::Report>();
-        constexpr auto hospital = bind::root<model::Hospital>();
-        constexpr auto document = bind::root<model::Document>();
-        constexpr auto eventDraft = bind::root<model::EventDraft>();
-
-        // Предупреждаем только при фактическом чтении отсутствующей формы.
-        template<auto Member>
-        struct CasePath {
-            using Root_t = model::DeclinableText;
-            using Value_t = std::wstring;
-
-            const std::wstring& Get(const model::DeclinableText& declinableText) const noexcept {
-                const auto& value = declinableText.*Member;
-                if (!value.empty() || declinableText.nominative.empty()) {
-                    return value;
-                }
-                UDK_LOG_WARNING("PersonalEventsBuilder", L"Нет запрошенной падежной формы. В предпросмотре использован именительный падеж.");
-                return declinableText.nominative;
-            }
-        };
-
-        constexpr auto declinableText = bind::root<model::DeclinableText>();
-        constexpr auto declinableTextSchema = bind::object<model::DeclinableText>(
-            bind::defaultField<declinableText / &model::DeclinableText::nominative>(L"nominative"),
-            bind::field(L"genitive", CasePath<&model::DeclinableText::genitive>{}),
-            bind::field(L"dative", CasePath<&model::DeclinableText::dative>{}),
-            bind::field(L"accusative", CasePath<&model::DeclinableText::accusative>{}),
-            bind::field(L"instrumental", CasePath<&model::DeclinableText::instrumental>{}),
-            bind::field(L"locative", CasePath<&model::DeclinableText::locative>{}),
-            bind::field(L"vocative", CasePath<&model::DeclinableText::vocative>{})
+        constexpr auto declinableTextSchema = refl::object<model::DeclinableText>(
+            refl::defaultField(L"nominative", &model::DeclinableText::nominative),
+            refl::field(L"genitive", &model::DeclinableText::GetGenitive),
+            refl::field(L"dative", &model::DeclinableText::GetDative),
+            refl::field(L"accusative", &model::DeclinableText::GetAccusative),
+            refl::field(L"instrumental", &model::DeclinableText::GetInstrumental),
+            refl::field(L"locative", &model::DeclinableText::GetLocative),
+            refl::field(L"vocative", &model::DeclinableText::GetVocative)
         );
 
-        constexpr auto personSchema = bind::object<model::Person>(
-            bind::field<person / &model::Person::fullName>(L"fullName", details::declinableTextSchema),
-            bind::field<person / &model::Person::rank>(L"rank", details::declinableTextSchema),
-            bind::field<person / &model::Person::taxId>(L"taxId"),
-            bind::field<person / &model::Person::positionCode>(L"positionCode"),
-            bind::field<person / &model::Person::positionTitle>(L"positionTitle", details::declinableTextSchema)
+        constexpr auto personSchema = refl::object<model::Person>(
+            refl::field(L"fullName", &model::Person::fullName, details::declinableTextSchema),
+            refl::field(L"rank", &model::Person::rank, details::declinableTextSchema),
+            refl::field(L"taxId", &model::Person::taxId),
+            refl::field(L"positionCode", &model::Person::positionCode),
+            refl::field(L"positionTitle", &model::Person::positionTitle, details::declinableTextSchema)
         );
 
-        constexpr auto reportSchema = bind::object<model::Report>(
-            bind::field<report / &model::Report::author>(L"author", details::personSchema),
-            bind::field<report / &model::Report::incomingNumber>(L"incomingNumber"),
-            bind::field<report / &model::Report::incomingDate>(L"incomingDate")
+        constexpr auto reportSchema = refl::object<model::Report>(
+            refl::field(L"author", &model::Report::author, details::personSchema),
+            refl::field(L"incomingNumber", &model::Report::incomingNumber),
+            refl::field(L"incomingDate", &model::Report::incomingDate)
         );
 
-        constexpr auto hospitalSchema = bind::object<model::Hospital>(
-            bind::field<hospital / &model::Hospital::name>(L"name", details::declinableTextSchema),
-            bind::field<hospital / &model::Hospital::shortName>(L"shortName")
+        constexpr auto hospitalSchema = refl::object<model::Hospital>(
+            refl::field(L"name", &model::Hospital::name, details::declinableTextSchema),
+            refl::field(L"shortName", &model::Hospital::shortName)
         );
 
-        constexpr auto documentSchema = bind::object<model::Document>(
-            bind::field<document / &model::Document::type>(L"type"),
-            bind::field<document / &model::Document::number>(L"number"),
-            bind::field<document / &model::Document::date>(L"date")
+        constexpr auto documentSchema = refl::object<model::Document>(
+            refl::field(L"type", &model::Document::type),
+            refl::field(L"number", &model::Document::number),
+            refl::field(L"date", &model::Document::date)
         );
 
-        constexpr auto eventSchema = bind::object<model::EventDraft>(
-            bind::field<eventDraft / &model::EventDraft::person>(L"person", details::personSchema),
-            bind::field<eventDraft / &model::EventDraft::report>(L"report", details::reportSchema),
-            bind::field<eventDraft / &model::EventDraft::hospital>(L"hospital", details::hospitalSchema),
-            bind::field<eventDraft / &model::EventDraft::eventDate>(L"eventDate"),
-            bind::field<eventDraft / &model::EventDraft::primaryDocument>(L"primaryDocument", details::documentSchema),
-            bind::collection<eventDraft / &model::EventDraft::documents>(L"documents", details::documentSchema)
+        constexpr auto eventSchema = refl::object<model::EventDraft>(
+            refl::field(L"person", &model::EventDraft::person, details::personSchema),
+            refl::field(L"report", &model::EventDraft::report, details::reportSchema),
+            refl::field(L"hospital", &model::EventDraft::hospital, details::hospitalSchema),
+            refl::field(L"eventDate", &model::EventDraft::eventDate),
+            refl::field(L"primaryDocument", &model::EventDraft::primaryDocument, details::documentSchema),
+            refl::collections::collection(L"documents", &model::EventDraft::documents, details::documentSchema)
         );
 
         std::wstring Initials(std::wstring_view value) {

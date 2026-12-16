@@ -14,7 +14,7 @@
 #include <array>
 
 namespace unitoffice::personaleventsbuilder::core {
-    namespace bind = unitoffice::bindings::core;
+    namespace refl = unitoffice::reflaction::core;
 
     class DataSourceManager {
     public:
@@ -165,19 +165,18 @@ namespace unitoffice::personaleventsbuilder::core {
         }
 
     private:
-        static constexpr auto candidateRecord = bind::root<CandidateRecord>();
-        static constexpr auto st_personnelSchema = bind::object<CandidateRecord>(
-            bind::field<candidateRecord / &CandidateRecord::name / &model::DeclinableText::nominative>(L"Прізвище, ім’я, по батькові"),
-            bind::field<candidateRecord / &CandidateRecord::rank / &model::DeclinableText::nominative>(L"Військове звання фактично"),
-            bind::field<candidateRecord / &CandidateRecord::taxId>(L"ІПН"),
-            bind::field<candidateRecord / &CandidateRecord::positionCode>(L"Код посади"),
-            bind::field<candidateRecord / &CandidateRecord::positionTitle / &model::DeclinableText::nominative>(L"Посада")
+        static constexpr auto st_personnelSchema = refl::object<CandidateRecord>(
+            refl::field(L"Прізвище, ім’я, по батькові", refl::Path{ &CandidateRecord::name, &model::DeclinableText::nominative }),
+            refl::field(L"Військове звання фактично", refl::Path{ &CandidateRecord::rank, &model::DeclinableText::nominative }),
+            refl::field(L"ІПН", &CandidateRecord::taxId),
+            refl::field(L"Код посади", &CandidateRecord::positionCode),
+            refl::field(L"Посада", refl::Path{ &CandidateRecord::positionTitle, &model::DeclinableText::nominative })
         );
-        static constexpr auto st_hospitalSchema = bind::object<CandidateRecord>(
-            bind::field<candidateRecord / &CandidateRecord::sourcePlace / &model::DeclinableText::nominative>(L"Назва"),
-            bind::field<candidateRecord / &CandidateRecord::sourcePlaceShortName>(L"Позначення"),
-            bind::field<candidateRecord / &CandidateRecord::sourcePlace / &model::DeclinableText::genitive>(L"Родовий"),
-            bind::field<candidateRecord / &CandidateRecord::sourcePlace / &model::DeclinableText::accusative>(L"Знахідний")
+        static constexpr auto st_hospitalSchema = refl::object<CandidateRecord>(
+            refl::field(L"Назва", refl::Path{ &CandidateRecord::sourcePlace, &model::DeclinableText::nominative }),
+            refl::field(L"Позначення", &CandidateRecord::sourcePlaceShortName),
+            refl::field(L"Родовий", refl::Path{ &CandidateRecord::sourcePlace, &model::DeclinableText::genitive }),
+            refl::field(L"Знахідний", refl::Path{ &CandidateRecord::sourcePlace, &model::DeclinableText::accusative })
         );
 
         Source personnel;

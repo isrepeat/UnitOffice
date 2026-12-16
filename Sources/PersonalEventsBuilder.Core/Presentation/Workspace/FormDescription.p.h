@@ -1,4 +1,6 @@
 #pragma once
+#include <UnitOffice/Reflaction.Core/Path.h>
+
 #include "UnitOffice/PersonalEventsBuilder.Core/Presentation/Forms/FormModel.h"
 #include "UnitOffice/PersonalEventsBuilder.Core/Presentation/Grid/GridLayout.h"
 #include "UnitOffice/PersonalEventsBuilder.Core/Enums/GroupId.h"
@@ -24,65 +26,72 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace::form
         forms::FieldBinding fieldBinding;
     };
 
+    template<class TPath>
     struct FieldSpec {
+        struct Candidate {
+            typename TPath::Value_t CandidateRecord::*value{};
+            const wchar_t* caption{};
+            enums::CandidateGroup group{};
+            bool search{};
+        };
+
+        enums::RegionId regionId;
+        const wchar_t* caption;
+        TPath value;
+        Candidate candidate{};
+        std::optional<int> column{};
+    };
+
+    struct CompiledField {
         enums::RegionId regionId;
         const wchar_t* caption;
         forms::FieldBinding fieldBinding;
         std::optional<int> column;
     };
 
-    template<auto Target>
-    consteval forms::FieldBinding bind() {
+    template<const auto& Spec>
+    consteval CompiledField compile() {
+        using Root_t = typename decltype(Spec.value)::Root_t;
+        static_assert(std::is_same_v<Root_t, model::EventDraft> || std::is_same_v<Root_t, model::Document>);
+        static_assert(!Spec.candidate.search || Spec.candidate.group != enums::CandidateGroup::None, "Candidate search requires a group");
+        static_assert(Spec.candidate.value || (!Spec.candidate.caption && Spec.candidate.group == enums::CandidateGroup::None), "Missing candidate binding");
+
+        // Ссылка на статическое описание сохраняет конкретный путь без захвата контекста.
+        forms::CandidateReader_t reader{};
+        if constexpr (Spec.candidate.value != nullptr) {
+            reader = [](const CandidateRecord& candidateRecord) -> forms::CandidateText_t {
+                return candidateRecord.*Spec.candidate.value;
+            };
+        }
         return {
-            .resolve = [](model::EventDraft& eventDraft, model::Document& document) -> forms::FieldText_t {
-                if constexpr (std::is_same_v<typename decltype(Target)::Root_t, model::EventDraft>) {
-                    return Target.Get(eventDraft);
-                } else {
-                    return Target.Get(document);
-                }
+            .regionId = Spec.regionId,
+            .caption = Spec.caption,
+            .fieldBinding = {
+                .resolve = [](model::EventDraft& eventDraft, model::Document& document) -> forms::FieldText_t {
+                    if constexpr (std::is_same_v<Root_t, model::EventDraft>) {
+                        return Spec.value.Get(eventDraft);
+                    } else {
+                        return Spec.value.Get(document);
+                    }
+                },
+                .candidate = reader,
+                .candidateTitle = Spec.candidate.caption,
+                .candidateGroup = Spec.candidate.group,
+                .search = Spec.candidate.search,
             },
+            .column = Spec.column,
         };
     }
 
-    template<auto Target, auto Source>
-    consteval forms::FieldBinding map(enums::CandidateGroup candidateGroup, const wchar_t* title = nullptr) {
-        auto fieldBinding = form::bind<Target>();
-        fieldBinding.candidate = [](const CandidateRecord& candidateRecord) -> forms::CandidateText_t {
-            return Source.Get(candidateRecord);
-        };
-        fieldBinding.candidateTitle = title;
-        fieldBinding.candidateGroup = candidateGroup;
-        return fieldBinding;
-    }
-
-    consteval forms::FieldBinding search(forms::FieldBinding fieldBinding) {
-        fieldBinding.search = true;
-        return fieldBinding;
-    }
-
-    consteval FieldSpec field(enums::RegionId regionId, const wchar_t* caption, forms::FieldBinding fieldBinding) {
-        return {
-            .regionId = regionId,
-            .caption = caption,
-            .fieldBinding = fieldBinding,
-            .column = std::nullopt,
-        };
-    }
-
-    consteval FieldSpec field_at(int column, FieldSpec fieldSpec) {
-        fieldSpec.column = column;
-        return fieldSpec;
-    }
-
-    consteval auto row(FieldSpec firstFieldSpec, auto... remainingFieldSpecs) {
+    template<const auto&... Specs>
+    consteval auto row() {
         return std::array{
-            firstFieldSpec,
-            remainingFieldSpecs...,
+            form::compile<Specs>()...,
         };
     }
 
     template<std::size_t Size>
-    consteval auto resolve(enums::GroupId groupId, const std::array<FieldSpec, Size>& fieldSpecs) {
+    consteval auto resolve(enums::GroupId groupId, const std::array<CompiledField, Size>& fieldSpecs) {
         std::array<Field, Size> fields{};
         // Вычисляем начало каждого поля и проверяем пересечения с предыдущими полями.
         int next = 0;
@@ -175,17 +184,8 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace::form
         }
     };
 
-    consteval auto as_row(FieldSpec fieldSpec) {
-        return form::row(fieldSpec);
-    }
-
-    template<std::size_t Size>
-    consteval auto as_row(std::array<FieldSpec, Size> fields) {
-        return fields;
-    }
-
     consteval auto left(enums::GroupId groupId, auto content) {
-        auto fields = form::resolve(groupId, form::as_row(content));
+        auto fields = form::resolve(groupId, content);
         return Group<fields.size()>{
             .placement = enums::Placement::Left,
             .groupId = groupId,
@@ -195,7 +195,7 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace::form
     }
 
     consteval auto right(enums::GroupId groupId, auto content) {
-        auto fields = form::resolve(groupId, form::as_row(content));
+        auto fields = form::resolve(groupId, content);
         return Group<fields.size()>{
             .placement = enums::Placement::Right,
             .groupId = groupId,
@@ -205,7 +205,7 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace::form
     }
 
     consteval auto below(enums::GroupId groupId, grid::RegionKey regionKey, auto content) {
-        auto fields = form::resolve(groupId, form::as_row(content));
+        auto fields = form::resolve(groupId, content);
         return Group<fields.size()>{
             .placement = enums::Placement::Below,
             .groupId = groupId,

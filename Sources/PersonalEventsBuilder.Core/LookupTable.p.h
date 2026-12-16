@@ -1,5 +1,5 @@
 #pragma once
-#include <UnitOffice/Bindings.Core/RowProjection.h>
+#include <UnitOffice/Reflaction.Core/Projections/IndexedProjection.h>
 #include <UnitOffice/Excel.Core/Table.h>
 
 #include "UnitOffice/PersonalEventsBuilder.Core/CandidateRecord.h"
@@ -19,13 +19,13 @@ namespace unitoffice::personaleventsbuilder::core {
         template<class... TFields>
         LookupTable(
             std::shared_ptr<const excel::core::Table<std::wstring>> table,
-            const bindings::core::Schema<CandidateRecord, TFields...>& schema,
+            const reflaction::core::Schema<CandidateRecord, TFields...>& schema,
             EnrichFn_t enrichFn
         )
             : table{ std::move(table) }
             , enrichFn{ std::move(enrichFn) }
             , projection{ schema, LookupTable::st_Headers(*this->table) } {
-            if (!this->projection.CanImport()) {
+            if (!this->projection.CanRead()) {
                 throw std::invalid_argument("Read-only candidate field");
             }
         }
@@ -36,11 +36,11 @@ namespace unitoffice::personaleventsbuilder::core {
 
         const std::wstring& GetFullName(excel::core::Table<std::wstring>::RowView_t row) const noexcept {
             // Первое поле схемы содержит полное имя или название для поиска.
-            return row[this->projection.ColumnIndex(0)];
+            return row[this->projection.Index(0)];
         }
 
         CandidateRecord GetCandidate(std::size_t index) const {
-            auto candidateRecord = this->projection.ReadRow(this->table->RowAt(index));
+            auto candidateRecord = this->projection.Read(this->table->RowAt(index));
             if (this->enrichFn) {
                 this->enrichFn(candidateRecord);
             }
@@ -60,6 +60,6 @@ namespace unitoffice::personaleventsbuilder::core {
         std::shared_ptr<const excel::core::Table<std::wstring>> table;
         EnrichFn_t enrichFn;
 
-        bindings::core::RowProjection<CandidateRecord, std::wstring> projection;
+        reflaction::core::projections::IndexedProjection<CandidateRecord, std::wstring> projection;
     };
 }

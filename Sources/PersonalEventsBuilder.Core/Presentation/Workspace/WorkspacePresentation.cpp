@@ -1,6 +1,6 @@
 #include "UnitOffice/PersonalEventsBuilder.Core/Presentation/Workspace/WorkspacePresentation.h"
 
-#include <UnitOffice/Bindings.Core/Path.h>
+#include <UnitOffice/Reflaction.Core/Path.h>
 
 #include "FormDescription.p.h"
 
@@ -13,7 +13,7 @@
 #include <span>
 
 namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
-    namespace bind = unitoffice::bindings::core;
+    namespace refl = unitoffice::reflaction::core;
 
     namespace details {
         using Layout_t = grid::GridLayout<forms::FormRegionData_t>;
@@ -102,174 +102,176 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
     } // namespace details
 
     static const details::FormComposition& st_GetFormComposition() {
-        constexpr auto rank = form::field(
-            enums::RegionId::FieldRank,
-            L"Tr_Field_person_rank",
-            form::map<
-                bind::root<model::EventDraft>() / &model::EventDraft::person / &model::Person::rank,
-                bind::root<CandidateRecord>() / &CandidateRecord::rank
-            >(enums::CandidateGroup::Person)
-        );
-        constexpr auto name = form::field(
-            enums::RegionId::FieldName,
-            L"Tr_Field_person_fullName",
-            form::search(
-                form::map<
-                    bind::root<model::EventDraft>() / &model::EventDraft::person / &model::Person::fullName,
-                    bind::root<CandidateRecord>() / &CandidateRecord::name
-                >(
-                    enums::CandidateGroup::Person,
-                    L"Tr_CandidateColumnName"
-                )
-            )
-        );
-        constexpr auto taxId = form::field(
-            enums::RegionId::FieldTaxId,
-            L"Tr_Field_person_taxId",
-            form::map<
-                bind::root<model::EventDraft>() / &model::EventDraft::person / &model::Person::taxId,
-                bind::root<CandidateRecord>() / &CandidateRecord::taxId
-            >(enums::CandidateGroup::Person)
-        );
-        constexpr auto positionCode = form::field(
-            enums::RegionId::FieldPositionCode,
-            L"Tr_Field_position_code",
-            form::map<
-                bind::root<model::EventDraft>() / &model::EventDraft::person / &model::Person::positionCode,
-                bind::root<CandidateRecord>() / &CandidateRecord::positionCode
-            >(enums::CandidateGroup::Person)
-        );
-        constexpr auto positionTitle = form::field(
-            enums::RegionId::FieldPositionTitle,
-            L"Tr_Field_position_title",
-            form::map<
-                bind::root<model::EventDraft>() / &model::EventDraft::person / &model::Person::positionTitle,
-                bind::root<CandidateRecord>() / &CandidateRecord::positionTitle
-            >(enums::CandidateGroup::Person)
-        );
-        constexpr auto reportRank = form::field(
-            enums::RegionId::FieldReportRank,
-            L"Tr_Field_report_rank",
-            form::map<
-                bind::root<model::EventDraft>() / &model::EventDraft::report / &model::Report::author / &model::Person::rank,
-                bind::root<CandidateRecord>() / &CandidateRecord::rank
-            >(enums::CandidateGroup::ReportAuthor)
-        );
-        constexpr auto reportName = form::field(
-            enums::RegionId::FieldReportName,
-            L"Tr_Field_report_fullName",
-            form::search(
-                form::map<
-                    bind::root<model::EventDraft>() / &model::EventDraft::report / &model::Report::author / &model::Person::fullName,
-                    bind::root<CandidateRecord>() / &CandidateRecord::name
-                >(enums::CandidateGroup::ReportAuthor)
-            )
-        );
-        constexpr auto reportPositionCode = form::field(
-            enums::RegionId::FieldReportPositionCode,
-            L"Tr_Field_report_positionCode",
-            form::map<
-                bind::root<model::EventDraft>() / &model::EventDraft::report / &model::Report::author / &model::Person::positionCode,
-                bind::root<CandidateRecord>() / &CandidateRecord::positionCode
-            >(enums::CandidateGroup::ReportAuthor)
-        );
-        constexpr auto incomingNumber = form::field(
-            enums::RegionId::FieldIncomingNumber,
-            L"Tr_Field_incoming_number",
-            form::bind<bind::root<model::EventDraft>() / &model::EventDraft::report / &model::Report::incomingNumber>()
-        );
-        constexpr auto incomingDate = form::field(
-            enums::RegionId::FieldIncomingDate,
-            L"Tr_Field_incoming_date",
-            form::bind<bind::root<model::EventDraft>() / &model::EventDraft::report / &model::Report::incomingDate>()
-        );
-        constexpr auto documentType = form::field(
-            enums::RegionId::FieldDocumentType,
-            L"Tr_Field_document_type",
-            form::map<
-                bind::root<model::Document>() / &model::Document::type,
-                bind::root<CandidateRecord>() / &CandidateRecord::documentType
-            >(
-                enums::CandidateGroup::None,
-                L"Tr_CandidateColumnDocumentType"
-            )
-        );
-        constexpr auto documentNumber = form::field(
-            enums::RegionId::FieldDocumentNumber,
-            L"Tr_Field_number",
-            form::bind<bind::root<model::Document>() / &model::Document::number>()
-        );
-        constexpr auto documentDate = form::field(
-            enums::RegionId::FieldDocumentDate,
-            L"Tr_Field_date",
-            form::bind<bind::root<model::Document>() / &model::Document::date>()
-        );
-        constexpr auto hospital = form::field(
-            enums::RegionId::FieldHospital,
-            L"Tr_Field_hospital",
-            form::search(
-                form::map<
-                    bind::root<model::EventDraft>() / &model::EventDraft::hospital / &model::Hospital::name,
-                    bind::root<CandidateRecord>() / &CandidateRecord::sourcePlace
-                >(enums::CandidateGroup::Hospital)
-            )
-        );
-        constexpr auto hospitalShortName = form::field(
-            enums::RegionId::FieldHospitalShortName,
-            L"Tr_Field_hospital_shortName",
-            form::map<
-                bind::root<model::EventDraft>() / &model::EventDraft::hospital / &model::Hospital::shortName,
-                bind::root<CandidateRecord>() / &CandidateRecord::sourcePlaceShortName
-            >(enums::CandidateGroup::Hospital)
-        );
-        constexpr auto eventPlace = form::field(
-            enums::RegionId::FieldEventPlace,
-            L"Tr_Field_event_place",
-            form::map<
-                bind::root<model::EventDraft>() / &model::EventDraft::place,
-                bind::root<CandidateRecord>() / &CandidateRecord::eventPlace
-            >(
-                enums::CandidateGroup::None,
-                L"Tr_CandidateColumnEventPlace"
-            )
-        );
-        constexpr auto arrivalDate = form::field(
-            enums::RegionId::FieldArrivalDate,
-            L"Tr_Field_arrival_date",
-            form::map<
-                bind::root<model::EventDraft>() / &model::EventDraft::eventDate,
-                bind::root<CandidateRecord>() / &CandidateRecord::arrivalDate
-            >(
-                enums::CandidateGroup::None,
-                L"Tr_CandidateColumnArrivalDate"
-            )
-        );
-        constexpr auto departureDate = form::field(
-            enums::RegionId::FieldDepartureDate,
-            L"Tr_Field_departure_date",
-            form::bind<bind::root<model::EventDraft>() / &model::EventDraft::eventDate>()
-        );
-        constexpr auto departureTerm = form::field(
-            enums::RegionId::FieldDepartureTerm,
-            L"Tr_Field_departure_term",
-            form::map<
-                bind::root<model::EventDraft>() / &model::EventDraft::duration,
-                bind::root<CandidateRecord>() / &CandidateRecord::departureTerm
-            >(
-                enums::CandidateGroup::None,
-                L"Tr_CandidateColumnDepartureTerm"
-            )
-        );
-        constexpr auto statusChangeDate = form::field(
-            enums::RegionId::FieldStatusChangeDate,
-            L"Tr_Field_status_changeDate",
-            form::map<
-                bind::root<model::EventDraft>() / &model::EventDraft::eventDate,
-                bind::root<CandidateRecord>() / &CandidateRecord::statusChangeDate
-            >(enums::CandidateGroup::None)
-        );
+        static constexpr refl::Path personPath{ &model::EventDraft::person };
+        static constexpr refl::Path reportPath{ &model::EventDraft::report };
+        static constexpr auto authorPath = reportPath / &model::Report::author;
+        static constexpr refl::Path hospitalPath{ &model::EventDraft::hospital };
 
-        constexpr auto primaryRow = form::row(
+        static constexpr form::FieldSpec rank{
+            .regionId = enums::RegionId::FieldRank,
+            .caption = L"Tr_Field_person_rank",
+            .value = personPath / &model::Person::rank,
+            .candidate = {
+                .value = &CandidateRecord::rank,
+                .group = enums::CandidateGroup::Person,
+            },
+        };
+        static constexpr form::FieldSpec name{
+            .regionId = enums::RegionId::FieldName,
+            .caption = L"Tr_Field_person_fullName",
+            .value = personPath / &model::Person::fullName,
+            .candidate = {
+                .value = &CandidateRecord::name,
+                .caption = L"Tr_CandidateColumnName",
+                .group = enums::CandidateGroup::Person,
+                .search = true,
+            },
+        };
+        static constexpr form::FieldSpec taxId{
+            .regionId = enums::RegionId::FieldTaxId,
+            .caption = L"Tr_Field_person_taxId",
+            .value = personPath / &model::Person::taxId,
+            .candidate = {
+                .value = &CandidateRecord::taxId,
+                .group = enums::CandidateGroup::Person,
+            },
+        };
+        static constexpr form::FieldSpec positionCode{
+            .regionId = enums::RegionId::FieldPositionCode,
+            .caption = L"Tr_Field_position_code",
+            .value = personPath / &model::Person::positionCode,
+            .candidate = {
+                .value = &CandidateRecord::positionCode,
+                .group = enums::CandidateGroup::Person,
+            },
+        };
+        static constexpr form::FieldSpec positionTitle{
+            .regionId = enums::RegionId::FieldPositionTitle,
+            .caption = L"Tr_Field_position_title",
+            .value = personPath / &model::Person::positionTitle,
+            .candidate = {
+                .value = &CandidateRecord::positionTitle,
+                .group = enums::CandidateGroup::Person,
+            },
+        };
+        static constexpr form::FieldSpec reportRank{
+            .regionId = enums::RegionId::FieldReportRank,
+            .caption = L"Tr_Field_report_rank",
+            .value = authorPath / &model::Person::rank,
+            .candidate = {
+                .value = &CandidateRecord::rank,
+                .group = enums::CandidateGroup::ReportAuthor,
+            },
+        };
+        static constexpr form::FieldSpec reportName{
+            .regionId = enums::RegionId::FieldReportName,
+            .caption = L"Tr_Field_report_fullName",
+            .value = authorPath / &model::Person::fullName,
+            .candidate = {
+                .value = &CandidateRecord::name,
+                .group = enums::CandidateGroup::ReportAuthor,
+                .search = true,
+            },
+        };
+        static constexpr form::FieldSpec reportPositionCode{
+            .regionId = enums::RegionId::FieldReportPositionCode,
+            .caption = L"Tr_Field_report_positionCode",
+            .value = authorPath / &model::Person::positionCode,
+            .candidate = {
+                .value = &CandidateRecord::positionCode,
+                .group = enums::CandidateGroup::ReportAuthor,
+            },
+        };
+        static constexpr form::FieldSpec incomingNumber{
+            .regionId = enums::RegionId::FieldIncomingNumber,
+            .caption = L"Tr_Field_incoming_number",
+            .value = reportPath / &model::Report::incomingNumber,
+        };
+        static constexpr form::FieldSpec incomingDate{
+            .regionId = enums::RegionId::FieldIncomingDate,
+            .caption = L"Tr_Field_incoming_date",
+            .value = reportPath / &model::Report::incomingDate,
+        };
+        static constexpr form::FieldSpec documentType{
+            .regionId = enums::RegionId::FieldDocumentType,
+            .caption = L"Tr_Field_document_type",
+            .value = refl::Path{ &model::Document::type },
+            .candidate = {
+                .value = &CandidateRecord::documentType,
+                .caption = L"Tr_CandidateColumnDocumentType",
+            },
+        };
+        static constexpr form::FieldSpec documentNumber{
+            .regionId = enums::RegionId::FieldDocumentNumber,
+            .caption = L"Tr_Field_number",
+            .value = refl::Path{ &model::Document::number },
+        };
+        static constexpr form::FieldSpec documentDate{
+            .regionId = enums::RegionId::FieldDocumentDate,
+            .caption = L"Tr_Field_date",
+            .value = refl::Path{ &model::Document::date },
+        };
+        static constexpr form::FieldSpec hospital{
+            .regionId = enums::RegionId::FieldHospital,
+            .caption = L"Tr_Field_hospital",
+            .value = hospitalPath / &model::Hospital::name,
+            .candidate = {
+                .value = &CandidateRecord::sourcePlace,
+                .group = enums::CandidateGroup::Hospital,
+                .search = true,
+            },
+        };
+        static constexpr form::FieldSpec hospitalShortName{
+            .regionId = enums::RegionId::FieldHospitalShortName,
+            .caption = L"Tr_Field_hospital_shortName",
+            .value = hospitalPath / &model::Hospital::shortName,
+            .candidate = {
+                .value = &CandidateRecord::sourcePlaceShortName,
+                .group = enums::CandidateGroup::Hospital,
+            },
+        };
+        static constexpr form::FieldSpec eventPlace{
+            .regionId = enums::RegionId::FieldEventPlace,
+            .caption = L"Tr_Field_event_place",
+            .value = refl::Path{ &model::EventDraft::place },
+            .candidate = {
+                .value = &CandidateRecord::eventPlace,
+                .caption = L"Tr_CandidateColumnEventPlace",
+            },
+        };
+        static constexpr form::FieldSpec arrivalDate{
+            .regionId = enums::RegionId::FieldArrivalDate,
+            .caption = L"Tr_Field_arrival_date",
+            .value = refl::Path{ &model::EventDraft::eventDate },
+            .candidate = {
+                .value = &CandidateRecord::arrivalDate,
+                .caption = L"Tr_CandidateColumnArrivalDate",
+            },
+        };
+        static constexpr form::FieldSpec departureDate{
+            .regionId = enums::RegionId::FieldDepartureDate,
+            .caption = L"Tr_Field_departure_date",
+            .value = refl::Path{ &model::EventDraft::eventDate },
+        };
+        static constexpr form::FieldSpec departureTerm{
+            .regionId = enums::RegionId::FieldDepartureTerm,
+            .caption = L"Tr_Field_departure_term",
+            .value = refl::Path{ &model::EventDraft::duration },
+            .candidate = {
+                .value = &CandidateRecord::departureTerm,
+                .caption = L"Tr_CandidateColumnDepartureTerm",
+            },
+        };
+        static constexpr form::FieldSpec statusChangeDate{
+            .regionId = enums::RegionId::FieldStatusChangeDate,
+            .caption = L"Tr_Field_status_changeDate",
+            .value = refl::Path{ &model::EventDraft::eventDate },
+            .candidate = {
+                .value = &CandidateRecord::statusChangeDate,
+            },
+        };
+
+        constexpr auto primaryRow = form::row<
             rank,
             name,
             taxId,
@@ -283,7 +285,7 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
             documentType,
             documentNumber,
             documentDate
-        );
+        >();
         static constexpr auto primary = form::resolve(enums::GroupId::Form, primaryRow);
         constexpr auto documentAnchor = form::anchor({ enums::GroupId::Form }, enums::RegionId::FieldDocumentType);
         static constexpr std::array buttons{
@@ -296,24 +298,17 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
         static constexpr auto extensions = form::extensions(
             form::left(
                 enums::GroupId::FormHospital,
-                form::row(
-                    hospital,
-                    hospitalShortName
-                )
+                form::row<hospital, hospitalShortName>()
             ),
-            form::left(enums::GroupId::FormEventPlace, eventPlace),
-            form::right(enums::GroupId::FormArrivalDate, arrivalDate),
-            form::right(enums::GroupId::FormDepartureDate, departureDate),
-            form::right(enums::GroupId::FormDepartureTerm, departureTerm),
-            form::right(enums::GroupId::FormStatusChangeDate, statusChangeDate),
+            form::left(enums::GroupId::FormEventPlace, form::row<eventPlace>()),
+            form::right(enums::GroupId::FormArrivalDate, form::row<arrivalDate>()),
+            form::right(enums::GroupId::FormDepartureDate, form::row<departureDate>()),
+            form::right(enums::GroupId::FormDepartureTerm, form::row<departureTerm>()),
+            form::right(enums::GroupId::FormStatusChangeDate, form::row<statusChangeDate>()),
             form::below(
                 enums::GroupId::FormExDocument,
                 documentAnchor,
-                form::row(
-                    documentType,
-                    documentNumber,
-                    documentDate
-                )
+                form::row<documentType, documentNumber, documentDate>()
             )
         );
         static constexpr auto extensionViews = extensions.Views();

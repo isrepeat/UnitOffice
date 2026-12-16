@@ -64,11 +64,11 @@ namespace unitoffice::personaleventsbuilder::core::presentation::forms {
         }
 
         bool Set(std::wstring value) {
+            if (this->forms) {
+                return this->forms->SetText(std::move(value));
+            }
             if (*this->value == value) {
                 return false;
-            }
-            if (this->forms) {
-                *this->forms = {};
             }
             *this->value = std::move(value);
             return true;

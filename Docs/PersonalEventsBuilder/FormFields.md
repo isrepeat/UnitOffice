@@ -19,22 +19,23 @@
 В [описании формы](../../Sources/PersonalEventsBuilder.Core/Presentation/Workspace/WorkspacePresentation.cpp) для ФИО задано одно соответствие.
 
 ```cpp
-namespace bind = unitoffice::bindings::core;
+namespace refl = unitoffice::reflaction::core;
 
-constexpr auto name = form::field(
-    enums::RegionId::FieldName,
-    L"Tr_Field_person_fullName",
-    form::search(
-        form::map<
-            bind::root<model::EventDraft>() / &model::EventDraft::person / &model::Person::fullName,
-            bind::root<CandidateRecord>() / &CandidateRecord::name
-        >(
-            enums::CandidateGroup::Person,
-            L"Tr_CandidateColumnName"
-        )
-    )
-);
+static constexpr refl::Path personPath{ &model::EventDraft::person };
+static constexpr form::FieldSpec name{
+    .regionId = enums::RegionId::FieldName,
+    .caption = L"Tr_Field_person_fullName",
+    .value = personPath / &model::Person::fullName,
+    .candidate = {
+        .value = &CandidateRecord::name,
+        .caption = L"Tr_CandidateColumnName",
+        .group = enums::CandidateGroup::Person,
+        .search = true,
+    },
+};
 ```
+
+`FieldSpec` выводит тип пути из `.value`. Тип члена `CandidateRecord` в `.candidate.value` должен совпадать с типом конечного поля пути. Объявляйте поля как `static constexpr`, чтобы `form::row<rank, name, taxId>()` могла принять их по ссылке и подготовить общий массив описаний. `form::compile` создаёт функции доступа, а `form::resolve` рассчитывает геометрию строки.
 
 `FieldName` идентифицирует регион. Пара `&EventDraft::person`, `&Person::fullName` указывает место хранения текста. Указатель `&CandidateRecord::name` задаёт источник для колонки и подстановки. Заголовки формы и колонки локализуются независимо.
 
@@ -108,7 +109,7 @@ Core остаётся независимым от WinUI. Для нативной
 
 [GridTable](../../Sources/Windows/PersonalEventsBuilder/Views/GridTable.xaml.cs) передаёт в команду `SourceIndex` выбранной строки. Заголовок не участвует. Индекс относится к исходному набору кандидатов и действителен, пока этот набор сохраняет порядок. Координата колонки влияет на отображение таблицы, но не определяет, куда записать значение.
 
-Тип корня указан в каждом пути через `bind::root<T>()`. Пути [Bindings.Core](ExportBindings.md) задают доступ к свойствам модели. `form::map` связывает путь поля с путём чтения кандидата и группой. `form::search` разрешает запуск поиска при подтверждении доступного для ввода поля. Список результатов запоминает группу только после успешного завершения операции.
+[Reflaction.Core](ExportBindings.md) выводит тип корня из первого указателя на член. `FieldSpec.value` задаёт путь к редактируемому значению. Необязательный блок `.candidate` описывает колонку таблицы. Его `.value` читает значение кандидата, `.caption` переопределяет заголовок, `.group` разрешает подстановку для выбранной группы, `.search = true` включает поиск. Без группы значение доступно только для показа. `form::compile` проверяет наличие привязки кандидата и группы для поиска на этапе компиляции. Список результатов запоминает группу только после успешного завершения операции.
 
 | Группа | Поле поиска | Заполняемые поля |
 | --- | --- | --- |
@@ -124,7 +125,7 @@ Core остаётся независимым от WinUI. Для нативной
 
 ## Документы и время жизни
 
-Основной документ хранится в `primaryDocument`, дополнительные — в `documents`. Для каждого используется одно описание типа, номера и даты. Например, `form::bind<bind::root<model::Document>() / &model::Document::number>()` получает конкретный документ при создании группы. `GroupKey.Occurrence` различает группы в сетке. При последующей записи номера искать документ по позиции не нужно.
+Основной документ хранится в `primaryDocument`, дополнительные — в `documents`. Для каждого используется одно описание типа, номера и даты. Например, `[] { return refl::Path{ &model::Document::number }; }` получает конкретный документ при создании группы. `GroupKey.Occurrence` различает группы в сетке. При последующей записи номера искать документ по позиции не нужно.
 
 Начальные группы `FormExDocument` из режима и команда добавления используют `ModeState::AddDocument()`. Размещение следующей группы под основным документом определяет нативная сетка с политикой `FindFree`. К уже существующим полям привязки заново не создаются.
 
@@ -133,6 +134,6 @@ Core остаётся независимым от WinUI. Для нативной
 ## Как расширять форму
 
 1. Определите владельца значения в `EventDraft`. Если поле показывает уже существующие данные, используйте тот же член модели.
-2. В описании формы задайте идентификатор региона, заголовок и [привязку](../../Sources/PersonalEventsBuilder.Core/Presentation/Workspace/FormDescription.p.h). Для повторяемого документа передавайте в `form::bind` путь с корнем `model::Document`. Проверьте поведение при подстановке кандидата.
+2. В описании формы задайте идентификатор региона, заголовок и [привязку](../../Sources/PersonalEventsBuilder.Core/Presentation/Workspace/FormDescription.p.h). Для повторяемого документа возвращайте из лямбды путь с корнем `model::Document`. Проверьте поведение при подстановке кандидата.
 3. Для нового способа изменения данных обеспечьте уведомления. Прямая запись в строку черновика обходит подписчиков. Для одиночной правки используйте `FormFieldDesc::SetValue`, для групповой операции следуйте порядку `ApplyCandidate`.
 4. Проверьте подтверждение и отмену, возврат к режиму, обновление второго представления и сохранение значений после добавления документа. Для обычного текстового поля изменений в `GridCanvas` не требуется.

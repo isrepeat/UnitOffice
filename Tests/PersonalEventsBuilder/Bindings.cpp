@@ -1,8 +1,8 @@
 #include <UnitOffice/PersonalEventsBuilder.Core/Enums/OperationType.h>
 #include <UnitOffice/PersonalEventsBuilder.Core/EventBuilder.h>
 #include <UnitOffice/Templates.Core/TemplateError.h>
-#include <UnitOffice/Bindings.Core/RowProjection.h>
-#include <UnitOffice/Bindings.Core/Schema.h>
+#include <UnitOffice/Reflaction.Core/Projections/IndexedProjection.h>
+#include <UnitOffice/Reflaction.Core/Collections/CollectionBinding.h>
 #include <UnitOffice/Excel.Core/TableSnapshotSet.h>
 
 #include "TestResources.h"
@@ -16,7 +16,7 @@
 #include <array>
 
 namespace peb = unitoffice::personaleventsbuilder::core;
-namespace bind = unitoffice::bindings::core;
+namespace refl = unitoffice::reflaction::core;
 namespace excel = unitoffice::excel::core;
 
 namespace tests {
@@ -29,8 +29,8 @@ namespace tests {
     };
 
     constexpr bool IsPathValid() {
-        constexpr auto numberPath = bind::root<Record>() / &Record::item / &Item::number;
-        constexpr auto originalPath = bind::path<&Record::item, &Item::number>();
+        constexpr auto numberPath = refl::Path{ &Record::item } / &Item::number;
+        constexpr auto originalPath = refl::Path{ &Record::item, &Item::number };
         Record record{};
         const auto& constRecord = record;
         static_assert(std::is_same_v<decltype(numberPath.Get(constRecord)), const int&>);
@@ -41,71 +41,71 @@ namespace tests {
 
     static_assert(tests::IsPathValid());
 
-    constexpr auto DocumentSchema() {
+    consteval auto DocumentSchema() {
         using Document_t = peb::model::Document;
-        return bind::object<Document_t>(
-            bind::field<bind::root<Document_t>() / &Document_t::number>(L"number"),
-            bind::field<bind::root<Document_t>() / &Document_t::date>(L"date")
+        return refl::object<Document_t>(
+            refl::field(L"number", &Document_t::number),
+            refl::field(L"date", &Document_t::date)
         );
     }
 
-    constexpr auto EventSchema() {
+    consteval auto EventSchema() {
         using Person_t = peb::model::Person;
         using Report_t = peb::model::Report;
         using Draft_t = peb::model::EventDraft;
         using Text_t = peb::model::DeclinableText;
-        constexpr auto text = bind::object<Text_t>(
-            bind::defaultField<bind::root<Text_t>() / &Text_t::nominative>(L"nominative"),
-            bind::field<bind::root<Text_t>() / &Text_t::genitive>(L"genitive")
+        constexpr auto text = refl::object<Text_t>(
+            refl::defaultField(L"nominative", &Text_t::nominative),
+            refl::field(L"genitive", &Text_t::genitive)
         );
-        constexpr auto person = bind::object<Person_t>(
-            bind::field(L"fullName", bind::path<&Person_t::fullName>(), text),
-            bind::field(L"positionCode", bind::path<&Person_t::positionCode>())
+        constexpr auto person = refl::object<Person_t>(
+            refl::field(L"fullName", &Person_t::fullName, text),
+            refl::field(L"positionCode", &Person_t::positionCode)
         );
-        constexpr auto report = bind::object<Report_t>(
-            bind::field(L"author", bind::path<&Report_t::author>(), person)
+        constexpr auto report = refl::object<Report_t>(
+            refl::field(L"author", &Report_t::author, person)
         );
-        return bind::object<Draft_t>(
-            bind::field(L"person", bind::path<&Draft_t::person>(), person),
-            bind::field<bind::root<Draft_t>() / &Draft_t::report>(L"report", report),
-            bind::field<bind::root<Draft_t>() / &Draft_t::report / &Report_t::author / &Person_t::fullName>(L"authorName", text),
-            bind::field<bind::root<Draft_t>() / &Draft_t::report / &Report_t::author / &Person_t::rank>(L"authorRank", text),
-            bind::collection<bind::root<Draft_t>() / &Draft_t::documents>(L"documents", tests::DocumentSchema())
+        return refl::object<Draft_t>(
+            refl::field(L"person", &Draft_t::person, person),
+            refl::field(L"report", &Draft_t::report, report),
+            refl::field(L"authorName", refl::Path{ &Draft_t::report, &Report_t::author, &Person_t::fullName }, text),
+            refl::field(L"authorRank", refl::Path{ &Draft_t::report, &Report_t::author, &Person_t::rank }, text),
+            refl::collections::collection(L"documents", &Draft_t::documents, tests::DocumentSchema())
         );
     }
 
     void CheckSchema() {
-        using Binding_t = bind::Binding<peb::model::EventDraft, std::wstring_view>;
-        using Code_t = bind::enums::BindingErrorCode;
-        auto result = tests::EventSchema().Resolve<std::wstring_view>(L"report.author.fullName");
+        using Binding_t = refl::Binding<peb::model::EventDraft, std::wstring>;
+        using Code_t = refl::BindingErrorCode;
+        auto result = tests::EventSchema().Resolve<std::wstring>(L"report.author.fullName");
         const auto& binding = std::get<Binding_t>(result);
         peb::model::EventDraft firstEventDraft;
         peb::model::EventDraft secondEventDraft;
         firstEventDraft.person.fullName.nominative = L"Other";
         secondEventDraft.report.author.fullName.nominative = L"Author";
-        assert(binding.Read(firstEventDraft).empty());
-        assert(binding.Read(secondEventDraft) == L"Author");
+        assert(binding.Get(firstEventDraft).empty());
+        assert(binding.Get(secondEventDraft) == L"Author");
         secondEventDraft.report.author.rank.nominative = L"Rank";
-        const auto authorNameResult = tests::EventSchema().Resolve<std::wstring_view>(L"authorName");
-        const auto authorRankResult = tests::EventSchema().Resolve<std::wstring_view>(L"authorRank");
-        assert(std::get<Binding_t>(authorNameResult).Read(secondEventDraft) == L"Author");
-        assert(std::get<Binding_t>(authorRankResult).Read(secondEventDraft) == L"Rank");
+        const auto authorNameResult = tests::EventSchema().Resolve<std::wstring>(L"authorName");
+        const auto authorRankResult = tests::EventSchema().Resolve<std::wstring>(L"authorRank");
+        assert(std::get<Binding_t>(authorNameResult).Get(secondEventDraft) == L"Author");
+        assert(std::get<Binding_t>(authorRankResult).Get(secondEventDraft) == L"Rank");
         secondEventDraft.report.author.fullName.genitive = L"Genitive";
-        const auto explicitName = tests::EventSchema().Resolve<std::wstring_view>(L"authorName.nominative");
-        const auto genitive = tests::EventSchema().Resolve<std::wstring_view>(L"authorName.genitive");
-        assert(std::get<Binding_t>(explicitName).Read(secondEventDraft) == binding.Read(secondEventDraft));
-        assert(std::get<Binding_t>(genitive).Read(secondEventDraft) == L"Genitive");
-        assert(binding.CanWrite() && binding.TryWrite(secondEventDraft, L"New"));
+        const auto explicitName = tests::EventSchema().Resolve<std::wstring>(L"authorName.nominative");
+        const auto genitive = tests::EventSchema().Resolve<std::wstring>(L"authorName.genitive");
+        assert(std::get<Binding_t>(explicitName).Get(secondEventDraft) == binding.Get(secondEventDraft));
+        assert(std::get<Binding_t>(genitive).Get(secondEventDraft) == L"Genitive");
+        assert(binding.CanWrite() && binding.Set(secondEventDraft, L"New"));
         assert(secondEventDraft.report.author.fullName.nominative == L"New");
-        assert(genitive.index() == 0 && std::get<Binding_t>(genitive).TryWrite(secondEventDraft, L"Changed"));
+        assert(genitive.index() == 0 && std::get<Binding_t>(genitive).Set(secondEventDraft, L"Changed"));
         assert(secondEventDraft.report.author.fullName.genitive == L"Changed");
         auto mismatch = tests::EventSchema().Resolve<int>(L"person.fullName");
-        assert(std::get<bind::BindingError>(mismatch).bindingErrorCode == Code_t::TypeMismatch);
+        assert(std::get<refl::BindingError>(mismatch).code == Code_t::TypeMismatch);
 
         auto checkError = [](std::wstring_view path, Code_t bindingErrorCode, std::size_t segment) {
-            auto resolution = tests::EventSchema().Resolve<std::wstring_view>(path);
-            const auto& bindingError = std::get<bind::BindingError>(resolution);
-            assert(bindingError.path == path && bindingError.bindingErrorCode == bindingErrorCode && bindingError.segment == segment);
+            auto resolution = tests::EventSchema().Resolve<std::wstring>(path);
+            const auto& bindingError = std::get<refl::BindingError>(resolution);
+            assert(bindingError.path == path && bindingError.code == bindingErrorCode && bindingError.segment == segment);
         };
         checkError(L"person.taxId", Code_t::UnknownField, 1);
         checkError(L"report..fullName", Code_t::InvalidPath, 1);
@@ -115,45 +115,45 @@ namespace tests {
         checkError(L"documents", Code_t::CollectionScopeRequired, 0);
 
         const auto unknown = tests::EventSchema().Resolve<int>(L"report.author.missing");
-        const auto& bindingError = std::get<bind::BindingError>(unknown);
-        assert(bindingError.segmentName == L"missing" && bindingError.segment == 2);
+        const auto& bindingError = std::get<refl::BindingError>(unknown);
+        assert(bindingError.SegmentName() == L"missing" && bindingError.segment == 2);
         assert((bindingError.availableNames == std::vector<std::wstring>{ L"fullName", L"positionCode" }));
-        const auto& mismatchError = std::get<bind::BindingError>(mismatch);
+        const auto& mismatchError = std::get<refl::BindingError>(mismatch);
         assert(mismatchError.expectedType == typeid(int));
-        assert(mismatchError.actualField->typeIndex == typeid(std::wstring));
+        assert(mismatchError.actualType == typeid(std::wstring));
     }
 
     void CheckDocuments() {
         using Draft_t = peb::model::EventDraft;
         using Document_t = peb::model::Document;
-        using Code_t = bind::enums::BindingErrorCode;
+        using Code_t = refl::BindingErrorCode;
         const auto fields = tests::EventSchema().Describe();
         const auto& documents = fields.back();
-        assert(documents.name == L"documents" && documents.fieldKind == bind::enums::FieldKind::Collection);
-        assert(documents.typeIndex == typeid(Document_t) && !documents.isOptional);
+        assert(documents.name == L"documents" && documents.isCollection);
+        assert(documents.typeIndex == typeid(decltype(Draft_t::documents)) && !documents.isOptional);
         assert(documents.children.size() == 2 && documents.children.front().name == L"number");
-        assert(fields[1].fieldKind == bind::enums::FieldKind::Object && fields[1].children.front().name == L"author");
+        assert(fields[1].typeIndex == typeid(peb::model::Report) && fields[1].children.front().name == L"author");
 
         // Оба пути разрешаются до появления данных и переживают временные схемы.
-        const auto result = tests::EventSchema().ResolveCollection<Document_t>(L"documents");
-        const auto& collectionBinding = std::get<bind::CollectionBinding<Draft_t, Document_t>>(result);
-        const auto numberResult = tests::DocumentSchema().Resolve<std::wstring_view>(L"number");
-        const auto& numberBinding = std::get<bind::Binding<Document_t, std::wstring_view>>(numberResult);
+        const auto result = refl::collections::ResolveCollection<Document_t>(tests::EventSchema(), L"documents");
+        const auto& collectionBinding = std::get<refl::collections::CollectionBinding<Draft_t, Document_t>>(result);
+        const auto numberResult = tests::DocumentSchema().Resolve<std::wstring>(L"number");
+        const auto& numberBinding = std::get<refl::Binding<Document_t, std::wstring>>(numberResult);
         Draft_t eventDraft;
         eventDraft.primaryDocument.number = L"primary";
         std::vector<std::wstring> numbers;
         auto append = [&](const Document_t& document) {
-            numbers.emplace_back(numberBinding.Read(document));
+            numbers.emplace_back(numberBinding.Get(document));
         };
         assert(collectionBinding.ForEach(eventDraft, append) && numbers.empty());
         eventDraft.documents.emplace_back().number = L"002";
         eventDraft.documents.emplace_back().number = L"001";
         assert(collectionBinding.ForEach(eventDraft, append));
         assert((numbers == std::vector<std::wstring>{ L"002", L"001" }));
-        const auto wrongItem = tests::EventSchema().ResolveCollection<Item>(L"documents");
-        assert(std::get<bind::BindingError>(wrongItem).bindingErrorCode == Code_t::TypeMismatch);
-        const auto wrongKind = tests::EventSchema().ResolveCollection<Document_t>(L"person.fullName");
-        assert(std::get<bind::BindingError>(wrongKind).bindingErrorCode == Code_t::NotCollection);
+        const auto wrongItem = refl::collections::ResolveCollection<Item>(tests::EventSchema(), L"documents");
+        assert(std::get<refl::BindingError>(wrongItem).code == Code_t::TypeMismatch);
+        const auto wrongKind = refl::collections::ResolveCollection<Document_t>(tests::EventSchema(), L"person.fullName");
+        assert(std::get<refl::BindingError>(wrongKind).code == Code_t::NotCollection);
     }
 
     struct Section {
@@ -167,67 +167,66 @@ namespace tests {
     };
 
     void CheckOptional() {
-        constexpr auto itemSchema = bind::object<Item>(
-            bind::field(L"number", bind::path<&Item::number>())
+        constexpr auto itemSchema = refl::object<Item>(
+            refl::field(L"number", &Item::number)
         );
-        constexpr auto sectionSchema = bind::object<Section>(
-            bind::field(L"title", bind::path<&Section::title>()),
-            bind::field(L"count", bind::path<&Section::count>()),
-            bind::collection(L"items", bind::path<&Section::items>(), itemSchema)
+        constexpr auto sectionSchema = refl::object<Section>(
+            refl::field(L"title", &Section::title),
+            refl::field(L"count", &Section::count),
+            refl::collections::collection(L"items", &Section::items, itemSchema)
         );
-        constexpr auto pageSchema = bind::object<Page>(
-            bind::field(L"section", bind::path<&Page::section>(), sectionSchema)
+        constexpr auto pageSchema = refl::object<Page>(
+            refl::field(L"section", &Page::section, sectionSchema)
         );
         const auto fields = pageSchema.Describe();
         assert(fields.front().isOptional && fields.front().children.front().isOptional);
         assert(!fields.front().children[1].isOptional && fields.front().children[2].isOptional);
         const auto required = pageSchema.Resolve<int>(L"section.count");
-        assert(std::get<bind::BindingError>(required).bindingErrorCode == bind::enums::BindingErrorCode::OptionalRequired);
+        assert(std::get<refl::BindingError>(required).code == refl::BindingErrorCode::OptionalRequired);
 
         // Отсутствие родителя распространяется на все дочерние привязки.
-        const auto title = std::get<0>(pageSchema.Resolve<std::optional<std::wstring_view>>(L"section.title"));
+        const auto title = std::get<0>(pageSchema.Resolve<std::optional<std::wstring>>(L"section.title"));
         const auto count = std::get<0>(pageSchema.Resolve<std::optional<int>>(L"section.count"));
-        const auto items = std::get<0>(pageSchema.ResolveCollection<Item>(L"section.items"));
+        const auto items = std::get<0>(refl::collections::ResolveCollection<Item>(pageSchema, L"section.items"));
         Page page;
         const auto titleWriter = std::get<0>(pageSchema.Resolve<std::optional<std::wstring>>(L"section.title"));
-        assert(titleWriter.CanWrite() && !titleWriter.TryWrite(page, L"Missing") && !page.section);
+        assert(titleWriter.CanWrite() && !titleWriter.Set(page, L"Missing") && !page.section);
         int sum = 0;
         auto add = [&](const Item& item) {
             sum += item.number;
         };
-        assert(!title.Read(page) && !count.Read(page) && !items.ForEach(page, add));
+        assert(!title.Get(page) && !count.Get(page) && !items.ForEach(page, add));
         auto& section = page.section.emplace();
-        assert(!title.Read(page) && count.Read(page) == 0 && !items.ForEach(page, add));
-        assert(titleWriter.TryWrite(page, L"Present") && title.Read(page) == L"Present");
-        assert(titleWriter.TryWrite(page, std::nullopt) && !title.Read(page));
+        assert(!title.Get(page) && count.Get(page) == 0 && !items.ForEach(page, add));
+        assert(titleWriter.Set(page, L"Present") && title.Get(page) == L"Present");
+        assert(titleWriter.Set(page, std::nullopt) && !title.Get(page));
         section.title.emplace();
         section.items.emplace();
-        assert(title.Read(page).value().empty() && items.ForEach(page, add) && sum == 0);
+        assert(title.Get(page).value().empty() && items.ForEach(page, add) && sum == 0);
         section.title = L"Title";
         section.items->push_back({ 42 });
-        assert(title.Read(page) == L"Title" && items.ForEach(page, add) && sum == 42);
+        assert(title.Get(page) == L"Title" && items.ForEach(page, add) && sum == 42);
         page.section.reset();
-        assert(!title.Read(page) && !items.ForEach(page, add));
+        assert(!title.Get(page) && !items.ForEach(page, add));
     }
 
     void CheckProjection() {
         using Draft_t = peb::model::EventDraft;
-        using Projection_t = bind::RowProjection<Draft_t, std::wstring>;
-        constexpr auto draft = bind::root<Draft_t>();
-        constexpr auto hospital = draft / &Draft_t::hospital;
-        constexpr auto schema = bind::object<Draft_t>(
-            bind::field<hospital / &peb::model::Hospital::name / &peb::model::DeclinableText::genitive>(L"Hospital name"),
-            bind::field<draft / &Draft_t::eventDate>(L"Date")
+        using Projection_t = refl::projections::IndexedProjection<Draft_t, std::wstring>;
+        constexpr refl::Path hospital{ &Draft_t::hospital };
+        constexpr auto schema = refl::object<Draft_t>(
+            refl::field(L"Hospital name", hospital / &peb::model::Hospital::name / &peb::model::DeclinableText::genitive),
+            refl::field(L"Date", &Draft_t::eventDate)
         );
         const std::array<std::wstring_view, 3> headers{ L"Date", L"Other", L"Hospital name" };
         const Projection_t projection{ schema, headers };
-        assert(projection.CanImport() && projection.ColumnIndex(0) == 2);
+        assert(projection.CanRead() && projection.Index(0) == 2);
         std::array<std::wstring, 3> row{ L"01", L"Keep", L"Name" };
-        auto eventDraft = projection.ReadRow(row);
+        auto eventDraft = projection.Read(row);
         assert(eventDraft.eventDate == L"01" && eventDraft.hospital.name.genitive == L"Name");
         eventDraft.eventDate = L"02";
         eventDraft.hospital.name.genitive = L"New";
-        projection.WriteRow(eventDraft, row);
+        projection.Write(eventDraft, row);
         assert(row[0] == L"02" && row[1] == L"Keep" && row[2] == L"New");
 
         // Ошибки схемы и длины строки выявляются до изменения ячеек.
@@ -241,7 +240,7 @@ namespace tests {
         }
         try {
             eventDraft.eventDate = L"03";
-            projection.WriteRow(eventDraft, std::span{ row }.first(1));
+            projection.Write(eventDraft, std::span{ row }.first(1));
             assert(false);
         } catch (const std::out_of_range&) {
             assert(row[0] == L"02");
@@ -250,17 +249,17 @@ namespace tests {
         struct ReadOnly {
             const int number = 42;
         };
-        constexpr auto readOnlySchema = bind::object<ReadOnly>(
-            bind::field<bind::root<ReadOnly>() / &ReadOnly::number>(L"number")
+        constexpr auto readOnlySchema = refl::object<ReadOnly>(
+            refl::field(L"number", &ReadOnly::number)
         );
         auto number = std::get<0>(readOnlySchema.Resolve<int>(L"number"));
         ReadOnly readOnly;
         constexpr std::array<std::wstring_view, 1> numberHeader{ L"number" };
-        const bind::RowProjection<ReadOnly, int> exportOnly{ readOnlySchema, numberHeader };
+        const refl::projections::IndexedProjection<ReadOnly, int> exportOnly{ readOnlySchema, numberHeader };
         std::array<int, 1> output{};
-        exportOnly.WriteRow(readOnly, output);
-        assert(!exportOnly.CanImport() && output.front() == 42);
-        assert(!number.CanWrite() && !number.TryWrite(readOnly, 0) && number.Read(readOnly) == 42);
+        exportOnly.Write(readOnly, output);
+        assert(!exportOnly.CanRead() && output.front() == 42);
+        assert(!number.CanWrite() && !number.Set(readOnly, 0) && number.Get(readOnly) == 42);
     }
 
     std::shared_ptr<const excel::TableSnapshotSet> Sources() {

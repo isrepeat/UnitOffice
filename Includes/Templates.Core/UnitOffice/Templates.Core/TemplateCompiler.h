@@ -1,6 +1,6 @@
 #pragma once
 #include <UnitOffice/Localization.Core/Localization.h>
-#include <UnitOffice/Bindings.Core/Schema.h>
+#include <UnitOffice/Reflaction.Core/Collections/CollectionBinding.h>
 
 #include "TemplateError.h"
 #include "Template.h"
@@ -121,21 +121,21 @@ namespace unitoffice::templates::core {
         std::pair<std::wstring, std::wstring_view> Declaration(std::wstring_view header, Location location) const;
         std::pair<const Template&, std::wstring_view> Include(std::wstring_view header, Location location) const;
 
-        static std::wstring st_Describe(const bindings::core::BindingError& bindingError);
+        static std::wstring st_Describe(const reflaction::core::BindingError& bindingError);
         std::wstring Resource(std::wstring_view key, Location location) const;
         FormatterFn_t Formatter(std::wstring_view name, Location location) const;
         std::vector<FormatterFn_t> ParseFormatters(std::wstring_view expression, Location location) const;
 
         template<class TSchema>
-        auto Resolve(const TSchema& schema, std::wstring_view path, Location location) const {
+        reflaction::core::ReadBinding<typename TSchema::Root_t, std::wstring> Resolve(const TSchema& schema, std::wstring_view path, Location location) const {
             if (path.starts_with(L'[') && path.ends_with(L']')) {
                 path = path.substr(1, path.size() - 2);
             }
-            auto result = schema.template Resolve<std::wstring_view>(path);
-            if (const auto* error = std::get_if<bindings::core::BindingError>(&result)) {
+            auto result = schema.template Resolve<std::wstring>(path);
+            if (const auto* error = std::get_if<reflaction::core::BindingError>(&result)) {
                 throw TemplateError(this->source, location, st_Describe(*error));
             }
-            return std::get<bindings::core::Binding<typename TSchema::Root_t, std::wstring_view>>(result);
+            return std::get<0>(std::move(result));
         }
 
         template<class TSchema, class TScope>
@@ -151,10 +151,10 @@ namespace unitoffice::templates::core {
                 readFn = [value = this->Resource(path.substr(1), location)](const auto&, const auto&, const auto&) { return value; };
             } else if (!alias.empty() && path.starts_with(alias) && path.substr(alias.size()).starts_with(L'.')) {
                 const auto binding = this->Resolve(scope, path.substr(alias.size() + 1), location);
-                readFn = [binding](const auto&, const auto&, const auto& item) { return std::wstring{ binding.Read(item) }; };
+                readFn = [binding](const auto&, const auto&, const auto& item) { return binding.Get(item); };
             } else {
                 const auto binding = this->Resolve(schema, path, location);
-                readFn = [binding](const auto&, const auto& root, const auto&) { return std::wstring{ binding.Read(root) }; };
+                readFn = [binding](const auto&, const auto& root, const auto&) { return binding.Get(root); };
             }
             return [readFn, chain = this->ParseFormatters(expression, location)](const auto& state, const auto& root, const auto& item) {
                 auto value = readFn(state, root, item);
@@ -324,12 +324,9 @@ namespace unitoffice::templates::core {
             // Тип элемента определяется опубликованной схемой коллекции.
             RenderFn_t<typename TSchema::Root_t, typename TScope::Root_t> loopFn;
             auto compileFn = [&]<class TField>(const TField& field) {
-                if constexpr (TField::kind == bindings::core::enums::FieldKind::Collection) {
-                    if (field.name != name) {
-                        return;
-                    }
+                if constexpr (TField::collection) {
                     using Item_t = typename decltype(field.schema)::Root_t;
-                    const auto collection = std::get<0>(schema.template ResolveCollection<Item_t>(name));
+                    const auto collection = std::get<0>(reflaction::core::collections::ResolveCollection<Item_t>(schema, name));
                     auto bodyFn = this->Block(schema, field.schema, alias, L"#endfor", depth + 1);
                     if (!this->IsCurrentToken(L"#endfor")) {
                         throw TemplateError(this->source, location, L"Expected #endfor");
@@ -340,7 +337,7 @@ namespace unitoffice::templates::core {
                     };
                 }
             };
-            std::apply([&](const auto&... field) { (compileFn(field), ...); }, schema.fields);
+            schema.VisitField(name, compileFn);
             if (!loopFn) {
                 throw TemplateError(this->source, location, L"Unknown collection: " + std::wstring{ name });
             }
@@ -361,31 +358,26 @@ namespace unitoffice::templates::core {
                 };
             }
 
-            // Only published object fields can become the root of a fragment.
-            const auto separator = path.find(L'.');
-            const auto name = path.substr(0, separator);
+            // Вложенный шаблон компилируется относительно схемы выбранного объекта.
             std::function<std::wstring(const typename TSchema::Root_t&)> renderFn;
-            auto visitFn = [&]<class TField>(const TField& field) {
-                if constexpr (TField::kind == bindings::core::enums::FieldKind::Object) {
-                    if (field.name != name) {
-                        return;
-                    }
-                    const auto tail = separator == path.npos ? std::wstring_view{} : path.substr(separator + 1);
-                    auto childFn = this->CompileInclude(document, field.schema, tail, location, depth);
-                    renderFn = [childFn = std::move(childFn)](const auto& root) {
-                        const auto& child = typename TField::Path_t{}.Get(root);
-                        if constexpr (TField::Member_t::isOptional) {
-                            return child ? childFn(*child) : std::wstring{};
+            auto visitFn = [&]<class TField>(const TField& field, const auto& parent, std::size_t) {
+                if constexpr (TField::nested) {
+                    auto compiled = st_CompileDocument(document, field.schema, this->compilation, depth);
+                    renderFn = [parent, route = field.path, compiled = std::move(compiled)](const auto& root) {
+                        const auto* owner = parent(root);
+                        if (!owner) {
+                            return std::wstring{};
+                        }
+                        const auto& child = route.Get(*owner);
+                        if constexpr (TField::optional) {
+                            return child ? compiled.Render(*child) : std::wstring{};
                         } else {
-                            return childFn(child);
+                            return compiled.Render(child);
                         }
                     };
                 }
             };
-            std::apply([&](const auto&... field) {
-                (visitFn(field), ...);
-            }, schema.fields);
-            if (!renderFn) {
+            if (schema.VisitPath(path, visitFn) || !renderFn) {
                 throw TemplateError(this->source, location, L"Expected object: " + std::wstring{ path });
             }
             return renderFn;

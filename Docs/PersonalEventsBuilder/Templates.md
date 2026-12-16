@@ -128,7 +128,7 @@ const auto translation = localization.Find(L"Tr_Date::Official");
 
 1. `EventBuilder::BeginPreview` фиксирует черновик и идентификатор шаблона, регистрирует `RenderPreview` в `OperationManager` и отменяет предыдущий запрос. `OperationRunner` выполняет работу в фоне и применяет результат в потоке владельца. При смене режима незавершённый запрос отменяется.
 2. [TemplateParser](../../Includes/Templates.Core/UnitOffice/Templates.Core/TemplateParser.h) читает файл через `st_Load` или байты XML через `st_Parse`. Результат содержит абзацы, литералы и пути с позициями в тексте.
-3. [TemplateCompiler](../../Includes/Templates.Core/UnitOffice/Templates.Core/TemplateCompiler.h) разрешает пути через Bindings.Core. Ошибки содержат имя источника, строку и позицию. Для неизвестного имени выводятся допустимые поля.
+3. [TemplateCompiler](../../Includes/Templates.Core/UnitOffice/Templates.Core/TemplateCompiler.h) разрешает пути через Reflaction.Core. Ошибки содержат имя источника, строку и позицию. Для неизвестного имени выводятся допустимые поля.
 4. `CompiledTemplate::Render` применяет привязки к снимку. PEB повторно использует скомпилированный шаблон до ручного обновления либо смены файла. При ошибке перезагрузки панель показывает диагностику. Исправленный файл можно загрузить той же кнопкой.
 5. [WordPreviewModel](../../Sources/Windows/PersonalEventsBuilder/Model/WordPreviewModel.cs) подписывается на `EventBuilder.DraftChanged` независимо от раскладки формы. Ручная правка, подстановка кандидата, добавление документа и смена режима вызывают по одному уведомлению. Изменения неактивного черновика и повторная запись того же значения не запускают предпросмотр.
 
@@ -137,7 +137,7 @@ const auto translation = localization.Find(L"Tr_Date::Official");
 После сборки Debug x64 запустите из корня UnitOffice в x64 Native Tools Command Prompt.
 
 ```cmd
-cl /EHsc /std:c++20 /utf-8 /MDd /I Includes\Bindings.Core /I Includes\Templates.Core /I Includes\Localization.Core ^
+cl /EHsc /std:c++20 /utf-8 /MDd /I Includes\Reflaction.Core /I Includes\Templates.Core /I Includes\Localization.Core ^
   /Fo!artifacts\TemplatesTest.obj /Fe!artifacts\TemplatesTest.exe Tests\PersonalEventsBuilder\Templates.cpp ^
   !artifacts\projects\x64\msbuild\UnitOffice.Localization.Core.Static\Debug\bin\UnitOffice.Localization.Core.Static.lib ^
   !artifacts\projects\x64\msbuild\UnitOffice.Templates.Core.Static\Debug\bin\UnitOffice.Templates.Core.Static.lib

@@ -200,10 +200,10 @@ namespace unitoffice::templates::core {
         return chain;
     }
 
-    std::wstring TemplateCompiler::st_Describe(const bindings::core::BindingError& bindingError) {
-        using Code_t = bindings::core::enums::BindingErrorCode;
+    std::wstring TemplateCompiler::st_Describe(const reflaction::core::BindingError& bindingError) {
+        using Code_t = reflaction::core::BindingErrorCode;
         std::wstring message = L"{" + bindingError.path + L"}: ";
-        switch (bindingError.bindingErrorCode) {
+        switch (bindingError.code) {
         case Code_t::InvalidPath:
             message += L"invalid path";
             break;
@@ -223,7 +223,7 @@ namespace unitoffice::templates::core {
             message += L"expected text";
             break;
         }
-        message += L" at '" + bindingError.segmentName + L"'";
+        message += L" at '" + std::wstring{ bindingError.SegmentName() } + L"'";
         if (!bindingError.availableNames.empty()) {
             message += L". Available:";
             for (const auto& name : bindingError.availableNames) {

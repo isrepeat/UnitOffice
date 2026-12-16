@@ -41,6 +41,7 @@ namespace unitoffice::reflaction::core {
     struct Field {
         using Root_t = typename TPath::Root_t;
         using Value_t = typename TPath::Value_t;
+        static constexpr bool optional = details::Value_t<Value_t>::optional;
         static constexpr bool collection = Collection;
         static constexpr bool nested = !Collection && !std::is_same_v<TSchema, std::monostate>;
         static constexpr bool computed = false;

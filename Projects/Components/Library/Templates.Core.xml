@@ -11,7 +11,7 @@
         <Dependency target="Localization.Core.Native"
                     visibility="public"
                     linkage="same" />
-        <Dependency target="Bindings.Core.Native"
+        <Dependency target="Reflaction.Core.Native"
                     visibility="public"
                     linkage="same" />
       </Dependencies>

@@ -3,14 +3,9 @@
 <Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemDefinitionGroup Condition="'$(ConfigurationType)' == 'StaticLibrary'">
     <ClCompile>
-      <AdditionalIncludeDirectories>$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\Bindings.Core;$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\Excel.Core;$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\Localization.Core;$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\Templates.Core;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\Excel.Core;$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\Localization.Core;$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\Reflaction.Core;$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\Templates.Core;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
   </ItemDefinitionGroup>
-  <ItemGroup Condition="'$(ConfigurationType)' == 'StaticLibrary'">
-    <__UniversalDevKitCompileRequirement Include="Bindings.Core">
-      <MinimumStandard>20</MinimumStandard>
-    </__UniversalDevKitCompileRequirement>
-  </ItemGroup>
   <ItemGroup Condition="'$(ConfigurationType)' == 'StaticLibrary'">
     <__UniversalDevKitCompileRequirement Include="Excel.Core">
       <MinimumStandard>20</MinimumStandard>
@@ -18,6 +13,11 @@
   </ItemGroup>
   <ItemGroup Condition="'$(ConfigurationType)' == 'StaticLibrary'">
     <__UniversalDevKitCompileRequirement Include="Localization.Core">
+      <MinimumStandard>20</MinimumStandard>
+    </__UniversalDevKitCompileRequirement>
+  </ItemGroup>
+  <ItemGroup Condition="'$(ConfigurationType)' == 'StaticLibrary'">
+    <__UniversalDevKitCompileRequirement Include="Reflaction.Core">
       <MinimumStandard>20</MinimumStandard>
     </__UniversalDevKitCompileRequirement>
   </ItemGroup>

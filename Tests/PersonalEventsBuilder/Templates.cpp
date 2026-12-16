@@ -8,7 +8,7 @@
 #include <cstdlib>
 #include <string>
 
-namespace bind = unitoffice::bindings::core;
+namespace refl = unitoffice::reflaction::core;
 namespace loc = unitoffice::localization::core;
 namespace templates = unitoffice::templates::core;
 
@@ -17,8 +17,8 @@ namespace tests {
         std::wstring name;
     };
 
-    constexpr auto schema = bind::object<Sample>(
-        bind::field<bind::root<Sample>() / &Sample::name>(L"name")
+    constexpr auto schema = refl::object<Sample>(
+        refl::field(L"name", &Sample::name)
     );
 
     void CheckComposition() {
@@ -26,10 +26,9 @@ namespace tests {
             Sample primary;
             std::vector<Sample> items;
         };
-        constexpr auto batch = bind::root<Batch>();
-        constexpr auto batchSchema = bind::object<Batch>(
-            bind::field<batch / &Batch::primary>(L"primary", tests::schema),
-            bind::collection<batch / &Batch::items>(L"items", tests::schema)
+        constexpr auto batchSchema = refl::object<Batch>(
+            refl::field(L"primary", &Batch::primary, tests::schema),
+            refl::collections::collection(L"items", &Batch::items, tests::schema)
         );
         int calls = 0;
         int loads = 0;
