@@ -8,8 +8,8 @@
   <Import Project="$(MSBuildThisFileDirectory)..\..\UnitOffice.Sources.Public.g.props" Condition="'$(__IsUniversalDevKitPublicPropsImported)' != 'true'" />
   <Import Project="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\PersonalEventsBuilder.Core.Packages.props" />
   <ItemGroup>
-    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\CandidateRecord.h">
-      <__UniversalDevKitFilter></__UniversalDevKitFilter>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Candidates\Candidates.h">
+      <__UniversalDevKitFilter>Candidates</__UniversalDevKitFilter>
     </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Enums\CandidateGroup.h">
       <__UniversalDevKitFilter>Enums</__UniversalDevKitFilter>
@@ -71,7 +71,19 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Model\DeclinableText.h">
       <__UniversalDevKitFilter>Model</__UniversalDevKitFilter>
     </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Model\Document.h">
+      <__UniversalDevKitFilter>Model</__UniversalDevKitFilter>
+    </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Model\EventDraft.h">
+      <__UniversalDevKitFilter>Model</__UniversalDevKitFilter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Model\Hospital.h">
+      <__UniversalDevKitFilter>Model</__UniversalDevKitFilter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Model\Person.h">
+      <__UniversalDevKitFilter>Model</__UniversalDevKitFilter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Model\Report.h">
       <__UniversalDevKitFilter>Model</__UniversalDevKitFilter>
     </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Presentation\Forms\FormModel.h">
@@ -98,6 +110,9 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Presentation\Tables\PresentedTable.h">
       <__UniversalDevKitFilter>Presentation\Tables</__UniversalDevKitFilter>
     </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Presentation\Tables\RowExtensions.h">
+      <__UniversalDevKitFilter>Presentation\Tables</__UniversalDevKitFilter>
+    </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Presentation\Tables\TablePresentation.h">
       <__UniversalDevKitFilter>Presentation\Tables</__UniversalDevKitFilter>
     </ClInclude>
@@ -119,20 +134,26 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Udk\OperationManager.h">
       <__UniversalDevKitFilter>Udk</__UniversalDevKitFilter>
     </ClInclude>
-    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\CandidateLookup.p.h">
-      <__UniversalDevKitFilter></__UniversalDevKitFilter>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Candidates\CandidateSource.p.h">
+      <__UniversalDevKitFilter>Candidates</__UniversalDevKitFilter>
     </ClInclude>
-    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\DataSourceManager.p.h">
-      <__UniversalDevKitFilter></__UniversalDevKitFilter>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Candidates\CandidateSources.p.h">
+      <__UniversalDevKitFilter>Candidates</__UniversalDevKitFilter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\DataSources\DataSourceManager.p.h">
+      <__UniversalDevKitFilter>DataSources</__UniversalDevKitFilter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\DataSources\PersonnelForms.p.h">
+      <__UniversalDevKitFilter>DataSources</__UniversalDevKitFilter>
     </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\EventWordPreview.p.h">
       <__UniversalDevKitFilter></__UniversalDevKitFilter>
     </ClInclude>
-    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\LookupTable.p.h">
-      <__UniversalDevKitFilter></__UniversalDevKitFilter>
-    </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Presentation\Grid\Geometry\StyleSheet.p.h">
       <__UniversalDevKitFilter>Presentation\Grid\Geometry</__UniversalDevKitFilter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Presentation\Workspace\CandidateGroups.p.h">
+      <__UniversalDevKitFilter>Presentation\Workspace</__UniversalDevKitFilter>
     </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Presentation\Workspace\Enums\Element.p.h">
       <__UniversalDevKitFilter>Presentation\Workspace\Enums</__UniversalDevKitFilter>
@@ -152,9 +173,13 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Projects\!Generated\Includes\UnitOffice\PersonalEventsBuilder.Core\Export.g.h">
       <__UniversalDevKitFilter></__UniversalDevKitFilter>
     </ClInclude>
-    <ClCompile Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\CandidateLookup.p.cpp">
+    <ClCompile Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Candidates\CandidateSource.p.cpp">
       <__UniversalDevKitComponent>PersonalEventsBuilder.Core</__UniversalDevKitComponent>
-      <__UniversalDevKitFilter></__UniversalDevKitFilter>
+      <__UniversalDevKitFilter>Candidates</__UniversalDevKitFilter>
+    </ClCompile>
+    <ClCompile Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\DataSources\DataSourceManager.p.cpp">
+      <__UniversalDevKitComponent>PersonalEventsBuilder.Core</__UniversalDevKitComponent>
+      <__UniversalDevKitFilter>DataSources</__UniversalDevKitFilter>
     </ClCompile>
     <ClCompile Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\EventBuilder.cpp">
       <__UniversalDevKitComponent>PersonalEventsBuilder.Core</__UniversalDevKitComponent>

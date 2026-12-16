@@ -18,7 +18,7 @@ constexpr auto name = author / &model::Person::fullName;
 
 ## Справочники
 
-[DataSourceManager](../../Sources/PersonalEventsBuilder.Core/DataSourceManager.p.h) задаёт соответствия колонок и членов модели. [LookupTable](../../Sources/PersonalEventsBuilder.Core/LookupTable.p.h) использует `IndexedProjection` для чтения строки по индексам колонок. При смене структуры источника проверьте схему импорта.
+[Схемы импорта](../../Sources/PersonalEventsBuilder.Core/Candidates/CandidateSources.p.h) сопоставляют колонки ШПО и Установи.xlsx со свойствами `Person` и `Hospital`. [CandidateSource](../../Sources/PersonalEventsBuilder.Core/Candidates/CandidateSource.p.h) читает найденные строки через `IndexedProjection`. [PersonnelForms](../../Sources/PersonalEventsBuilder.Core/DataSources/PersonnelForms.p.h) добавляет формы ФИО по ИПН, звания по именительному падежу и должности по коду. Подробнее см. [поиск кандидатов](FormFields.md#поиск-кандидатов).
 
 ## Предпросмотр
 

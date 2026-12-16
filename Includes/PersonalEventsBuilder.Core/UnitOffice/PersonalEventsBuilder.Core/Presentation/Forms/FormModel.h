@@ -3,7 +3,6 @@
 #include "../../Enums/CandidateGroup.h"
 #include "../../Enums/Placement.h"
 #include "../../Enums/RegionId.h"
-#include "../../CandidateRecord.h"
 #include "../Grid/GridLayoutData.h"
 #include "../Grid/RegionKey.h"
 
@@ -31,7 +30,10 @@ namespace unitoffice::personaleventsbuilder::core::presentation::forms {
 
     using FieldText_t = TextRef<std::wstring, model::DeclinableText>;
     using CandidateText_t = TextRef<const std::wstring, const model::DeclinableText>;
-    using CandidateReader_t = CandidateText_t (*)(const CandidateRecord&);
+    template<class TObject>
+    using Reader_t = CandidateText_t (*)(const TObject&);
+
+    using CandidateReader_t = std::variant<std::monostate, Reader_t<model::Person>, Reader_t<model::Hospital>>;
 
     struct FieldBinding {
         FieldText_t (*resolve)(model::EventDraft&, model::Document&);
@@ -40,13 +42,13 @@ namespace unitoffice::personaleventsbuilder::core::presentation::forms {
         enums::CandidateGroup candidateGroup{};
         bool search{};
 
-        CandidateReader_t CandidateFor(enums::CandidateGroup group) const noexcept {
-            return group != enums::CandidateGroup::None && this->candidateGroup == group ? this->candidate : nullptr;
-        }
-
-        CandidateReader_t ColumnFor(enums::CandidateGroup group) const noexcept {
-            // Колонки без группы участвуют только в показе данных.
-            return this->candidateGroup == enums::CandidateGroup::None ? this->candidate : this->CandidateFor(group);
+        template<class TObject>
+        Reader_t<TObject> CandidateFor(enums::CandidateGroup group) const noexcept {
+            if (group == enums::CandidateGroup::None || this->candidateGroup != group) {
+                return nullptr;
+            }
+            const auto* reader = std::get_if<Reader_t<TObject>>(&this->candidate);
+            return reader ? *reader : nullptr;
         }
     };
 

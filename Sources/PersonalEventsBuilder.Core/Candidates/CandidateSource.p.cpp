@@ -1,4 +1,4 @@
-#include "CandidateLookup.p.h"
+#include "CandidateSource.p.h"
 
 #include <Windows.h>
 
@@ -15,15 +15,20 @@
 #endif
 
 namespace unitoffice::personaleventsbuilder::core {
-    std::vector<CandidateRecord> CandidateLookup::st_Find(
-        const LookupTable& lookupTable,
-        const std::wstring& text,
-        std::stop_token stopToken
-    ) {
+    std::vector<std::wstring_view> CandidateSource::st_Headers(const Table_t& table) {
+        std::vector<std::wstring_view> headers;
+        headers.reserve(table.ColumnCount());
+        for (std::size_t index = 0; index < table.ColumnCount(); ++index) {
+            headers.push_back(table.ColumnAt(index).Metadata());
+        }
+        return headers;
+    }
+
+    Candidates_t CandidateSource::Find(std::wstring_view text, std::stop_token stopToken) const {
         // Убираем пробелы по краям и проверяем длину запроса.
         constexpr auto whitespace = L" \r\n\t";
         const auto first = text.find_first_not_of(whitespace);
-        if (first == std::wstring::npos) {
+        if (first == std::wstring_view::npos) {
             return {};
         }
         const auto length = text.find_last_not_of(whitespace) - first + 1;
@@ -37,9 +42,9 @@ namespace unitoffice::personaleventsbuilder::core {
 
         // Сохраняем порядок строк, заданный запросом источника.
         const auto indices = excel::core::TableQuery::Select(
-            lookupTable.GetTable(),
+            *this->table,
             [&](auto row) {
-                const auto& value = lookupTable.GetFullName(row);
+                const auto& value = row[this->searchIndex];
                 return !value.empty() && ::FindNLSStringEx(
                     LOCALE_NAME_USER_DEFAULT,
                     FIND_FROMSTART | NORM_IGNORECASE,
@@ -56,12 +61,6 @@ namespace unitoffice::personaleventsbuilder::core {
             50,
             stopToken
         );
-
-        std::vector<CandidateRecord> candidates;
-        candidates.reserve(indices.size());
-        for (const auto index : indices) {
-            candidates.push_back(lookupTable.GetCandidate(index));
-        }
 
 #if UNITOFFICE_PEB_SIMULATE_SLOW_SEARCH
         // Временно для проверки отмены: увеличиваем общее время поиска втрое.
@@ -81,6 +80,6 @@ namespace unitoffice::personaleventsbuilder::core {
             return {};
         }
 #endif
-        return candidates;
+        return stopToken.stop_requested() ? Candidates_t{} : this->read(*this->table, indices, stopToken);
     }
 }

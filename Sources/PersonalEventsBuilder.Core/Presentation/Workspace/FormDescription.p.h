@@ -7,6 +7,7 @@
 #include "UnitOffice/PersonalEventsBuilder.Core/Enums/Placement.h"
 
 #include "WorkspaceGeometry.p.h"
+#include "CandidateGroups.p.h"
 
 #include <type_traits>
 #include <optional>
@@ -26,19 +27,20 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace::form
         forms::FieldBinding fieldBinding;
     };
 
-    template<class TPath>
-    struct FieldSpec {
-        struct Candidate {
-            typename TPath::Value_t CandidateRecord::*value{};
-            const wchar_t* caption{};
-            enums::CandidateGroup group{};
-            bool search{};
-        };
+    template<class TValue = std::nullptr_t>
+    struct CandidateSpec {
+        TValue value{};
+        const wchar_t* caption{};
+        enums::CandidateGroup group{};
+        bool search{};
+    };
 
+    template<class TPath, class TCandidate = CandidateSpec<>>
+    struct FieldSpec {
         enums::RegionId regionId;
         const wchar_t* caption;
         TPath value;
-        Candidate candidate{};
+        TCandidate candidate{};
         std::optional<int> column{};
     };
 
@@ -54,13 +56,20 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace::form
         using Root_t = typename decltype(Spec.value)::Root_t;
         static_assert(std::is_same_v<Root_t, model::EventDraft> || std::is_same_v<Root_t, model::Document>);
         static_assert(!Spec.candidate.search || Spec.candidate.group != enums::CandidateGroup::None, "Candidate search requires a group");
-        static_assert(Spec.candidate.value || (!Spec.candidate.caption && Spec.candidate.group == enums::CandidateGroup::None), "Missing candidate binding");
 
-        // Ссылка на статическое описание сохраняет конкретный путь без захвата контекста.
+        // У поля и кандидата независимые пути с одинаковым типом значения.
+        constexpr bool hasSource = !std::is_same_v<decltype(Spec.candidate.value), std::nullptr_t>;
+        static_assert(hasSource == (Spec.candidate.group != enums::CandidateGroup::None), "Specify both candidate value and group");
         forms::CandidateReader_t reader{};
-        if constexpr (Spec.candidate.value != nullptr) {
-            reader = [](const CandidateRecord& candidateRecord) -> forms::CandidateText_t {
-                return candidateRecord.*Spec.candidate.value;
+        if constexpr (hasSource) {
+            using SourcePath_t = decltype(refl::Path{ Spec.candidate.value });
+            using Object_t = typename SourcePath_t::Root_t;
+            using Target_t = decltype(candidateTarget<Spec.candidate.group>());
+            static_assert(std::is_same_v<Object_t, typename Target_t::Value_t>, "Candidate type does not match group");
+            static_assert(std::is_same_v<typename SourcePath_t::Value_t, typename decltype(Spec.value)::Value_t>, "Incompatible field types");
+            reader = +[](const Object_t& object) -> forms::CandidateText_t {
+                constexpr refl::Path path{ Spec.candidate.value };
+                return path.Get(object);
             };
         }
         return {

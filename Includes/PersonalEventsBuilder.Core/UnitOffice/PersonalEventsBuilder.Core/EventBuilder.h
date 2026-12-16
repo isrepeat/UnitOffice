@@ -3,6 +3,7 @@
 
 #include "Presentation/Tables/PresentedTable.h"
 #include "Presentation/Forms/FormModel.h"
+#include "Candidates/Candidates.h"
 #include "Udk/Operation.h"
 #include "EventModeCatalog.h"
 
@@ -42,7 +43,7 @@ namespace unitoffice::personaleventsbuilder::core {
         const model::EventDraft& Draft() const;
         udk::Operation<std::wstring> BeginPreview(std::wstring directory, bool reload, std::function<void(std::wstring)> apply);
         udk::Operation<std::shared_ptr<const excel::core::TableSnapshotSet>> BeginSourceLoad();
-        std::optional<udk::Operation<std::vector<CandidateRecord>>> ConfirmField(const presentation::forms::FieldValue& fieldValue);
+        std::optional<udk::Operation<Candidates_t>> ConfirmField(const presentation::forms::FieldValue& fieldValue);
         void ApplyCandidate(std::size_t index);
         void AddDocument();
         void SelectMode(const EventModeId& eventModeId);
@@ -53,7 +54,7 @@ namespace unitoffice::personaleventsbuilder::core {
             presentation::forms::FormLayout_t layout;
             std::shared_ptr<presentation::forms::FieldValue::ChangedFn_t> onValueChanged;
 
-            std::vector<CandidateRecord> candidates;
+            Candidates_t candidates;
 
             enums::CandidateGroup candidateGroup{};
 

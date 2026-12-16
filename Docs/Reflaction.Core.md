@@ -18,6 +18,7 @@ struct Report {
 constexpr bind::Path name{ &Person::name };
 constexpr bind::Path author{ &Report::author };
 constexpr auto authorName = author / name;
+constexpr auto relativeName = authorName.RelativeTo(author); // Путь от Person к имени.
 
 constexpr auto personSchema = bind::object<Person>(
     bind::field(L"name", name)

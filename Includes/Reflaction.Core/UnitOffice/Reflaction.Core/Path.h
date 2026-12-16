@@ -60,6 +60,22 @@ namespace unitoffice::reflaction::core {
             return std::make_from_tuple<Path<TFirst, TRest..., TNext, TTail...>>(std::tuple_cat(this->members, tail.members));
         }
 
+        // Остаток пути относительно указанного вложенного объекта.
+        template<class... TPrefix>
+        constexpr auto RelativeTo(const Path<TPrefix...>& prefix) const {
+            constexpr auto offset = sizeof...(TPrefix);
+            static_assert(offset <= sizeof...(TRest), "Expected a proper path prefix");
+            const bool matches = [&]<std::size_t... I>(std::index_sequence<I...>) {
+                return ((std::get<I>(this->members) == std::get<I>(prefix.members)) && ...);
+            }(std::index_sequence_for<TPrefix...>{});
+            if (!matches) {
+                throw std::invalid_argument("Mismatched path prefix");
+            }
+            return [&]<std::size_t... I>(std::index_sequence<I...>) {
+                return unitoffice::reflaction::core::Path{ std::get<offset + I>(this->members)... };
+            }(std::make_index_sequence<1 + sizeof...(TRest) - offset>{});
+        }
+
     private:
         template<class, class...>
         friend class Path;

@@ -3,10 +3,11 @@
 #include "UnitOffice/PersonalEventsBuilder.Core/Presentation/Workspace/WorkspacePresentation.h"
 #include "UnitOffice/PersonalEventsBuilder.Core/Enums/OperationType.h"
 
-#include "DataSourceManager.p.h"
-#include "CandidateLookup.p.h"
+#include "DataSources/DataSourceManager.p.h"
+#include "Candidates/CandidateSource.p.h"
 #include "EventWordPreview.p.h"
 
+#include <type_traits>
 #include <stdexcept>
 #include <utility>
 
@@ -85,24 +86,23 @@ namespace unitoffice::personaleventsbuilder::core {
         return this->dataSourceManager->BeginSourceLoad(this->operationManager);
     }
 
-    std::optional<udk::Operation<std::vector<CandidateRecord>>> EventBuilder::ConfirmField(const presentation::forms::FieldValue& fieldValue) {
+    std::optional<udk::Operation<Candidates_t>> EventBuilder::ConfirmField(const presentation::forms::FieldValue& fieldValue) {
         // 1. Проверяем необходимость поиска.
         const auto candidateGroup = this->modesById.at(this->selectedMode.value).SearchGroup(fieldValue);
         if (candidateGroup == enums::CandidateGroup::None) {
             return {};
         }
 
-        // 2. Получаем загруженную таблицу.
-        const auto& source = this->dataSourceManager->GetSource(candidateGroup);
-        auto lookupTable = source.lookupTable;
-        if (!lookupTable) {
+        // 2. Фиксируем источник на время поиска.
+        auto candidateSource = this->dataSourceManager->GetCandidateSource(candidateGroup);
+        if (!candidateSource) {
             return {};
         }
 
         // 3. Регистрируем новый поиск до отмены предыдущего, чтобы таблица оставалась заблокированной.
         auto operationScope = this->operationManager.BeginOperation({
             .operationTypeId = static_cast<std::int32_t>(enums::OperationType::SearchCandidates),
-            .detail = source.fileName,
+            .detail = candidateSource->fileName,
             .cancellable = true,
         });
 
@@ -110,12 +110,12 @@ namespace unitoffice::personaleventsbuilder::core {
         this->operationManager.CancelOperation(std::exchange(this->lastCandidateSearchOperationId, operationScope.Id()));
 
         // 5. Возвращаем описание операции.
-        return udk::Operation<std::vector<CandidateRecord>>{
+        return udk::Operation<Candidates_t>{
             .operationScope = std::move(operationScope),
-            .execute = [lookupTable = std::move(lookupTable), text = fieldValue.Get()](std::stop_token stopToken) {
-                return CandidateLookup::st_Find(*lookupTable, text, stopToken);
+            .execute = [candidateSource = std::move(candidateSource), text = fieldValue.Get()](std::stop_token stopToken) {
+                return candidateSource->Find(text, stopToken);
             },
-            .apply = [this, candidateGroup](std::vector<CandidateRecord> candidates) {
+            .apply = [this, candidateGroup](Candidates_t candidates) {
                 auto& state = this->modesById.at(this->selectedMode.value);
                 state.candidateGroup = candidateGroup;
                 state.candidates = std::move(candidates);
@@ -125,21 +125,25 @@ namespace unitoffice::personaleventsbuilder::core {
 
     void EventBuilder::ApplyCandidate(std::size_t index) {
         auto& state = this->modesById.at(this->selectedMode.value);
-        const auto& candidates = state.candidates;
-        if (index >= candidates.size()) {
-            throw std::out_of_range("Invalid candidate index");
-        }
         std::vector<std::shared_ptr<presentation::forms::FieldValue>> changed;
-        for (const auto& entry : state.layout.entries) {
-            const auto* field = std::get_if<presentation::forms::FormFieldDesc>(&entry.region.data);
-            if (!field || field->isReadOnly) {
-                continue;
+        std::visit([&](const auto& candidates) {
+            if constexpr (!std::is_same_v<std::remove_cvref_t<decltype(candidates)>, std::monostate>) {
+                const auto& candidate = candidates.at(index);
+                using Object_t = std::remove_cvref_t<decltype(candidate)>;
+                for (const auto& entry : state.layout.entries) {
+                    const auto* field = std::get_if<presentation::forms::FormFieldDesc>(&entry.region.data);
+                    if (!field || field->isReadOnly) {
+                        continue;
+                    }
+                    const auto reader = field->fieldBinding.CandidateFor<Object_t>(state.candidateGroup);
+                    if (reader && field->fieldValue->Set(reader(candidate))) {
+                        changed.push_back(field->fieldValue);
+                    }
+                }
+            } else {
+                throw std::out_of_range("No candidates");
             }
-            const auto reader = field->fieldBinding.CandidateFor(state.candidateGroup);
-            if (reader && field->fieldValue->Set(reader(candidates[index]))) {
-                changed.push_back(field->fieldValue);
-            }
-        }
+        }, state.candidates);
 
         // Все поля обновлены до первого уведомления представления.
         for (const auto& fieldValue : changed) {

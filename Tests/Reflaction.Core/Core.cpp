@@ -45,6 +45,8 @@ namespace tests {
     static_assert(std::is_same_v<decltype(tests::authorName)::Root_t, Draft>);
     static_assert(std::is_same_v<decltype(tests::authorName)::Value_t, std::wstring>);
     static_assert(std::is_same_v<decltype(tests::authorName.Get(std::declval<const Draft&>())), const std::wstring&>);
+    constexpr auto relativeName = tests::authorName.RelativeTo(tests::author);
+    static_assert(std::is_same_v<decltype(relativeName), decltype(tests::name)>);
     static_assert(tests::schema.Names()[3] == L"alias");
 
     constexpr bool CheckPath() {
@@ -68,6 +70,18 @@ namespace tests {
         };
         assert(bindings[0].Set(draft, L"Person"));
         assert(bindings[1].Set(draft, L"Author"));
+        assert(tests::relativeName.Get(draft.report.author) == L"Author");
+        assert(tests::authorName.RelativeTo(bind::Path{ &Draft::report }).Get(draft.report) == L"Author");
+        struct Pair {
+            Person first;
+            Person second;
+        };
+        const auto firstName = bind::Path{ &Pair::first } / tests::name;
+        try {
+            firstName.RelativeTo(bind::Path{ &Pair::second });
+            assert(false);
+        } catch (const std::invalid_argument&) {
+        }
         assert(tests::author.Get(draft).name == L"Author");
         assert(bindings[0].Get(draft) == L"Person");
         tests::rank.Get(draft.person) = L"Rank";

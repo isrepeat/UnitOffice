@@ -1,9 +1,8 @@
 #pragma once
 #include <UnitOffice/Excel.Core/Table.h>
 
-#include "../../CandidateRecord.h"
-
 #include "TablePresentation.h"
+#include "RowExtensions.h"
 
 #include <string>
 #include <vector>

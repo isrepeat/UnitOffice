@@ -1,6 +1,6 @@
 #pragma once
+#include "../../Candidates/Candidates.h"
 #include "../../Enums/GroupId.h"
-#include "../../CandidateRecord.h"
 #include "../Tables/PresentedTable.h"
 #include "../Forms/FormModel.h"
 
@@ -17,7 +17,7 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
         static void st_AppendDocument(forms::FormLayout_t& layout);
         static grid::GridLayoutData<std::variant<std::monostate, tables::PresentedTable>, grid::RegionKey> st_CreateCandidateLayout(
             const forms::FormLayout_t& formLayout,
-            std::span<const CandidateRecord> candidates,
+            const Candidates_t& candidates,
             enums::CandidateGroup candidateGroup
         );
     };

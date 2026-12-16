@@ -4,19 +4,12 @@
 #include "FormDescription.p.h"
 
 namespace unitoffice::personaleventsbuilder::core::presentation::workspace::form::fields {
-    namespace refl = unitoffice::reflaction::core;
-
-    inline constexpr refl::Path personPath{ &model::EventDraft::person };
-    inline constexpr refl::Path reportPath{ &model::EventDraft::report };
-    inline constexpr auto authorPath = reportPath / &model::Report::author;
-    inline constexpr refl::Path hospitalPath{ &model::EventDraft::hospital };
-
     inline constexpr form::FieldSpec rank{
         .regionId = enums::RegionId::FieldRank,
         .caption = L"Tr_Field_person_rank",
         .value = personPath / &model::Person::rank,
-        .candidate = {
-            .value = &CandidateRecord::rank,
+        .candidate = form::CandidateSpec{
+            .value = &model::Person::rank,
             .group = enums::CandidateGroup::Person,
         },
     };
@@ -24,8 +17,8 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace::form
         .regionId = enums::RegionId::FieldName,
         .caption = L"Tr_Field_person_fullName",
         .value = personPath / &model::Person::fullName,
-        .candidate = {
-            .value = &CandidateRecord::name,
+        .candidate = form::CandidateSpec{
+            .value = &model::Person::fullName,
             .caption = L"Tr_CandidateColumnName",
             .group = enums::CandidateGroup::Person,
             .search = true,
@@ -35,8 +28,8 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace::form
         .regionId = enums::RegionId::FieldTaxId,
         .caption = L"Tr_Field_person_taxId",
         .value = personPath / &model::Person::taxId,
-        .candidate = {
-            .value = &CandidateRecord::taxId,
+        .candidate = form::CandidateSpec{
+            .value = &model::Person::taxId,
             .group = enums::CandidateGroup::Person,
         },
     };
@@ -44,8 +37,8 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace::form
         .regionId = enums::RegionId::FieldPositionCode,
         .caption = L"Tr_Field_position_code",
         .value = personPath / &model::Person::positionCode,
-        .candidate = {
-            .value = &CandidateRecord::positionCode,
+        .candidate = form::CandidateSpec{
+            .value = &model::Person::positionCode,
             .group = enums::CandidateGroup::Person,
         },
     };
@@ -53,8 +46,8 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace::form
         .regionId = enums::RegionId::FieldPositionTitle,
         .caption = L"Tr_Field_position_title",
         .value = personPath / &model::Person::positionTitle,
-        .candidate = {
-            .value = &CandidateRecord::positionTitle,
+        .candidate = form::CandidateSpec{
+            .value = &model::Person::positionTitle,
             .group = enums::CandidateGroup::Person,
         },
     };
@@ -62,8 +55,8 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace::form
         .regionId = enums::RegionId::FieldReportRank,
         .caption = L"Tr_Field_report_rank",
         .value = authorPath / &model::Person::rank,
-        .candidate = {
-            .value = &CandidateRecord::rank,
+        .candidate = form::CandidateSpec{
+            .value = &model::Person::rank,
             .group = enums::CandidateGroup::ReportAuthor,
         },
     };
@@ -71,8 +64,8 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace::form
         .regionId = enums::RegionId::FieldReportName,
         .caption = L"Tr_Field_report_fullName",
         .value = authorPath / &model::Person::fullName,
-        .candidate = {
-            .value = &CandidateRecord::name,
+        .candidate = form::CandidateSpec{
+            .value = &model::Person::fullName,
             .group = enums::CandidateGroup::ReportAuthor,
             .search = true,
         },
@@ -81,8 +74,8 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace::form
         .regionId = enums::RegionId::FieldReportPositionCode,
         .caption = L"Tr_Field_report_positionCode",
         .value = authorPath / &model::Person::positionCode,
-        .candidate = {
-            .value = &CandidateRecord::positionCode,
+        .candidate = form::CandidateSpec{
+            .value = &model::Person::positionCode,
             .group = enums::CandidateGroup::ReportAuthor,
         },
     };
@@ -100,8 +93,7 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace::form
         .regionId = enums::RegionId::FieldDocumentType,
         .caption = L"Tr_Field_document_type",
         .value = refl::Path{ &model::Document::type },
-        .candidate = {
-            .value = &CandidateRecord::documentType,
+        .candidate = form::CandidateSpec{
             .caption = L"Tr_CandidateColumnDocumentType",
         },
     };
@@ -119,8 +111,8 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace::form
         .regionId = enums::RegionId::FieldHospital,
         .caption = L"Tr_Field_hospital",
         .value = hospitalPath / &model::Hospital::name,
-        .candidate = {
-            .value = &CandidateRecord::sourcePlace,
+        .candidate = form::CandidateSpec{
+            .value = &model::Hospital::name,
             .group = enums::CandidateGroup::Hospital,
             .search = true,
         },
@@ -129,8 +121,8 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace::form
         .regionId = enums::RegionId::FieldHospitalShortName,
         .caption = L"Tr_Field_hospital_shortName",
         .value = hospitalPath / &model::Hospital::shortName,
-        .candidate = {
-            .value = &CandidateRecord::sourcePlaceShortName,
+        .candidate = form::CandidateSpec{
+            .value = &model::Hospital::shortName,
             .group = enums::CandidateGroup::Hospital,
         },
     };
@@ -138,8 +130,7 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace::form
         .regionId = enums::RegionId::FieldEventPlace,
         .caption = L"Tr_Field_event_place",
         .value = refl::Path{ &model::EventDraft::place },
-        .candidate = {
-            .value = &CandidateRecord::eventPlace,
+        .candidate = form::CandidateSpec{
             .caption = L"Tr_CandidateColumnEventPlace",
         },
     };
@@ -147,8 +138,7 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace::form
         .regionId = enums::RegionId::FieldArrivalDate,
         .caption = L"Tr_Field_arrival_date",
         .value = refl::Path{ &model::EventDraft::eventDate },
-        .candidate = {
-            .value = &CandidateRecord::arrivalDate,
+        .candidate = form::CandidateSpec{
             .caption = L"Tr_CandidateColumnArrivalDate",
         },
     };
@@ -161,8 +151,7 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace::form
         .regionId = enums::RegionId::FieldDepartureTerm,
         .caption = L"Tr_Field_departure_term",
         .value = refl::Path{ &model::EventDraft::duration },
-        .candidate = {
-            .value = &CandidateRecord::departureTerm,
+        .candidate = form::CandidateSpec{
             .caption = L"Tr_CandidateColumnDepartureTerm",
         },
     };
@@ -170,8 +159,5 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace::form
         .regionId = enums::RegionId::FieldStatusChangeDate,
         .caption = L"Tr_Field_status_changeDate",
         .value = refl::Path{ &model::EventDraft::eventDate },
-        .candidate = {
-            .value = &CandidateRecord::statusChangeDate,
-        },
     };
 }
