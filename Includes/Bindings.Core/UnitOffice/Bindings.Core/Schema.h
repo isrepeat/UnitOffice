@@ -18,11 +18,14 @@ namespace unitoffice::bindings::core {
     template<class TRoot, class TValue>
     class Binding {
     public:
+        using WriteFn_t = bool (*)(TRoot&, const TValue&);
+
         template<class TGetter>
-        explicit constexpr Binding(TGetter)
+        explicit constexpr Binding(TGetter, WriteFn_t writeFn = nullptr)
             : read{ [](const TRoot& root) -> TValue {
                 return TGetter{}(root);
-            } } {
+            } }
+            , writeFn{ writeFn } {
             static_assert(std::is_empty_v<TGetter>);
         }
 
@@ -32,8 +35,17 @@ namespace unitoffice::bindings::core {
 
         TValue Read(const TRoot&&) const = delete;
 
+        bool CanWrite() const noexcept {
+            return this->writeFn != nullptr;
+        }
+
+        bool TryWrite(TRoot& root, const TValue& value) const {
+            return this->writeFn && this->writeFn(root, value);
+        }
+
     private:
         TValue (*read)(const TRoot&);
+        WriteFn_t writeFn;
     };
 
     template<class TRoot, class TValue>
@@ -41,7 +53,7 @@ namespace unitoffice::bindings::core {
 
     namespace details {
         constexpr bool ValidName(std::wstring_view name) noexcept {
-            return !name.empty() && name.find_first_of(L". \t\r\n[]()") == std::wstring_view::npos;
+            return !name.empty() && name.front() != L' ' && name.back() != L' ' && name.find_first_of(L".\t\r\n[]()") == std::wstring_view::npos;
         }
 
         template<class TPath, class TSchema = std::monostate, bool Collection = false>
@@ -72,12 +84,21 @@ namespace unitoffice::bindings::core {
             using Member_t = typename TField::Member_t;
             static constexpr bool isOptional = TParent::isOptional || Member_t::isOptional;
 
-            const typename TField::Type_t* operator()(const TRoot& root) const {
-                const auto* parent = TParent{}(root);
+            using Path_t = typename TField::Path_t;
+            using Reference_t = decltype(Path_t{}.Get(*TParent{}(std::declval<TRoot&>())));
+            using Pointer_t = std::conditional_t<
+                std::is_const_v<std::remove_reference_t<Reference_t>>,
+                const typename TField::Type_t*,
+                typename TField::Type_t*
+            >;
+
+            template<class T>
+            auto operator()(T& root) const -> std::conditional_t<std::is_const_v<T>, const typename TField::Type_t*, Pointer_t> {
+                auto* parent = TParent{}(root);
                 if (!parent) {
                     return nullptr;
                 }
-                const auto& value = typename TField::Path_t{}.Get(*parent);
+                auto& value = Path_t{}.Get(*parent);
                 if constexpr (Member_t::isOptional) {
                     return value ? std::addressof(*value) : nullptr;
                 } else {
@@ -90,7 +111,8 @@ namespace unitoffice::bindings::core {
         struct Identity {
             static constexpr bool isOptional = false;
 
-            const TRoot* operator()(const TRoot& root) const noexcept {
+            template<class T>
+            T* operator()(T& root) const noexcept {
                 return std::addressof(root);
             }
         };
@@ -190,7 +212,7 @@ namespace unitoffice::bindings::core {
                         if constexpr (Access_t::isOptional && !Requested_t::isOptional) {
                             return error(Code_t::OptionalRequired);
                         } else {
-                            return Target_t{ [](const TRoot& root) -> TValue {
+                            auto readFn = [](const TRoot& root) -> TValue {
                                 const auto* value = Access_t{}(root);
                                 if constexpr (Requested_t::isOptional) {
                                     if (!value) {
@@ -198,7 +220,22 @@ namespace unitoffice::bindings::core {
                                     }
                                 }
                                 return Type_t(*value);
-                            } };
+                            };
+
+                            // Запись не создаёт отсутствующие промежуточные объекты.
+                            using Path_t = typename TField::Path_t;
+                            if constexpr (std::is_assignable_v<typename Access_t::Reference_t, const TValue&>) {
+                                return Target_t{ readFn, [](TRoot& root, const TValue& value) {
+                                    auto* parent = TParent{}(root);
+                                    if (!parent) {
+                                        return false;
+                                    }
+                                    Path_t{}.Get(*parent) = value;
+                                    return true;
+                                } };
+                            } else {
+                                return Target_t{ readFn };
+                            }
                         }
                     }
                 }
@@ -212,6 +249,10 @@ namespace unitoffice::bindings::core {
         using Root_t = TRoot;
         std::tuple<TFields...> fields;
         std::wstring_view defaultName;
+
+        constexpr auto Names() const {
+            return std::apply([](const auto&... field) { return std::array{ field.name... }; }, this->fields);
+        }
 
         std::vector<FieldInfo> Describe() const {
             return std::apply(

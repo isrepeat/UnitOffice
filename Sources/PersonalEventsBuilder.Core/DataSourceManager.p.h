@@ -14,6 +14,8 @@
 #include <array>
 
 namespace unitoffice::personaleventsbuilder::core {
+    namespace bind = unitoffice::bindings::core;
+
     class DataSourceManager {
     public:
         struct Source {
@@ -28,7 +30,7 @@ namespace unitoffice::personaleventsbuilder::core {
                 DataSourceManager::st_CreateSource(
                     L"Personnel",
                     personnelPath,
-                    st_personnelColumns,
+                    st_personnelSchema,
                     L"[ОС$] ORDER BY [Прізвище, ім’я, по батькові], [ІПН]"
                 ),
                 { L"Names", personnelPath.wstring(), L"SELECT [ІПН], [Родовий], [Давальний], [Знахідний] FROM [АЛФ$]" },
@@ -37,7 +39,7 @@ namespace unitoffice::personaleventsbuilder::core {
                 DataSourceManager::st_CreateSource(
                     L"Hospitals",
                     personnelPath.parent_path() / this->hospitals.fileName,
-                    st_hospitalColumns,
+                    st_hospitalSchema,
                     L"[Лікувальні Заклади$B5:F1048576] WHERE [Група установи] = 'Hospital' ORDER BY [Назва]"
                 ),
             } {
@@ -62,10 +64,10 @@ namespace unitoffice::personaleventsbuilder::core {
                     auto personnelTable = DataSourceManager::st_Bind(
                         tableSnapshotSet,
                         L"Personnel",
-                        st_personnelColumns,
+                        st_personnelSchema,
                         PersonnelForms{ *tableSnapshotSet }
                     );
-                    auto hospitalTable = DataSourceManager::st_Bind(tableSnapshotSet, L"Hospitals", st_hospitalColumns);
+                    auto hospitalTable = DataSourceManager::st_Bind(tableSnapshotSet, L"Hospitals", st_hospitalSchema);
                     this->tableSnapshotManager.Publish(std::move(tableSnapshotSet));
                     this->personnel.lookupTable = std::move(personnelTable);
                     this->hospitals.lookupTable = std::move(hospitalTable);
@@ -135,15 +137,15 @@ namespace unitoffice::personaleventsbuilder::core {
         static excel::core::TableSource st_CreateSource(
             std::wstring id,
             const std::filesystem::path& path,
-            std::span<const LookupTable::Column> columns,
+            const auto& schema,
             std::wstring_view from
         ) {
             std::wstring projection;
-            for (const auto& column : columns) {
+            for (const auto name : schema.Names()) {
                 if (!projection.empty()) {
                     projection += L", ";
                 }
-                projection += std::format(L"[{}]", column.header);
+                projection += std::format(L"[{}]", name);
             }
             return { std::move(id), path.wstring(), std::format(L"SELECT {} FROM {}", projection, from) };
         }
@@ -151,31 +153,32 @@ namespace unitoffice::personaleventsbuilder::core {
         static std::shared_ptr<const LookupTable> st_Bind(
             const std::shared_ptr<const excel::core::TableSnapshotSet>& tableSnapshotSet,
             const std::wstring& id,
-            std::span<const LookupTable::Column> columns,
+            const auto& schema,
             LookupTable::EnrichFn_t enrichFn = {}
         ) {
             const auto& table = tableSnapshotSet->GetTable(id);
             return std::make_shared<const LookupTable>(
                 std::shared_ptr<const excel::core::Table<std::wstring>>{ tableSnapshotSet, &table },
-                columns,
+                schema,
                 std::move(enrichFn)
             );
         }
 
     private:
-        static constexpr LookupTable::Column st_personnelColumns[] = {
-            LookupTable::st_Column<&CandidateRecord::name, &model::DeclinableText::nominative>(L"Прізвище, ім’я, по батькові"),
-            LookupTable::st_Column<&CandidateRecord::rank, &model::DeclinableText::nominative>(L"Військове звання фактично"),
-            LookupTable::st_Column<&CandidateRecord::taxId>(L"ІПН"),
-            LookupTable::st_Column<&CandidateRecord::positionCode>(L"Код посади"),
-            LookupTable::st_Column<&CandidateRecord::positionTitle, &model::DeclinableText::nominative>(L"Посада"),
-        };
-        static constexpr LookupTable::Column st_hospitalColumns[] = {
-            LookupTable::st_Column<&CandidateRecord::sourcePlace, &model::DeclinableText::nominative>(L"Назва"),
-            LookupTable::st_Column<&CandidateRecord::sourcePlaceShortName>(L"Позначення"),
-            LookupTable::st_Column<&CandidateRecord::sourcePlace, &model::DeclinableText::genitive>(L"Родовий"),
-            LookupTable::st_Column<&CandidateRecord::sourcePlace, &model::DeclinableText::accusative>(L"Знахідний"),
-        };
+        static constexpr auto candidateRecord = bind::root<CandidateRecord>();
+        static constexpr auto st_personnelSchema = bind::object<CandidateRecord>(
+            bind::field<candidateRecord / &CandidateRecord::name / &model::DeclinableText::nominative>(L"Прізвище, ім’я, по батькові"),
+            bind::field<candidateRecord / &CandidateRecord::rank / &model::DeclinableText::nominative>(L"Військове звання фактично"),
+            bind::field<candidateRecord / &CandidateRecord::taxId>(L"ІПН"),
+            bind::field<candidateRecord / &CandidateRecord::positionCode>(L"Код посади"),
+            bind::field<candidateRecord / &CandidateRecord::positionTitle / &model::DeclinableText::nominative>(L"Посада")
+        );
+        static constexpr auto st_hospitalSchema = bind::object<CandidateRecord>(
+            bind::field<candidateRecord / &CandidateRecord::sourcePlace / &model::DeclinableText::nominative>(L"Назва"),
+            bind::field<candidateRecord / &CandidateRecord::sourcePlaceShortName>(L"Позначення"),
+            bind::field<candidateRecord / &CandidateRecord::sourcePlace / &model::DeclinableText::genitive>(L"Родовий"),
+            bind::field<candidateRecord / &CandidateRecord::sourcePlace / &model::DeclinableText::accusative>(L"Знахідний")
+        );
 
         Source personnel;
         Source hospitals;

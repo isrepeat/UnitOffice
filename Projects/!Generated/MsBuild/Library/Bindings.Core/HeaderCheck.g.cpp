@@ -4,6 +4,7 @@
 #include <UnitOffice/Bindings.Core/Enums/FieldKind.h>
 #include <UnitOffice/Bindings.Core/FieldInfo.h>
 #include <UnitOffice/Bindings.Core/Path.h>
+#include <UnitOffice/Bindings.Core/RowProjection.h>
 #include <UnitOffice/Bindings.Core/Schema.h>
 
 int main() { return 0; }

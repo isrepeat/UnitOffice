@@ -27,6 +27,9 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\Bindings.Core\UnitOffice\Bindings.Core\Path.h">
       <__UniversalDevKitFilter></__UniversalDevKitFilter>
     </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\Bindings.Core\UnitOffice\Bindings.Core\RowProjection.h">
+      <__UniversalDevKitFilter></__UniversalDevKitFilter>
+    </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\Bindings.Core\UnitOffice\Bindings.Core\Schema.h">
       <__UniversalDevKitFilter></__UniversalDevKitFilter>
     </ClInclude>

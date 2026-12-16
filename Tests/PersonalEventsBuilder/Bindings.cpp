@@ -1,6 +1,7 @@
 #include <UnitOffice/PersonalEventsBuilder.Core/Enums/OperationType.h>
 #include <UnitOffice/PersonalEventsBuilder.Core/EventBuilder.h>
 #include <UnitOffice/Templates.Core/TemplateError.h>
+#include <UnitOffice/Bindings.Core/RowProjection.h>
 #include <UnitOffice/Bindings.Core/Schema.h>
 #include <UnitOffice/Excel.Core/TableSnapshotSet.h>
 
@@ -12,6 +13,7 @@
 #include <cstdlib>
 #include <cassert>
 #include <cstdio>
+#include <array>
 
 namespace peb = unitoffice::personaleventsbuilder::core;
 namespace bind = unitoffice::bindings::core;
@@ -93,6 +95,10 @@ namespace tests {
         const auto genitive = tests::EventSchema().Resolve<std::wstring_view>(L"authorName.genitive");
         assert(std::get<Binding_t>(explicitName).Read(secondEventDraft) == binding.Read(secondEventDraft));
         assert(std::get<Binding_t>(genitive).Read(secondEventDraft) == L"Genitive");
+        assert(binding.CanWrite() && binding.TryWrite(secondEventDraft, L"New"));
+        assert(secondEventDraft.report.author.fullName.nominative == L"New");
+        assert(genitive.index() == 0 && std::get<Binding_t>(genitive).TryWrite(secondEventDraft, L"Changed"));
+        assert(secondEventDraft.report.author.fullName.genitive == L"Changed");
         auto mismatch = tests::EventSchema().Resolve<int>(L"person.fullName");
         assert(std::get<bind::BindingError>(mismatch).bindingErrorCode == Code_t::TypeMismatch);
 
@@ -183,6 +189,8 @@ namespace tests {
         const auto count = std::get<0>(pageSchema.Resolve<std::optional<int>>(L"section.count"));
         const auto items = std::get<0>(pageSchema.ResolveCollection<Item>(L"section.items"));
         Page page;
+        const auto titleWriter = std::get<0>(pageSchema.Resolve<std::optional<std::wstring>>(L"section.title"));
+        assert(titleWriter.CanWrite() && !titleWriter.TryWrite(page, L"Missing") && !page.section);
         int sum = 0;
         auto add = [&](const Item& item) {
             sum += item.number;
@@ -190,6 +198,8 @@ namespace tests {
         assert(!title.Read(page) && !count.Read(page) && !items.ForEach(page, add));
         auto& section = page.section.emplace();
         assert(!title.Read(page) && count.Read(page) == 0 && !items.ForEach(page, add));
+        assert(titleWriter.TryWrite(page, L"Present") && title.Read(page) == L"Present");
+        assert(titleWriter.TryWrite(page, std::nullopt) && !title.Read(page));
         section.title.emplace();
         section.items.emplace();
         assert(title.Read(page).value().empty() && items.ForEach(page, add) && sum == 0);
@@ -198,6 +208,59 @@ namespace tests {
         assert(title.Read(page) == L"Title" && items.ForEach(page, add) && sum == 42);
         page.section.reset();
         assert(!title.Read(page) && !items.ForEach(page, add));
+    }
+
+    void CheckProjection() {
+        using Draft_t = peb::model::EventDraft;
+        using Projection_t = bind::RowProjection<Draft_t, std::wstring>;
+        constexpr auto draft = bind::root<Draft_t>();
+        constexpr auto hospital = draft / &Draft_t::hospital;
+        constexpr auto schema = bind::object<Draft_t>(
+            bind::field<hospital / &peb::model::Hospital::name / &peb::model::DeclinableText::genitive>(L"Hospital name"),
+            bind::field<draft / &Draft_t::eventDate>(L"Date")
+        );
+        const std::array<std::wstring_view, 3> headers{ L"Date", L"Other", L"Hospital name" };
+        const Projection_t projection{ schema, headers };
+        assert(projection.CanImport() && projection.ColumnIndex(0) == 2);
+        std::array<std::wstring, 3> row{ L"01", L"Keep", L"Name" };
+        auto eventDraft = projection.ReadRow(row);
+        assert(eventDraft.eventDate == L"01" && eventDraft.hospital.name.genitive == L"Name");
+        eventDraft.eventDate = L"02";
+        eventDraft.hospital.name.genitive = L"New";
+        projection.WriteRow(eventDraft, row);
+        assert(row[0] == L"02" && row[1] == L"Keep" && row[2] == L"New");
+
+        // Ошибки схемы и длины строки выявляются до изменения ячеек.
+        for (const auto name : { L"Hospital name", L"Missing" }) {
+            try {
+                const std::array<std::wstring_view, 2> invalid{ L"Hospital name", name };
+                const Projection_t rejected{ schema, invalid };
+                assert(false);
+            } catch (const std::invalid_argument&) {
+            }
+        }
+        try {
+            eventDraft.eventDate = L"03";
+            projection.WriteRow(eventDraft, std::span{ row }.first(1));
+            assert(false);
+        } catch (const std::out_of_range&) {
+            assert(row[0] == L"02");
+        }
+
+        struct ReadOnly {
+            const int number = 42;
+        };
+        constexpr auto readOnlySchema = bind::object<ReadOnly>(
+            bind::field<bind::root<ReadOnly>() / &ReadOnly::number>(L"number")
+        );
+        auto number = std::get<0>(readOnlySchema.Resolve<int>(L"number"));
+        ReadOnly readOnly;
+        constexpr std::array<std::wstring_view, 1> numberHeader{ L"number" };
+        const bind::RowProjection<ReadOnly, int> exportOnly{ readOnlySchema, numberHeader };
+        std::array<int, 1> output{};
+        exportOnly.WriteRow(readOnly, output);
+        assert(!exportOnly.CanImport() && output.front() == 42);
+        assert(!number.CanWrite() && !number.TryWrite(readOnly, 0) && number.Read(readOnly) == 42);
     }
 
     std::shared_ptr<const excel::TableSnapshotSet> Sources() {
@@ -271,6 +334,7 @@ int wmain(int argc, wchar_t** argv) {
     tests::CheckSchema();
     tests::CheckDocuments();
     tests::CheckOptional();
+    tests::CheckProjection();
 
     // Основной и дополнительный документы используют один путь с разными корнями.
     peb::udk::OperationManager operations{ [] {} };

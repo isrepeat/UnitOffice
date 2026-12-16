@@ -14,6 +14,7 @@
     </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\Bindings.Core\UnitOffice\Bindings.Core\FieldInfo.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\Bindings.Core\UnitOffice\Bindings.Core\Path.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\Bindings.Core\UnitOffice\Bindings.Core\RowProjection.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\Bindings.Core\UnitOffice\Bindings.Core\Schema.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Projects\!Generated\Includes\UnitOffice\Bindings.Core\Export.g.h" />
   </ItemGroup>
