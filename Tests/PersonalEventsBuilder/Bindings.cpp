@@ -5,7 +5,7 @@
 #include <UnitOffice/Reflaction.Core/Collections/CollectionBinding.h>
 #include <UnitOffice/Excel.Core/TableSnapshotSet.h>
 
-#include "../../Sources/PersonalEventsBuilder.Core/Presentation/Workspace/FormDescription.p.h"
+#include "../../Sources/PersonalEventsBuilder.Core/Definitions/Workspace.p.h"
 #include "../../Sources/PersonalEventsBuilder.Core/Candidates/CandidateSource.p.h"
 
 #include "TestResources.h"
@@ -265,7 +265,7 @@ namespace tests {
         assert(!number.CanWrite() && !number.Set(readOnly, 0) && number.Get(readOnly) == 42);
     }
 
-    std::shared_ptr<const excel::TableSnapshotSet> Sources(std::uint64_t generation = 1) {
+    std::shared_ptr<const excel::TableSnapshotSet> Sources(std::uint64_t generation = 1, bool includeHospitals = true) {
         using Table_t = excel::Table<std::wstring>;
         excel::TableSnapshotSet::Tables_t tables;
         tables.emplace(
@@ -287,27 +287,31 @@ namespace tests {
         addForms(L"Names", L"123", L"NameGen");
         addForms(L"Ranks", L"Rank", L"RankGen");
         addForms(L"Positions", L"0012", L"TitleGen");
-        tables.emplace(
-            L"Hospitals",
-            Table_t::st_FromRows(
-                { L"Позначення", L"Назва", L"Знахідний", L"Родовий" },
-                { { L"MC", L"Medical Centre", L"CentreAcc", L"CentreGen" } }
-            )
-        );
+        if (includeHospitals) {
+            tables.emplace(
+                L"Hospitals",
+                Table_t::st_FromRows(
+                    { L"Позначення", L"Назва", L"Знахідний", L"Родовий" },
+                    { { L"MC", L"Medical Centre", L"CentreAcc", L"CentreGen" } }
+                )
+            );
+        }
         return std::make_shared<const excel::TableSnapshotSet>(generation, std::move(tables));
     }
 
     namespace form = peb::presentation::workspace::form;
+    namespace hospitals = peb::definitions::hospitals;
+    namespace personnel = peb::definitions::personnel;
 
     void CheckExplicitCandidatePath() {
         // Намеренно читаем другое свойство, чтобы обнаружить возврат автоматического вывода пути.
         static constexpr form::FieldSpec field{
             .regionId = peb::enums::RegionId::FieldHospitalShortName,
             .caption = L"Test",
-            .value = form::hospitalPath / &peb::model::Hospital::shortName,
+            .value = hospitals::fields::hospitalPath / &peb::model::Hospital::shortName,
             .candidate = form::CandidateSpec{
                 .value = refl::Path{ &peb::model::Hospital::name, &peb::model::DeclinableText::nominative },
-                .group = peb::enums::CandidateGroup::Hospital,
+                .group = hospitals::groups::hospital,
             },
         };
         constexpr auto compiled = form::compile<field>();
@@ -321,25 +325,48 @@ namespace tests {
     void CheckSearchColumn() {
         // Ключ поиска расположен вторым и в схеме, и в таблице.
         constexpr peb::CandidateSourceSpec spec{
-            .tableId = L"Hospitals",
-            .schema = refl::object<peb::model::Hospital>(
-                refl::field(L"Позначення", &peb::model::Hospital::shortName),
-                refl::field(L"Назва", refl::Path{ &peb::model::Hospital::name, &peb::model::DeclinableText::nominative })
-            ),
-            .searchColumn = L"Назва",
+            .id = L"Hospitals",
+            .workbook = hospitals::source.workbook,
+            .query = hospitals::source.query,
+            .schema = refl::object<peb::model::Hospital>(hospitals::columns::shortName, hospitals::columns::name),
         };
         const peb::CandidateSource source{ Sources(), spec, L"Test.xlsx" };
         using Hospitals_t = std::vector<peb::model::Hospital>;
-        assert(std::get<Hospitals_t>(source.Find(L"  eDi  ", {})).at(0).shortName == L"MC");
-        assert(std::get<Hospitals_t>(source.Find(L"MC", {})).empty());
-        assert(std::holds_alternative<std::monostate>(source.Find(L"M", {})));
+        assert(std::get<Hospitals_t>(source.Find(hospitals::columns::name.name, L"  eDi  ", {})).at(0).shortName == L"MC");
+        assert(std::get<Hospitals_t>(source.Find(hospitals::columns::name.name, L"MC", {})).empty());
+        assert(std::holds_alternative<std::monostate>(source.Find(hospitals::columns::name.name, L"M", {})));
+        assert(std::get<Hospitals_t>(source.Find(hospitals::columns::shortName.name, L"MC", {})).at(0).name.nominative == L"Medical Centre");
         try {
-            auto invalid = spec;
-            invalid.searchColumn = L"Missing";
-            const peb::CandidateSource rejected{ Sources(), invalid, L"Test.xlsx" };
+            source.Find(L"Missing", L"MC", {});
             assert(false);
         } catch (const std::invalid_argument&) {
         }
+    }
+
+    void CheckMultipleTriggers() {
+        // Два разных триггера на одном источнике без изменения рабочих полей формы.
+        static constexpr auto taxId = form::FieldSpec{
+            .regionId = peb::enums::RegionId::FieldTaxId,
+            .caption = L"Test",
+            .value = personnel::fields::taxId.value,
+            .candidate = form::CandidateSpec{
+                .value = &peb::model::Person::taxId,
+                .group = personnel::groups::person,
+                .search = personnel::columns::taxId,
+            },
+        };
+        constexpr auto tax = form::compile<taxId>().fieldBinding;
+        constexpr auto name = form::compile<personnel::fields::reportName>().fieldBinding;
+        static_assert(tax.sourceId == name.sourceId && tax.candidateGroup != name.candidateGroup);
+        static_assert(tax.searchColumn != name.searchColumn);
+
+        using People_t = std::vector<peb::model::Person>;
+        const peb::CandidateSource source{ Sources(), personnel::source, L"Test.xlsx" };
+        assert(std::get<People_t>(source.Find(name.searchColumn, L"123", {})).empty());
+        const auto result = source.Find(tax.searchColumn, L"123", {});
+        const auto& person = std::get<People_t>(result).at(0);
+        assert(person.fullName.nominative == L"Example" && person.fullName.genitive == L"NameGen");
+        assert(person.rank.genitive == L"RankGen" && person.positionTitle.genitive == L"TitleGen");
     }
 
     const peb::presentation::forms::FormFieldDesc& Field(const peb::EventBuilder& eventBuilder, const std::wstring& value) {
@@ -388,6 +415,7 @@ int wmain(int argc, wchar_t** argv) {
     tests::CheckProjection();
     tests::CheckExplicitCandidatePath();
     tests::CheckSearchColumn();
+    tests::CheckMultipleTriggers();
 
     // Основной и дополнительный документы используют один путь с разными корнями.
     peb::udk::OperationManager operations{ [] {} };
@@ -493,6 +521,12 @@ int wmain(int argc, wchar_t** argv) {
     {
         using People_t = std::vector<peb::model::Person>;
         const auto& field = tests::Field(builder, draft.person.fullName.nominative);
+        // Ошибка загрузки второй таблицы не должна подменить первую или сменить поколение.
+        try {
+            builder.BeginSourceLoad().apply(tests::Sources(2, false));
+            assert(false);
+        } catch (const std::out_of_range&) {
+        }
         auto previous = builder.ConfirmField(*field.fieldValue);
         builder.BeginSourceLoad().apply(tests::Sources(2));
         const auto oldResult = previous->execute(previous->operationScope.StopToken());

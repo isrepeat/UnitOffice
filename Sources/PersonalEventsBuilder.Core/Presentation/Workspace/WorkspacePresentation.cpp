@@ -1,6 +1,6 @@
 #include "UnitOffice/PersonalEventsBuilder.Core/Presentation/Workspace/WorkspacePresentation.h"
 
-#include "FormComposition.p.h"
+#include "../../Definitions/FormComposition.p.h"
 
 #include <string_view>
 #include <type_traits>

@@ -6,6 +6,7 @@
 #include "../Grid/GridLayoutData.h"
 #include "../Grid/RegionKey.h"
 
+#include <string_view>
 #include <functional>
 #include <algorithm>
 #include <stdexcept>
@@ -40,7 +41,8 @@ namespace unitoffice::personaleventsbuilder::core::presentation::forms {
         CandidateReader_t candidate{};
         const wchar_t* candidateTitle{};
         enums::CandidateGroup candidateGroup{};
-        bool search{};
+        std::wstring_view sourceId;
+        std::wstring_view searchColumn;
 
         template<class TObject>
         Reader_t<TObject> CandidateFor(enums::CandidateGroup group) const noexcept {

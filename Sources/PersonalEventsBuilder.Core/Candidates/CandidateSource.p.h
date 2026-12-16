@@ -4,40 +4,34 @@
 
 #include "UnitOffice/PersonalEventsBuilder.Core/Candidates/Candidates.h"
 
+#include "../DataSources/DeclensionLookup.p.h"
+
 #include <string_view>
-#include <type_traits>
 #include <functional>
 #include <stop_token>
-#include <algorithm>
 #include <stdexcept>
 #include <cstddef>
 #include <utility>
 #include <memory>
 #include <string>
 #include <vector>
+#include <tuple>
 #include <span>
+#include <map>
 
 namespace unitoffice::personaleventsbuilder::core {
-    template<class TSchema>
-    struct CandidateSourceSpec {
-        const wchar_t* tableId;
-        TSchema schema;
-        std::wstring_view searchColumn;
-    };
-
     class CandidateSource {
         using Table_t = excel::core::Table<std::wstring>;
 
     public:
-        template<class TSchema, class TEnrich = std::nullptr_t>
+        template<class TSchema, class TTransforms>
         CandidateSource(
             const std::shared_ptr<const excel::core::TableSnapshotSet>& tableSnapshotSet,
-            const CandidateSourceSpec<TSchema>& spec,
-            std::wstring fileName,
-            TEnrich enrich = {}
+            const CandidateSourceSpec<TSchema, TTransforms>& spec,
+            std::wstring fileName
         )
             : fileName{ std::move(fileName) }
-            , table{ tableSnapshotSet, &tableSnapshotSet->GetTable(spec.tableId) } {
+            , table{ tableSnapshotSet, &tableSnapshotSet->GetTable(spec.id) } {
             // Привязываем имена колонок один раз при загрузке снимка.
             using Object_t = typename TSchema::Root_t;
             const auto headers = CandidateSource::st_Headers(*this->table);
@@ -46,14 +40,17 @@ namespace unitoffice::personaleventsbuilder::core {
                 throw std::invalid_argument("Read-only candidate field");
             }
             const auto names = spec.schema.Names();
-            const auto found = std::ranges::find(names, spec.searchColumn);
-            if (found == names.end()) {
-                throw std::invalid_argument("Unknown search column");
+            for (std::size_t i = 0; i < names.size(); ++i) {
+                this->indices.emplace(std::wstring{ names[i] }, projection.Index(i));
             }
-            this->searchIndex = projection.Index(static_cast<std::size_t>(found - names.begin()));
+
+            // Готовим индексы дополнительных справочников один раз на снимок.
+            auto transforms = std::apply([&](const auto&... transform) {
+                return std::tuple{ PrepareTransform(*tableSnapshotSet, transform)... };
+            }, spec.transforms);
 
             // Создаём предметные объекты только для найденных строк.
-            this->read = [projection = std::move(projection), enrich = std::move(enrich)](
+            this->read = [projection = std::move(projection), transforms = std::move(transforms)](
                 const Table_t& table,
                 std::span<const std::size_t> indices,
                 std::stop_token stopToken
@@ -65,15 +62,15 @@ namespace unitoffice::personaleventsbuilder::core {
                         return {};
                     }
                     objects.emplace_back(projection.Read(table.RowAt(index)));
-                    if constexpr (!std::is_same_v<TEnrich, std::nullptr_t>) {
-                        enrich(objects.back());
-                    }
+                    std::apply([&](const auto&... transform) {
+                        (transform(objects.back()), ...);
+                    }, transforms);
                 }
                 return objects;
             };
         }
 
-        Candidates_t Find(std::wstring_view text, std::stop_token stopToken) const;
+        Candidates_t Find(std::wstring_view column, std::wstring_view text, std::stop_token stopToken) const;
 
         const std::wstring fileName;
 
@@ -82,7 +79,7 @@ namespace unitoffice::personaleventsbuilder::core {
 
         // Совместное владение снимком сохраняет и таблицу, и строки справочников падежей.
         std::shared_ptr<const Table_t> table;
-        std::size_t searchIndex{};
+        std::map<std::wstring, std::size_t, std::less<>> indices;
         std::function<Candidates_t(const Table_t&, std::span<const std::size_t>, std::stop_token)> read;
     };
 }

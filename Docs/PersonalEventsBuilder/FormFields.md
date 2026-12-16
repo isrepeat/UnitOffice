@@ -8,8 +8,10 @@
 | --- | --- |
 | [EventDraft](../../Includes/PersonalEventsBuilder.Core/UnitOffice/PersonalEventsBuilder.Core/Model/EventDraft.h) | Хранит данные человека, рапорта, больницы, места, даты и продолжительности события, основного и дополнительных документов. |
 | [EventBuilder](../../Sources/PersonalEventsBuilder.Core/EventBuilder.cpp) | Выбирает режим, создаёт его `ModeState`, связывает поля с черновиком, добавляет документы и применяет кандидата. |
-| [FormFields](../../Sources/PersonalEventsBuilder.Core/Presentation/Workspace/FormFields.p.h) | Описывает пути, поля формы и привязки кандидатов. |
-| [FormComposition](../../Sources/PersonalEventsBuilder.Core/Presentation/Workspace/FormComposition.p.h) | Задаёт порядок полей, группы расширений, кнопки и якоря. |
+| [Personnel](../../Sources/PersonalEventsBuilder.Core/Definitions/Personnel.p.h) | Описывает ШПО, справочники падежей, группы человека и рапортующего и их поля. |
+| [Hospitals](../../Sources/PersonalEventsBuilder.Core/Definitions/Hospitals.p.h) | Описывает учреждения, полное и сокращённое названия. |
+| [EventFields](../../Sources/PersonalEventsBuilder.Core/Definitions/EventFields.p.h) | Содержит поля события и документов без подстановки. |
+| [FormComposition](../../Sources/PersonalEventsBuilder.Core/Definitions/FormComposition.p.h) | Задаёт порядок полей, группы расширений, кнопки и якоря. |
 | [WorkspacePresentation](../../Sources/PersonalEventsBuilder.Core/Presentation/Workspace/WorkspacePresentation.cpp) | Создаёт раскладку выбранного режима и строит колонки кандидатов по верхнему ряду формы. |
 | [FieldBinding и FieldValue](../../Includes/PersonalEventsBuilder.Core/UnitOffice/PersonalEventsBuilder.Core/Presentation/Forms/FormModel.h) | Первый задаёт способ получить ссылку на член модели. Второй читает и изменяет конкретное значение и уведомляет подписчиков. |
 | [FormField в WinRT](../../Sources/Windows/PersonalEventsBuilder.WinRt/FormField.p.h) | Предоставляет описание, значение и уведомления через `IFormField`. |
@@ -18,7 +20,7 @@
 
 ## От описания поля до значения
 
-В [описании формы](../../Sources/PersonalEventsBuilder.Core/Presentation/Workspace/FormFields.p.h) для ФИО задано одно соответствие.
+В [описании формы](../../Sources/PersonalEventsBuilder.Core/Definitions/Personnel.p.h) для ФИО задано одно соответствие.
 
 ```cpp
 namespace refl = unitoffice::reflaction::core;
@@ -31,13 +33,13 @@ inline constexpr form::FieldSpec name{
     .candidate = form::CandidateSpec{
         .value = &model::Person::fullName,
         .caption = L"Tr_CandidateColumnName",
-        .group = enums::CandidateGroup::Person,
-        .search = true,
+        .group = groups::person,
+        .search = columns::fullName,
     },
 };
 ```
 
-`FieldSpec` выводит тип пути из `.value`. Для каждой группы [CandidateGroups.p.h](../../Sources/PersonalEventsBuilder.Core/Presentation/Workspace/CandidateGroups.p.h) задаёт путь к целевому объекту. Для подстановки явно задайте `.candidate.value` и `.candidate.group` вместе. Компилятор проверяет тип кандидата по группе и совпадение типов значений обоих путей. Объявляйте поля как `inline constexpr` в пространстве имён `form::fields`, чтобы `form::row<fields::rank, fields::name, fields::taxId>()` могла принять их по ссылке и подготовить общий массив описаний. `form::compile` создаёт функции доступа, а `form::resolve` рассчитывает геометрию строки.
+`FieldSpec` выводит тип пути из `.value`. `CandidateGroupSpec` объединяет идентификатор группы и источник. Тип кандидата задаёт схема источника. Для подстановки явно задайте `.candidate.value` и `.candidate.group` вместе. Компилятор проверяет тип кандидата по группе и совпадение типов значений обоих путей. Объявляйте поля как `inline constexpr` в пространстве имён `fields` своего описания, чтобы `form::row<fields::rank, fields::name, fields::taxId>()` могла принять их по ссылке и подготовить общий массив описаний. `form::compile` создаёт функции доступа, а `form::resolve` рассчитывает геометрию строки.
 
 `FieldName` идентифицирует регион. Пара `&EventDraft::person`, `&Person::fullName` указывает место хранения текста. Источник колонки и подстановки задаётся независимо через `.candidate.value`. Допустим указатель на член или вложенный `refl::Path`, например `refl::Path{ &model::Hospital::name, &model::DeclinableText::nominative }` для строкового поля. Заголовки формы и колонки локализуются независимо.
 
@@ -109,7 +111,17 @@ Core остаётся независимым от WinUI. Для нативной
 
 ## Поиск кандидатов
 
-[CandidateSources.p.h](../../Sources/PersonalEventsBuilder.Core/Candidates/CandidateSources.p.h) связывает идентификатор таблицы, схему импорта и имя поисковой колонки. Для смены ключа достаточно указать другую колонку схемы в `searchColumn`. Порядок полей и порядок колонок Excel независимы.
+[Workspace.p.h](../../Sources/PersonalEventsBuilder.Core/Definitions/Workspace.p.h) регистрирует источники. [Workbooks.p.h](../../Sources/PersonalEventsBuilder.Core/Definitions/Workbooks.p.h) задаёт основную книгу и файлы рядом с ней. В каждом описании источника `query` содержит SQL после FROM. SELECT формируется из имён полей схемы.
+
+Для рапортующего цепочка целиком описана в [Personnel.p.h](../../Sources/PersonalEventsBuilder.Core/Definitions/Personnel.p.h).
+
+1. `columns::fullName` связывает колонку ШПО с `Person::fullName.nominative`.
+2. `source.schema` задаёт набор импортируемых колонок. `source.transforms` перечисляет справочники и пути для переноса падежей.
+3. `groups::reportAuthor` и `groups::person` используют один источник. Каждая группа определяет свой набор полей для подстановки.
+4. `fields::reportName.candidate.search` выбирает колонку поиска. Для поиска по ИПН можно добавить `.search = columns::taxId` в описание кандидата поля ИПН. В рабочей форме этот триггер выключен.
+5. `.candidate.value` читает значение для показа и подстановки. `.value` задаёт целевой путь в черновике независимо от поисковой колонки.
+
+При добавлении источника опишите колонки, книгу, SQL, преобразования, группы и поля рядом. Включите источник в реестр и поля в композицию. Для нового типа предметной модели расширьте `Candidates_t` и `CandidateReader_t`.
 
 [DataSourceManager](../../Sources/PersonalEventsBuilder.Core/DataSources/DataSourceManager.p.cpp) готовит оба источника перед публикацией нового снимка. Человек и рапортующий используют один источник ШПО. Для учреждения используется отдельный источник из Установи.xlsx. Уже начатый поиск удерживает свою версию таблиц вместе со справочниками падежей.
 
@@ -121,7 +133,7 @@ Core остаётся независимым от WinUI. Для нативной
 
 [GridTable](../../Sources/Windows/PersonalEventsBuilder/Views/GridTable.xaml.cs) передаёт в команду `SourceIndex` выбранной строки. Заголовок не участвует. Индекс относится к исходному набору кандидатов и действителен, пока этот набор сохраняет порядок. Координата колонки влияет на отображение таблицы, но не определяет, куда записать значение.
 
-[Reflaction.Core](ExportBindings.md) выводит тип корня из первого указателя на член. `FieldSpec.value` задаёт путь к редактируемому значению. Необязательный блок `.candidate` описывает колонку таблицы. В нём `.value` указывает свойство кандидата, `.caption` задаёт отдельный заголовок, `.group` определяет назначение подстановки, `.search = true` включает поиск. Для поиска обязательна группа. Колонки без группы сохраняют заголовок и ширину. Список результатов запоминает группу только после успешного завершения операции.
+[Reflaction.Core](ExportBindings.md) выводит тип корня из первого указателя на член. `FieldSpec.value` задаёт путь к редактируемому значению. Необязательный блок `.candidate` описывает колонку таблицы. В нём `.value` указывает свойство кандидата, `.caption` задаёт отдельный заголовок, `.group` определяет назначение подстановки, `.search = columns::fullName` включает поиск. Для поиска обязательна группа. Колонки без группы сохраняют заголовок и ширину. Список результатов запоминает группу только после успешного завершения операции.
 
 | Группа | Поле поиска | Заполняемые поля |
 | --- | --- | --- |

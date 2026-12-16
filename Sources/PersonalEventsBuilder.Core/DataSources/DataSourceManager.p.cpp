@@ -2,64 +2,78 @@
 
 #include "UnitOffice/PersonalEventsBuilder.Core/Enums/OperationType.h"
 
-#include "../Candidates/CandidateSources.p.h"
-
-#include "PersonnelForms.p.h"
+#include "../Definitions/Workspace.p.h"
+#include "../Candidates/CandidateSource.p.h"
 
 #include <stdexcept>
+#include <algorithm>
 #include <utility>
 #include <format>
+#include <tuple>
 
 namespace unitoffice::personaleventsbuilder::core {
     namespace {
-        excel::core::TableSource CreateSource(const std::filesystem::path& path, const auto& spec, std::wstring_view from) {
-            std::wstring projection;
+        std::filesystem::path WorkbookPath(const std::filesystem::path& primaryPath, WorkbookSpec workbookSpec) {
+            return workbookSpec.fileName.empty() ? primaryPath : primaryPath.parent_path() / workbookSpec.fileName;
+        }
+
+        std::wstring Query(const DeclensionTableSpec& spec) {
+            return std::format(L"SELECT [{}], [Родовий], [Давальний], [Знахідний] FROM {}", spec.keyColumn, spec.query);
+        }
+
+        std::wstring Query(const auto& spec) {
+            std::wstring columns;
             for (const auto name : spec.schema.Names()) {
-                if (!projection.empty()) {
-                    projection += L", ";
+                if (!columns.empty()) {
+                    columns += L", ";
                 }
-                projection += std::format(L"[{}]", name);
+                columns += std::format(L"[{}]", name);
             }
-            return { spec.tableId, path.wstring(), std::format(L"SELECT {} FROM {}", projection, from) };
+            return std::format(L"SELECT {} FROM {}", columns, spec.query);
+        }
+
+        void ForEachSource(const auto& visit) {
+            std::apply([&](const auto&... spec) { (visit(spec), ...); }, definitions::sources);
         }
     }
 
-    DataSourceManager::DataSourceManager(const std::filesystem::path& personnelPath)
-        : personnelFile{ personnelPath.filename().wstring() }
-        , tableSources{
-            CreateSource(
-                personnelPath,
-                sources::personnel,
-                L"[ОС$] ORDER BY [Прізвище, ім’я, по батькові], [ІПН]"
-            ),
-            { L"Names", personnelPath.wstring(), L"SELECT [ІПН], [Родовий], [Давальний], [Знахідний] FROM [АЛФ$]" },
-            { L"Ranks", personnelPath.wstring(), L"SELECT [Звання], [Родовий], [Давальний], [Знахідний] FROM [Звання$]" },
-            { L"Positions", personnelPath.wstring(), L"SELECT [Код], [Родовий], [Давальний], [Знахідний] FROM [Посади$]" },
-            CreateSource(
-                personnelPath.parent_path() / this->hospitalFile,
-                sources::hospitals,
-                L"[Лікувальні Заклади$B5:F1048576] WHERE [Група установи] = 'Hospital' ORDER BY [Назва]"
-            ),
-        } {
+    DataSourceManager::DataSourceManager(const std::filesystem::path& primaryPath)
+        : primaryPath{ primaryPath } {
+        // Общий справочник нескольких полей загружаем только один раз.
+        auto addTable = [&](const auto& spec) {
+            const auto path = WorkbookPath(primaryPath, spec.workbook);
+            auto sql = Query(spec);
+            const auto found = std::ranges::find(this->tableSources, spec.id, &excel::core::TableSource::id);
+            if (found != this->tableSources.end()) {
+                if (found->path != path.wstring() || found->sql != sql) {
+                    throw std::invalid_argument("Conflicting table definitions");
+                }
+                return;
+            }
+            if (std::ranges::find(this->tableSources, path.wstring(), &excel::core::TableSource::path) == this->tableSources.end()) {
+                if (!this->fileNames.empty()) {
+                    this->fileNames += L", ";
+                }
+                this->fileNames += path.filename().wstring();
+            }
+            this->tableSources.push_back({ spec.id, path.wstring(), std::move(sql) });
+        };
+        ForEachSource([&](const auto& spec) {
+            addTable(spec);
+            std::apply([&](const auto&... transform) { (addTable(transform.table), ...); }, spec.transforms);
+        });
     }
 
-    std::shared_ptr<const CandidateSource> DataSourceManager::GetCandidateSource(enums::CandidateGroup candidateGroup) const noexcept {
-        switch (candidateGroup) {
-        case enums::CandidateGroup::Person:
-        case enums::CandidateGroup::ReportAuthor:
-            return this->personnel;
-        case enums::CandidateGroup::Hospital:
-            return this->hospitals;
-        default:
-            return {};
-        }
+    std::shared_ptr<const CandidateSource> DataSourceManager::GetCandidateSource(std::wstring_view sourceId) const noexcept {
+        const auto found = this->sources.find(sourceId);
+        return found == this->sources.end() ? nullptr : found->second;
     }
 
     udk::Operation<std::shared_ptr<const excel::core::TableSnapshotSet>> DataSourceManager::BeginSourceLoad(udk::OperationManager& operationManager) {
         return {
             .operationScope = operationManager.BeginOperation({
                 .operationTypeId = static_cast<std::int32_t>(enums::OperationType::LoadSources),
-                .detail = this->personnelFile + L", " + this->hospitalFile,
+                .detail = this->fileNames,
                 .cancellable = true,
             }),
             .execute = [tableSources = this->tableSources, generation = this->tableSnapshotManager.GetNextGeneration()](std::stop_token stopToken) {
@@ -70,17 +84,17 @@ namespace unitoffice::personaleventsbuilder::core {
                     throw std::invalid_argument("Missing table snapshot");
                 }
 
-                // Проверяем схему до замены рабочего снимка. Поиск удерживает таблицу вместе с её индексами.
-                auto personnelSource = std::make_shared<const CandidateSource>(
-                    tableSnapshotSet,
-                    sources::personnel,
-                    this->personnelFile,
-                    PersonnelForms{ *tableSnapshotSet }
-                );
-                auto hospitalSource = std::make_shared<const CandidateSource>(tableSnapshotSet, sources::hospitals, this->hospitalFile);
+                // Публикуем снимок только после подготовки всех источников и их индексов.
+                Sources_t prepared;
+                ForEachSource([&](const auto& spec) {
+                    const auto fileName = WorkbookPath(this->primaryPath, spec.workbook).filename().wstring();
+                    auto source = std::make_shared<const CandidateSource>(tableSnapshotSet, spec, fileName);
+                    if (!prepared.emplace(spec.id, std::move(source)).second) {
+                        throw std::invalid_argument("Duplicate candidate source");
+                    }
+                });
                 this->tableSnapshotManager.Publish(std::move(tableSnapshotSet));
-                this->personnel = std::move(personnelSource);
-                this->hospitals = std::move(hospitalSource);
+                this->sources.swap(prepared);
             },
         };
     }

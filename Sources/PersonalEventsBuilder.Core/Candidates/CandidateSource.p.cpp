@@ -24,7 +24,7 @@ namespace unitoffice::personaleventsbuilder::core {
         return headers;
     }
 
-    Candidates_t CandidateSource::Find(std::wstring_view text, std::stop_token stopToken) const {
+    Candidates_t CandidateSource::Find(std::wstring_view column, std::wstring_view text, std::stop_token stopToken) const {
         // Убираем пробелы по краям и проверяем длину запроса.
         constexpr auto whitespace = L" \r\n\t";
         const auto first = text.find_first_not_of(whitespace);
@@ -41,10 +41,14 @@ namespace unitoffice::personaleventsbuilder::core {
 #endif
 
         // Сохраняем порядок строк, заданный запросом источника.
+        const auto found = this->indices.find(column);
+        if (found == this->indices.end()) {
+            throw std::invalid_argument("Unknown search column");
+        }
         const auto indices = excel::core::TableQuery::Select(
             *this->table,
             [&](auto row) {
-                const auto& value = row[this->searchIndex];
+                const auto& value = row[found->second];
                 return !value.empty() && ::FindNLSStringEx(
                     LOCALE_NAME_USER_DEFAULT,
                     FIND_FROMSTART | NORM_IGNORECASE,

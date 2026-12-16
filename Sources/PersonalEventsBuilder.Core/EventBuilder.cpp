@@ -88,13 +88,13 @@ namespace unitoffice::personaleventsbuilder::core {
 
     std::optional<udk::Operation<Candidates_t>> EventBuilder::ConfirmField(const presentation::forms::FieldValue& fieldValue) {
         // 1. Проверяем необходимость поиска.
-        const auto candidateGroup = this->modesById.at(this->selectedMode.value).SearchGroup(fieldValue);
-        if (candidateGroup == enums::CandidateGroup::None) {
+        const auto* binding = this->modesById.at(this->selectedMode.value).SearchBinding(fieldValue);
+        if (!binding) {
             return {};
         }
 
         // 2. Фиксируем источник на время поиска.
-        auto candidateSource = this->dataSourceManager->GetCandidateSource(candidateGroup);
+        auto candidateSource = this->dataSourceManager->GetCandidateSource(binding->sourceId);
         if (!candidateSource) {
             return {};
         }
@@ -112,10 +112,10 @@ namespace unitoffice::personaleventsbuilder::core {
         // 5. Возвращаем описание операции.
         return udk::Operation<Candidates_t>{
             .operationScope = std::move(operationScope),
-            .execute = [candidateSource = std::move(candidateSource), text = fieldValue.Get()](std::stop_token stopToken) {
-                return candidateSource->Find(text, stopToken);
+            .execute = [candidateSource = std::move(candidateSource), column = binding->searchColumn, text = fieldValue.Get()](std::stop_token stopToken) {
+                return candidateSource->Find(column, text, stopToken);
             },
-            .apply = [this, candidateGroup](Candidates_t candidates) {
+            .apply = [this, candidateGroup = binding->candidateGroup](Candidates_t candidates) {
                 auto& state = this->modesById.at(this->selectedMode.value);
                 state.candidateGroup = candidateGroup;
                 state.candidates = std::move(candidates);
@@ -190,14 +190,14 @@ namespace unitoffice::personaleventsbuilder::core {
         }
     }
 
-    enums::CandidateGroup EventBuilder::ModeState::SearchGroup(const presentation::forms::FieldValue& fieldValue) const noexcept {
+    const presentation::forms::FieldBinding* EventBuilder::ModeState::SearchBinding(const presentation::forms::FieldValue& fieldValue) const noexcept {
         for (const auto& entry : this->layout.entries) {
             const auto* field = std::get_if<presentation::forms::FormFieldDesc>(&entry.region.data);
             if (field && field->triggersCandidateSearch && field->fieldValue.get() == &fieldValue) {
-                return field->fieldBinding.candidateGroup;
+                return &field->fieldBinding;
             }
         }
-        return enums::CandidateGroup::None;
+        return nullptr;
     }
 
     void EventBuilder::ModeState::AddDocument() {
@@ -222,7 +222,7 @@ namespace unitoffice::personaleventsbuilder::core {
                 continue;
             }
             auto fieldText = field->fieldBinding.resolve(*this->eventDraft, document);
-            field->triggersCandidateSearch = !field->isReadOnly && field->fieldBinding.search;
+            field->triggersCandidateSearch = !field->isReadOnly && !field->fieldBinding.searchColumn.empty();
             auto& fieldValue = values[&fieldText.text];
             if (!fieldValue) {
                 fieldValue = std::make_shared<presentation::forms::FieldValue>(this->eventDraft, fieldText);
