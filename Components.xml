@@ -7,6 +7,7 @@
     <Component>Projects/Components/Library/Localization.Core.xml</Component>
     <Component>Projects/Components/Library/PersonalEventsBuilder.Core.xml</Component>
     <Component>Projects/Components/Library/PersonalEventsBuilder.WinRt.xml</Component>
+    <Component>Projects/Components/Library/Reflaction.Core.xml</Component>
     <Component>Projects/Components/Library/Templates.Core.xml</Component>
     <Component>Projects/Components/Application/AscodSite.xml</Component>
     <Component>Projects/Components/Application/CursorGenerator.xml</Component>

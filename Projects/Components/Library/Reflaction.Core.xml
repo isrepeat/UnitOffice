@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Component name="Reflaction.Core">
+  <Projects>
+    <Project id="native"
+             kind="library"
+             projectType="native"
+             libraryType="headerOnly"
+             target="Reflaction.Core.Native"
+             projectGuid="{35C08A71-A4EC-4085-B770-067129BFE808}">
+      <Files>
+        <Input role="header">Includes/Reflaction.Core/UnitOffice/Reflaction.Core/**/*.h</Input>
+      </Files>
+      <Filters>
+        <Filter filter="{Tree:Project}"
+                preserveTree="true">
+          <Match>Includes/Reflaction.Core/UnitOffice/Reflaction.Core/**/*</Match>
+        </Filter>
+      </Filters>
+    </Project>
+  </Projects>
+</Component>

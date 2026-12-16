@@ -13,7 +13,7 @@
   <Import Project="$(MSBuildThisFileDirectory)UnitOffice.Sources.Public.g.props"
           Condition="'$(__IsUniversalDevKitPublicPropsImported)' != 'true'" />
   <ItemGroup>
-    <__UniversalDevKitAvailableComponent Include="Bindings.Core;Excel.Core;HttpHosting;Localization.Core;PersonalEventsBuilder.Core;PersonalEventsBuilder.WinRt;Templates.Core" />
+    <__UniversalDevKitAvailableComponent Include="Bindings.Core;Excel.Core;HttpHosting;Localization.Core;PersonalEventsBuilder.Core;PersonalEventsBuilder.WinRt;Reflaction.Core;Templates.Core" />
     <__UniversalDevKitComponent Include="$(UniversalDevKitComponents)" />
   </ItemGroup>
   <PropertyGroup>
@@ -29,6 +29,8 @@
     <__HasUniversalDevKitPersonalEventsBuilder.Core Condition="$([System.String]::Copy(';$(UniversalDevKitComponents);').Contains(';PersonalEventsBuilder.Core;')) Or $([System.String]::Copy(';$(UniversalDevKitComponents);').Contains(';PersonalEventsBuilder.WinRt;'))">true</__HasUniversalDevKitPersonalEventsBuilder.Core>
     <__HasUniversalDevKitPersonalEventsBuilder.WinRt>false</__HasUniversalDevKitPersonalEventsBuilder.WinRt>
     <__HasUniversalDevKitPersonalEventsBuilder.WinRt Condition="$([System.String]::Copy(';$(UniversalDevKitComponents);').Contains(';PersonalEventsBuilder.WinRt;'))">true</__HasUniversalDevKitPersonalEventsBuilder.WinRt>
+    <__HasUniversalDevKitReflaction.Core>false</__HasUniversalDevKitReflaction.Core>
+    <__HasUniversalDevKitReflaction.Core Condition="$([System.String]::Copy(';$(UniversalDevKitComponents);').Contains(';Reflaction.Core;'))">true</__HasUniversalDevKitReflaction.Core>
     <__HasUniversalDevKitTemplates.Core>false</__HasUniversalDevKitTemplates.Core>
     <__HasUniversalDevKitTemplates.Core Condition="$([System.String]::Copy(';$(UniversalDevKitComponents);').Contains(';PersonalEventsBuilder.Core;')) Or $([System.String]::Copy(';$(UniversalDevKitComponents);').Contains(';PersonalEventsBuilder.WinRt;')) Or $([System.String]::Copy(';$(UniversalDevKitComponents);').Contains(';Templates.Core;'))">true</__HasUniversalDevKitTemplates.Core>
   </PropertyGroup>
@@ -49,6 +51,9 @@
           Label="Shared" />
   <Import Project="Library\PersonalEventsBuilder.WinRt\UnitOffice.PersonalEventsBuilder.WinRt.Shared.vcxitems"
           Condition="'$(__HasUniversalDevKitPersonalEventsBuilder.WinRt)' == 'true'"
+          Label="Shared" />
+  <Import Project="Library\Reflaction.Core\UnitOffice.Reflaction.Core.Shared.vcxitems"
+          Condition="'$(__HasUniversalDevKitReflaction.Core)' == 'true'"
           Label="Shared" />
   <Import Project="Library\Templates.Core\UnitOffice.Templates.Core.Shared.vcxitems"
           Condition="'$(__HasUniversalDevKitTemplates.Core)' == 'true'"
@@ -96,6 +101,13 @@
   </ItemGroup>
   <ItemGroup Condition="$([System.String]::Copy(';$(UniversalDevKitComponents);').Contains(';PersonalEventsBuilder.WinRt;'))">
   </ItemGroup>
+  <ItemGroup Condition="$([System.String]::Copy(';$(UniversalDevKitComponents);').Contains(';Reflaction.Core;'))">
+    <__UniversalDevKitCompileRequirement Include="Reflaction.Core">
+      <MinimumStandard>20</MinimumStandard>
+    </__UniversalDevKitCompileRequirement>
+  </ItemGroup>
+  <ItemGroup Condition="$([System.String]::Copy(';$(UniversalDevKitComponents);').Contains(';Reflaction.Core;'))">
+  </ItemGroup>
   <ItemGroup Condition="$([System.String]::Copy(';$(UniversalDevKitComponents);').Contains(';PersonalEventsBuilder.Core;')) Or $([System.String]::Copy(';$(UniversalDevKitComponents);').Contains(';PersonalEventsBuilder.WinRt;')) Or $([System.String]::Copy(';$(UniversalDevKitComponents);').Contains(';Templates.Core;'))">
     <__UniversalDevKitCompileRequirement Include="Templates.Core">
       <MinimumStandard>20</MinimumStandard>
@@ -109,7 +121,7 @@
           BeforeTargets="PrepareForBuild">
     <Error Condition="'$(UniversalDevKitComponents)' == ''"
            Text="UniversalDevKitComponents must be specified." />
-    <Error Condition="'%(__UniversalDevKitComponent.Identity)' != 'Bindings.Core' and '%(__UniversalDevKitComponent.Identity)' != 'Excel.Core' and '%(__UniversalDevKitComponent.Identity)' != 'HttpHosting' and '%(__UniversalDevKitComponent.Identity)' != 'Localization.Core' and '%(__UniversalDevKitComponent.Identity)' != 'PersonalEventsBuilder.Core' and '%(__UniversalDevKitComponent.Identity)' != 'PersonalEventsBuilder.WinRt' and '%(__UniversalDevKitComponent.Identity)' != 'Templates.Core'"
+    <Error Condition="'%(__UniversalDevKitComponent.Identity)' != 'Bindings.Core' and '%(__UniversalDevKitComponent.Identity)' != 'Excel.Core' and '%(__UniversalDevKitComponent.Identity)' != 'HttpHosting' and '%(__UniversalDevKitComponent.Identity)' != 'Localization.Core' and '%(__UniversalDevKitComponent.Identity)' != 'PersonalEventsBuilder.Core' and '%(__UniversalDevKitComponent.Identity)' != 'PersonalEventsBuilder.WinRt' and '%(__UniversalDevKitComponent.Identity)' != 'Reflaction.Core' and '%(__UniversalDevKitComponent.Identity)' != 'Templates.Core'"
            Text="Unsupported UniversalDevKit component: %(__UniversalDevKitComponent.Identity)" />
   </Target>
 </Project>
