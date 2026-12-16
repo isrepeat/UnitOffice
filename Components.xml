@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ComponentRegistry schemaVersion="8">
   <Components>
-    <Component>Projects/Components/Library/Bindings.Core.xml</Component>
     <Component>Projects/Components/Library/Excel.Core.xml</Component>
     <Component>Projects/Components/Library/HttpHosting.xml</Component>
     <Component>Projects/Components/Library/Localization.Core.xml</Component>
