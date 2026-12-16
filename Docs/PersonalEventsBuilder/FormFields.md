@@ -8,7 +8,9 @@
 | --- | --- |
 | [EventDraft](../../Includes/PersonalEventsBuilder.Core/UnitOffice/PersonalEventsBuilder.Core/Model/EventDraft.h) | Хранит данные человека, рапорта, больницы, места, даты и продолжительности события, основного и дополнительных документов. |
 | [EventBuilder](../../Sources/PersonalEventsBuilder.Core/EventBuilder.cpp) | Выбирает режим, создаёт его `ModeState`, связывает поля с черновиком, добавляет документы и применяет кандидата. |
-| [WorkspacePresentation](../../Sources/PersonalEventsBuilder.Core/Presentation/Workspace/WorkspacePresentation.cpp) | Описывает группы, поля, кнопки и геометрию формы. Строит колонки кандидатов по верхнему ряду формы. |
+| [FormFields](../../Sources/PersonalEventsBuilder.Core/Presentation/Workspace/FormFields.p.h) | Описывает пути, поля формы и привязки кандидатов. |
+| [FormComposition](../../Sources/PersonalEventsBuilder.Core/Presentation/Workspace/FormComposition.p.h) | Задаёт порядок полей, группы расширений, кнопки и якоря. |
+| [WorkspacePresentation](../../Sources/PersonalEventsBuilder.Core/Presentation/Workspace/WorkspacePresentation.cpp) | Создаёт раскладку выбранного режима и строит колонки кандидатов по верхнему ряду формы. |
 | [FieldBinding и FieldValue](../../Includes/PersonalEventsBuilder.Core/UnitOffice/PersonalEventsBuilder.Core/Presentation/Forms/FormModel.h) | Первый задаёт способ получить ссылку на член модели. Второй читает и изменяет конкретное значение и уведомляет подписчиков. |
 | [FormField в WinRT](../../Sources/Windows/PersonalEventsBuilder.WinRt/FormField.p.h) | Предоставляет описание, значение и уведомления через `IFormField`. |
 | [EventForm](../../Sources/Windows/PersonalEventsBuilder/Views/EventForm.xaml) | Выбирает шаблон региона, связывает контрол с полем и следит за уведомлениями. |
@@ -16,13 +18,13 @@
 
 ## От описания поля до значения
 
-В [описании формы](../../Sources/PersonalEventsBuilder.Core/Presentation/Workspace/WorkspacePresentation.cpp) для ФИО задано одно соответствие.
+В [описании формы](../../Sources/PersonalEventsBuilder.Core/Presentation/Workspace/FormFields.p.h) для ФИО задано одно соответствие.
 
 ```cpp
 namespace refl = unitoffice::reflaction::core;
 
-static constexpr refl::Path personPath{ &model::EventDraft::person };
-static constexpr form::FieldSpec name{
+inline constexpr refl::Path personPath{ &model::EventDraft::person };
+inline constexpr form::FieldSpec name{
     .regionId = enums::RegionId::FieldName,
     .caption = L"Tr_Field_person_fullName",
     .value = personPath / &model::Person::fullName,
@@ -35,7 +37,7 @@ static constexpr form::FieldSpec name{
 };
 ```
 
-`FieldSpec` выводит тип пути из `.value`. Тип члена `CandidateRecord` в `.candidate.value` должен совпадать с типом конечного поля пути. Объявляйте поля как `static constexpr`, чтобы `form::row<rank, name, taxId>()` могла принять их по ссылке и подготовить общий массив описаний. `form::compile` создаёт функции доступа, а `form::resolve` рассчитывает геометрию строки.
+`FieldSpec` выводит тип пути из `.value`. Тип члена `CandidateRecord` в `.candidate.value` должен совпадать с типом конечного поля пути. Объявляйте поля как `inline constexpr` в пространстве имён `form::fields`, чтобы `form::row<fields::rank, fields::name, fields::taxId>()` могла принять их по ссылке и подготовить общий массив описаний. `form::compile` создаёт функции доступа, а `form::resolve` рассчитывает геометрию строки.
 
 `FieldName` идентифицирует регион. Пара `&EventDraft::person`, `&Person::fullName` указывает место хранения текста. Указатель `&CandidateRecord::name` задаёт источник для колонки и подстановки. Заголовки формы и колонки локализуются независимо.
 
