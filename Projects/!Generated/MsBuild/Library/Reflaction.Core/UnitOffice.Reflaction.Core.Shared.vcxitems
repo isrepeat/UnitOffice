@@ -12,17 +12,26 @@
     </ClCompile>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\Reflaction.Core\UnitOffice\Reflaction.Core\Access.h">
+      <__UniversalDevKitFilter></__UniversalDevKitFilter>
+    </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\Reflaction.Core\UnitOffice\Reflaction.Core\Binding.h">
       <__UniversalDevKitFilter></__UniversalDevKitFilter>
     </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\Reflaction.Core\UnitOffice\Reflaction.Core\BindingError.h">
       <__UniversalDevKitFilter></__UniversalDevKitFilter>
     </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\Reflaction.Core\UnitOffice\Reflaction.Core\Collections\CollectionBinding.h">
+      <__UniversalDevKitFilter>Collections</__UniversalDevKitFilter>
+    </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\Reflaction.Core\UnitOffice\Reflaction.Core\Field.h">
       <__UniversalDevKitFilter></__UniversalDevKitFilter>
     </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\Reflaction.Core\UnitOffice\Reflaction.Core\Path.h">
       <__UniversalDevKitFilter></__UniversalDevKitFilter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\Reflaction.Core\UnitOffice\Reflaction.Core\Projections\IndexedProjection.h">
+      <__UniversalDevKitFilter>Projections</__UniversalDevKitFilter>
     </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\Reflaction.Core\UnitOffice\Reflaction.Core\Schema.h">
       <__UniversalDevKitFilter></__UniversalDevKitFilter>

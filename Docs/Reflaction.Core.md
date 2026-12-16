@@ -46,7 +46,39 @@ void Example() {
 - `Binding<TRoot, TValue>` скрывает длину и типы переходов. Создаётся из пути или через `Resolve`. Готовая привязка хранит путь независимо от схемы. `Get` возвращает значение. `Set` возвращает `false`, если запись недоступна.
 - `Schema` задаёт опубликованные имена при компиляции. `Names()` возвращает имена верхнего уровня, `Describe()` описывает дерево. При разрешении пути тип должен совпадать точно. Индекс сегмента ошибки отсчитывается от нуля.
 
-В первой версии поддерживаются обычные копируемые значения и вложенные объекты. Коллекции, необязательные значения, свойства по умолчанию и проекции не имеют специальной обработки.
+## Чтение, запись и ссылки
+
+`ReadBinding<TRoot, TValue>` открывает только чтение. Его можно получить из обычного `Binding`. Оба типа хранят обработчики по значению. В отличие от статического `Path`, они используют `std::function`, поэтому подготовленную привязку лучше переиспользовать.
+
+`Get` возвращает копию. Для обычных членов `TryGetRef` возвращает указатель на поле конкретного экземпляра, `TryGetMutableRef` требует изменяемого доступа. Указатель действителен, пока существует член и сохраняется его адрес. Вычисляемые свойства не выдают указатели. `CanWrite` сообщает о наличии операции записи, а `Set` проверяет её результат на конкретном объекте.
+
+## Свойства модели
+
+```cpp
+constexpr auto nameSchema = bind::object<Name>(
+    bind::defaultField(L"nominative", &Name::Text, &Name::SetText),
+    bind::field(L"genitive", &Name::Genitive)
+);
+```
+
+Определение `Name` приведено в [сценариях](../Tests/Reflaction.Core/Scenarios.cpp). Методы чтения и записи именуются по шаблону `SomeFieldName()` и `SetSomeFieldName(value)`. Getter представляет собой константный метод без аргументов, setter принимает значение и возвращает `void` либо `bool`. Getter без setter публикует свойство только для чтения. Правило замены отсутствующего падежа определяет сам `Name`.
+
+Для вложенного объекта сначала проверяется запрошенный тип. Например, `Resolve<Name>(L"person")` возвращает доступ ко всему объекту, а `Resolve<std::wstring>(L"person")` выбирает его единственное свойство по умолчанию. При явном пути `person.genitive` это правило не применяется.
+
+Если поле или один из родителей необязателен, используйте `Resolve<std::optional<T>>`. При отсутствии родителя чтение возвращает `std::nullopt`, запись возвращает `false`. Для существующего родителя можно заполнить или очистить необязательное поле. Обязательное поле нельзя очистить через `nullopt`.
+
+## Обход схемы
+
+`VisitFields(visitor)` передаёт описания всех полей в порядке регистрации. `VisitField(name, visitor)` выбирает одно поле на текущем уровне и сообщает, найдено ли оно. `VisitPath(path, visitor)` обходит вложенность и передаёт в обработчик конечное поле, функцию доступа к его владельцу и индекс сегмента. Отсутствующий владелец даёт нулевой указатель. Визиторы должны компилироваться для всех возможных типов полей. Для выбора нужной категории используйте `if constexpr`.
+
+## Расширения
+
+- [Collections/CollectionBinding.h](../Includes/Reflaction.Core/UnitOffice/Reflaction.Core/Collections/CollectionBinding.h) содержит `collections::collection` и `collections::ResolveCollection<TItem>`. Метод `ForEach` передаёт элементы по константной ссылке. Для отсутствующей коллекции возвращается `false`, для пустой — `true`.
+- [Projections/IndexedProjection.h](../Includes/Reflaction.Core/UnitOffice/Reflaction.Core/Projections/IndexedProjection.h) сопоставляет имена верхнего уровня с индексами однородного массива. `Read(values)` создаёт модель, `Write(model, values)` заполняет только объявленные позиции. Свойство только для чтения допускает выгрузку, но запрещает создание модели из массива. Отсутствующие и повторяющиеся обязательные имена отклоняются при создании проекции.
+
+Для каждого расширения подключается собственный заголовок. `Schema.h` не подключает их.
+
+## Проверка
 
 [Тесты](../Tests/Reflaction.Core/Core.cpp) запускаются отдельно от приложений. В x64 Native Tools Command Prompt из корня репозитория выполните
 
@@ -56,4 +88,7 @@ cl /std:c++20 /permissive- /W4 /WX /EHsc /utf-8 /I Includes\Reflaction.Core ^
   /Fo!artifacts\projects\x64\msbuild\Reflaction.Core.Tests\Core.obj ^
   /Fe!artifacts\projects\x64\msbuild\Reflaction.Core.Tests\Core.exe Tests\Reflaction.Core\Core.cpp
 !artifacts\projects\x64\msbuild\Reflaction.Core.Tests\Core.exe
+cl /std:c++20 /permissive- /W4 /WX /EHsc /utf-8 /I Includes\Reflaction.Core ^
+  /Fo!artifacts\projects\x64\msbuild\Reflaction.Core.Tests\Scenarios.obj /Fe!artifacts\projects\x64\msbuild\Reflaction.Core.Tests\Scenarios.exe Tests\Reflaction.Core\Scenarios.cpp
+!artifacts\projects\x64\msbuild\Reflaction.Core.Tests\Scenarios.exe
 ```

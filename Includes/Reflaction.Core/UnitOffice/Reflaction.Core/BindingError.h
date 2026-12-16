@@ -11,6 +11,9 @@ namespace unitoffice::reflaction::core {
         UnknownField,
         NotObject,
         TypeMismatch,
+        OptionalRequired,
+        CollectionScopeRequired,
+        NotCollection,
     };
 
     struct BindingError {

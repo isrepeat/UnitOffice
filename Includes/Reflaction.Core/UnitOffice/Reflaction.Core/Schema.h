@@ -1,7 +1,5 @@
 #pragma once
-#include "BindingError.h"
-#include "Binding.h"
-#include "Field.h"
+#include "Access.h"
 
 #include <string_view>
 #include <type_traits>
@@ -12,80 +10,10 @@
 #include <tuple>
 
 namespace unitoffice::reflaction::core {
-    template<class TRoot, class TValue>
-    using Resolution_t = std::variant<Binding<TRoot, TValue>, BindingError>;
-
     namespace details {
         constexpr bool ValidName(std::wstring_view name) noexcept {
             return !name.empty() && name.front() != L' ' && name.back() != L' ' && name.find_first_of(L".\t\r\n") == name.npos;
         }
-
-        template<class TRoot, class TValue>
-        struct Resolver {
-            using Result_t = Resolution_t<TRoot, TValue>;
-            std::wstring_view path;
-
-            template<class TSchema, class TPrefix>
-            Result_t Resolve(const TSchema& schema, std::size_t offset, std::size_t segment, const TPrefix& prefix) const {
-                const auto dot = this->path.find(L'.', offset);
-                const auto name = this->path.substr(offset, dot - offset);
-                if (!details::ValidName(name)) {
-                    return this->Error(BindingErrorCode::InvalidPath, segment);
-                }
-
-                // Продолжаем путь только через явно опубликованные вложенные схемы.
-                std::optional<Result_t> result;
-                auto match = [&]<class TField>(const TField& field) -> bool {
-                    if (field.name != name) {
-                        return false;
-                    }
-                    const auto route = prefix / field.path;
-                    using Member_t = std::remove_const_t<typename TField::Value_t>;
-                    if (dot != this->path.npos) {
-                        if constexpr (TField::nested) {
-                            result.emplace(this->Resolve(field.schema, dot + 1, segment + 1, route));
-                        } else {
-                            result.emplace(this->Error(BindingErrorCode::NotObject, segment, typeid(Member_t)));
-                        }
-                    } else if constexpr (std::is_same_v<Member_t, TValue>) {
-                        result.emplace(Binding<TRoot, TValue>{ route });
-                    } else {
-                        result.emplace(this->Error(BindingErrorCode::TypeMismatch, segment, typeid(Member_t)));
-                    }
-                    return true;
-                };
-                std::apply([&]<class... TFields>(const TFields&... fields) {
-                    static_cast<void>((match(fields) || ...));
-                }, schema.fields);
-                if (result) {
-                    return std::move(*result);
-                }
-
-                auto error = this->Error(BindingErrorCode::UnknownField, segment);
-                for (const auto available : schema.Names()) {
-                    error.availableNames.emplace_back(available);
-                }
-                return error;
-            }
-
-            BindingError Error(BindingErrorCode code, std::size_t segment, std::optional<std::type_index> actualType = {}) const {
-                return {
-                    .code = code,
-                    .path = std::wstring{ this->path },
-                    .segment = segment,
-                    .expectedType = typeid(TValue),
-                    .actualType = actualType,
-                    .availableNames = {},
-                };
-            }
-        };
-
-        struct Start {
-            template<class TPath>
-            constexpr TPath operator/(const TPath& path) const {
-                return path;
-            }
-        };
     } // namespace details
 
     template<class TRoot, class... TFields>
@@ -96,6 +24,14 @@ namespace unitoffice::reflaction::core {
         consteval explicit Schema(TFields... fields)
             : fields{ fields... } {
             static_assert((std::is_same_v<TRoot, typename TFields::Root_t> && ...));
+            this->VisitFields([this](const auto& field) {
+                if (field.isDefault) {
+                    if (!this->defaultName.empty()) {
+                        throw "Duplicate default field";
+                    }
+                    this->defaultName = field.name;
+                }
+            });
             const auto names = this->Names();
             for (std::size_t i = 0; i < names.size(); ++i) {
                 if (!details::ValidName(names[i])) {
@@ -124,14 +60,83 @@ namespace unitoffice::reflaction::core {
             }, this->fields);
         }
 
+        constexpr std::wstring_view DefaultName() const noexcept {
+            return this->defaultName;
+        }
+
+        template<class TVisitor>
+        constexpr void VisitFields(TVisitor&& visitor) const {
+            std::apply([&](const TFields&... fields) {
+                (visitor(fields), ...);
+            }, this->fields);
+        }
+
+        template<class TVisitor>
+        constexpr bool VisitField(std::wstring_view name, TVisitor&& visitor) const {
+            return std::apply([&](const TFields&... fields) -> bool {
+                return ((fields.name == name && (visitor(fields), true)) || ...);
+            }, this->fields);
+        }
+
+        template<class TVisitor>
+        std::optional<BindingError> VisitPath(std::wstring_view path, TVisitor&& visitor) const {
+            return this->Visit(path, 0, 0, details::Identity{}, visitor);
+        }
+
         template<class TValue>
         Resolution_t<TRoot, TValue> Resolve(std::wstring_view path) const {
-            return details::Resolver<TRoot, TValue>{ path }.Resolve(*this, 0, 0, details::Start{});
+            std::optional<Resolution_t<TRoot, TValue>> result;
+            auto error = this->VisitPath(path, [&](const auto& field, const auto& parent, std::size_t segment) {
+                result.emplace(details::Resolver<TRoot, TValue>{ path }.Bind(field, parent, segment));
+            });
+            if (error) {
+                error->expectedType = typeid(TValue);
+                return std::move(*error);
+            }
+            return std::move(*result);
         }
 
     private:
-        template<class, class>
-        friend struct details::Resolver;
+        template<class, class...>
+        friend class Schema;
+
+        template<class TParent, class TVisitor>
+        std::optional<BindingError> Visit(
+            std::wstring_view path,
+            std::size_t offset,
+            std::size_t segment,
+            TParent parent,
+            TVisitor& visitor
+        ) const {
+            const auto dot = path.find(L'.', offset);
+            const auto name = path.substr(offset, dot - offset);
+            auto failure = [&](BindingErrorCode code) -> BindingError {
+                return { code, std::wstring{ path }, segment, typeid(void), {}, {} };
+            };
+            if (!details::ValidName(name)) {
+                return failure(BindingErrorCode::InvalidPath);
+            }
+
+            // Продолжаем путь только через явно опубликованную схему объекта.
+            std::optional<BindingError> error;
+            const bool found = this->VisitField(name, [&]<class TField>(const TField& field) {
+                if (dot == path.npos) {
+                    visitor(field, parent, segment);
+                } else if constexpr (TField::nested) {
+                    error = field.schema.Visit(path, dot + 1, segment + 1, details::Access{ parent, field.path }, visitor);
+                } else {
+                    error = failure(TField::collection ? BindingErrorCode::CollectionScopeRequired : BindingErrorCode::NotObject);
+                    error->actualType = typeid(typename TField::Value_t);
+                }
+            });
+            if (!found) {
+                error = failure(BindingErrorCode::UnknownField);
+                for (const auto available : this->Names()) {
+                    error->availableNames.emplace_back(available);
+                }
+            }
+            return error;
+        }
 
         template<class TField>
         static FieldInfo st_Describe(const TField& field) {
@@ -140,10 +145,13 @@ namespace unitoffice::reflaction::core {
                 .name = std::wstring{ field.name },
                 .typeIndex = typeid(Value_t),
                 .isReadable = true,
-                .isWritable = std::is_assignable_v<Value_t&, const Value_t&>,
+                .isWritable = TField::writable && !TField::collection,
+                .isOptional = details::Value_t<Value_t>::optional,
+                .isDefault = field.isDefault,
+                .isCollection = TField::collection,
                 .children = {},
             };
-            if constexpr (TField::nested) {
+            if constexpr (TField::nested || TField::collection) {
                 info.children = field.schema.Describe();
                 if constexpr (std::is_const_v<Value_t>) {
                     Schema::st_MarkReadOnly(info.children);
@@ -161,6 +169,7 @@ namespace unitoffice::reflaction::core {
 
     private:
         std::tuple<TFields...> fields;
+        std::wstring_view defaultName{};
     };
 
     template<class TRoot, class... TFields>
