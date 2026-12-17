@@ -1,6 +1,7 @@
-#include "UnitOffice/PersonalEventsBuilder.Core/Presentation/Workspace/WorkspacePresentation.h"
+#include "WorkspacePresentation.p.h"
 
 #include "../../Definitions/FormComposition.p.h"
+#include "../Grid/GridLayout.p.h"
 
 #include <algorithm>
 #include <stdexcept>

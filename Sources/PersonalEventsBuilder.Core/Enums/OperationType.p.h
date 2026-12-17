@@ -1,5 +1,5 @@
 #pragma once
-#include "OperationTypeMembers.h"
+#include "UnitOffice/PersonalEventsBuilder.Core/Enums/OperationTypeMembers.h"
 
 namespace unitoffice::personaleventsbuilder::core::enums {
     enum class OperationType {

@@ -1,6 +1,6 @@
 #pragma once
-#include "../../Enums/GroupId.h"
-#include "../Forms/FormModel.h"
+#include "UnitOffice/PersonalEventsBuilder.Core/Presentation/Forms/FormModel.h"
+#include "UnitOffice/PersonalEventsBuilder.Core/Enums/GroupId.h"
 
 #include <span>
 

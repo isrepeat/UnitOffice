@@ -1,10 +1,9 @@
 #pragma once
-#include "../../Enums/CollisionPolicy.h"
-#include "../../Enums/GridAlignment.h"
-#include "../../Enums/GridDirection.h"
+#include "UnitOffice/PersonalEventsBuilder.Core/Presentation/Grid/GridLayoutData.h"
 
-#include "GridLayoutData.h"
-#include "RegionKey.h"
+#include "GridPlacement.p.h"
+#include "GridGroup.p.h"
+#include "GridPoint.p.h"
 
 #include <algorithm>
 #include <stdexcept>
@@ -12,33 +11,8 @@
 #include <utility>
 #include <variant>
 #include <limits>
-#include <vector>
 
 namespace unitoffice::personaleventsbuilder::core::presentation::grid {
-    struct GridPoint {
-        int x;
-        int y;
-    };
-
-    struct GridPlacement {
-        std::variant<GroupKey, RegionKey> anchor;
-        enums::GridDirection direction;
-        enums::GridAlignment alignment = enums::GridAlignment::Start;
-        int gap = 0;
-        enums::CollisionPolicy collisionPolicy = enums::CollisionPolicy::Reject;
-    };
-
-    template<typename TData>
-    struct GridGroup {
-        struct Item {
-            enums::RegionId id;
-            GridRegion<TData> region;
-        };
-
-        enums::GroupId id;
-        std::vector<Item> items;
-    };
-
     template<typename TData>
     class GridLayout {
         using Layout_t = GridLayoutData<TData, RegionKey>;

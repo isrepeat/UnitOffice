@@ -1,6 +1,6 @@
 #include "UnitOffice/PersonalEventsBuilder.Core/EventBuilder.h"
 
-#include "UnitOffice/PersonalEventsBuilder.Core/Presentation/Workspace/WorkspacePresentation.h"
+#include "Presentation/Workspace/WorkspacePresentation.p.h"
 
 #include <utility>
 

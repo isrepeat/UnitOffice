@@ -1,5 +1,5 @@
 #pragma once
-#include "../Presentation/Workspace/FormDescription.p.h"
+#include "../Presentation/Workspace/Form/FieldSpec.p.h"
 
 namespace unitoffice::personaleventsbuilder::core::definitions::hospitals {
     namespace form = presentation::workspace::form;

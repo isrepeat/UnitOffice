@@ -1,4 +1,7 @@
 #pragma once
+#include "../Presentation/Workspace/Form/FormDescription.p.h"
+#include "../Presentation/Workspace/Form/Button.p.h"
+
 #include "EventFields.p.h"
 #include "Personnel.p.h"
 #include "Hospitals.p.h"
@@ -6,7 +9,7 @@
 #include <array>
 
 namespace unitoffice::personaleventsbuilder::core::presentation::workspace::form::composition {
-    inline constexpr auto primaryRow = form::row<
+    inline constexpr auto primaryRow = FormDescription::st_Row<
         definitions::personnel::fields::rank,
         definitions::personnel::fields::name,
         definitions::personnel::fields::taxId,
@@ -21,9 +24,9 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace::form
         definitions::event::fields::documentNumber,
         definitions::event::fields::documentDate
     >();
-    inline constexpr auto primary = form::resolve(enums::GroupId::Form, primaryRow);
+    inline constexpr auto primary = FormDescription::st_Resolve(enums::GroupId::Form, primaryRow);
 
-    inline constexpr auto documentAnchor = form::anchor(
+    inline constexpr auto documentAnchor = FormDescription::st_Anchor(
         { enums::GroupId::Form },
         enums::RegionId::FieldDocumentType
     );
@@ -35,38 +38,38 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace::form
         },
     };
 
-    inline constexpr auto extensions = form::extensions(
-        form::left(
+    inline constexpr auto extensions = FormDescription::st_Extensions(
+        FormDescription::st_Left(
             enums::GroupId::FormHospital,
-            form::row<
+            FormDescription::st_Row<
                 definitions::hospitals::fields::hospital,
                 definitions::hospitals::fields::hospitalShortName
             >()
         ),
-        form::left(
+        FormDescription::st_Left(
             enums::GroupId::FormEventPlace,
-            form::row<definitions::event::fields::eventPlace>()
+            FormDescription::st_Row<definitions::event::fields::eventPlace>()
         ),
-        form::right(
+        FormDescription::st_Right(
             enums::GroupId::FormArrivalDate,
-            form::row<definitions::event::fields::arrivalDate>()
+            FormDescription::st_Row<definitions::event::fields::arrivalDate>()
         ),
-        form::right(
+        FormDescription::st_Right(
             enums::GroupId::FormDepartureDate,
-            form::row<definitions::event::fields::departureDate>()
+            FormDescription::st_Row<definitions::event::fields::departureDate>()
         ),
-        form::right(
+        FormDescription::st_Right(
             enums::GroupId::FormDepartureTerm,
-            form::row<definitions::event::fields::departureTerm>()
+            FormDescription::st_Row<definitions::event::fields::departureTerm>()
         ),
-        form::right(
+        FormDescription::st_Right(
             enums::GroupId::FormStatusChangeDate,
-            form::row<definitions::event::fields::statusChangeDate>()
+            FormDescription::st_Row<definitions::event::fields::statusChangeDate>()
         ),
-        form::below(
+        FormDescription::st_Below(
             enums::GroupId::FormExDocument,
             documentAnchor,
-            form::row<
+            FormDescription::st_Row<
                 definitions::event::fields::documentType,
                 definitions::event::fields::documentNumber,
                 definitions::event::fields::documentDate
