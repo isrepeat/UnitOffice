@@ -6,6 +6,7 @@
 
 #include <algorithm>
 #include <stdexcept>
+#include <memory>
 #include <span>
 
 namespace unitoffice::personaleventsbuilder::core::presentation::form {
@@ -13,18 +14,15 @@ namespace unitoffice::personaleventsbuilder::core::presentation::form {
         using Layout_t = grid::GridLayout<FormRegionData_t>;
         using Group_t = grid::GridGroup<FormRegionData_t>;
 
-        Group_t CreateFieldGroup(enums::GroupId groupId, std::span<const Field> fields, enums::Placement placement) {
+        Group_t CreateFieldGroup(enums::GroupId groupId, std::span<const grid::GridRegion<FieldDesc>> fields, enums::Placement placement) {
             Group_t group{ groupId, {} };
-            for (const auto& field : fields) {
+            for (const auto& [bounds, fieldDesc, presentation] : fields) {
                 group.items.push_back({
-                    .id = field.regionId,
+                    .id = fieldDesc.regionId,
                     .region = {
-                        .bounds = { field.column, 0, field.width, field.height },
-                        .data = FormFieldDesc{
-                            .caption = field.caption,
-                            .placement = placement,
-                        },
-                        .presentation = { .showBackgroundGridLines = false },
+                        .bounds = bounds,
+                        .data = std::make_shared<Field>(fieldDesc, placement),
+                        .presentation = presentation,
                     },
                 });
             }

@@ -8,6 +8,7 @@
 
 #include <utility>
 #include <variant>
+#include <memory>
 #include <vector>
 
 namespace winrt::PersonalEventsBuilder::WinRt::implementation::interop {
@@ -35,8 +36,8 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation::interop {
             };
         }
 
-        static Windows::Foundation::IInspectable st_BoxRegionData(core::presentation::form::FormFieldDesc&& formFieldDesc) {
-            return winrt::make<FormField>(std::move(formFieldDesc));
+        static Windows::Foundation::IInspectable st_BoxRegionData(std::shared_ptr<core::presentation::form::Field>&& field) {
+            return winrt::make<FormField>(std::move(field));
         }
 
         static Windows::Foundation::IInspectable st_BoxRegionData(const core::presentation::form::FormButtonData& formButtonData) {

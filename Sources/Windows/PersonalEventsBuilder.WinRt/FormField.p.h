@@ -9,37 +9,40 @@
 #include <UnitOffice/PersonalEventsBuilder.Core/Presentation/Form/FormModel.h>
 
 #include <string_view>
+#include <stdexcept>
 #include <utility>
+#include <memory>
 
 namespace winrt::PersonalEventsBuilder::WinRt::implementation {
     struct FormField : winrt::implements<FormField, WinRt::IFormField, Microsoft::UI::Xaml::Data::INotifyPropertyChanged> {
-        using FormFieldDesc_t = ::unitoffice::personaleventsbuilder::core::presentation::form::FormFieldDesc;
+        using Field_t = ::unitoffice::personaleventsbuilder::core::presentation::form::Field;
         using Handler_t = Microsoft::UI::Xaml::Data::PropertyChangedEventHandler;
 
-        explicit FormField(FormFieldDesc_t formFieldDesc)
-            : formFieldDesc{ std::move(formFieldDesc) } {
+        explicit FormField(std::shared_ptr<Field_t> field)
+            : field{ std::move(field) } {
         }
 
         WinRt::FormFieldDesc FormFieldDesc() const {
             return {
-                .Caption = winrt::hstring{ this->formFieldDesc.caption },
-                .Placement = static_cast<WinRt::enums::Placement>(this->formFieldDesc.placement),
-                .IsReadOnly = this->formFieldDesc.isReadOnly,
+                .Caption = winrt::hstring{ this->field->GetDesc().caption },
+                .Placement = static_cast<WinRt::enums::Placement>(this->field->GetPlacement()),
+                .IsReadOnly = this->field->GetDesc().isReadOnly,
             };
         }
 
         winrt::hstring Value() const {
-            return winrt::hstring{ *this->formFieldDesc.value };
+            return winrt::hstring{ this->field->GetValue() };
         }
 
         void Value(winrt::hstring const& value) {
-            if (*this->formFieldDesc.value != std::wstring_view{ value }) {
-                if (this->formFieldDesc.isReadOnly) {
-                    throw winrt::hresult_illegal_method_call();
+            try {
+                if (!this->field->SetValue(std::wstring_view{ value })) {
+                    return;
                 }
-                *this->formFieldDesc.value = std::wstring_view{ value };
-                this->propertyChanged(*this, Microsoft::UI::Xaml::Data::PropertyChangedEventArgs{ L"Value" });
+            } catch (const std::logic_error&) {
+                throw winrt::hresult_illegal_method_call();
             }
+            this->propertyChanged(*this, Microsoft::UI::Xaml::Data::PropertyChangedEventArgs{ L"Value" });
         }
 
         winrt::event_token PropertyChanged(Handler_t const& handler) {
@@ -51,7 +54,7 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation {
         }
 
     private:
-        FormFieldDesc_t formFieldDesc;
+        std::shared_ptr<Field_t> field;
         winrt::event<Handler_t> propertyChanged;
     };
 }

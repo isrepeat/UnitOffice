@@ -1,7 +1,6 @@
 #pragma once
 #include "Geometry/FormGeometry.p.h"
 #include "ExtensionSet.p.h"
-#include "FieldSpec.p.h"
 #include "Group.p.h"
 
 #include <cstddef>
@@ -14,42 +13,36 @@ namespace unitoffice::personaleventsbuilder::core::presentation::form {
     public:
         FormCompositor() = delete;
 
-        template<const auto&... Specs>
+        template<const auto&... Descs>
         static consteval auto st_Row() {
             return std::array{
-                Specs...,
+                Descs...,
             };
         }
 
         template<std::size_t Size>
-        static consteval auto st_Resolve(enums::GroupId groupId, const std::array<FieldSpec, Size>& fieldSpecs) {
-            std::array<Field, Size> fields{};
-            // Вычисляем начало каждого поля и проверяем пересечения с предыдущими полями.
-            int next = 0;
-            for (std::size_t i = 0; i < fieldSpecs.size(); ++i) {
-                const auto& fieldSpec = fieldSpecs[i];
-                const auto style = geometry::styleSheet.Resolve(geometry::Context{ enums::Element::Field, groupId, fieldSpec.regionId });
+        static consteval auto st_Resolve(enums::GroupId groupId, const std::array<FieldDesc, Size>& fieldDescs) {
+            std::array<grid::GridRegion<FieldDesc>, Size> fields{};
+            // Размещаем поля подряд в порядке объявления.
+            int column = 0;
+            for (std::size_t i = 0; i < fieldDescs.size(); ++i) {
+                const auto& fieldDesc = fieldDescs[i];
+                const auto style = geometry::styleSheet.Resolve(geometry::Context{ enums::Element::Field, groupId, fieldDesc.regionId });
                 const int width = style.width.value();
-                const int column = fieldSpec.column.value_or(next);
                 if (column > std::numeric_limits<int>::max() - width) {
                     throw "Invalid field extent";
                 }
-                next = column + width;
                 for (std::size_t j = 0; j < i; ++j) {
-                    if (fields[j].regionId == fieldSpec.regionId) {
+                    if (fields[j].data.regionId == fieldDesc.regionId) {
                         throw "Duplicate field ID in form group";
-                    }
-                    if (column < fields[j].column + fields[j].width && fields[j].column < next) {
-                        throw "Overlapping row fields";
                     }
                 }
                 fields[i] = {
-                    .width = width,
-                    .height = style.height.value(),
-                    .column = column,
-                    .regionId = fieldSpec.regionId,
-                    .caption = fieldSpec.caption,
+                    .bounds = { column, 0, width, style.height.value() },
+                    .data = fieldDesc,
+                    .presentation = { .showBackgroundGridLines = false },
                 };
+                column += width;
             }
             return fields;
         }
