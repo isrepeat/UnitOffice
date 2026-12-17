@@ -3,7 +3,6 @@
 #include <UnitOffice/PersonalEventsBuilder.Core/Presentation/Forms/FormModel.h>
 
 #include "../GridLayoutData.p.h"
-#include "../PresentedTable.p.h"
 #include "../GridRegion.p.h"
 #include "../FormField.p.h"
 
@@ -48,10 +47,6 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation::interop {
             return nullptr;
         }
 
-        static Windows::Foundation::IInspectable st_BoxRegionData(core::presentation::tables::PresentedTable&& presentedTable) {
-            return winrt::make<PresentedTable>(std::move(presentedTable));
-        }
-
         template<typename... TData>
         static Windows::Foundation::IInspectable st_BoxRegionData(std::variant<TData...>&& data) {
             return std::visit([](auto&& value) {
@@ -87,5 +82,4 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation::interop {
     }
 
     template WinRt::IGridLayoutData st_ToWinRt(core::presentation::forms::FormLayout_t);
-    template WinRt::IGridLayoutData st_ToWinRt(core::presentation::grid::GridLayoutData<std::variant<std::monostate, core::presentation::tables::PresentedTable>, core::presentation::grid::RegionKey>);
 }

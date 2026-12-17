@@ -42,12 +42,7 @@ namespace PersonalEventsBuilder.States {
             this.StartedAt = previousOperation?.StartedAt ?? Stopwatch.GetTimestamp();
             this.Id = nt_operationInfo.Id;
             this.nt_OperationType = nt_operationInfo.OperationType;
-            this.Title = Localization.UiStrings.st_Get(this.nt_OperationType switch {
-                WinRt.enums.OperationType.SearchCandidates => "Tr_SearchCandidates",
-                WinRt.enums.OperationType.LoadSources => "Tr_LoadSources",
-                WinRt.enums.OperationType.RenderPreview => "Tr_RenderPreview",
-                _ => "Tr_OperationsTitle",
-            });
+            this.Title = Localization.UiStrings.st_Get("Tr_OperationsTitle");
             this.IsCancellationRequested = nt_operationInfo.CancellationRequested;
             this.CanCancel = nt_operationInfo.Cancellable && !nt_operationInfo.CancellationRequested;
             this.Detail = nt_operationInfo.CancellationRequested ? Localization.UiStrings.st_Get("Tr_Cancelling") : nt_operationInfo.Detail;

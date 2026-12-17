@@ -19,10 +19,6 @@
     </_ResourceCulture>
     <PRIResource Include="@(_ResourceCulture->'$(_ResourceOutput)\%(Identity)Resources.resw')"
                  Link="Localization\Strings\%(CulturePath)Resources.resw" Visible="false" />
-    <None Update="$(MSBuildThisFileDirectory)Templates\*.xml"
-          TargetPath="Templates\%(Filename)%(Extension)"
-          CopyToOutputDirectory="PreserveNewest"
-          CopyToPublishDirectory="PreserveNewest" />
     <ProjectReference Include="$(_CursorToolProject)" Condition="'$(BuildingInsideVisualStudio)' == 'true'"
                       ReferenceOutputAssembly="false" SkipGetTargetFrameworkProperties="true" />
     <_CursorSvg Include="$(MSBuildThisFileDirectory)UDK\WinUI\Layout\Cursors\*.svg" />

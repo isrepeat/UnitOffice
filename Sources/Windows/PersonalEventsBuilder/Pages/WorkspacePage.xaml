@@ -6,7 +6,6 @@
       xmlns:udkLayout="using:UDK.WinUI.Layout"
       xmlns:udkGridControls="using:UDK.WinUI.Grid.Controls"
       xmlns:udkLayoutControls="using:UDK.WinUI.Layout.Controls"
-      xmlns:udkOperationsControls="using:UDK.WinUI.Operations.Controls"
       Style="{StaticResource WorkspacePageStyle}">
     <Grid>
         <udkLayoutControls:WorkspaceHost x:Name="Workspace"
@@ -23,35 +22,10 @@
             <udkLayout:Zone Direction="Columns">
                 <udkLayout:Zone Size="91.5*"
                                 Direction="Rows">
-                    <udkLayout:Zone Size="Auto"
-                                    MinSize="48"
-                                    Direction="Columns">
-                        <udkLayout:Zone Style="{StaticResource ZonePanelStyle}"
-                                        Size="54*">
-                            <views:CommandPanel x:Name="Commands" />
-                        </udkLayout:Zone>
-                        <udkLayout:Splitter Thickness="{StaticResource MainSplitterThickness}"
-                                            HitTestSize="{StaticResource MainSplitterHitTestSize}" />
-                        <udkLayout:Zone Style="{StaticResource ZonePanelStyle}"
-                                        Size="9*">
-                            <StackPanel Margin="4"
-                                        Spacing="6">
-                                <TextBlock Text="Новое событие" />
-                                <Button HorizontalAlignment="Stretch"
-                                        Padding="4,6"
-                                        Command="{Binding OnLoadSourcesCommand}"
-                                        IsEnabled="{Binding LoadSourcesOperationState.IsAvailable}" />
-                                <TextBlock Style="{StaticResource CaptionTextBlockStyle}"
-                                           Text="{Binding SourceStatus}"
-                                           TextWrapping="Wrap" />
-                            </StackPanel>
-                        </udkLayout:Zone>
-                        <udkLayout:Splitter Thickness="{StaticResource MainSplitterThickness}"
-                                            HitTestSize="{StaticResource MainSplitterHitTestSize}" />
-                        <udkLayout:Zone Style="{StaticResource ZonePanelStyle}"
-                                        Size="37*">
-                            <views:WordPreview DataContext="{Binding WordPreviewModel}" />
-                        </udkLayout:Zone>
+                    <udkLayout:Zone Style="{StaticResource ZonePanelStyle}"
+                                    Size="Auto"
+                                    MinSize="48">
+                        <views:CommandPanel x:Name="Commands" />
                     </udkLayout:Zone>
                     <udkLayout:Splitter Thickness="{StaticResource MainSplitterThickness}"
                                         HitTestSize="{StaticResource MainSplitterHitTestSize}" />
@@ -67,33 +41,11 @@
                                              Composition="{x:Bind EventGrids}"
                                              GridLayoutData="{Binding FormLayoutData}"
                                              CompositionOrder="0"
-                                             OnAddDocumentCommand="{Binding OnAddDocumentCommand}"
-                                             OnConfirmFieldCommand="{Binding OnConfirmFieldCommand}">
+                                             OnAddDocumentCommand="{Binding OnAddDocumentCommand}">
                                 <views:EventForm.RowAxis>
                                     <udkGrid:GridAxis Step="30" />
                                 </views:EventForm.RowAxis>
                             </views:EventForm>
-                        </udkLayout:Zone>
-                        <udkLayout:Splitter Thickness="{StaticResource MainSplitterThickness}"
-                                            HitTestSize="{StaticResource MainSplitterHitTestSize}" />
-                        <udkLayout:Zone x:Name="CandidatesZone"
-                                        Style="{StaticResource ZonePanelStyle}"
-                                        Size="Auto"
-                                        Title="Кандидати">
-                            <udkOperationsControls:OperationPresenter MinHeight="144"
-                                                                      OperationState="{Binding CandidatesOperationState}">
-                                <udkOperationsControls:OperationPresenter.Child>
-                                    <views:GridTable VerticalAlignment="Top"
-                                                     Composition="{x:Bind EventGrids}"
-                                                     GridLayoutData="{Binding CandidateLayoutData}"
-                                                     CompositionOrder="1"
-                                                     OnAcceptRowCommand="{Binding OnApplyCandidateCommand}">
-                                        <views:GridTable.RowAxis>
-                                            <udkGrid:GridAxis Step="8" />
-                                        </views:GridTable.RowAxis>
-                                    </views:GridTable>
-                                </udkOperationsControls:OperationPresenter.Child>
-                            </udkOperationsControls:OperationPresenter>
                         </udkLayout:Zone>
                     </udkLayout:Zone>
                 </udkLayout:Zone>
@@ -127,7 +79,6 @@
                                       HorizontalScrollBarVisibility="Disabled">
                             <StackPanel>
                                 <udkLayoutControls:ZoneTab TargetZone="{x:Bind FormZone}" />
-                                <udkLayoutControls:ZoneTab TargetZone="{x:Bind CandidatesZone}" />
                             </StackPanel>
                         </ScrollViewer>
                     </udkLayout:Zone>

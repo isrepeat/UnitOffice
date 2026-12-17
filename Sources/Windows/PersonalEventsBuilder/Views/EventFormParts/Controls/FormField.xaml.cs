@@ -1,4 +1,3 @@
-using System.Windows.Input;
 using Windows.UI.Core;
 using Windows.System;
 using Microsoft.UI.Xaml;
@@ -39,15 +38,6 @@ namespace PersonalEventsBuilder.Views.EventFormParts.Controls {
         public static readonly DependencyProperty FieldBrushProperty = DependencyProperty.Register(
             nameof(FieldBrush), typeof(Brush), typeof(FormField), new PropertyMetadata(null));
 
-        private bool triggersCandidateSearch;
-        public bool TriggersCandidateSearch {
-            get => this.triggersCandidateSearch;
-            set {
-                this.triggersCandidateSearch = value;
-                VisualStateManager.GoToState(this, value ? "CandidateSearchField" : "RegularField", false);
-            }
-        }
-
         private bool isReadOnly;
         public bool IsReadOnly {
             get => this.isReadOnly;
@@ -61,14 +51,10 @@ namespace PersonalEventsBuilder.Views.EventFormParts.Controls {
             }
         }
 
-        public object? ConfirmParameter { get; set; }
-
         internal UDK.WinUI.Grid.GridArea NavigationBounds { get; set; }
 
         private Control? returnFocus;
         private FormFieldEditor? activeEditor;
-
-        public ICommand? OnConfirmFieldCommand { get; set; }
 
         public FormField() {
             this.InitializeComponent();
@@ -119,8 +105,6 @@ namespace PersonalEventsBuilder.Views.EventFormParts.Controls {
                         this.FinishInput(this.activeEditor.Text);
                     }
                     return true;
-                case VirtualKey.Enter when this.TriggersCandidateSearch:
-                    return this.ConfirmField();
                 default:
                     return false;
             }
@@ -186,19 +170,10 @@ namespace PersonalEventsBuilder.Views.EventFormParts.Controls {
                 if (confirmedText != this.Value) {
                     this.Value = confirmedText;
                 }
-                this.ConfirmField();
             }
             if (restoreFocus) {
                 target?.Focus(FocusState.Keyboard);
             }
-        }
-
-        private bool ConfirmField() {
-            if (this.OnConfirmFieldCommand is not { } command || !command.CanExecute(this.ConfirmParameter)) {
-                return false;
-            }
-            command.Execute(this.ConfirmParameter);
-            return true;
         }
 
         private void CloseEditor() {

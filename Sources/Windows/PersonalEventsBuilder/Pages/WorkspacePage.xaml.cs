@@ -70,7 +70,6 @@ namespace PersonalEventsBuilder.Pages {
         private void OnInitialLoad(object sender, RoutedEventArgs args) {
             this.Loaded -= this.OnInitialLoad;
             this.Commands.FocusMode(this.WorkspacePageViewModel.SelectedModeId);
-            this.WorkspacePageViewModel.OnLoadSourcesCommand.Execute(null);
         }
     }
 }

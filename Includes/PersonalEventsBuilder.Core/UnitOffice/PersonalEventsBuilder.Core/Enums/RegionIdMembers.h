@@ -22,5 +22,4 @@
     FieldDepartureDate = 19, \
     FieldDepartureTerm = 20, \
     FieldStatusChangeDate = 21, \
-    FieldBtnAddDocument = 22, \
-    CandidatesTable = 23,
+    FieldBtnAddDocument = 22,

@@ -8,7 +8,6 @@
 #include "Enums/Element.p.h"
 
 #include <optional>
-#include <limits>
 
 namespace unitoffice::personaleventsbuilder::core::presentation::workspace::geometry {
     struct Context {
@@ -38,21 +37,12 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace::geom
         } };
     }
 
-    // Размеры заданы в делениях соответствующей сетки формы или кандидатов.
+    // Размеры заданы в делениях сетки формы.
     inline constexpr auto workspace = grid::geometry::stylesheet(
         grid::geometry::rule(type<enums::Element::Field>(), { .width = 1, .height = 3 }),
-        grid::geometry::rule(type<enums::Element::Button>(), { .width = 1, .height = 1 }),
-        grid::geometry::rule(type<enums::Element::TableHeader>(), { .height = 5 }),
-        grid::geometry::rule(type<enums::Element::TableRow>(), { .height = 6 })
+        grid::geometry::rule(type<enums::Element::Button>(), { .width = 1, .height = 1 })
     );
 
     // Минимальная область формы общая для всех режимов.
     inline constexpr grid::GridArea formBounds{ -3, 0, 18, workspace.Resolve(Context{ enums::Element::Field }).height.value() };
-
-    inline constexpr int headerHeight = workspace.Resolve(Context{ enums::Element::TableHeader }).height.value();
-    inline constexpr int rowHeight = workspace.Resolve(Context{ enums::Element::TableRow }).height.value();
-
-    // Основная часть и расширение строки занимают равные доли.
-    static_assert(rowHeight <= std::numeric_limits<int>::max() / 2);
-    inline constexpr int expandedRowHeight = rowHeight * 2;
 }

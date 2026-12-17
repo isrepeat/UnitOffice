@@ -40,7 +40,6 @@ namespace unitoffice::personaleventsbuilder::core {
         enums::EventModeSet set;
         enums::EventModeGroup group;
         std::vector<enums::GroupId> formGroups;
-        std::wstring previewTemplateId;
     };
 
     class EventModeCatalog {

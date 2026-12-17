@@ -54,7 +54,6 @@
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Localization\UiStrings.cs" Link="Localization\UiStrings.cs" />
     <Page Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\MainWindow.xaml" Link="MainWindow.xaml" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\MainWindow.xaml.cs" Link="MainWindow.xaml.cs" />
-    <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Model\WordPreviewModel.cs" Link="Model\WordPreviewModel.cs" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Pages\IPageKeyHandler.cs" Link="Pages\IPageKeyHandler.cs" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Pages\PageManager.cs" Link="Pages\PageManager.cs" />
     <Page Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Pages\SettingsPage.xaml" Link="Pages\SettingsPage.xaml" />
@@ -146,16 +145,12 @@
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Views\GridTableParts\WeightedStackPanel.cs" Link="Views\GridTableParts\WeightedStackPanel.cs" />
     <Page Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Views\PaletteEditor.xaml" Link="Views\PaletteEditor.xaml" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Views\PaletteEditor.xaml.cs" Link="Views\PaletteEditor.xaml.cs" />
-    <Page Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Views\WordPreview.xaml" Link="Views\WordPreview.xaml" />
-    <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Views\WordPreview.xaml.cs" Link="Views\WordPreview.xaml.cs" />
     <None Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\PersonalEventsBuilder.Runtime.props" Link="PersonalEventsBuilder.Runtime.props" />
     <None Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Localization\Strings\ru-RU\Documents.xml" Link="Localization\Strings\ru-RU\Documents.xml" />
     <None Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Localization\Strings\ru-RU\Resources.xml" Link="Localization\Strings\ru-RU\Resources.xml" />
     <None Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Localization\Strings\uk-UA\Documents.xml" Link="Localization\Strings\uk-UA\Documents.xml" />
     <None Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Localization\Strings\uk-UA\Resources.xml" Link="Localization\Strings\uk-UA\Resources.xml" />
     <None Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Localization\GenerateResources.ps1" Link="Localization\GenerateResources.ps1" />
-    <None Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Templates\Common.Document.xml" Link="Templates\Common.Document.xml" />
-    <None Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Templates\FromTreatment.xml" Link="Templates\FromTreatment.xml" />
     <None Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Layout\Cursors\HorizontalSplitter.svg" Link="UDK\WinUI\Layout\Cursors\HorizontalSplitter.svg" />
     <None Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Layout\Cursors\VerticalSplitter.svg" Link="UDK\WinUI\Layout\Cursors\VerticalSplitter.svg" />
   </ItemGroup>

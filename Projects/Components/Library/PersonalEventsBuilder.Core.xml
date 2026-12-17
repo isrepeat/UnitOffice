@@ -7,20 +7,6 @@
              target="PersonalEventsBuilder.Core.Native"
              projectGuid="{7A55B9D0-4152-4E52-9336-74F2BB02AB55}">
       <Variants>static</Variants>
-      <Dependencies>
-        <Dependency target="Localization.Core.Native"
-                    visibility="private"
-                    linkage="same" />
-        <Dependency target="Reflaction.Core.Native"
-                    visibility="private"
-                    linkage="same" />
-        <Dependency target="Excel.Core.Native"
-                    visibility="public"
-                    linkage="same" />
-        <Dependency target="Templates.Core.Native"
-                    visibility="private"
-                    linkage="same" />
-      </Dependencies>
       <Files>
         <Input role="header">Includes/PersonalEventsBuilder.Core/UnitOffice/PersonalEventsBuilder.Core/**/*.h</Input>
         <Input role="header">Sources/PersonalEventsBuilder.Core/**/*.p.h</Input>
@@ -50,7 +36,7 @@
         <Files.Input role="msbuild-props">Sources/PersonalEventsBuilder.Core/PersonalEventsBuilder.Core.Packages.props</Files.Input>
         <Properties>
           <EnableNativePackageReferenceSupport>true</EnableNativePackageReferenceSupport>
-          <UniversalDevKitComponents>Helpers;Diagnostic</UniversalDevKitComponents>
+          <UniversalDevKitComponents>Helpers</UniversalDevKitComponents>
         </Properties>
       </Extension>
     </Project>

@@ -15,7 +15,6 @@
   <string id="Tr_ModeStatusTreatmentLocation">Смена места лечения</string>
   <string id="Tr_ModeStatusExtendLeave">Продление отпуска</string>
   <string id="Tr_ModeStatusOther">Другое изменение</string>
-  <string id="Tr_PreviewPending">Предпросмотр появится после подключения шаблонов.</string>
   <string id="Tr_LoadDatabase">Загрузить базу</string>
   <string id="Tr_ReloadConfiguration">Обновить конфигурацию</string>
   <string id="Tr_SaveEvent">Сохранить событие</string>
@@ -32,7 +31,6 @@
   <string id="Tr_CloseWindowMenu.Text">Закрыть окно</string>
   <string id="Tr_ToolsMenu.Title">Инструменты</string>
   <string id="Tr_ReloadConfigurationMenu.Text">Обновить конфигурацию</string>
-  <string id="Tr_WordPreviewHeading.Text">Предпросмотр Word</string>
   <string id="Tr_EventDetailsHeading.Text">Данные события</string>
   <string id="Tr_ActionsHeading.Text">Действия</string>
   <string id="Tr_LanguageMenu.Title">Язык</string>
@@ -124,23 +122,10 @@
   <string id="Tr_Field_date">Документ.Дата</string>
   <string id="Tr_AddAdditionalDocument.Content">Добавить документ</string>
   <string id="Tr_RemoveAdditionalDocument.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name">Удалить документ</string>
-  <string id="Tr_CandidateColumnName">Имя</string>
-  <string id="Tr_CandidateColumnDocumentType">Тип документа</string>
-  <string id="Tr_CandidateColumnEventPlace">Место события</string>
-  <string id="Tr_CandidateColumnArrivalDate">Дата прибытия</string>
-  <string id="Tr_CandidateColumnDepartureTerm">Срок убытия</string>
-  <string id="Tr_LoadSources">Загрузка источников</string>
-  <string id="Tr_LoadButton">Загрузить источники</string>
-  <string id="Tr_RefreshButton">Обновить источники</string>
-  <string id="Tr_SourcesMissing">Для поиска загрузите источники</string>
-  <string id="Tr_SourcesLoading">Загрузка…</string>
-  <string id="Tr_SourceLoadError">Ошибка загрузки</string>
   <string id="Tr_OperationCompleted">Выполнено</string>
   <string id="Tr_OperationCancelled">Отменено</string>
   <string id="Tr_OperationFailed">Ошибка</string>
   <string id="Tr_OperationHistory.Text">История за сеанс</string>
-  <string id="Tr_SearchCandidates">Поиск кандидатов</string>
-  <string id="Tr_RenderPreview">Формирование предпросмотра</string>
   <string id="Tr_Cancelling">Отмена…</string>
   <string id="Tr_OperationsTitle">Активные операции</string>
   <string id="Tr_OperationsHeader.Text">Операции</string>
@@ -149,7 +134,4 @@
   <string id="Tr_CancelOperation.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name">Отменить операцию</string>
   <string id="Tr_CancelOperation.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip">Отменить операцию</string>
   <string id="Tr_CancelAllOperations.Content">Отменить все</string>
-  <string id="Tr_ReloadTemplate">Обновить шаблон</string>
-  <string id="Tr_NoPreviewTemplate">Для выбранного события шаблон пока не задан.</string>
-  <string id="Tr_PreviewError">Ошибка предпросмотра</string>
 </resources>

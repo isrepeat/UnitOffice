@@ -15,7 +15,6 @@
   <string id="Tr_ModeStatusTreatmentLocation">Зміна місця лікування</string>
   <string id="Tr_ModeStatusExtendLeave">Продовження відпустки</string>
   <string id="Tr_ModeStatusOther">Інша зміна</string>
-  <string id="Tr_PreviewPending">Попередній перегляд з’явиться після підключення шаблонів.</string>
   <string id="Tr_LoadDatabase">Завантажити базу</string>
   <string id="Tr_ReloadConfiguration">Оновити конфіг</string>
   <string id="Tr_SaveEvent">Зберегти подію</string>
@@ -32,7 +31,6 @@
   <string id="Tr_CloseWindowMenu.Text">Закрити вікно</string>
   <string id="Tr_ToolsMenu.Title">Інструменти</string>
   <string id="Tr_ReloadConfigurationMenu.Text">Оновити конфіг</string>
-  <string id="Tr_WordPreviewHeading.Text">Прев’ю Word</string>
   <string id="Tr_EventDetailsHeading.Text">Дані події</string>
   <string id="Tr_ActionsHeading.Text">Дії</string>
   <string id="Tr_LanguageMenu.Title">Мова</string>
@@ -124,23 +122,10 @@
   <string id="Tr_Field_date">Документ.Дата</string>
   <string id="Tr_AddAdditionalDocument.Content">Додати документ</string>
   <string id="Tr_RemoveAdditionalDocument.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name">Видалити документ</string>
-  <string id="Tr_CandidateColumnName">Ім’я</string>
-  <string id="Tr_CandidateColumnDocumentType">Тип документа</string>
-  <string id="Tr_CandidateColumnEventPlace">Місце події</string>
-  <string id="Tr_CandidateColumnArrivalDate">Дата прибуття</string>
-  <string id="Tr_CandidateColumnDepartureTerm">Строк вибуття</string>
-  <string id="Tr_LoadSources">Завантаження джерел</string>
-  <string id="Tr_LoadButton">Завантажити джерела</string>
-  <string id="Tr_RefreshButton">Оновити джерела</string>
-  <string id="Tr_SourcesMissing">Для пошуку завантажте джерела</string>
-  <string id="Tr_SourcesLoading">Завантаження…</string>
-  <string id="Tr_SourceLoadError">Помилка завантаження</string>
   <string id="Tr_OperationCompleted">Виконано</string>
   <string id="Tr_OperationCancelled">Скасовано</string>
   <string id="Tr_OperationFailed">Помилка</string>
   <string id="Tr_OperationHistory.Text">Історія за сеанс</string>
-  <string id="Tr_SearchCandidates">Пошук кандидатів</string>
-  <string id="Tr_RenderPreview">Формування попереднього перегляду</string>
   <string id="Tr_Cancelling">Скасування…</string>
   <string id="Tr_OperationsTitle">Активні операції</string>
   <string id="Tr_OperationsHeader.Text">Операції</string>
@@ -149,7 +134,4 @@
   <string id="Tr_CancelOperation.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name">Скасувати операцію</string>
   <string id="Tr_CancelOperation.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip">Скасувати операцію</string>
   <string id="Tr_CancelAllOperations.Content">Скасувати всі</string>
-  <string id="Tr_ReloadTemplate">Оновити шаблон</string>
-  <string id="Tr_NoPreviewTemplate">Для вибраної події шаблон ще не задано.</string>
-  <string id="Tr_PreviewError">Помилка попереднього перегляду</string>
 </resources>

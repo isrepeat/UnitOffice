@@ -1,6 +1,7 @@
 #pragma once
 #include "EventFields.p.h"
-#include "Workspace.p.h"
+#include "Personnel.p.h"
+#include "Hospitals.p.h"
 
 #include <array>
 

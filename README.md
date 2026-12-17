@@ -6,7 +6,8 @@ Excel-прототип использует книгу с макросами, и
 
 ## Документация PersonalEventsBuilder
 
-- [Архитектура формы и контракт IFormField](Docs/PersonalEventsBuilder/FormFields.md) — хранение черновиков, редактирование, подстановка кандидатов и добавление документов.
-- [Reflaction.Core](Docs/PersonalEventsBuilder/ExportBindings.md) — типизированные пути формы, кандидатов и именованные привязки.
-- [Templates.Core](Docs/PersonalEventsBuilder/Templates.md) — XML-шаблоны и текстовый предпросмотр события.
+В ветке `LastRefact` доступны выбор режима, ручной ввод и добавление документов. Справочники, поиск кандидатов и предпросмотр отключены. Предыдущая интеграция сохранена в коммите `ba60230`.
+
+- [Поля и режимы формы](Docs/PersonalEventsBuilder/FormFields.md)
+- [Reflaction.Core](Docs/PersonalEventsBuilder/ExportBindings.md) и [Templates.Core](Docs/PersonalEventsBuilder/Templates.md) — примеры интеграции до рефакторинга.
 - [Сквозная сетка](Docs/PersonalEventsBuilder/GridLayout.md) — раскладки, шаблоны регионов, общие оси и кэш визуальных слоёв.

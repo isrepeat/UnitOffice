@@ -1,2 +1,0 @@
-#pragma once
-#define UNITOFFICE_CANDIDATE_REGION_ID_MEMBERS Table = 0,

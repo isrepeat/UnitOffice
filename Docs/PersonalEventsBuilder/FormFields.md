@@ -1,163 +1,18 @@
-# Архитектура формы PersonalEventsBuilder
+# Форма PersonalEventsBuilder в LastRefact
 
-Для каждого открытого режима Core хранит отдельный черновик события. При переключении режима или пересоздании контролов подтверждённые значения остаются в черновике. Срок хранения ограничен временем жизни модели в памяти. Сохранение события на диск в этот контракт не входит.
+[EventModeCatalog](../../Sources/PersonalEventsBuilder.Core/EventModeCatalog.cpp) перечисляет режимы и дополнительные группы полей каждого режима. [FormComposition](../../Sources/PersonalEventsBuilder.Core/Definitions/FormComposition.p.h) задаёт общую строку, кнопки и положение дополнительных групп. В описаниях полей остались идентификатор региона, ключ подписи и необязательная позиция колонки.
 
-## Кто чем управляет
+[EventBuilder](../../Sources/PersonalEventsBuilder.Core/EventBuilder.cpp) хранит раскладку каждого посещённого режима до закрытия страницы. При переключении между режимами введённый текст сохраняется. Дополнительный документ получает отдельную группу полей.
 
-| Компонент | Ответственность |
-| --- | --- |
-| [EventDraft](../../Includes/PersonalEventsBuilder.Core/UnitOffice/PersonalEventsBuilder.Core/Model/EventDraft.h) | Хранит данные человека, рапорта, больницы, места, даты и продолжительности события, основного и дополнительных документов. |
-| [EventBuilder](../../Sources/PersonalEventsBuilder.Core/EventBuilder.cpp) | Выбирает режим, создаёт его `ModeState`, связывает поля с черновиком, добавляет документы и применяет кандидата. |
-| [Personnel](../../Sources/PersonalEventsBuilder.Core/Definitions/Personnel.p.h) | Описывает ШПО, справочники падежей, группы человека и рапортующего и их поля. |
-| [Hospitals](../../Sources/PersonalEventsBuilder.Core/Definitions/Hospitals.p.h) | Описывает учреждения, полное и сокращённое названия. |
-| [EventFields](../../Sources/PersonalEventsBuilder.Core/Definitions/EventFields.p.h) | Содержит поля события и документов без подстановки. |
-| [FormComposition](../../Sources/PersonalEventsBuilder.Core/Definitions/FormComposition.p.h) | Задаёт порядок полей, группы расширений, кнопки и якоря. |
-| [WorkspacePresentation](../../Sources/PersonalEventsBuilder.Core/Presentation/Workspace/WorkspacePresentation.cpp) | Создаёт раскладку выбранного режима и строит колонки кандидатов по верхнему ряду формы. |
-| [FieldBinding и FieldValue](../../Includes/PersonalEventsBuilder.Core/UnitOffice/PersonalEventsBuilder.Core/Presentation/Forms/FormModel.h) | Первый задаёт способ получить ссылку на член модели. Второй читает и изменяет конкретное значение и уведомляет подписчиков. |
-| [FormField в WinRT](../../Sources/Windows/PersonalEventsBuilder.WinRt/FormField.p.h) | Предоставляет описание, значение и уведомления через `IFormField`. |
-| [EventForm](../../Sources/Windows/PersonalEventsBuilder/Views/EventForm.xaml) | Выбирает шаблон региона, связывает контрол с полем и следит за уведомлениями. |
-| [FormFieldEditor](../../Sources/Windows/PersonalEventsBuilder/Views/EventFormParts/Controls/FormFieldEditor.xaml.cs) | Хранит незавершённый ввод до подтверждения или потери фокуса. |
+[FormFieldDesc](../../Includes/PersonalEventsBuilder.Core/UnitOffice/PersonalEventsBuilder.Core/Presentation/Forms/FormModel.h) хранит текст поля совместно с копиями этого поля в WinRT. Загрузка книг, поиск кандидатов, привязки предметной модели и предпросмотр в этой ветке удалены.
 
-## От описания поля до значения
+## Проверка
 
-В [описании формы](../../Sources/PersonalEventsBuilder.Core/Definitions/Personnel.p.h) для ФИО задано одно соответствие.
+После сборки Debug x64 из корня репозитория в x64 Native Tools Command Prompt выполните
 
-```cpp
-namespace refl = unitoffice::reflaction::core;
-
-inline constexpr refl::Path personPath{ &model::EventDraft::person };
-inline constexpr form::FieldSpec name{
-    .regionId = enums::RegionId::FieldName,
-    .caption = L"Tr_Field_person_fullName",
-    .value = personPath / &model::Person::fullName,
-    .candidate = form::CandidateSpec{
-        .value = &model::Person::fullName,
-        .caption = L"Tr_CandidateColumnName",
-        .group = groups::person,
-        .search = columns::fullName,
-    },
-};
+```cmd
+cl /EHsc /std:c++20 /utf-8 /MDd /I Includes\PersonalEventsBuilder.Core ^
+  /Fo!artifacts\FormLayoutTest.obj /Fe!artifacts\FormLayoutTest.exe Tests\PersonalEventsBuilder\FormLayout.cpp ^
+  !artifacts\projects\x64\msbuild\UnitOffice.PersonalEventsBuilder.Core.Static\Debug\bin\UnitOffice.PersonalEventsBuilder.Core.Static.lib
+!artifacts\FormLayoutTest.exe
 ```
-
-`FieldSpec` выводит тип пути из `.value`. `CandidateGroupSpec` объединяет идентификатор группы и источник. Тип кандидата задаёт схема источника. Для подстановки явно задайте `.candidate.value` и `.candidate.group` вместе. Компилятор проверяет тип кандидата по группе и совпадение типов значений обоих путей. Объявляйте поля как `inline constexpr` в пространстве имён `fields` своего описания, чтобы `form::row<fields::rank, fields::name, fields::taxId>()` могла принять их по ссылке и подготовить общий массив описаний. `form::compile` создаёт функции доступа, а `form::resolve` рассчитывает геометрию строки.
-
-`FieldName` идентифицирует регион. Пара `&EventDraft::person`, `&Person::fullName` указывает место хранения текста. Источник колонки и подстановки задаётся независимо через `.candidate.value`. Допустим указатель на член или вложенный `refl::Path`, например `refl::Path{ &model::Hospital::name, &model::DeclinableText::nominative }` для строкового поля. Заголовки формы и колонки локализуются независимо.
-
-При создании режима `ModeState::BindFields` вызывает `FieldBinding.resolve` для каждого описания и получает ссылку на строку и при наличии на набор её падежных форм. В пределах одного вызова поля, указывающие на одну строку, получают общий `FieldValue`. Нативный `FormFieldDesc` хранит описание привязки и ссылку на этот объект. В WinRT передаются только публичные метаданные и доступ к значению.
-
-```text
-WinUI   FormFieldEditor.Text  ── Enter ──►  FormField.Value
-                                                ↕ x:Bind TwoWay
-WinRT                                      IFormField.Value
-                                                ↕
-Core                                        FieldValue
-                                                ↕
-                                      EventDraft.person.fullName
-```
-
-Раньше C# передавал идентификатор режима и `RegionKey` в `GetFieldValue` и `SetFieldValue`. Теперь клиент получает готовый объект из `IGridRegion.Data`. Чтение и запись обходятся без поиска в раскладке. Для получения самого объекта по-прежнему нужна созданная привязка. Ключ региона остаётся частью [контракта сетки](GridLayout.md).
-
-## Публичный контракт WinRT
-
-[EventBuilder.idl](../../Sources/Windows/PersonalEventsBuilder.WinRt/IDLs/EventBuilder.idl) определяет операции рабочего пространства.
-
-| Операция | Результат и действия клиента |
-| --- | --- |
-| `GetModes()`, `SelectedMode`, `SelectMode(id)` | Получить режимы, прочитать или сменить активный режим. Ранее полученные поля остаются связанными со своим черновиком. |
-| `GetFormLayout()`, `GetCandidateLayout()` | Получить снимки геометрии и объекты регионов выбранного режима. Значения полей остаются изменяемыми. |
-| `AddDocument()` | Добавить документ и получить обновлённую раскладку формы. Заменить снимок формы в кэше текущего режима. |
-| `ApplyCandidate(index)` | Применить строку источника с индексом от нуля. Обновления приходят через события полей. Перестраивать раскладку не требуется. |
-
-[Контракт поля](../../Sources/Windows/PersonalEventsBuilder.WinRt/IDLs/IFormField.idl) доступен для регионов формы с данными типа `IFormField`.
-
-```idl
-interface IFormField requires Microsoft.UI.Xaml.Data.INotifyPropertyChanged {
-    FormFieldDesc FormFieldDesc { get; };
-    String Value;
-};
-```
-
-- [FormFieldDesc](../../Sources/Windows/PersonalEventsBuilder.WinRt/IDLs/FormFieldDesc.idl) содержит `Caption`, `Placement` и `IsReadOnly`. Заголовок проходит через конвертер локализации. Значение отображается как текст.
-- `Value` читает подтверждённую строку. Повторная запись той же строки не вызывает событие. Попытку изменить поле с `IsReadOnly = true` Core отклоняет.
-- `PropertyChanged` сообщает имя изменившегося свойства `Value`. Клиент читает новое значение из поля. Первое подключение обработчика создаёт подписку на `FieldValue` в Core, удаление последнего освобождает её.
-
-### Редактирование и уведомления
-
-В шаблоне [EventForm.xaml](../../Sources/Windows/PersonalEventsBuilder/Views/EventForm.xaml) свойство `FormField.Value` связано с `IFormField.Value` через `{x:Bind Value, Mode=TwoWay}`. [Контрол поля](../../Sources/Windows/PersonalEventsBuilder/Views/EventFormParts/Controls/FormField.xaml.cs) становится логической целью `Navigator` при навигации и отображает подтверждённое значение через `TextBlock`.
-
-[EventForm](../../Sources/Windows/PersonalEventsBuilder/Views/EventForm.xaml.cs) создаёт один `FormFieldEditor` на весь срок жизни формы. При начале ввода активное поле помещает редактор в `ValueArea` и скрывает текст. Область значения задаёт размеры редактора и перемещается вместе с полем. При завершении ввода поле отсоединяет редактор, очищает временный текст и восстанавливает отображение подтверждённого значения. При выгрузке поля или смене его контекста незавершённый ввод отменяется.
-
-Управляющие клавиши обрабатывает `FormField.HandleKey`. При навигации их передаёт `EventForm`, а на время ввода поле подписывается на `PreviewKeyDown` общего редактора. Если поле не обработало клавишу, её обрабатывает стандартный `TextBox`.
-
-| Действие | Результат |
-| --- | --- |
-| Печатный символ при навигации | Начинается быстрый ввод вместо прежнего значения. Текст отображается без каретки. |
-| Стрелки при быстром вводе | Навигатор ищет соседнюю цель. При переходе редактор теряет фокус и подтверждает текст. Если переход невозможен, ввод продолжается. |
-| F2 или двойной щелчок | Включается редактирование с кареткой в конце текста. Уже набранный при быстром вводе текст сохраняется. Стрелки перемещают каретку. |
-| Ввод символов, Alt+Enter в режиме редактирования | Изменяется только текст редактора. Alt+Enter вставляет перенос строки. |
-| Enter | Изменённый текст передаётся в `FormField.Value` и через привязку в Core. Системный фокус возвращается в `WorkspaceHost`, поле остаётся выбранным. |
-| Delete | В выбранном доступном для ввода поле и при быстром вводе сразу сохраняется пустое значение. В режиме редактирования действует стандартное удаление текста. |
-| Esc | В обоих режимах временный текст отбрасывается, фокус возвращается в `WorkspaceHost`. |
-| Потеря фокуса | Быстрый ввод подтверждается. При редактировании с кареткой неподтверждённые изменения отбрасываются. Фокус остаётся у нового контрола. |
-| Изменение из Core | Обновляются отображаемое значение и текст открытого редактора. |
-
-C#/WinRT проецирует обязательный интерфейс поля в `System.ComponentModel.INotifyPropertyChanged`. Для шаблона `EventForm` компилятор `x:Bind` генерирует подписку и отписку при смене источника. Ручные обработчики загрузки поля не требуются.
-
-### Зависимости сборки и выполнения
-
-Core остаётся независимым от WinUI. Для нативной библиотеки [Packages.props](../../Sources/Windows/PersonalEventsBuilder.WinRt/PersonalEventsBuilder.WinRt.Packages.props) подключает пакет WinUI и включает метаданные WebView2, на которые ссылается WinUI. В [описании компонента](../../Projects/Components/Library/PersonalEventsBuilder.WinRt.xml) элемент `Projection/Files.Input` подключает тот же файл к C#-проекции PEB. Для генерации нужен UDK CLI 0.6.6 или новее. Цель `__UniversalDevKitPebWinUIInputs` добавляет `Microsoft.UI.Xaml.winmd` после формирования манифеста собственного компонента. При обновлении Windows App SDK сверяйте версию пакета WinUI с зависимостями приложения.
-
-Проверяйте отправку уведомлений на UI-потоке после инициализации WinUI. Для создания `Microsoft.UI.Xaml.Data.PropertyChangedEventArgs` нужен доступ к классам среды выполнения WinUI. Обычного консольного процесса без инициализации приложения для такого теста недостаточно.
-
-## Поиск кандидатов
-
-[Workspace.p.h](../../Sources/PersonalEventsBuilder.Core/Definitions/Workspace.p.h) регистрирует источники. [Workbooks.p.h](../../Sources/PersonalEventsBuilder.Core/Definitions/Workbooks.p.h) задаёт основную книгу и файлы рядом с ней. В каждом описании источника `query` содержит SQL после FROM. SELECT формируется из имён полей схемы.
-
-Для рапортующего цепочка целиком описана в [Personnel.p.h](../../Sources/PersonalEventsBuilder.Core/Definitions/Personnel.p.h).
-
-1. `columns::fullName` связывает колонку ШПО с `Person::fullName.nominative`.
-2. `source.schema` задаёт набор импортируемых колонок. `source.transforms` перечисляет справочники и пути для переноса падежей.
-3. `groups::reportAuthor` и `groups::person` используют один источник. Каждая группа определяет свой набор полей для подстановки.
-4. `fields::reportName.candidate.search` выбирает колонку поиска. Для поиска по ИПН можно добавить `.search = columns::taxId` в описание кандидата поля ИПН. В рабочей форме этот триггер выключен.
-5. `.candidate.value` читает значение для показа и подстановки. `.value` задаёт целевой путь в черновике независимо от поисковой колонки.
-
-При добавлении источника опишите колонки, книгу, SQL, преобразования, группы и поля рядом. Включите источник в реестр и поля в композицию. Для нового типа предметной модели расширьте `Candidates_t` и `CandidateReader_t`.
-
-[DataSourceManager](../../Sources/PersonalEventsBuilder.Core/DataSources/DataSourceManager.p.cpp) готовит оба источника перед публикацией нового снимка. Человек и рапортующий используют один источник ШПО. Для учреждения используется отдельный источник из Установи.xlsx. Уже начатый поиск удерживает свою версию таблиц вместе со справочниками падежей.
-
-[CandidateSource::Find](../../Sources/PersonalEventsBuilder.Core/Candidates/CandidateSource.p.cpp) обрезает пробелы, принимает от 2 до 255 символов и ищет подстроку без учёта регистра. Для первых 50 совпадений создаются объекты выбранного типа. При пустом результате поиска возвращается пустой вектор соответствующего типа. Для отмены и недопустимого запроса предусмотрен `std::monostate`.
-
-[Candidates_t](../../Includes/PersonalEventsBuilder.Core/UnitOffice/PersonalEventsBuilder.Core/Candidates/Candidates.h) хранит одну коллекцию людей или учреждений. Группа определяет, в какие поля пойдут значения. Таблица и подстановка используют одни и те же функции чтения. Метаданные расширенных строк хранятся отдельно в представлении таблицы.
-
-## Подстановка кандидата
-
-[GridTable](../../Sources/Windows/PersonalEventsBuilder/Views/GridTable.xaml.cs) передаёт в команду `SourceIndex` выбранной строки. Заголовок не участвует. Индекс относится к исходному набору кандидатов и действителен, пока этот набор сохраняет порядок. Координата колонки влияет на отображение таблицы, но не определяет, куда записать значение.
-
-[Reflaction.Core](ExportBindings.md) выводит тип корня из первого указателя на член. `FieldSpec.value` задаёт путь к редактируемому значению. Необязательный блок `.candidate` описывает колонку таблицы. В нём `.value` указывает свойство кандидата, `.caption` задаёт отдельный заголовок, `.group` определяет назначение подстановки, `.search = columns::fullName` включает поиск. Для поиска обязательна группа. Колонки без группы сохраняют заголовок и ширину. Список результатов запоминает группу только после успешного завершения операции.
-
-| Группа | Поле поиска | Заполняемые поля |
-| --- | --- | --- |
-| Person | ФИО | ФИО, звание, ІПН, код и название должности |
-| ReportAuthor | ФИО автора рапорта | ФИО, звание и код должности автора |
-| Hospital | Название учреждения | Полное и сокращённое названия |
-
-`ApplyCandidate` сначала обновляет доступные для записи поля группы, затем вызывает `Notify()` только для изменившихся значений. Поля без группы сохраняют введённый текст. Для `ReportAuthor` обновляются только ФИО, звание и код должности. ИПН и название должности из результата остаются за пределами подстановки.
-
-Для склоняемых полей форма показывает `DeclinableText.nominative`. Выбор кандидата переносит весь набор форм, даже если изменились только косвенные падежи. Ручная правка очищает косвенные падежи изменённого поля. Подтверждение того же текста их сохраняет.
-
-Снимок ШПО связывает лист «ОС» с «АЛФ» по ІПН, со «Звання» по фактическому званию и с «Посади» по коду должности. Пустые ключи и конфликтующие дубликаты пропускаются. Для больницы формы берутся из той же строки «Лікувальні Заклади». Предпросмотр работает со снимком черновика без повторных запросов к книгам.
-
-## Документы и время жизни
-
-Основной документ хранится в `primaryDocument`, дополнительные — в `documents`. Для каждого используется одно описание типа, номера и даты. Например, `[] { return refl::Path{ &model::Document::number }; }` получает конкретный документ при создании группы. `GroupKey.Occurrence` различает группы в сетке. При последующей записи номера искать документ по позиции не нужно.
-
-Начальные группы `FormExDocument` из режима и команда добавления используют `ModeState::AddDocument()`. Размещение следующей группы под основным документом определяет нативная сетка с политикой `FindFree`. К уже существующим полям привязки заново не создаются.
-
-`FieldValue` использует aliasing-конструктор `std::shared_ptr`. Указатель адресует строку внутри черновика, а совместное владение удерживает весь `EventDraft`. Добавление в конец `std::deque<Document>` сохраняет ссылки на существующие элементы. Удаление, замена и перестановка документов этим контрактом не предусмотрены. Перед реализацией таких операций нужно определить судьбу уже выданных ссылок.
-
-## Как расширять форму
-
-1. Определите владельца значения в `EventDraft`. Если поле показывает уже существующие данные, используйте тот же член модели.
-2. В описании формы задайте идентификатор региона, заголовок и [привязку](../../Sources/PersonalEventsBuilder.Core/Presentation/Workspace/FormDescription.p.h). Для повторяемого документа задайте в `.value` путь с корнем `model::Document`. Проверьте поведение при подстановке кандидата.
-3. Для нового способа изменения данных обеспечьте уведомления. Прямая запись в строку черновика обходит подписчиков. Для одиночной правки используйте `FormFieldDesc::SetValue`, для групповой операции следуйте порядку `ApplyCandidate`.
-4. Проверьте подтверждение и отмену, возврат к режиму, обновление второго представления и сохранение значений после добавления документа. Для обычного текстового поля изменений в `GridCanvas` не требуется.

@@ -30,13 +30,6 @@ namespace PersonalEventsBuilder.Views {
         public static readonly DependencyProperty OnAddDocumentCommandProperty = DependencyProperty.Register(
             nameof(OnAddDocumentCommand), typeof(ICommand), typeof(EventForm), new PropertyMetadata(null));
 
-        public ICommand? OnConfirmFieldCommand {
-            get => (ICommand?)this.GetValue(OnConfirmFieldCommandProperty);
-            set => this.SetValue(OnConfirmFieldCommandProperty, value);
-        }
-        public static readonly DependencyProperty OnConfirmFieldCommandProperty = DependencyProperty.Register(
-            nameof(OnConfirmFieldCommand), typeof(ICommand), typeof(EventForm), new PropertyMetadata(null));
-
         public EventForm() {
             this.InitializeComponent();
             this.AddHandler(UIElement.DoubleTappedEvent, new DoubleTappedEventHandler(this.OnDoubleTapped), true);

@@ -2,12 +2,8 @@
 
 #include "../../Definitions/FormComposition.p.h"
 
-#include <string_view>
-#include <type_traits>
 #include <algorithm>
 #include <stdexcept>
-#include <utility>
-#include <limits>
 #include <span>
 
 namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
@@ -25,7 +21,6 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
                         .data = forms::FormFieldDesc{
                             .caption = field.caption,
                             .placement = placement,
-                            .fieldBinding = field.fieldBinding,
                         },
                         .presentation = { .showBackgroundGridLines = false },
                     },
@@ -97,94 +92,5 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
                 .collisionPolicy = enums::CollisionPolicy::FindFree,
             }
         );
-    }
-
-    grid::GridLayoutData<std::variant<std::monostate, tables::PresentedTable>, grid::RegionKey> WorkspacePresentation::st_CreateCandidateLayout(
-        const forms::FormLayout_t& formLayout,
-        const Candidates_t& candidates,
-        enums::CandidateGroup candidateGroup
-    ) {
-        // Повторяем порядок, ширины и промежутки полей верхнего ряда формы.
-        std::vector<const forms::FormLayout_t::Region_t*> fields;
-        for (const auto& [region, key] : formLayout.entries) {
-            const auto* field = std::get_if<forms::FormFieldDesc>(&region.data);
-            if (field && field->placement != enums::Placement::Below) {
-                fields.push_back(&region);
-            }
-        }
-        if (fields.empty()) {
-            return {};
-        }
-        std::ranges::sort(fields, {}, [](const auto* field) {
-            return field->bounds.x;
-        });
-        tables::TablePresentation tablePresentation{};
-        std::vector<std::wstring> titles;
-        std::vector<const forms::FieldBinding*> bindings;
-        int right = fields.front()->bounds.x;
-        auto appendColumn = [&](int width, std::wstring_view title, const forms::FieldBinding* binding) {
-            tablePresentation.columns.push_back({ .index = static_cast<int>(titles.size()), .units = width });
-            titles.emplace_back(title);
-            bindings.push_back(binding);
-        };
-        for (const auto* field : fields) {
-            const auto& bounds = field->bounds;
-            if (bounds.x > right) {
-                appendColumn(bounds.x - right, L"", nullptr);
-            }
-            const auto& data = std::get<forms::FormFieldDesc>(field->data);
-            const auto& binding = data.fieldBinding;
-            appendColumn(bounds.width, binding.candidateTitle ? binding.candidateTitle : data.caption, &binding);
-            right = bounds.x + bounds.width;
-        }
-        tablePresentation.rows.push_back({ .index = 0, .units = geometry::headerHeight });
-
-        // Для каждого кандидата сохраняем строку и её метаданные в одном порядке.
-        using Table_t = unitoffice::excel::core::Table<std::wstring>;
-        std::vector<Table_t::Row_t> rows;
-        std::visit([&](const auto& objects) {
-            if constexpr (!std::is_same_v<std::remove_cvref_t<decltype(objects)>, std::monostate>) {
-                using Object_t = typename std::remove_cvref_t<decltype(objects)>::value_type;
-                std::vector<forms::Reader_t<Object_t>> readers;
-                for (const auto* binding : bindings) {
-                    readers.push_back(binding ? binding->CandidateFor<Object_t>(candidateGroup) : nullptr);
-                }
-                if (objects.size() >= std::numeric_limits<int>::max()) {
-                    throw std::out_of_range("Candidate row exceeds the supported grid dimensions");
-                }
-                rows.reserve(objects.size());
-                for (const auto& object : objects) {
-                    auto& row = rows.emplace_back();
-                    row.reserve(readers.size());
-                    tablePresentation.rows.push_back({ .index = static_cast<int>(rows.size()), .units = geometry::rowHeight });
-                    for (const auto reader : readers) {
-                        row.push_back(reader ? reader(object).text : std::wstring{});
-                    }
-                }
-            }
-        }, candidates);
-        std::vector<std::vector<CandidateExtension_t>> rowExtensions(rows.size());
-        tables::CandidateTable table(
-            Table_t::st_FromRows(std::move(titles), std::move(rows)),
-            std::move(rowExtensions)
-        );
-        tables::PresentedTable presentedTable(std::move(table), tablePresentation);
-        const grid::GridArea tableBounds{
-            .x = fields.front()->bounds.x,
-            .width = presentedTable.width,
-            .height = presentedTable.height,
-        };
-        grid::GridLayoutData<std::variant<std::monostate, tables::PresentedTable>, grid::RegionKey> gridLayoutData{};
-        gridLayoutData.gridBounds = tableBounds;
-        gridLayoutData.contentBounds = tableBounds;
-        gridLayoutData.entries.push_back({
-            .region = {
-                .bounds = tableBounds,
-                .data = std::move(presentedTable),
-                .presentation = { .showBackgroundGridLines = false },
-            },
-            .key = grid::RegionKey{ { enums::GroupId::Candidates }, enums::RegionId::CandidatesTable },
-        });
-        return gridLayoutData;
     }
 }

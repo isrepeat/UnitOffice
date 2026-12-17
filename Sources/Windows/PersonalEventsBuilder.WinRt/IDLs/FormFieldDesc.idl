@@ -5,6 +5,5 @@ namespace PersonalEventsBuilder.WinRt {
         String Caption;
         PersonalEventsBuilder.WinRt.enums.Placement Placement;
         Boolean IsReadOnly;
-        Boolean TriggersCandidateSearch;
     };
 }
