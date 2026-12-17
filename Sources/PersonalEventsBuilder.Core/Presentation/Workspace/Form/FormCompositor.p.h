@@ -11,9 +11,9 @@
 #include <tuple>
 
 namespace unitoffice::personaleventsbuilder::core::presentation::workspace::form {
-    class FormDescription {
+    class FormCompositor {
     public:
-        FormDescription() = delete;
+        FormCompositor() = delete;
 
         template<const auto&... Specs>
         static consteval auto st_Row() {
@@ -63,7 +63,7 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace::form
         }
 
         static consteval auto st_Left(enums::GroupId groupId, auto content) {
-            auto fields = FormDescription::st_Resolve(groupId, content);
+            auto fields = FormCompositor::st_Resolve(groupId, content);
             return Group<fields.size()>{
                 .placement = enums::Placement::Left,
                 .groupId = groupId,
@@ -73,7 +73,7 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace::form
         }
 
         static consteval auto st_Right(enums::GroupId groupId, auto content) {
-            auto fields = FormDescription::st_Resolve(groupId, content);
+            auto fields = FormCompositor::st_Resolve(groupId, content);
             return Group<fields.size()>{
                 .placement = enums::Placement::Right,
                 .groupId = groupId,
@@ -83,7 +83,7 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace::form
         }
 
         static consteval auto st_Below(enums::GroupId groupId, grid::RegionKey regionKey, auto content) {
-            auto fields = FormDescription::st_Resolve(groupId, content);
+            auto fields = FormCompositor::st_Resolve(groupId, content);
             return Group<fields.size()>{
                 .placement = enums::Placement::Below,
                 .groupId = groupId,
