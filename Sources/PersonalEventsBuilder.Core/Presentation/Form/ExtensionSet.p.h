@@ -2,7 +2,7 @@
 #include <array>
 #include <tuple>
 
-namespace unitoffice::personaleventsbuilder::core::presentation::workspace::form {
+namespace unitoffice::personaleventsbuilder::core::presentation::form {
     template<typename... Groups>
     struct ExtensionSet {
         std::tuple<Groups...> groups;

@@ -7,7 +7,7 @@
 #include <optional>
 #include <span>
 
-namespace unitoffice::personaleventsbuilder::core::presentation::workspace::form {
+namespace unitoffice::personaleventsbuilder::core::presentation::form {
     struct Extension {
         enums::Placement placement;
         enums::GroupId groupId;

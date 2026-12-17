@@ -1,8 +1,8 @@
 #pragma once
-#include "../Presentation/Workspace/Form/FieldSpec.p.h"
+#include "../Presentation/Form/FieldSpec.p.h"
 
 namespace unitoffice::personaleventsbuilder::core::definitions::event {
-    namespace form = presentation::workspace::form;
+    namespace form = presentation::form;
 
     namespace fields {
         inline constexpr form::FieldSpec documentType{

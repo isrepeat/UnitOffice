@@ -1,5 +1,5 @@
 #pragma once
-#include "Presentation/Forms/FormModel.h"
+#include "Presentation/Form/FormModel.h"
 #include "EventModeCatalog.h"
 
 #include <string>
@@ -15,13 +15,13 @@ namespace unitoffice::personaleventsbuilder::core {
         //
         const EventModeCatalog& Catalog() const noexcept;
         const EventModeDefinition& SelectedMode() const;
-        const presentation::forms::FormLayout_t& GetFormLayout() const;
+        const presentation::form::FormLayout_t& GetFormLayout() const;
         void AddDocument();
         void SelectMode(const EventModeId& eventModeId);
 
     private:
         EventModeId selectedMode;
         EventModeCatalog eventModeCatalog;
-        std::map<std::wstring, presentation::forms::FormLayout_t> layouts;
+        std::map<std::wstring, presentation::form::FormLayout_t> layouts;
     };
 }

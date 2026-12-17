@@ -3,7 +3,7 @@
 
 #include <optional>
 
-namespace unitoffice::personaleventsbuilder::core::presentation::workspace::form {
+namespace unitoffice::personaleventsbuilder::core::presentation::form {
     struct FieldSpec {
         enums::RegionId regionId;
         const wchar_t* caption;

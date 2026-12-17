@@ -1,6 +1,5 @@
 #pragma once
-#include "../Geometry/WorkspaceGeometry.p.h"
-
+#include "Geometry/FormGeometry.p.h"
 #include "ExtensionSet.p.h"
 #include "FieldSpec.p.h"
 #include "Group.p.h"
@@ -10,7 +9,7 @@
 #include <array>
 #include <tuple>
 
-namespace unitoffice::personaleventsbuilder::core::presentation::workspace::form {
+namespace unitoffice::personaleventsbuilder::core::presentation::form {
     class FormCompositor {
     public:
         FormCompositor() = delete;
@@ -29,7 +28,7 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace::form
             int next = 0;
             for (std::size_t i = 0; i < fieldSpecs.size(); ++i) {
                 const auto& fieldSpec = fieldSpecs[i];
-                const auto style = geometry::workspace.Resolve(geometry::Context{ enums::Element::Field, groupId, fieldSpec.regionId });
+                const auto style = geometry::styleSheet.Resolve(geometry::Context{ enums::Element::Field, groupId, fieldSpec.regionId });
                 const int width = style.width.value();
                 const int column = fieldSpec.column.value_or(next);
                 if (column > std::numeric_limits<int>::max() - width) {

@@ -7,7 +7,7 @@
 
 #include <variant>
 
-namespace unitoffice::personaleventsbuilder::core::presentation::forms {
+namespace unitoffice::personaleventsbuilder::core::presentation::form {
     using FormRegionData_t = std::variant<FormFieldDesc, FormButtonData>;
     using FormLayout_t = grid::GridLayoutData<FormRegionData_t, grid::RegionKey>;
 }

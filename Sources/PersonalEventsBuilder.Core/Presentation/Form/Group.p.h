@@ -4,7 +4,7 @@
 #include <cstddef>
 #include <array>
 
-namespace unitoffice::personaleventsbuilder::core::presentation::workspace::form {
+namespace unitoffice::personaleventsbuilder::core::presentation::form {
     template<std::size_t Size>
     struct Group {
         enums::Placement placement;

@@ -1,6 +1,6 @@
 #include "UnitOffice/PersonalEventsBuilder.Core/EventBuilder.h"
 
-#include "Presentation/Workspace/WorkspacePresentation.p.h"
+#include "Presentation/Form/FormBuilder.p.h"
 
 #include <utility>
 
@@ -20,12 +20,12 @@ namespace unitoffice::personaleventsbuilder::core {
         return this->eventModeCatalog.Find(this->selectedMode);
     }
 
-    const presentation::forms::FormLayout_t& EventBuilder::GetFormLayout() const {
+    const presentation::form::FormLayout_t& EventBuilder::GetFormLayout() const {
         return this->layouts.at(this->selectedMode.value);
     }
 
     void EventBuilder::AddDocument() {
-        presentation::workspace::WorkspacePresentation::st_AppendDocument(this->layouts.at(this->selectedMode.value));
+        presentation::form::FormBuilder::st_AppendDocument(this->layouts.at(this->selectedMode.value));
     }
 
     void EventBuilder::SelectMode(const EventModeId& eventModeId) {
@@ -33,10 +33,10 @@ namespace unitoffice::personaleventsbuilder::core {
 
         // Сохраняем ввод и дополнительные документы отдельно для каждого режима.
         if (!this->layouts.contains(mode.id.value)) {
-            auto layout = presentation::workspace::WorkspacePresentation::st_CreateFormLayout(mode.formGroups);
+            auto layout = presentation::form::FormBuilder::st_CreateLayout(mode.formGroups);
             for (const auto group : mode.formGroups) {
                 if (group == enums::GroupId::FormExDocument) {
-                    presentation::workspace::WorkspacePresentation::st_AppendDocument(layout);
+                    presentation::form::FormBuilder::st_AppendDocument(layout);
                 }
             }
             this->layouts.emplace(mode.id.value, std::move(layout));

@@ -1,11 +1,12 @@
 #pragma once
-#include "UnitOffice/PersonalEventsBuilder.Core/Presentation/Forms/FormModel.h"
+#include "UnitOffice/PersonalEventsBuilder.Core/Presentation/Form/FormModel.h"
 
-#include "../../Grid/GridPlacement.p.h"
-#include "../../Grid/GridGroup.p.h"
-#include "../Geometry/WorkspaceGeometry.p.h"
+#include "../Grid/GridPlacement.p.h"
+#include "../Grid/GridGroup.p.h"
 
-namespace unitoffice::personaleventsbuilder::core::presentation::workspace::form {
+#include "Geometry/FormGeometry.p.h"
+
+namespace unitoffice::personaleventsbuilder::core::presentation::form {
     struct Button {
         enums::GroupId groupId;
         enums::RegionId regionId;
@@ -17,18 +18,18 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace::form
             , regionId{ regionId }
             , gridPlacement{ gridPlacement }
             , bounds{} {
-            const auto style = geometry::workspace.Resolve(geometry::Context{ enums::Element::Button, groupId, regionId });
+            const auto style = geometry::styleSheet.Resolve(geometry::Context{ enums::Element::Button, groupId, regionId });
             this->bounds = { 0, 0, style.width.value(), style.height.value() };
         }
 
-        grid::GridGroup<forms::FormRegionData_t> CreateGroup() const {
+        grid::GridGroup<FormRegionData_t> CreateGroup() const {
             return {
                 .id = this->groupId,
                 .items = {{
                     .id = this->regionId,
                     .region = {
                         .bounds = this->bounds,
-                        .data = forms::FormButtonData{ this->regionId },
+                        .data = FormButtonData{ this->regionId },
                     },
                 }},
             };

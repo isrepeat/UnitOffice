@@ -3,10 +3,10 @@
 
 #include "Context.p.h"
 
-namespace unitoffice::personaleventsbuilder::core::presentation::workspace::geometry {
-    class WorkspaceSelector {
+namespace unitoffice::personaleventsbuilder::core::presentation::form::geometry {
+    class FormSelector {
     public:
-        WorkspaceSelector() = delete;
+        FormSelector() = delete;
 
         template<enums::Element Value>
         static consteval auto st_Type() {

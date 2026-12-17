@@ -1,6 +1,6 @@
 #include "GridLayoutInterop.p.h"
 
-#include <UnitOffice/PersonalEventsBuilder.Core/Presentation/Forms/FormModel.h>
+#include <UnitOffice/PersonalEventsBuilder.Core/Presentation/Form/FormModel.h>
 
 #include "../GridLayoutData.p.h"
 #include "../GridRegion.p.h"
@@ -35,11 +35,11 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation::interop {
             };
         }
 
-        static Windows::Foundation::IInspectable st_BoxRegionData(core::presentation::forms::FormFieldDesc&& formFieldDesc) {
+        static Windows::Foundation::IInspectable st_BoxRegionData(core::presentation::form::FormFieldDesc&& formFieldDesc) {
             return winrt::make<FormField>(std::move(formFieldDesc));
         }
 
-        static Windows::Foundation::IInspectable st_BoxRegionData(const core::presentation::forms::FormButtonData& formButtonData) {
+        static Windows::Foundation::IInspectable st_BoxRegionData(const core::presentation::form::FormButtonData& formButtonData) {
             return winrt::box_value(WinRt::FormButtonData{ interop::st_ToWinRt(formButtonData.id) });
         }
 
@@ -81,5 +81,5 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation::interop {
         );
     }
 
-    template WinRt::IGridLayoutData st_ToWinRt(core::presentation::forms::FormLayout_t);
+    template WinRt::IGridLayoutData st_ToWinRt(core::presentation::form::FormLayout_t);
 }

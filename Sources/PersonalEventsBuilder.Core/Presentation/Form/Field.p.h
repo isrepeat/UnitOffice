@@ -1,7 +1,7 @@
 #pragma once
 #include "UnitOffice/PersonalEventsBuilder.Core/Enums/RegionId.h"
 
-namespace unitoffice::personaleventsbuilder::core::presentation::workspace::form {
+namespace unitoffice::personaleventsbuilder::core::presentation::form {
     struct Field {
         int width;
         int height;

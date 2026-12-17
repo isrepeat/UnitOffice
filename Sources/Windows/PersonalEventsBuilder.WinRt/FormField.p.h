@@ -6,14 +6,14 @@
 #include <winrt/Microsoft.UI.Xaml.Data.h>
 #include <winrt/Windows.Foundation.h>
 
-#include <UnitOffice/PersonalEventsBuilder.Core/Presentation/Forms/FormModel.h>
+#include <UnitOffice/PersonalEventsBuilder.Core/Presentation/Form/FormModel.h>
 
 #include <string_view>
 #include <utility>
 
 namespace winrt::PersonalEventsBuilder::WinRt::implementation {
     struct FormField : winrt::implements<FormField, WinRt::IFormField, Microsoft::UI::Xaml::Data::INotifyPropertyChanged> {
-        using FormFieldDesc_t = ::unitoffice::personaleventsbuilder::core::presentation::forms::FormFieldDesc;
+        using FormFieldDesc_t = ::unitoffice::personaleventsbuilder::core::presentation::form::FormFieldDesc;
         using Handler_t = Microsoft::UI::Xaml::Data::PropertyChangedEventHandler;
 
         explicit FormField(FormFieldDesc_t formFieldDesc)

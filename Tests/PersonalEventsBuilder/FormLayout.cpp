@@ -5,15 +5,15 @@
 #include <cassert>
 
 namespace peb = unitoffice::personaleventsbuilder::core;
-namespace forms = peb::presentation::forms;
+namespace form = peb::presentation::form;
 using RegionId_t = peb::enums::RegionId;
 using GroupId_t = peb::enums::GroupId;
 
 namespace tests {
-    std::wstring& Value(const forms::FormLayout_t& layout, GroupId_t groupId, RegionId_t regionId) {
+    std::wstring& Value(const form::FormLayout_t& layout, GroupId_t groupId, RegionId_t regionId) {
         const auto* region = layout.Find({ groupId, regionId });
         assert(region);
-        return *std::get<forms::FormFieldDesc>(region->data).value;
+        return *std::get<form::FormFieldDesc>(region->data).value;
     }
 }
 

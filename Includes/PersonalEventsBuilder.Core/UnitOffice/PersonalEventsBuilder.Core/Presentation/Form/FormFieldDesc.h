@@ -4,7 +4,7 @@
 #include <memory>
 #include <string>
 
-namespace unitoffice::personaleventsbuilder::core::presentation::forms {
+namespace unitoffice::personaleventsbuilder::core::presentation::form {
     struct FormFieldDesc {
         std::wstring caption;
         enums::Placement placement;

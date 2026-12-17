@@ -1,14 +1,13 @@
 #pragma once
-#include "../Presentation/Workspace/Form/FormCompositor.p.h"
-#include "../Presentation/Workspace/Form/Button.p.h"
-
-#include "EventFields.p.h"
-#include "Personnel.p.h"
-#include "Hospitals.p.h"
+#include "../../../Definitions/EventFields.p.h"
+#include "../../../Definitions/Personnel.p.h"
+#include "../../../Definitions/Hospitals.p.h"
+#include "../FormCompositor.p.h"
+#include "../Button.p.h"
 
 #include <array>
 
-namespace unitoffice::personaleventsbuilder::core::presentation::workspace::form::composition {
+namespace unitoffice::personaleventsbuilder::core::presentation::form::composition {
     inline constexpr auto primaryRow = FormCompositor::st_Row<
         definitions::personnel::fields::rank,
         definitions::personnel::fields::name,
@@ -31,7 +30,7 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace::form
         enums::RegionId::FieldDocumentType
     );
     inline constexpr std::array buttons{
-        form::Button{
+        Button{
             enums::GroupId::FormBtnDocument,
             enums::RegionId::FieldBtnAddDocument,
             { documentAnchor, enums::GridDirection::Above },

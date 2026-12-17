@@ -6,7 +6,7 @@
 
 #include <optional>
 
-namespace unitoffice::personaleventsbuilder::core::presentation::workspace::geometry {
+namespace unitoffice::personaleventsbuilder::core::presentation::form::geometry {
     struct Context {
         enums::Element element;
         std::optional<enums::GroupId> groupId;
