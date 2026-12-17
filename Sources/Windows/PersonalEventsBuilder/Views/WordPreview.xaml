@@ -1,0 +1,31 @@
+<UserControl x:Class="PersonalEventsBuilder.Views.WordPreview"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="using:PersonalEventsBuilder.Controls"
+             IsTabStop="False">
+    <Grid Margin="7"
+          RowSpacing="4"
+          RowDefinitions="Auto,*">
+        <TextBlock x:Uid="Tr_WordPreviewHeading"
+                   FontWeight="SemiBold"
+                   Foreground="{StaticResource WorkspaceTextBrush}" />
+        <Border Grid.Row="1"
+                Padding="10"
+                Background="{StaticResource WorkspaceDeepBrush}"
+                BorderBrush="{StaticResource GridLineBrush}"
+                BorderThickness="1">
+            <Grid>
+                <controls:PlaceholderLines VerticalAlignment="Top"
+                                           LineWidths="30,55"
+                                           Visibility="{Binding PlaceholderVisibility, Source={StaticResource WorkspaceContentMode}}" />
+                <TextBlock x:Uid="Tr_PreviewPending"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center"
+                           Style="{StaticResource CaptionTextBlockStyle}"
+                           Visibility="{Binding DataVisibility, Source={StaticResource WorkspaceContentMode}}"
+                           TextWrapping="Wrap"
+                           TextAlignment="Center" />
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

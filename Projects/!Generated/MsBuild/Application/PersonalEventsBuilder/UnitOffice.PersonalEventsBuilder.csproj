@@ -145,6 +145,8 @@
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Views\GridTableParts\WeightedStackPanel.cs" Link="Views\GridTableParts\WeightedStackPanel.cs" />
     <Page Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Views\PaletteEditor.xaml" Link="Views\PaletteEditor.xaml" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Views\PaletteEditor.xaml.cs" Link="Views\PaletteEditor.xaml.cs" />
+    <Page Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Views\WordPreview.xaml" Link="Views\WordPreview.xaml" />
+    <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Views\WordPreview.xaml.cs" Link="Views\WordPreview.xaml.cs" />
     <None Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\PersonalEventsBuilder.Runtime.props" Link="PersonalEventsBuilder.Runtime.props" />
     <None Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Localization\Strings\ru-RU\Documents.xml" Link="Localization\Strings\ru-RU\Documents.xml" />
     <None Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Localization\Strings\ru-RU\Resources.xml" Link="Localization\Strings\ru-RU\Resources.xml" />

@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+  <string id="Tr_WordPreviewHeading.Text">Прев’ю Word</string>
+  <string id="Tr_PreviewPending.Text">Попередній перегляд з’явиться після підключення шаблонів.</string>
   <string id="Tr_ModeArrivalTreatment">З лікування</string>
   <string id="Tr_ModeArrivalBusinessTrip">З відрядження</string>
   <string id="Tr_ModeArrivalAnnualLeave">З щорічної відпустки</string>

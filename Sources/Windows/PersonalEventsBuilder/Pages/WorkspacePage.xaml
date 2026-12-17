@@ -22,10 +22,25 @@
             <udkLayout:Zone Direction="Columns">
                 <udkLayout:Zone Size="91.5*"
                                 Direction="Rows">
-                    <udkLayout:Zone Style="{StaticResource ZonePanelStyle}"
-                                    Size="Auto"
-                                    MinSize="48">
-                        <views:CommandPanel x:Name="Commands" />
+                    <udkLayout:Zone Size="Auto"
+                                    MinSize="48"
+                                    Direction="Columns">
+                        <udkLayout:Zone Style="{StaticResource ZonePanelStyle}"
+                                        Size="54*">
+                            <views:CommandPanel x:Name="Commands" />
+                        </udkLayout:Zone>
+                        <udkLayout:Splitter Thickness="{StaticResource MainSplitterThickness}"
+                                            HitTestSize="{StaticResource MainSplitterHitTestSize}" />
+                        <udkLayout:Zone Style="{StaticResource ZonePanelStyle}"
+                                        Size="9*">
+                            <Grid />
+                        </udkLayout:Zone>
+                        <udkLayout:Splitter Thickness="{StaticResource MainSplitterThickness}"
+                                            HitTestSize="{StaticResource MainSplitterHitTestSize}" />
+                        <udkLayout:Zone Style="{StaticResource ZonePanelStyle}"
+                                        Size="37*">
+                            <views:WordPreview />
+                        </udkLayout:Zone>
                     </udkLayout:Zone>
                     <udkLayout:Splitter Thickness="{StaticResource MainSplitterThickness}"
                                         HitTestSize="{StaticResource MainSplitterHitTestSize}" />
