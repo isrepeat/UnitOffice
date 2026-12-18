@@ -44,6 +44,10 @@ namespace unitoffice::reflaction::core {
 
         const Value_t& Get(const Root_t&&) const = delete;
 
+        constexpr Value_t& Ref(Root_t& root) const noexcept requires (!std::is_const_v<Value_t>) {
+            return this->Get(root);
+        }
+
         template<class T>
         constexpr void Set(Root_t& root, T&& value) const
             requires std::is_assignable_v<Value_t&, T&&> {

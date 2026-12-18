@@ -10,6 +10,8 @@ namespace unitoffice::reflaction::core {
     template<class TRoot, class TValue>
     class ReadBinding {
     public:
+        using Root_t = TRoot;
+        using Value_t = TValue;
         using GetFn_t = std::function<TValue(const TRoot&)>;
         using RefFn_t = std::function<const TValue*(const TRoot&)>;
 

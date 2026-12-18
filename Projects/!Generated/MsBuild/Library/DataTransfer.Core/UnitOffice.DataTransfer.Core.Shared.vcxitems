@@ -12,25 +12,19 @@
     </ClCompile>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\DataTransfer.Core\UnitOffice\DataTransfer.Core\AppendPath.h">
-      <__UniversalDevKitFilter></__UniversalDevKitFilter>
-    </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\DataTransfer.Core\UnitOffice\DataTransfer.Core\Details\Bindings.h">
       <__UniversalDevKitFilter>Details</__UniversalDevKitFilter>
     </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\DataTransfer.Core\UnitOffice\DataTransfer.Core\Details\Transaction.h">
       <__UniversalDevKitFilter>Details</__UniversalDevKitFilter>
     </ClInclude>
-    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\DataTransfer.Core\UnitOffice\DataTransfer.Core\Operations\AppendOperation.h">
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\DataTransfer.Core\UnitOffice\DataTransfer.Core\Operations\Append.h">
       <__UniversalDevKitFilter>Operations</__UniversalDevKitFilter>
     </ClInclude>
-    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\DataTransfer.Core\UnitOffice\DataTransfer.Core\Operations\ReplaceOperation.h">
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\DataTransfer.Core\UnitOffice\DataTransfer.Core\Operations\Replace.h">
       <__UniversalDevKitFilter>Operations</__UniversalDevKitFilter>
     </ClInclude>
-    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\DataTransfer.Core\UnitOffice\DataTransfer.Core\Operations\SetterOperation.h">
-      <__UniversalDevKitFilter>Operations</__UniversalDevKitFilter>
-    </ClInclude>
-    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\DataTransfer.Core\UnitOffice\DataTransfer.Core\SetterPath.h">
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\DataTransfer.Core\UnitOffice\DataTransfer.Core\TransactionTraits.h">
       <__UniversalDevKitFilter></__UniversalDevKitFilter>
     </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\DataTransfer.Core\UnitOffice\DataTransfer.Core\Transfer.h">

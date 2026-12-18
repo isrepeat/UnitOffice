@@ -1,7 +1,8 @@
 #pragma once
-#include "../TransferTraits.h"
+#include "../TransactionTraits.h"
 
 #include <functional>
+#include <typeindex>
 #include <utility>
 #include <memory>
 #include <vector>
@@ -14,18 +15,30 @@ namespace unitoffice::datatransfer::core::details {
 
         ~Transaction() {
             for (auto it = this->rollbacks.rbegin(); it != this->rollbacks.rend(); ++it) {
-                (*it)();
+                it->restore();
             }
         }
 
-        template<concepts::TransferOperation TOperation>
-        void Apply(TOperation operation) {
-            // Регистрируем откат до вызова сеттера, который может изменить объект и выбросить исключение.
-            auto pending = std::make_shared<TOperation>(std::move(operation));
-            this->rollbacks.emplace_back([pending]() noexcept {
-                pending->Rollback();
+        template<class TObject>
+        void Track(TObject& object) {
+            using Traits_t = TransactionTraits<TObject>;
+            using Snapshot_t = decltype(Traits_t::Save(object));
+            static_assert(noexcept(Traits_t::Restore(object, std::declval<Snapshot_t&>())));
+
+            // Один экземпляр может участвовать в нескольких ролях.
+            for (const Entry& entry : this->rollbacks) {
+                if (entry.address == std::addressof(object) && entry.type == typeid(TObject)) {
+                    return;
+                }
+            }
+
+            // Снимок должен попасть в журнал до первой записи.
+            std::shared_ptr<Snapshot_t> snapshot = std::make_shared<Snapshot_t>(Traits_t::Save(object));
+            this->rollbacks.push_back({
+                std::addressof(object),
+                typeid(TObject),
+                [&object, snapshot]() noexcept { Traits_t::Restore(object, *snapshot); }
             });
-            pending->Apply();
         }
 
         void Commit() noexcept {
@@ -33,6 +46,12 @@ namespace unitoffice::datatransfer::core::details {
         }
 
     private:
-        std::vector<std::function<void()>> rollbacks;
+        struct Entry {
+            const void* address;
+            std::type_index type;
+            std::function<void()> restore;
+        };
+
+        std::vector<Entry> rollbacks;
     };
 }

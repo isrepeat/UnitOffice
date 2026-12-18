@@ -1,4 +1,6 @@
 #pragma once
+#include "PathConcepts.h"
+#include "Property.h"
 #include "Path.h"
 
 #include <string_view>
@@ -24,6 +26,12 @@ namespace unitoffice::reflaction::core {
 
         template<class T>
         using Value_t = Value<std::remove_cv_t<T>>;
+
+        template<class T>
+        inline constexpr bool isProperty = false;
+
+        template<class TObject, class TResult, class TSetter>
+        inline constexpr bool isProperty<Property<TObject, TResult, TSetter>> = true;
     } // namespace details
 
     struct FieldInfo {
@@ -44,8 +52,8 @@ namespace unitoffice::reflaction::core {
         static constexpr bool optional = details::Value_t<Value_t>::optional;
         static constexpr bool collection = Collection;
         static constexpr bool nested = !Collection && !std::is_same_v<TSchema, std::monostate>;
-        static constexpr bool computed = false;
-        static constexpr bool writable = std::is_assignable_v<Value_t&, const Value_t&>;
+        static constexpr bool computed = details::isProperty<TPath>;
+        static constexpr bool writable = concepts::WritablePath<TPath>;
 
         std::wstring_view name;
         TPath path;
@@ -53,14 +61,15 @@ namespace unitoffice::reflaction::core {
         bool isDefault{};
     };
 
-    template<class TFirst, class... TRest, class TSchema = std::monostate>
-    consteval Field<Path<TFirst, TRest...>, TSchema> field(
+    template<concepts::ReadablePath TPath, class TSchema = std::monostate>
+    consteval Field<TPath, TSchema> field(
         std::wstring_view name,
-        Path<TFirst, TRest...> path,
+        TPath path,
         TSchema schema = {}
     ) {
         if constexpr (!std::is_same_v<TSchema, std::monostate>) {
-            using Value_t = typename Path<TFirst, TRest...>::Value_t;
+            using Value_t = typename TPath::Value_t;
+            static_assert(std::is_lvalue_reference_v<decltype(path.Get(std::declval<const typename TPath::Root_t&>()))>);
             static_assert(std::is_same_v<typename details::Value_t<Value_t>::Type_t, typename TSchema::Root_t>);
         }
         return {
@@ -77,33 +86,8 @@ namespace unitoffice::reflaction::core {
     }
 
     template<class TObject, class TResult, class TSetter = std::monostate>
-    struct Property {
-        using Root_t = TObject;
-        using Value_t = std::remove_cvref_t<TResult>;
-        static constexpr bool collection = false;
-        static constexpr bool nested = false;
-        static constexpr bool computed = true;
-        static constexpr bool writable = !std::is_same_v<TSetter, std::monostate>;
-
-        std::wstring_view name;
-        TResult (TObject::*getter)() const;
-        TSetter setter;
-        bool isDefault{};
-    };
-
-    template<class TObject, class TResult, class TSetter = std::monostate>
-    consteval Property<TObject, TResult, TSetter> field(std::wstring_view name, TResult (TObject::*getter)() const, TSetter setter = {}) {
-        if (!getter) {
-            throw "Null getter";
-        }
-        if constexpr (!std::is_same_v<TSetter, std::monostate>) {
-            static_assert(std::is_member_function_pointer_v<TSetter>);
-            static_assert(std::is_invocable_v<TSetter, TObject&, const std::remove_cvref_t<TResult>&>);
-            if (!setter) {
-                throw "Null setter";
-            }
-        }
-        return { name, getter, setter };
+    consteval Field<Property<TObject, TResult, TSetter>> field(std::wstring_view name, TResult (TObject::*getter)() const, TSetter setter = {}) {
+        return core::field(name, Property<TObject, TResult, TSetter>{ getter, setter });
     }
 
     template<class... TArgs>

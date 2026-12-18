@@ -2,6 +2,7 @@
 
 #include <type_traits>
 #include <cassert>
+#include <utility>
 #include <string>
 #include <array>
 
@@ -61,6 +62,90 @@ namespace tests {
 
     static_assert(tests::CheckPath());
 
+    struct Counter {
+        int value{};
+
+        constexpr int GetValue() const {
+            return this->value;
+        }
+
+        constexpr bool SetValue(int newValue) {
+            if (newValue < 0) {
+                return false;
+            }
+            this->value = newValue;
+            return true;
+        }
+    };
+
+    struct OffsetPath {
+        using Root_t = Counter;
+        using Value_t = int;
+
+        int offset;
+
+        constexpr int Get(const Counter& counter) const {
+            return counter.value + this->offset;
+        }
+
+        constexpr void Set(Counter& counter, int value) const {
+            counter.value = value - this->offset;
+        }
+    };
+
+    template<class T>
+    concept CanEdit = requires(T accessor) { accessor.Set(1); };
+
+    template<class T>
+    concept CanReference = requires(T accessor) { accessor.Ref(); };
+
+    constexpr bool CheckAccessor() {
+        Counter counter{};
+        const bind::Path path{ &Counter::value };
+        const bind::Accessor<Counter, decltype(path)> direct{ counter, path };
+        direct.Ref() = 3;
+        if (bind::Bind(counter, &Counter::value).Get() != 3) {
+            return false;
+        }
+        constexpr bind::Property property{ &Counter::GetValue, &Counter::SetValue };
+        constexpr bind::Field named = bind::field(L"value", property);
+        static_assert(!CanEdit<decltype(bind::Bind(std::as_const(counter), path))>);
+        static_assert(!CanReference<decltype(bind::Bind(counter, named))>);
+        static_assert(!CanEdit<decltype(bind::Bind(counter, bind::Property{ &Counter::GetValue }))>);
+        return bind::Bind(counter, named).Set(5)
+            && !bind::Bind(counter, property).Set(-1)
+            && bind::Bind(counter, property).Get() == 5
+            && bind::Bind(counter, OffsetPath{ 2 }).Get() == 7;
+    }
+
+    static_assert(tests::CheckAccessor());
+
+    void CheckDynamicAccess() {
+        constexpr bind::Schema counterSchema = bind::object<Counter>(
+            bind::field(L"value", &Counter::value),
+            bind::field(L"checked", &Counter::GetValue, &Counter::SetValue),
+            bind::field(L"readOnly", &Counter::GetValue),
+            bind::field(L"offset", OffsetPath{ 2 })
+        );
+        using Binding_t = bind::Binding<Counter, int>;
+        Counter counter{};
+        const Binding_t direct = std::get<Binding_t>(counterSchema.Resolve<int>(L"value"));
+        assert(bind::Bind(counter, direct).TryGetMutableRef() == &counter.value);
+        const bind::ReadBinding<Counter, int>& read = direct;
+        assert(bind::Bind(counter, read).TryGetRef() == &counter.value);
+        assert(!bind::Bind(counter, read).CanWrite());
+
+        const Binding_t checked = std::get<Binding_t>(counterSchema.Resolve<int>(L"checked"));
+        const bind::Accessor<Counter, Binding_t> accessor = bind::Bind(counter, checked);
+        assert(accessor.CanWrite() && !accessor.TryGetMutableRef());
+        assert(accessor.Set(7) && !accessor.Set(-1) && accessor.Get() == 7);
+        const Binding_t readOnly = std::get<Binding_t>(counterSchema.Resolve<int>(L"readOnly"));
+        assert(!bind::Bind(counter, readOnly).CanWrite() && !bind::Bind(counter, readOnly).Set(2));
+        const Binding_t offset = std::get<Binding_t>(counterSchema.Resolve<int>(L"offset"));
+        assert(!offset.TryGetRef(counter) && !offset.TryGetMutableRef(counter));
+        assert(offset.Get(counter) == 9 && offset.Set(counter, 12) && counter.value == 10);
+    }
+
     void CheckBinding() {
         Draft draft{};
         using Text_t = bind::Binding<Draft, std::wstring>;
@@ -113,6 +198,7 @@ namespace tests {
 }
 
 int main() {
+    tests::CheckDynamicAccess();
     tests::CheckBinding();
     tests::CheckSchema();
 }

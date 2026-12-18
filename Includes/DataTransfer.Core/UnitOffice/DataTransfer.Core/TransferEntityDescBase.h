@@ -10,7 +10,7 @@ namespace unitoffice::datatransfer::core {
 
         template<class T>
         constexpr auto operator/(T property) const & {
-            auto path = details::MakePath(property);
+            auto path = reflaction::core::AsPath(property);
             return TransferPath<TDesc, decltype(path)>{ std::addressof(static_cast<const TDesc&>(*this)), path };
         }
 

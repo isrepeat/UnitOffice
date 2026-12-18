@@ -2,6 +2,45 @@
 
 Экспериментальное ядро доступа к членам объектов C++20. Библиотека состоит из заголовков, зависит только от STL. Для подключения нужен каталог `Includes/Reflaction.Core`.
 
+## Доступ к экземпляру
+
+Подключите `<UnitOffice/Reflaction.Core/Accessor.h>` для работы со статическими путями или `Schema.h` для разрешения имён. Функция `Bind` принимает объект по ссылке и копирует описание пути. Объект должен пережить все обращения через `Accessor`.
+
+```cpp
+namespace refl = unitoffice::reflaction::core;
+
+struct Counter {
+    int value{};
+
+    int Read() const {
+        return this->value;
+    }
+
+    bool Write(int newValue) {
+        if (newValue < 0) {
+            return false;
+        }
+        this->value = newValue;
+        return true;
+    }
+};
+
+Counter counter{};
+using Path_t = refl::Path<int Counter::*>;
+refl::Accessor<Counter, Path_t> direct = refl::Bind(counter, &Counter::value);
+constexpr refl::Property property{ &Counter::Read, &Counter::Write };
+constexpr refl::Field checked = refl::field(L"checked", property);
+```
+
+Вызов `direct.Ref() = 5` меняет член напрямую. Вызов `refl::Bind(counter, checked).Set(-1)` возвращает `false` и сохраняет прежнее значение. Для сеттера с результатом `void` успешный вызов `Set` возвращает `true`. Результат `bool` передаётся без изменений.
+
+- `Get()` сохраняет тип результата пути, включая возврат по значению. `Ref()` доступен только для путей, явно предоставляющих изменяемую ссылку. Константный объект доступен только для чтения.
+- `Bind` принимает указатель на член, путь, именованный `Field`, `Property`, `Binding` и `ReadBinding`. Для динамических привязок используйте `CanWrite()`, `TryGetRef()` и `TryGetMutableRef()`. Отсутствующая ссылка обозначается `nullptr`.
+- Пользовательский путь задаёт `Root_t`, `Value_t`, метод `Get(const Root_t&) const` и при необходимости `Set` и `Ref`. Возможности проверяют `concepts::ReadablePath`, `WritablePath` и `ReferenceablePath`. Ссылки должны указывать на данные объекта. Для вложенной схемы требуется стабильная ссылка на дочерний объект.
+- `field(name, getter, setter)` теперь возвращает `Field<Property<...>>`. Имя и метаданные принадлежат `Field`, методы доступа находятся в `field.path`. Для чтения и записи достаточно `Bind(object, field)`.
+
+## Схемы и пути
+
 ```cpp
 #include <UnitOffice/Reflaction.Core/Schema.h>
 

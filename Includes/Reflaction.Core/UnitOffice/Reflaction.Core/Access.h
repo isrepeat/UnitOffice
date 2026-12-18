@@ -1,7 +1,7 @@
 #pragma once
 #include "BindingError.h"
+#include "Accessor.h"
 #include "Binding.h"
-#include "Field.h"
 
 namespace unitoffice::reflaction::core {
     template<class TRoot, class TValue>
@@ -44,18 +44,6 @@ namespace unitoffice::reflaction::core {
                 }
             }
         };
-
-        template<class TObject, class TSetter, class TValue>
-        bool Assign(TObject& object, TSetter setter, const TValue& value) {
-            using Result_t = std::invoke_result_t<TSetter, TObject&, const TValue&>;
-            if constexpr (std::is_same_v<Result_t, bool>) {
-                return (object.*setter)(value);
-            } else {
-                static_assert(std::is_void_v<Result_t>);
-                (object.*setter)(value);
-                return true;
-            }
-        }
 
         template<class TRoot, class TValue>
         struct Resolver {
@@ -101,79 +89,49 @@ namespace unitoffice::reflaction::core {
                 typename Target_t::Base_t::RefFn_t refFn;
                 typename Target_t::MutableRefFn_t mutableRefFn;
 
-                // Вычисляемое свойство всегда проходит через его методы доступа.
-                if constexpr (TField::computed) {
-                    if constexpr (writable) {
-                        setFn = [parent, setter = field.setter](TRoot& root, const TValue& value) -> bool {
-                            auto* owner = parent(root);
-                            if (!owner) {
-                                return false;
-                            }
-                            if constexpr (Requested_t::optional && !Value_t<Member_t>::optional) {
-                                return value && details::Assign(*owner, setter, *value);
-                            } else {
-                                return details::Assign(*owner, setter, value);
-                            }
-                        };
-                    }
-                    return Target_t{
-                        [parent, getter = field.getter](const TRoot& root) -> TValue {
-                            const auto* owner = parent(root);
-                            if constexpr (TParent::optional) {
-                                if (!owner) {
-                                    return std::nullopt;
-                                }
-                            }
-                            return (owner->*getter)();
-                        },
-                        std::move(setFn)
+                // Ссылки выдаём только при точном совпадении типа и стабильном адресе значения.
+                using Path_t = decltype(field.path);
+                if constexpr (std::is_same_v<std::remove_const_t<Member_t>, TValue> && !TField::computed) {
+                    refFn = [parent, route = field.path](const TRoot& root) -> const TValue* {
+                        const auto* owner = parent(root);
+                        return owner ? core::Bind(*owner, route).TryGetRef() : nullptr;
                     };
-                } else {
-                    // Ссылка допустима только для реального члена с точным типом.
-                    if constexpr (std::is_same_v<std::remove_const_t<Member_t>, TValue>) {
-                        refFn = [parent, route = field.path](const TRoot& root) -> const TValue* {
-                            const auto* owner = parent(root);
-                            return owner ? std::addressof(route.Get(*owner)) : nullptr;
-                        };
-                        if constexpr (writable) {
-                            mutableRefFn = [parent, route = field.path](TRoot& root) -> TValue* {
-                                auto* owner = parent(root);
-                                return owner ? std::addressof(route.Get(*owner)) : nullptr;
-                            };
-                        }
-                    }
-                    if constexpr (writable) {
-                        setFn = [parent, route = field.path](TRoot& root, const TValue& value) -> bool {
+                    if constexpr (writable && concepts::ReferenceablePath<Path_t>) {
+                        mutableRefFn = [parent, route = field.path](TRoot& root) -> TValue* {
                             auto* owner = parent(root);
-                            if (!owner) {
-                                return false;
-                            }
-                            if constexpr (Requested_t::optional && !Value_t<Member_t>::optional) {
-                                if (!value) {
-                                    return false;
-                                }
-                                route.Set(*owner, *value);
-                            } else {
-                                route.Set(*owner, value);
-                            }
-                            return true;
+                            return owner ? std::addressof(route.Ref(*owner)) : nullptr;
                         };
                     }
-                    return Target_t{
-                        [parent, route = field.path](const TRoot& root) -> TValue {
-                            const auto* owner = parent(root);
-                            if constexpr (TParent::optional) {
-                                if (!owner) {
-                                    return std::nullopt;
-                                }
-                            }
-                            return route.Get(*owner);
-                        },
-                        std::move(setFn),
-                        std::move(refFn),
-                        std::move(mutableRefFn)
+                }
+
+                // Пустой родитель не создаётся при записи во вложенное свойство.
+                if constexpr (writable) {
+                    setFn = [parent, route = field.path](TRoot& root, const TValue& value) -> bool {
+                        auto* owner = parent(root);
+                        if (!owner) {
+                            return false;
+                        }
+                        if constexpr (Requested_t::optional && !Value_t<Member_t>::optional) {
+                            return value && core::Bind(*owner, route).Set(*value);
+                        } else {
+                            return core::Bind(*owner, route).Set(value);
+                        }
                     };
                 }
+                return Target_t{
+                    [parent, route = field.path](const TRoot& root) -> TValue {
+                        const auto* owner = parent(root);
+                        if constexpr (TParent::optional) {
+                            if (!owner) {
+                                return std::nullopt;
+                            }
+                        }
+                        return route.Get(*owner);
+                    },
+                    std::move(setFn),
+                    std::move(refFn),
+                    std::move(mutableRefFn)
+                };
             }
         };
     } // namespace details

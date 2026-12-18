@@ -10,12 +10,28 @@ namespace dt = unitoffice::datatransfer::core;
 namespace refl = unitoffice::reflaction::core;
 
 template<>
-struct dt::TransferTraits<int, std::wstring> {
-    static auto Prepare(const int& source, std::wstring& target) {
+struct dt::TransferTraits<int, dt::operations::Replace, std::wstring> {
+    template<class TObject, class TPath>
+    static void Execute(int source, const dt::operations::Replace&, refl::Accessor<TObject, TPath>& target) {
         if (source < 0) {
             throw std::runtime_error("Negative value");
         }
-        return dt::operations::ReplaceOperation{ target, std::to_wstring(source) };
+        if (!target.Set(std::to_wstring(source))) {
+            throw std::runtime_error("Rejected text");
+        }
+    }
+};
+
+struct AddScaled {
+    int factor;
+};
+
+template<>
+struct dt::TransferTraits<int, AddScaled, int> {
+    template<class TObject, class TPath>
+        requires refl::concepts::ReferenceablePath<TPath, TObject>
+    static void Execute(int source, const AddScaled& operation, refl::Accessor<TObject, TPath>& target) {
+        target.Ref() += source * operation.factor;
     }
 };
 
@@ -43,23 +59,31 @@ namespace tests {
             }
             return value != 8;
         }
-
-        void RestoreNumber(int previous) noexcept {
-            this->number = previous;
-        }
     };
 
     struct InputDesc : dt::TransferEntityDescBase<InputDesc, Input> {};
+    struct NumberPath {
+        using Root_t = Output;
+        using Value_t = int;
+
+        int Get(const Output& output) const {
+            return output.GetNumber();
+        }
+
+        bool Set(Output& output, int value) const {
+            return output.SetNumber(value);
+        }
+    };
     struct OutputDesc : dt::TransferEntityDescBase<OutputDesc, Output> {};
     inline constexpr InputDesc cx_Input{};
     inline constexpr OutputDesc cx_Output{};
     inline constexpr auto number = refl::field(L"number", &Output::GetNumber, &Output::SetNumber);
     inline constexpr auto trans_Values = dt::TransferDesc{
-        cx_Input / &Input::number >> cx_Output / &Output::text,
-        cx_Input / &Input::items >> dt::append(cx_Output / &Output::history),
-        cx_Input / &Input::number >> dt::append(cx_Output / &Output::history),
+        cx_Input / &Input::number >> dt::replace >> cx_Output / &Output::text,
+        cx_Input / &Input::items >> dt::append >> cx_Output / &Output::history,
+        cx_Input / &Input::number >> dt::append >> cx_Output / &Output::history,
         cx_Input / &Input::batches >> cx_Output / &Output::batches,
-        cx_Input / &Input::number >> cx_Output / dt::setter(number, &Output::RestoreNumber)
+        cx_Input / &Input::number >> cx_Output / number
     };
 
     static_assert(dt::concepts::Transferable<int, std::wstring>);
@@ -68,12 +92,8 @@ namespace tests {
     static_assert(dt::concepts::Transferable<std::vector<int>, std::vector<int>>);
     static_assert(dt::concepts::Transferable<std::vector<int>, std::vector<std::wstring>>);
 
-    struct UnsafeOperation {
-        void Apply();
-        void Rollback();
-    };
-
-    static_assert(!dt::concepts::TransferOperation<UnsafeOperation>);
+    static_assert(dt::concepts::Transferable<int, std::vector<int>, dt::operations::Append>);
+    static_assert(!dt::concepts::Transferable<int, int, dt::operations::Append>);
 
     void Operations() {
         Input input{ 7, { 1, 2 }, { { 3 }, {}, { 4, 5 } } };
@@ -83,6 +103,15 @@ namespace tests {
         assert(output.text == L"7" && output.number == 7);
         assert((output.history == std::vector<int>{ 0, 1, 2, 7 }));
         assert((output.batches == std::vector<std::vector<std::wstring>>{ { L"3" }, {}, { L"4", L"5" } }));
+
+        constexpr auto trans_Custom = dt::TransferDesc{
+            cx_Input / &Input::number >> AddScaled{ 2 } >> cx_Output / &Output::number,
+            cx_Output / &Output::history >> dt::append >> cx_Output / &Output::history
+        };
+        Output copy = output;
+        dt::Transfer{ trans_Custom }.Bind(cx_Input, input).Bind(cx_Output, copy).Execute();
+        assert(copy.number == 21);
+        assert((copy.history == std::vector<int>{ 0, 1, 2, 7, 0, 1, 2, 7 }));
 
         // Сеттер уже изменил значение, когда сообщил об ошибке.
         const auto saved = output;
@@ -111,7 +140,8 @@ namespace tests {
 
         // Успешный сеттер также откатывается при ошибке следующего правила.
         constexpr auto trans_SetFirst = dt::TransferDesc{
-            cx_Input / &Input::number >> cx_Output / dt::setter(number, &Output::RestoreNumber),
+            cx_Input / &Input::number >> cx_Output / NumberPath{},
+            trans_Custom,
             trans_Values
         };
         try {
@@ -169,7 +199,31 @@ namespace tests {
             return this->reportDesc;
         }
     };
+}
 
+template<>
+struct dt::TransactionTraits<tests::Row> {
+    static tests::Person Save(const tests::Row& row) {
+        return row.person;
+    }
+
+    static void Restore(tests::Row& row, tests::Person& snapshot) noexcept {
+        std::swap(row.person, snapshot);
+    }
+};
+
+template<>
+struct dt::TransactionTraits<tests::Report> {
+    static tests::Person Save(const tests::Report& report) {
+        return report.author;
+    }
+
+    static void Restore(tests::Report& report, tests::Person& snapshot) noexcept {
+        std::swap(report.author, snapshot);
+    }
+};
+
+namespace tests {
     struct ByValue {
         struct Desc : dt::TransferEntityDescBase<Desc, ByValue> {};
         Desc GetTransferDesc() const;

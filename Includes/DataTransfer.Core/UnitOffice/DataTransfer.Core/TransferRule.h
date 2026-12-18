@@ -3,25 +3,25 @@
 #include "TransferPath.h"
 
 #include <type_traits>
-#include <utility>
 
 namespace unitoffice::datatransfer::core {
-    template<class TSource, class TTarget>
+    template<class TSource, class TOperation, class TTarget>
     struct TransferRule {
         TSource source;
+        TOperation operation;
         TTarget target;
 
-        auto Prepare(const typename TSource::Object_t& sourceObject, typename TTarget::Object_t& targetObject) const {
-            const auto& value = this->source.Read(sourceObject);
-            if constexpr (requires { this->target.path.Get(targetObject); }) {
-                auto& destination = this->target.path.Get(targetObject);
-                using Source_t = std::remove_cvref_t<decltype(value)>;
-                using Target_t = std::remove_reference_t<decltype(destination)>;
-                static_assert(concepts::Transferable<Source_t, Target_t>, "No compatible TransferTraits specialization");
-                return TransferTraits<Source_t, Target_t>::Prepare(value, destination);
-            } else {
-                return this->target.path.Prepare(value, targetObject);
-            }
+        using Source_t = std::remove_cv_t<typename decltype(source.path)::Value_t>;
+        using Accessor_t = reflaction::core::Accessor<typename TTarget::Object_t, decltype(target.path)>;
+        static_assert(concepts::Executable<Source_t, TOperation, Accessor_t>, "Operation is incompatible with the source or target path");
+
+        void Execute(const typename TSource::Object_t& sourceObject, typename TTarget::Object_t& targetObject) const {
+            Accessor_t destination = reflaction::core::Bind(targetObject, this->target.path);
+            TransferTraits<Source_t, TOperation, typename Accessor_t::Value_t>::Execute(
+                this->source.Read(sourceObject),
+                this->operation,
+                destination
+            );
         }
 
         template<class TVisitor>
@@ -30,14 +30,26 @@ namespace unitoffice::datatransfer::core {
         }
     };
 
+    namespace details {
+        template<class TSource, class TOperation>
+        struct PendingRule {
+            TSource source;
+            TOperation operation;
+
+            template<class TTo, class TWrite>
+            constexpr TransferRule<TSource, TOperation, TransferPath<TTo, TWrite>> operator>>(TransferPath<TTo, TWrite> target) const {
+                return { this->source, this->operation, target };
+            }
+        };
+    }
+
+    template<class TFrom, class TRead, class TOperation>
+    constexpr details::PendingRule<TransferPath<TFrom, TRead>, TOperation> operator>>(TransferPath<TFrom, TRead> source, TOperation operation) {
+        return { source, operation };
+    }
+
     template<class TFrom, class TRead, class TTo, class TWrite>
     constexpr auto operator>>(TransferPath<TFrom, TRead> source, TransferPath<TTo, TWrite> target) {
-        using Rule_t = TransferRule<decltype(source), decltype(target)>;
-        using Operation_t = decltype(std::declval<const Rule_t&>().Prepare(
-            std::declval<const typename TFrom::Object_t&>(),
-            std::declval<typename TTo::Object_t&>()
-        ));
-        static_assert(concepts::TransferOperation<Operation_t>);
-        return Rule_t{ source, target };
+        return source >> replace >> target;
     }
 }

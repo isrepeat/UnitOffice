@@ -51,7 +51,7 @@ int main() {
 }
 ```
 
-Операция `/` строит путь к свойству. Поддерживаются указатели на члены, вложенные пути, `reflaction::core::Path` и именованные поля `reflaction::core::field`. Запись через изменяемую ссылку использует `TransferTraits`. Для записи через сеттер требуется явный способ восстановления.
+Операция `/` строит путь к свойству. Поддерживаются указатели на члены, вложенные пути, `reflaction::core::Path` и именованные поля `reflaction::core::field`. Операцию выбирает `TransferTraits` по типам исходного значения, операции и целевого значения. Указатель на поле и свойство с сеттером используют один контракт.
 
 Записи `TransferDesc{ trans_Import, trans_Apply }` и `trans_Import >> trans_Apply` эквивалентны. Допускается смешивать отдельные правила и вложенные контракты. Каждое правило читает результаты всех предыдущих записей.
 
@@ -63,51 +63,42 @@ int main() {
 - Исполнитель хранит копию контракта и заимствует участников. Они должны сохранять свои адреса до завершения всех вызовов `Execute()`. У источника допустим `const`.
 - Перед первым чтением проверяются все требуемые роли и доступность получателей для записи. Ошибки привязки вызывают `std::invalid_argument`.
 
-## Подготовка операций
-
-Для одинаковых типов библиотека предлагает `dt::operations::ReplaceOperation`. Подготовка копирует новое значение, а применение и откат выполняют обмен без исключений. Для пары разных типов специализацию задаёт потребитель. Например, в тестах целые числа преобразуются в строки.
+## Операции
 
 ```cpp
+inline constexpr auto trans_Values = dt::TransferDesc{
+    cx_Input / &Input::number >> dt::replace >> cx_Output / number,
+    cx_Input / &Input::items >> dt::append >> cx_Output / &Output::history,
+    cx_Input / &Input::number >> dt::append >> cx_Output / &Output::history
+};
+```
+
+- `source >> target` эквивалентно `source >> dt::replace >> target`. Замена вызывает `Accessor::Set`. Для копируемого поля без присваивания используется обмен с копией через `Ref()`. Сеттер, вернувший `false`, прерывает передачу с исключением.
+- `dt::append` добавляет элемент или содержимое вектора того же типа в конец вектора через изменяемую ссылку. При добавлении вектора к самому себе сначала копируются исходные элементы.
+- Замена векторов с разными типами элементов рекурсивно применяет операцию замены к каждому элементу. Целевой элемент должен поддерживать инициализацию по умолчанию.
+- Старые вызовы `dt::append(target)` заменяются на `dt::append >> target`. Вместо `dt::setter(number, restore)` передавайте само свойство `number`.
+
+## Собственная операция
+
+```cpp
+struct AddScaled {
+    int factor;
+};
+
 template<>
-struct dt::TransferTraits<int, std::wstring> {
-    static auto Prepare(const int& source, std::wstring& target) {
-        return dt::operations::ReplaceOperation{ target, std::to_wstring(source) };
+struct dt::TransferTraits<int, AddScaled, int> {
+    template<class TObject, class TPath>
+        requires refl::concepts::ReferenceablePath<TPath, TObject>
+    static void Execute(int source, const AddScaled& operation, refl::Accessor<TObject, TPath>& target) {
+        target.Ref() += source * operation.factor;
     }
 };
 ```
 
-Объявите специализацию до первого правила, использующего эту пару типов. `dt::concepts::Transferable<Source, Target>` проверяет результат `Prepare`. Он должен удовлетворять `dt::concepts::TransferOperation` и предоставлять `void Apply()` и `void Rollback() noexcept`.
-
-## Коллекции и сеттеры
-
-Пример из [тестов](../Tests/DataTransfer.Core/Core.cpp) с именованным свойством Reflaction и явным восстановлением.
-
-```cpp
-inline constexpr auto number = refl::field(L"number", &Output::GetNumber, &Output::SetNumber);
-inline constexpr auto trans_Values = dt::TransferDesc{
-    cx_Input / &Input::number >> cx_Output / &Output::text,
-    cx_Input / &Input::items >> dt::append(cx_Output / &Output::history),
-    cx_Input / &Input::batches >> cx_Output / &Output::batches,
-    cx_Input / &Input::number >> cx_Output / dt::setter(number, &Output::RestoreNumber)
-};
-```
-
-- Обычная запись заменяет весь вектор. Для разных типов элементов `std::vector` со стандартным аллокатором применяет специализацию пары элементов рекурсивно. Каждый новый элемент получателя создаётся по умолчанию и заполняется во временной коллекции.
-- `append` принимает один элемент или вектор того же типа элементов. `dt::operations::AppendOperation` запоминает прежнюю длину и при откате удаляет добавленный хвост. Ёмкость и адреса элементов после перераспределения памяти могут измениться.
-- `setter` принимает свойство с геттером и сеттером и функцию восстановления вида `void RestoreNumber(int previous) noexcept`. `dt::operations::SetterOperation` хранит снимок предыдущего значения. Сеттер возвращает `void` либо `bool`, где `false` означает отказ и вызывает исключение. Если `false` в конкретном API означает отсутствие изменений, предоставьте обёртку, которая учитывает это различие. Восстановление должно вернуть всё затронутое состояние даже после частичной записи.
-- Для собственного типа можно вернуть `dt::operations::SetterOperation{ target, target.GetValue(), source, &Target::SetValue, &Target::RestoreValue }` прямо из `TransferTraits::Prepare`.
+Здесь `refl` обозначает `unitoffice::reflaction::core`. Специализацию объявляют до первого правила. Например, `cx_Input / &Input::number >> AddScaled{ 2 } >> cx_Output / &Output::number` прибавляет удвоенное число. Операция должна сообщать об ошибке исключением. При работе через `Set` проверяйте возвращённый результат.
 
 ## Откат
 
-Один вызов выполняет все вложенные контракты в общей транзакции. Исполнитель подготавливает каждое правило непосредственно перед его выполнением. `Prepare` оставляет получателя без изменений и сохраняет необходимые значения по значению, поскольку источник может быть временным результатом геттера. Операция попадает в журнал до вызова `Apply`. При исключении исполнитель вызывает `Rollback` в обратном порядке, включая операцию, которая выбросила исключение, и передаёт ошибку вызывающему коду.
+Перед первой записью в каждый корневой объект транзакция сохраняет один снимок через `TransactionTraits<TObject>::Save`. После успеха всей цепочки снимки освобождаются. При исключении вызывается `Restore(object, snapshot) noexcept` в обратном порядке. Это касается и сеттера, который успел изменить объект до ошибки.
 
-Гарантия распространяется на записанные свойства. Геттеры должны обходиться без внешних изменений. Ссылки на изменяемые свойства должны оставаться действительными на протяжении вызова. Операции ввода-вывода, уведомления и одновременное изменение участников другими потоками не входят в транзакцию.
-
-## Тесты
-
-Из Developer PowerShell для VS в корне репозитория:
-
-```powershell
-cl /nologo /std:c++20 /EHsc /utf-8 /permissive- /IIncludes\Reflaction.Core /IIncludes\DataTransfer.Core Tests\DataTransfer.Core\Core.cpp /Fo"$env:TEMP\DataTransfer.obj" /Fe"$env:TEMP\DataTransfer.exe"
-& "$env:TEMP\DataTransfer.exe"
-```
+По умолчанию снимок копирует объект целиком и восстанавливается обменом без исключений. Для объектов со ссылками, разделяемыми изменяемыми данными или дорогим копированием задайте специализацию со снимком изменяемых данных. Примеры для `Row` и `Report` есть в [тестах](../Tests/DataTransfer.Core/Core.cpp). Внешние эффекты сеттера автоматически не откатываются. Адреса привязанных участников должны оставаться стабильными на протяжении выполнения.

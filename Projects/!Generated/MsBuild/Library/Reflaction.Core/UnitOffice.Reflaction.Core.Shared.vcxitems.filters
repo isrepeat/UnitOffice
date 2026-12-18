@@ -7,6 +7,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\Reflaction.Core\UnitOffice\Reflaction.Core\Access.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\Reflaction.Core\UnitOffice\Reflaction.Core\Accessor.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\Reflaction.Core\UnitOffice\Reflaction.Core\Binding.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\Reflaction.Core\UnitOffice\Reflaction.Core\BindingError.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\Reflaction.Core\UnitOffice\Reflaction.Core\Collections\CollectionBinding.h">
@@ -14,9 +15,11 @@
     </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\Reflaction.Core\UnitOffice\Reflaction.Core\Field.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\Reflaction.Core\UnitOffice\Reflaction.Core\Path.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\Reflaction.Core\UnitOffice\Reflaction.Core\PathConcepts.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\Reflaction.Core\UnitOffice\Reflaction.Core\Projections\IndexedProjection.h">
       <Filter>Projections</Filter>
     </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\Reflaction.Core\UnitOffice\Reflaction.Core\Property.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\Reflaction.Core\UnitOffice\Reflaction.Core\Schema.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Projects\!Generated\Includes\UnitOffice\Reflaction.Core\Export.g.h" />
   </ItemGroup>
