@@ -3,6 +3,8 @@
 #include "Details/Bindings.h"
 #include "TransferEntityDescBase.h"
 #include "TransferDesc.h"
+#include "AppendPath.h"
+#include "SetterPath.h"
 
 #include <type_traits>
 #include <functional>
@@ -68,8 +70,7 @@ namespace unitoffice::datatransfer::core {
             auto writeFn = [&](const auto& rule) {
                 const auto& source = bindings.Source(rule.source.desc);
                 auto& target = bindings.Target(rule.target.desc);
-                const auto& value = rule.source.Read(source);
-                transaction.Write(rule.target.path.Get(target), value);
+                transaction.Apply(rule.Prepare(source, target));
             };
             transferDesc.Visit(writeFn);
             transaction.Commit();

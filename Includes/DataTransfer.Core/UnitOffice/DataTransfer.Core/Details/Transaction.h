@@ -1,6 +1,9 @@
 #pragma once
+#include "../TransferTraits.h"
+
 #include <functional>
 #include <utility>
+#include <memory>
 #include <vector>
 
 namespace unitoffice::datatransfer::core::details {
@@ -10,25 +13,26 @@ namespace unitoffice::datatransfer::core::details {
         Transaction& operator=(const Transaction&) = delete;
 
         ~Transaction() {
-            for (auto it = this->exchanges.rbegin(); it != this->exchanges.rend(); ++it) {
+            for (auto it = this->rollbacks.rbegin(); it != this->rollbacks.rend(); ++it) {
                 (*it)();
             }
         }
 
-        template<class TValue>
-        void Write(TValue& target, const TValue& value) {
-            // Сначала резервируем запись отката. После обмена она хранит прежнее значение.
-            this->exchanges.emplace_back([&target, replacement = value]() mutable noexcept {
-                std::ranges::swap(target, replacement);
+        template<concepts::TransferOperation TOperation>
+        void Apply(TOperation operation) {
+            // Регистрируем откат до вызова сеттера, который может изменить объект и выбросить исключение.
+            auto pending = std::make_shared<TOperation>(std::move(operation));
+            this->rollbacks.emplace_back([pending]() noexcept {
+                pending->Rollback();
             });
-            this->exchanges.back()();
+            pending->Apply();
         }
 
         void Commit() noexcept {
-            this->exchanges.clear();
+            this->rollbacks.clear();
         }
 
     private:
-        std::vector<std::function<void()>> exchanges;
+        std::vector<std::function<void()>> rollbacks;
     };
 }

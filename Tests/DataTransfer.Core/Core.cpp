@@ -4,11 +4,130 @@
 #include <cassert>
 #include <utility>
 #include <string>
+#include <vector>
 
 namespace dt = unitoffice::datatransfer::core;
 namespace refl = unitoffice::reflaction::core;
 
+template<>
+struct dt::TransferTraits<int, std::wstring> {
+    static auto Prepare(const int& source, std::wstring& target) {
+        if (source < 0) {
+            throw std::runtime_error("Negative value");
+        }
+        return dt::operations::ReplaceOperation{ target, std::to_wstring(source) };
+    }
+};
+
 namespace tests {
+    struct Input {
+        int number;
+        std::vector<int> items;
+        std::vector<std::vector<int>> batches;
+    };
+
+    struct Output {
+        std::wstring text;
+        std::vector<int> history;
+        std::vector<std::vector<std::wstring>> batches;
+        int number{};
+
+        int GetNumber() const {
+            return this->number;
+        }
+
+        bool SetNumber(int value) {
+            this->number = value;
+            if (value == 9) {
+                throw std::runtime_error("Setter failed after write");
+            }
+            return value != 8;
+        }
+
+        void RestoreNumber(int previous) noexcept {
+            this->number = previous;
+        }
+    };
+
+    struct InputDesc : dt::TransferEntityDescBase<InputDesc, Input> {};
+    struct OutputDesc : dt::TransferEntityDescBase<OutputDesc, Output> {};
+    inline constexpr InputDesc cx_Input{};
+    inline constexpr OutputDesc cx_Output{};
+    inline constexpr auto number = refl::field(L"number", &Output::GetNumber, &Output::SetNumber);
+    inline constexpr auto trans_Values = dt::TransferDesc{
+        cx_Input / &Input::number >> cx_Output / &Output::text,
+        cx_Input / &Input::items >> dt::append(cx_Output / &Output::history),
+        cx_Input / &Input::number >> dt::append(cx_Output / &Output::history),
+        cx_Input / &Input::batches >> cx_Output / &Output::batches,
+        cx_Input / &Input::number >> cx_Output / dt::setter(number, &Output::RestoreNumber)
+    };
+
+    static_assert(dt::concepts::Transferable<int, std::wstring>);
+    static_assert(!dt::concepts::Transferable<std::wstring, int>);
+    static_assert(!dt::concepts::Transferable<int, const int>);
+    static_assert(dt::concepts::Transferable<std::vector<int>, std::vector<int>>);
+    static_assert(dt::concepts::Transferable<std::vector<int>, std::vector<std::wstring>>);
+
+    struct UnsafeOperation {
+        void Apply();
+        void Rollback();
+    };
+
+    static_assert(!dt::concepts::TransferOperation<UnsafeOperation>);
+
+    void Operations() {
+        Input input{ 7, { 1, 2 }, { { 3 }, {}, { 4, 5 } } };
+        Output output{ L"old", { 0 }, { { L"before" } }, 1 };
+        dt::Transfer transfer{ trans_Values };
+        transfer.Bind(cx_Input, input).Bind(cx_Output, output).Execute();
+        assert(output.text == L"7" && output.number == 7);
+        assert((output.history == std::vector<int>{ 0, 1, 2, 7 }));
+        assert((output.batches == std::vector<std::vector<std::wstring>>{ { L"3" }, {}, { L"4", L"5" } }));
+
+        // Сеттер уже изменил значение, когда сообщил об ошибке.
+        const auto saved = output;
+        input.batches = { { 6 } };
+        for (const int rejected : { 8, 9 }) {
+            input.number = rejected;
+            try {
+                transfer.Execute();
+                assert(false);
+            } catch (const std::runtime_error&) {
+                assert(output.number == saved.number && output.text == saved.text);
+                assert(output.history == saved.history && output.batches == saved.batches);
+            }
+        }
+
+        // Сбой преобразования внутри коллекции откатывает предыдущие добавления.
+        input.number = 2;
+        input.batches = { { 3, -1 } };
+        try {
+            transfer.Execute();
+            assert(false);
+        } catch (const std::runtime_error&) {
+            assert(output.text == saved.text && output.history == saved.history);
+            assert(output.batches == saved.batches && output.number == saved.number);
+        }
+
+        // Успешный сеттер также откатывается при ошибке следующего правила.
+        constexpr auto trans_SetFirst = dt::TransferDesc{
+            cx_Input / &Input::number >> cx_Output / dt::setter(number, &Output::RestoreNumber),
+            trans_Values
+        };
+        try {
+            dt::Transfer{ trans_SetFirst }.Bind(cx_Input, input).Bind(cx_Output, output).Execute();
+            assert(false);
+        } catch (const std::runtime_error&) {
+            assert(output.number == saved.number && output.history == saved.history);
+        }
+
+        // Обычная запись вектора заменяет его целиком, включая пустой результат.
+        constexpr auto trans_Replace = dt::TransferDesc{ cx_Input / &Input::items >> cx_Output / &Output::history };
+        input.items.clear();
+        dt::Transfer{ trans_Replace }.Bind(cx_Input, input).Bind(cx_Output, output).Execute();
+        assert(output.history.empty());
+    }
+
     struct Person {
         std::wstring name;
         int rank{};
@@ -201,6 +320,7 @@ namespace tests {
 }
 
 int main() {
+    tests::Operations();
     tests::Automatic();
     tests::Explicit();
     tests::CopyFailure();
