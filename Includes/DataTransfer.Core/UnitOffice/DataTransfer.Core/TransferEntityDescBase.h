@@ -1,6 +1,7 @@
 #pragma once
 #include "TransferPath.h"
 
+#include <utility>
 #include <memory>
 
 namespace unitoffice::datatransfer::core {
@@ -17,4 +18,24 @@ namespace unitoffice::datatransfer::core {
         template<class T>
         auto operator/(T) const && = delete;
     };
+
+    template<class TDesc, class TObject>
+    constexpr auto AsTransferPath(const TransferEntityDescBase<TDesc, TObject>& entity) {
+        return entity / reflaction::core::IdentityPath<TObject>{};
+    }
+
+    template<class TDesc, class TObject>
+    auto AsTransferPath(const TransferEntityDescBase<TDesc, TObject>&&) = delete;
+
+    template<class TDesc, class TPath>
+    constexpr auto AsTransferPath(TransferPath<TDesc, TPath> path) {
+        return path;
+    }
+
+    namespace concepts {
+        template<class T>
+        concept TransferOperand = requires(T&& operand) {
+            core::AsTransferPath(std::forward<T>(operand));
+        };
+    }
 }

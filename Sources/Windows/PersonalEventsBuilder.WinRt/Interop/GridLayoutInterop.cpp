@@ -36,7 +36,7 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation::interop {
             };
         }
 
-        static Windows::Foundation::IInspectable st_BoxRegionData(std::shared_ptr<core::presentation::form::Field>&& field) {
+        static Windows::Foundation::IInspectable st_BoxRegionData(std::shared_ptr<core::presentation::form::FormField>&& field) {
             return winrt::make<FormField>(std::move(field));
         }
 

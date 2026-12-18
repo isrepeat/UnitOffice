@@ -1,4 +1,5 @@
 #pragma once
+#include "IdentityPath.h"
 #include "PathConcepts.h"
 #include "Field.h"
 
@@ -90,5 +91,10 @@ namespace unitoffice::reflaction::core {
         requires concepts::ReadablePath<TPath, TObject>
     constexpr Accessor<TObject, TPath> Bind(TObject& object, const TProperty& property) {
         return { object, core::AsPath(property) };
+    }
+
+    template<class TObject>
+    constexpr auto Bind(TObject& object) {
+        return core::Bind(object, IdentityPath<std::remove_const_t<TObject>>{});
     }
 }

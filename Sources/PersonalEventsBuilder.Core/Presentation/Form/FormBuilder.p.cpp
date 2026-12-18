@@ -14,14 +14,18 @@ namespace unitoffice::personaleventsbuilder::core::presentation::form {
         using Layout_t = grid::GridLayout<FormRegionData_t>;
         using Group_t = grid::GridGroup<FormRegionData_t>;
 
-        Group_t CreateFieldGroup(enums::GroupId groupId, std::span<const grid::GridRegion<FieldDesc>> fields, enums::Placement placement) {
+        Group_t CreateFieldGroup(
+            enums::GroupId groupId,
+            std::span<const grid::GridRegion<const FormFieldLayoutDesc*>> fields,
+            enums::Placement placement
+        ) {
             Group_t group{ groupId, {} };
-            for (const auto& [bounds, fieldDesc, presentation] : fields) {
+            for (const auto& [bounds, formFieldLayoutDesc, presentation] : fields) {
                 group.items.push_back({
-                    .id = fieldDesc.regionId,
+                    .id = formFieldLayoutDesc->regionId,
                     .region = {
                         .bounds = bounds,
-                        .data = std::make_shared<Field>(fieldDesc, placement),
+                        .data = std::make_shared<FormField>(*formFieldLayoutDesc, placement),
                         .presentation = presentation,
                     },
                 });

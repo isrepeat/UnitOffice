@@ -198,6 +198,14 @@ namespace tests {
 }
 
 int main() {
+    {
+        int value = 1;
+        auto accessor = bind::Bind(value);
+        assert(&accessor.Ref() == &value);
+        assert(accessor.Set(7));
+        const auto reader = bind::Bind(std::as_const(value));
+        assert(&reader.Get() == &value && reader.Get() == 7);
+    }
     tests::CheckDynamicAccess();
     tests::CheckBinding();
     tests::CheckSchema();

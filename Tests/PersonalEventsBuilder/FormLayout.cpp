@@ -1,32 +1,159 @@
+#include <UnitOffice/PersonalEventsBuilder.Core/Data/RecordDesc.h>
+#include <UnitOffice/PersonalEventsBuilder.Core/Data/TableDesc.h>
 #include <UnitOffice/PersonalEventsBuilder.Core/EventBuilder.h>
+#include <UnitOffice/DataTransfer.Core/Transfer.h>
+
+#include "../../Sources/PersonalEventsBuilder.Core/Definitions/Personnel.p.h"
 
 #include <string_view>
 #include <algorithm>
 #include <stdexcept>
 #include <cassert>
 #include <memory>
+#include <string>
 
 namespace peb = unitoffice::personaleventsbuilder::core;
+namespace dt = unitoffice::datatransfer::core;
 namespace form = peb::presentation::form;
+namespace fields = peb::definitions::personnel::fields;
 using RegionId_t = peb::enums::RegionId;
 using GroupId_t = peb::enums::GroupId;
 
 namespace tests {
-    form::Field& GetField(const form::FormLayout_t& layout, GroupId_t groupId, RegionId_t regionId) {
+    struct Person {
+        std::wstring rank;
+        std::wstring fullName;
+    };
+
+    namespace tables {
+        inline constexpr peb::data::TableDesc<Person> personnel{};
+        inline constexpr peb::data::TableDesc<Person> candidates{};
+    }
+
+    namespace records {
+        inline constexpr peb::data::RecordDesc<Person> reportAuthor{};
+    }
+
+    namespace transfers {
+        inline constexpr auto load = dt::TransferDesc{
+            tables::personnel / &peb::data::Table<Person>::rows >> dt::append >> tables::candidates / &peb::data::Table<Person>::rows
+        };
+
+        inline constexpr auto select = dt::TransferDesc{
+            tables::candidates >> peb::transfers::operations::SelectRow{ 1 } >> records::reportAuthor
+        };
+
+        inline constexpr auto apply = dt::TransferDesc{
+            records::reportAuthor / &Person::fullName >> fields::reportName,
+            records::reportAuthor / &Person::rank >> fields::reportRank
+        };
+    }
+
+    form::FormField& GetField(const form::FormLayout_t& layout, GroupId_t groupId, RegionId_t regionId) {
         const auto* region = layout.Find({ groupId, regionId });
         assert(region);
-        return *std::get<std::shared_ptr<form::Field>>(region->data);
+        return *std::get<std::shared_ptr<form::FormField>>(region->data);
+    }
+
+    void CheckTypedFields() {
+        static constexpr peb::data::FieldDesc<int> source{};
+        static constexpr peb::data::FieldDesc<int> target{};
+        static constexpr auto copy = dt::TransferDesc{
+            source >> dt::replace >> target
+        };
+        peb::data::Field<int> sourceField{ source, 42 };
+        peb::data::Field<int> targetField{ target };
+        dt::Transfer::st_Execute(copy, targetField, sourceField);
+        assert(targetField.GetValue() == 42);
+        assert(&targetField.GetTransferDesc() == &target);
+    }
+
+    void CheckTransfers(const form::FormLayout_t& layout) {
+        // Переносим набор строк между двумя таблицами одного типа.
+        const peb::data::Table<Person> personnel{
+            .rows = {
+                { L"солдат", L"Перший" },
+                { L"майор", L"Другий" },
+            },
+        };
+        peb::data::Table<Person> candidates;
+        dt::Transfer{ transfers::load }
+            .Bind(tables::personnel, personnel)
+            .Bind(tables::candidates, candidates)
+            .Execute();
+        assert(candidates.rows.size() == 2);
+
+        // Выбранная строка и отдельная запись участвуют в одной транзакции с полями формы.
+        auto& name = tests::GetField(layout, GroupId_t::Form, RegionId_t::FieldName);
+        auto& reportName = tests::GetField(layout, GroupId_t::Form, RegionId_t::FieldReportName);
+        auto& reportRank = tests::GetField(layout, GroupId_t::Form, RegionId_t::FieldReportRank);
+        assert(&reportName.GetData().GetTransferDesc() == &fields::reportName);
+        assert(&reportRank.GetData().GetTransferDesc() == &fields::reportRank);
+        Person reportAuthor;
+        dt::Transfer transfer{ transfers::select >> transfers::apply };
+        transfer.Bind(tables::candidates, candidates)
+            .Bind(records::reportAuthor, reportAuthor)
+            .Bind(fields::reportName, reportName.GetData())
+            .Bind(fields::reportRank, reportRank.GetData());
+        transfer.Execute();
+        transfer.Execute();
+        assert(reportAuthor.fullName == L"Другий" && reportName.GetValue() == L"Другий");
+        assert(reportRank.GetValue() == L"майор" && name.GetValue() == L"First");
+
+        // Отменяем добавление строки и изменение записи при неверном индексе.
+        constexpr auto invalidSelection = dt::TransferDesc{
+            fields::name >> records::reportAuthor / &Person::fullName,
+            records::reportAuthor >> dt::append >> tables::candidates,
+            tables::candidates >> peb::transfers::operations::SelectRow{ 3 } >> records::reportAuthor
+        };
+        try {
+            dt::Transfer{ invalidSelection }
+                .Bind(fields::name, name.GetData())
+                .Bind(records::reportAuthor, reportAuthor)
+                .Bind(tables::candidates, candidates)
+                .Execute();
+            assert(false);
+        } catch (const std::out_of_range&) {
+            assert(candidates.rows.size() == 2 && reportAuthor.fullName == L"Другий");
+        }
+
+        // Проверяем автоматическую идентификацию и откат при запрете второй записи.
+        constexpr auto copyName = dt::TransferDesc{
+            fields::name >> fields::reportName
+        };
+        dt::Transfer::st_Execute(copyName, reportName.GetData(), name.GetData());
+        assert(reportName.GetValue() == L"First");
+        static constexpr peb::data::FieldDesc<std::wstring> locked{};
+        static constexpr form::FormFieldLayoutDesc lockedLayout{
+            .fieldDesc = locked,
+            .regionId = RegionId_t::FieldReportRank,
+            .isReadOnly = true,
+        };
+        form::FormField lockedField{ lockedLayout, peb::enums::Placement::Primary };
+        static constexpr auto fail = dt::TransferDesc{
+            fields::reportRank >> fields::reportName,
+            fields::name >> locked
+        };
+        try {
+            dt::Transfer::st_Execute(fail, name.GetData(), reportName.GetData(), reportRank.GetData(), lockedField.GetData());
+            assert(false);
+        } catch (const std::logic_error&) {
+            assert(reportName.GetValue() == L"First" && lockedField.GetValue().empty());
+        }
     }
 }
 
 int main() {
+    tests::CheckTypedFields();
+
     // Повторная запись не меняет поле, а запись нового значения запрещена в режиме чтения.
-    constexpr form::FieldDesc fieldDesc{
+    constexpr form::FormFieldLayoutDesc fieldDesc{
+        .fieldDesc = fields::name,
         .regionId = RegionId_t::FieldName,
         .caption = L"Tr_Field_person_fullName",
         .isReadOnly = true,
     };
-    form::Field readOnlyField{ fieldDesc, peb::enums::Placement::Primary };
+    form::FormField readOnlyField{ fieldDesc, peb::enums::Placement::Primary };
     assert(readOnlyField.GetDesc().isReadOnly);
     assert(!readOnlyField.SetValue(L""));
     try {
@@ -70,6 +197,7 @@ int main() {
     const bool changed = nameField.SetValue(L"First");
     assert(changed);
     assert(!nameField.SetValue(L"First"));
+    tests::CheckTransfers(first);
     eventBuilder.AddDocument();
     const auto& expanded = eventBuilder.GetFormLayout();
     assert(expanded.entries.size() == first.entries.size() + 3);

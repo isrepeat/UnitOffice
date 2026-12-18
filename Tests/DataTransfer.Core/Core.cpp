@@ -374,6 +374,17 @@ namespace tests {
 }
 
 int main() {
+    {
+        struct NumberDesc : dt::TransferEntityDescBase<NumberDesc, int> {};
+        static_assert(!dt::concepts::TransferOperand<NumberDesc>);
+        static constexpr NumberDesc source{};
+        static constexpr NumberDesc target{};
+        static constexpr auto copy = dt::TransferDesc{ source >> target };
+        const int input = 42;
+        int output = 0;
+        dt::Transfer{ copy }.Bind(source, input).Bind(target, output).Execute();
+        assert(output == input);
+    }
     tests::Operations();
     tests::Automatic();
     tests::Explicit();

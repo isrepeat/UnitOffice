@@ -1,8 +1,9 @@
 #pragma once
+#include "TransferEntityDescBase.h"
 #include "TransferTraits.h"
-#include "TransferPath.h"
 
 #include <type_traits>
+#include <utility>
 
 namespace unitoffice::datatransfer::core {
     template<class TSource, class TOperation, class TTarget>
@@ -36,20 +37,30 @@ namespace unitoffice::datatransfer::core {
             TSource source;
             TOperation operation;
 
-            template<class TTo, class TWrite>
-            constexpr TransferRule<TSource, TOperation, TransferPath<TTo, TWrite>> operator>>(TransferPath<TTo, TWrite> target) const {
-                return { this->source, this->operation, target };
+            template<concepts::TransferOperand TTarget>
+            constexpr auto operator>>(TTarget&& target) const {
+                auto path = core::AsTransferPath(std::forward<TTarget>(target));
+                return TransferRule<TSource, TOperation, decltype(path)>{
+                    this->source,
+                    this->operation,
+                    path
+                };
             }
         };
     }
 
-    template<class TFrom, class TRead, class TOperation>
-    constexpr details::PendingRule<TransferPath<TFrom, TRead>, TOperation> operator>>(TransferPath<TFrom, TRead> source, TOperation operation) {
-        return { source, operation };
+    template<concepts::TransferOperand TSource, class TOperation>
+        requires (!concepts::TransferOperand<TOperation&>)
+    constexpr auto operator>>(TSource&& source, TOperation operation) {
+        auto path = core::AsTransferPath(std::forward<TSource>(source));
+        return details::PendingRule<decltype(path), TOperation>{
+            path,
+            std::move(operation)
+        };
     }
 
-    template<class TFrom, class TRead, class TTo, class TWrite>
-    constexpr auto operator>>(TransferPath<TFrom, TRead> source, TransferPath<TTo, TWrite> target) {
-        return source >> replace >> target;
+    template<concepts::TransferOperand TSource, concepts::TransferOperand TTarget>
+    constexpr auto operator>>(TSource&& source, TTarget&& target) {
+        return std::forward<TSource>(source) >> replace >> std::forward<TTarget>(target);
     }
 }

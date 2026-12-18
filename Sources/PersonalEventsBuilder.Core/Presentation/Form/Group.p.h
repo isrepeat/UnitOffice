@@ -9,7 +9,7 @@ namespace unitoffice::personaleventsbuilder::core::presentation::form {
     struct Group {
         enums::Placement placement;
         enums::GroupId groupId;
-        std::array<grid::GridRegion<FieldDesc>, Size> fields;
+        std::array<grid::GridRegion<const FormFieldLayoutDesc*>, Size> fields;
         std::optional<grid::RegionKey> anchor;
 
         constexpr Extension View() const & {

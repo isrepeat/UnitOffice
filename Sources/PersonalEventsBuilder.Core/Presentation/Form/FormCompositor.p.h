@@ -16,30 +16,30 @@ namespace unitoffice::personaleventsbuilder::core::presentation::form {
         template<const auto&... Descs>
         static consteval auto st_Row() {
             return std::array{
-                Descs...,
+                &Descs...,
             };
         }
 
         template<std::size_t Size>
-        static consteval auto st_Resolve(enums::GroupId groupId, const std::array<FieldDesc, Size>& fieldDescs) {
-            std::array<grid::GridRegion<FieldDesc>, Size> fields{};
+        static consteval auto st_Resolve(enums::GroupId groupId, const std::array<const FormFieldLayoutDesc*, Size>& formFieldLayoutDescs) {
+            std::array<grid::GridRegion<const FormFieldLayoutDesc*>, Size> fields{};
             // Размещаем поля подряд в порядке объявления.
             int column = 0;
-            for (std::size_t i = 0; i < fieldDescs.size(); ++i) {
-                const auto& fieldDesc = fieldDescs[i];
-                const auto style = geometry::styleSheet.Resolve(geometry::Context{ enums::Element::Field, groupId, fieldDesc.regionId });
+            for (std::size_t i = 0; i < formFieldLayoutDescs.size(); ++i) {
+                const auto& formFieldLayoutDesc = *formFieldLayoutDescs[i];
+                const auto style = geometry::styleSheet.Resolve(geometry::Context{ enums::Element::Field, groupId, formFieldLayoutDesc.regionId });
                 const int width = style.width.value();
                 if (column > std::numeric_limits<int>::max() - width) {
                     throw "Invalid field extent";
                 }
                 for (std::size_t j = 0; j < i; ++j) {
-                    if (fields[j].data.regionId == fieldDesc.regionId) {
+                    if (fields[j].data->regionId == formFieldLayoutDesc.regionId) {
                         throw "Duplicate field ID in form group";
                     }
                 }
                 fields[i] = {
                     .bounds = { column, 0, width, style.height.value() },
-                    .data = fieldDesc,
+                    .data = &formFieldLayoutDesc,
                     .presentation = { .showBackgroundGridLines = false },
                 };
                 column += width;

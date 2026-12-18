@@ -15,7 +15,7 @@
 
 namespace winrt::PersonalEventsBuilder::WinRt::implementation {
     struct FormField : winrt::implements<FormField, WinRt::IFormField, Microsoft::UI::Xaml::Data::INotifyPropertyChanged> {
-        using Field_t = ::unitoffice::personaleventsbuilder::core::presentation::form::Field;
+        using Field_t = ::unitoffice::personaleventsbuilder::core::presentation::form::FormField;
         using Handler_t = Microsoft::UI::Xaml::Data::PropertyChangedEventHandler;
 
         explicit FormField(std::shared_ptr<Field_t> field)

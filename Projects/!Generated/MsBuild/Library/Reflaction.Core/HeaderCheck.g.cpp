@@ -5,6 +5,7 @@
 #include <UnitOffice/Reflaction.Core/BindingError.h>
 #include <UnitOffice/Reflaction.Core/Collections/CollectionBinding.h>
 #include <UnitOffice/Reflaction.Core/Field.h>
+#include <UnitOffice/Reflaction.Core/IdentityPath.h>
 #include <UnitOffice/Reflaction.Core/Path.h>
 #include <UnitOffice/Reflaction.Core/PathConcepts.h>
 #include <UnitOffice/Reflaction.Core/Projections/IndexedProjection.h>
