@@ -1,12 +1,7 @@
 #pragma once
-#include <UnitOffice/DataTransfer.Core/TransferEntityDescBase.h>
-
-#include "../Transfers/FieldTransfers.h"
-
-#include "Field.h"
+#include "EntityDesc.h"
 
 namespace unitoffice::personaleventsbuilder::core::data {
     template<class TValue>
-    struct FieldDesc : datatransfer::core::TransferEntityDescBase<FieldDesc<TValue>, Field<TValue>> {
-    };
+    using FieldDesc = EntityDesc<TValue>;
 }

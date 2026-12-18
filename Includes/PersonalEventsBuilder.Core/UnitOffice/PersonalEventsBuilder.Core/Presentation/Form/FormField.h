@@ -1,9 +1,11 @@
 #pragma once
 #include "../../Enums/Placement.h"
+#include "../../Data/Field.h"
 
 #include "FormFieldLayoutDesc.h"
 
 #include <string_view>
+#include <stdexcept>
 #include <string>
 
 namespace unitoffice::personaleventsbuilder::core::presentation::form {
@@ -12,7 +14,7 @@ namespace unitoffice::personaleventsbuilder::core::presentation::form {
         FormField(const FormFieldLayoutDesc& formFieldLayoutDesc, enums::Placement placement)
             : formFieldLayoutDesc{ formFieldLayoutDesc }
             , placement{ placement }
-            , field{ formFieldLayoutDesc.fieldDesc, {}, formFieldLayoutDesc.isReadOnly } {
+            , field{ formFieldLayoutDesc.fieldDesc } {
         }
 
         //
@@ -22,12 +24,23 @@ namespace unitoffice::personaleventsbuilder::core::presentation::form {
             return this->formFieldLayoutDesc;
         }
 
-        data::Field<std::wstring>& GetData() noexcept {
-            return this->field;
+        const data::FieldDesc<std::wstring>& GetTransferDesc() const noexcept {
+            return this->field.GetTransferDesc();
         }
 
-        const data::Field<std::wstring>& GetData() const noexcept {
-            return this->field;
+        bool IsReadOnly() const noexcept {
+            return this->formFieldLayoutDesc.isReadOnly;
+        }
+
+        std::wstring& GetData() {
+            if (this->IsReadOnly()) {
+                throw std::logic_error("Field is read-only");
+            }
+            return this->field.GetData();
+        }
+
+        const std::wstring& GetData() const noexcept {
+            return this->field.GetData();
         }
 
         enums::Placement GetPlacement() const noexcept {
@@ -35,14 +48,14 @@ namespace unitoffice::personaleventsbuilder::core::presentation::form {
         }
 
         const std::wstring& GetValue() const noexcept {
-            return this->field.GetValue();
+            return this->GetData();
         }
 
         bool SetValue(std::wstring_view value) {
             if (this->GetValue() == value) {
                 return false;
             }
-            this->field.SetValue(std::wstring{ value });
+            this->GetData() = value;
             return true;
         }
 

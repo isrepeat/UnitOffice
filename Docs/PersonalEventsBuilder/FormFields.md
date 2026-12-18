@@ -4,15 +4,17 @@
 
 [EventBuilder](../../Sources/PersonalEventsBuilder.Core/EventBuilder.cpp) хранит раскладку каждого посещённого режима до закрытия страницы. При переключении между режимами введённый текст сохраняется. Дополнительный документ получает отдельную группу полей.
 
-Для каждого экземпляра поля `FormBuilder` создаёт [FormField](../../Includes/PersonalEventsBuilder.Core/UnitOffice/PersonalEventsBuilder.Core/Presentation/Form/FormField.h). Он хранит описание разметки и собственное значение `data::Field<std::wstring>`. Метод `GetDesc()` возвращает разметку. Метод `GetData()` открывает доступ к данным. Их `GetTransferDesc()` возвращает исходную декларацию из `fields`, которая должна жить дольше поля. Размещение группы доступно через `GetPlacement()`. Сетка и WinRT используют общий `std::shared_ptr<FormField>`. Уведомление WinRT при записи через `IFormField.Value` остаётся ответственностью обёртки. Нативная передача сама по себе не отправляет `PropertyChanged`.
+Для каждого экземпляра поля `FormBuilder` создаёт [FormField](../../Includes/PersonalEventsBuilder.Core/UnitOffice/PersonalEventsBuilder.Core/Presentation/Form/FormField.h). Он хранит описание разметки и собственное значение `data::Field<std::wstring>`. Метод `GetDesc()` возвращает разметку. Метод `GetData()` открывает доступ к данным. Метод `FormField::GetTransferDesc()` возвращает исходную декларацию из `fields`, которая должна жить дольше поля. Размещение группы доступно через `GetPlacement()`. Сетка и WinRT используют общий `std::shared_ptr<FormField>`. Уведомление WinRT при записи через `IFormField.Value` остаётся ответственностью обёртки. Нативная передача сама по себе не отправляет `PropertyChanged`.
 
 ## Декларации обмена
 
 В [тесте формы](../../Tests/PersonalEventsBuilder/FormLayout.cpp) приведён пример с типом `Person`. Роли объявляются как `inline constexpr` в предметных пространствах имён. Их идентичность определяется адресом.
 
-- `data::RecordDesc<Person>` привязывается непосредственно к экземпляру `Person`.
-- `data::TableDesc<Person>` привязывается к `data::Table<Person>` с коллекцией `rows`. Операция `tables::candidates >> transfers::operations::SelectRow{ index } >> records::reportAuthor` копирует запись по индексу от нуля. Выход за границы прерывает транзакцию. Обратное добавление выполняет `records::reportAuthor >> dt::append >> tables::candidates`.
-- `data::FieldDesc<T>` задаёт роль одного значения. Специализации `TransferTraits` читают и записывают значение через `GetValue()` и `SetValue()`, сохраняя роль получателя. В форме `isReadOnly` из разметки задаёт запрет изменения при создании экземпляра, включая запись из контракта. Участником передачи служит результат `GetData()`.
+- `data::RecordDesc<Person>` задаёт роль `data::Record<Person>`, содержащего `Person`.
+- `data::TableDesc<Person>` привязывается к `data::Table<Person>` с данными `std::vector<Person>`. Операция `tables::candidates >> transfers::operations::SelectRow{ index } >> records::reportAuthor` копирует запись по индексу от нуля. Выход за границы прерывает транзакцию. Обратное добавление выполняет `records::reportAuthor >> dt::append >> tables::candidates`.
+- `data::FieldDesc<T>` задаёт роль одного значения. В форме `isReadOnly` запрещает запись из контракта. Передавайте в `st_Execute` сам `FormField`.
+
+Все три типа используют `data::Entity<T>` и `data::EntityDesc<T>`. `GetTransferDesc()` возвращает исходную декларацию, `GetData()` — ссылку на данные. Снимок транзакции содержит только данные.
 
 ```cpp
 namespace fields {
@@ -25,6 +27,10 @@ namespace transfers {
         fields::source >> dt::replace >> fields::target
     };
 }
+
+data::Field<int> source{ fields::source, 42 };
+data::Field<int> target{ fields::target };
+dt::Transfer::st_Execute(transfers::copy, target, source);
 ```
 
 Для полей формы см. [описание данных и разметки](../../Sources/PersonalEventsBuilder.Core/Definitions/Personnel.p.h). В `FormCompositor` передаются декларации из `layouts`, в `TransferDesc` используются декларации из `fields`.

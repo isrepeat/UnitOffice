@@ -1,5 +1,6 @@
-#include <UnitOffice/PersonalEventsBuilder.Core/Data/RecordDesc.h>
-#include <UnitOffice/PersonalEventsBuilder.Core/Data/TableDesc.h>
+#include <UnitOffice/PersonalEventsBuilder.Core/Transfers/TableTransfers.h>
+#include <UnitOffice/PersonalEventsBuilder.Core/Data/Record.h>
+#include <UnitOffice/PersonalEventsBuilder.Core/Data/Table.h>
 #include <UnitOffice/PersonalEventsBuilder.Core/EventBuilder.h>
 #include <UnitOffice/DataTransfer.Core/Transfer.h>
 
@@ -36,7 +37,7 @@ namespace tests {
 
     namespace transfers {
         inline constexpr auto load = dt::TransferDesc{
-            tables::personnel / &peb::data::Table<Person>::rows >> dt::append >> tables::candidates / &peb::data::Table<Person>::rows
+            tables::personnel >> dt::append >> tables::candidates
         };
 
         inline constexpr auto select = dt::TransferDesc{
@@ -64,40 +65,33 @@ namespace tests {
         peb::data::Field<int> sourceField{ source, 42 };
         peb::data::Field<int> targetField{ target };
         dt::Transfer::st_Execute(copy, targetField, sourceField);
-        assert(targetField.GetValue() == 42);
+        assert(targetField.GetData() == 42);
         assert(&targetField.GetTransferDesc() == &target);
     }
 
     void CheckTransfers(const form::FormLayout_t& layout) {
         // Переносим набор строк между двумя таблицами одного типа.
         const peb::data::Table<Person> personnel{
-            .rows = {
+            tables::personnel, {
                 { L"солдат", L"Перший" },
                 { L"майор", L"Другий" },
             },
         };
-        peb::data::Table<Person> candidates;
-        dt::Transfer{ transfers::load }
-            .Bind(tables::personnel, personnel)
-            .Bind(tables::candidates, candidates)
-            .Execute();
-        assert(candidates.rows.size() == 2);
+        peb::data::Table<Person> candidates{ tables::candidates };
+        dt::Transfer::st_Execute(transfers::load, candidates, personnel);
+        assert(candidates.GetData().size() == 2);
 
         // Выбранная строка и отдельная запись участвуют в одной транзакции с полями формы.
         auto& name = tests::GetField(layout, GroupId_t::Form, RegionId_t::FieldName);
         auto& reportName = tests::GetField(layout, GroupId_t::Form, RegionId_t::FieldReportName);
         auto& reportRank = tests::GetField(layout, GroupId_t::Form, RegionId_t::FieldReportRank);
-        assert(&reportName.GetData().GetTransferDesc() == &fields::reportName);
-        assert(&reportRank.GetData().GetTransferDesc() == &fields::reportRank);
-        Person reportAuthor;
-        dt::Transfer transfer{ transfers::select >> transfers::apply };
-        transfer.Bind(tables::candidates, candidates)
-            .Bind(records::reportAuthor, reportAuthor)
-            .Bind(fields::reportName, reportName.GetData())
-            .Bind(fields::reportRank, reportRank.GetData());
-        transfer.Execute();
-        transfer.Execute();
-        assert(reportAuthor.fullName == L"Другий" && reportName.GetValue() == L"Другий");
+        assert(&reportName.GetTransferDesc() == &fields::reportName);
+        assert(&reportRank.GetTransferDesc() == &fields::reportRank);
+        peb::data::Record<Person> reportAuthor{ records::reportAuthor };
+        constexpr auto confirm = transfers::select >> transfers::apply;
+        dt::Transfer::st_Execute(confirm, candidates, reportAuthor, reportName, reportRank);
+        dt::Transfer::st_Execute(confirm, reportRank, reportName, reportAuthor, candidates);
+        assert(reportAuthor.GetData().fullName == L"Другий" && reportName.GetValue() == L"Другий");
         assert(reportRank.GetValue() == L"майор" && name.GetValue() == L"First");
 
         // Отменяем добавление строки и изменение записи при неверном индексе.
@@ -107,21 +101,17 @@ namespace tests {
             tables::candidates >> peb::transfers::operations::SelectRow{ 3 } >> records::reportAuthor
         };
         try {
-            dt::Transfer{ invalidSelection }
-                .Bind(fields::name, name.GetData())
-                .Bind(records::reportAuthor, reportAuthor)
-                .Bind(tables::candidates, candidates)
-                .Execute();
+            dt::Transfer::st_Execute(invalidSelection, name, reportAuthor, candidates);
             assert(false);
         } catch (const std::out_of_range&) {
-            assert(candidates.rows.size() == 2 && reportAuthor.fullName == L"Другий");
+            assert(candidates.GetData().size() == 2 && reportAuthor.GetData().fullName == L"Другий");
         }
 
-        // Проверяем автоматическую идентификацию и откат при запрете второй записи.
+        // Проверяем автоматическую идентификацию и запрет записи до выполнения контракта.
         constexpr auto copyName = dt::TransferDesc{
             fields::name >> fields::reportName
         };
-        dt::Transfer::st_Execute(copyName, reportName.GetData(), name.GetData());
+        dt::Transfer::st_Execute(copyName, reportName, name);
         assert(reportName.GetValue() == L"First");
         static constexpr peb::data::FieldDesc<std::wstring> locked{};
         static constexpr form::FormFieldLayoutDesc lockedLayout{
@@ -130,12 +120,16 @@ namespace tests {
             .isReadOnly = true,
         };
         form::FormField lockedField{ lockedLayout, peb::enums::Placement::Primary };
+        constexpr auto read = dt::TransferDesc{ locked >> fields::reportName };
+        dt::Transfer::st_Execute(read, lockedField, reportName);
+        assert(reportName.GetValue().empty());
+        dt::Transfer::st_Execute(copyName, name, reportName);
         static constexpr auto fail = dt::TransferDesc{
             fields::reportRank >> fields::reportName,
             fields::name >> locked
         };
         try {
-            dt::Transfer::st_Execute(fail, name.GetData(), reportName.GetData(), reportRank.GetData(), lockedField.GetData());
+            dt::Transfer::st_Execute(fail, name, reportName, reportRank, lockedField);
             assert(false);
         } catch (const std::logic_error&) {
             assert(reportName.GetValue() == L"First" && lockedField.GetValue().empty());

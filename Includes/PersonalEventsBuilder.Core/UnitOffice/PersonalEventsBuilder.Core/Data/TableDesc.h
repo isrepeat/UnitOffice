@@ -1,12 +1,9 @@
 #pragma once
-#include <UnitOffice/DataTransfer.Core/TransferEntityDescBase.h>
+#include "EntityDesc.h"
 
-#include "../Transfers/TableTransfers.h"
-
-#include "Table.h"
+#include <vector>
 
 namespace unitoffice::personaleventsbuilder::core::data {
     template<class TRecord>
-    struct TableDesc : datatransfer::core::TransferEntityDescBase<TableDesc<TRecord>, Table<TRecord>> {
-    };
+    using TableDesc = EntityDesc<std::vector<TRecord>>;
 }

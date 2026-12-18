@@ -384,6 +384,25 @@ int main() {
         int output = 0;
         dt::Transfer{ copy }.Bind(source, input).Bind(target, output).Execute();
         assert(output == input);
+
+        struct Number {
+            const NumberDesc& desc;
+            int value;
+
+            const NumberDesc& GetTransferDesc() const { return this->desc; }
+            int& GetData() { return this->value; }
+            const int& GetData() const { return this->value; }
+        };
+        const Number first{ source, 17 };
+        Number second{ target, 0 };
+        dt::Transfer::st_Execute(copy, second, first);
+        assert(second.value == first.value && &second.GetTransferDesc() == &target);
+        try {
+            dt::Transfer::st_Execute(copy, first, std::as_const(second));
+            assert(false);
+        } catch (const std::invalid_argument&) {
+            assert(second.value == 17);
+        }
     }
     tests::Operations();
     tests::Automatic();
