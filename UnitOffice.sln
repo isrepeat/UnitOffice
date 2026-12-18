@@ -42,6 +42,12 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "UnitOffice.PersonalEventsBu
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Library", "Library", "{45A79D61-B350-ADD1-84A4-451378B578DD}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "DataTransfer.Core", "DataTransfer.Core", "{73F95EC2-470A-5E75-DB06-3621E29CC3C2}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "UnitOffice.DataTransfer.Core.HeaderCheck", "Projects\!Generated\MsBuild\Library\DataTransfer.Core\UnitOffice.DataTransfer.Core.HeaderCheck.vcxproj", "{21CB444A-0E7C-699F-9327-81BB75CB678D}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "UnitOffice.DataTransfer.Core.Shared", "Projects\!Generated\MsBuild\Library\DataTransfer.Core\UnitOffice.DataTransfer.Core.Shared.vcxitems", "{D83435D1-EA78-457A-BBAB-23333F9B7492}"
+EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Excel.Core", "Excel.Core", "{DD7E2B18-9E03-17AE-CA86-5CB425C2FC30}"
 EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "UnitOffice.Excel.Core.Dynamic", "Projects\!Generated\MsBuild\Library\Excel.Core\UnitOffice.Excel.Core.Dynamic.vcxproj", "{36B6D913-A5BC-C9E1-42A5-E27350C89E75}"
@@ -128,6 +134,10 @@ Global
 		{E297DA24-DFCD-433B-84B5-AC3D76CD6579}.Debug|x64.Build.0 = Debug|x64
 		{E297DA24-DFCD-433B-84B5-AC3D76CD6579}.Release|x64.ActiveCfg = Release|x64
 		{E297DA24-DFCD-433B-84B5-AC3D76CD6579}.Release|x64.Build.0 = Release|x64
+		{21CB444A-0E7C-699F-9327-81BB75CB678D}.Debug|x64.ActiveCfg = Debug|x64
+		{21CB444A-0E7C-699F-9327-81BB75CB678D}.Debug|x64.Build.0 = Debug|x64
+		{21CB444A-0E7C-699F-9327-81BB75CB678D}.Release|x64.ActiveCfg = Release|x64
+		{21CB444A-0E7C-699F-9327-81BB75CB678D}.Release|x64.Build.0 = Release|x64
 		{36B6D913-A5BC-C9E1-42A5-E27350C89E75}.Debug|x64.ActiveCfg = Debug|x64
 		{36B6D913-A5BC-C9E1-42A5-E27350C89E75}.Debug|x64.Build.0 = Debug|x64
 		{36B6D913-A5BC-C9E1-42A5-E27350C89E75}.Release|x64.ActiveCfg = Release|x64
@@ -184,6 +194,9 @@ Global
 		{04234C74-FA8E-5E89-6F5B-97897AF1C37A} = {2CADED90-D69B-555C-A418-2479148AF202}
 		{E297DA24-DFCD-433B-84B5-AC3D76CD6579} = {04234C74-FA8E-5E89-6F5B-97897AF1C37A}
 		{45A79D61-B350-ADD1-84A4-451378B578DD} = {96813775-82ED-B2F5-3C1D-E809CD2D37E3}
+		{73F95EC2-470A-5E75-DB06-3621E29CC3C2} = {45A79D61-B350-ADD1-84A4-451378B578DD}
+		{21CB444A-0E7C-699F-9327-81BB75CB678D} = {73F95EC2-470A-5E75-DB06-3621E29CC3C2}
+		{D83435D1-EA78-457A-BBAB-23333F9B7492} = {73F95EC2-470A-5E75-DB06-3621E29CC3C2}
 		{DD7E2B18-9E03-17AE-CA86-5CB425C2FC30} = {45A79D61-B350-ADD1-84A4-451378B578DD}
 		{36B6D913-A5BC-C9E1-42A5-E27350C89E75} = {DD7E2B18-9E03-17AE-CA86-5CB425C2FC30}
 		{58A88A87-3417-9EE4-B1E4-4AE5AE6660CE} = {DD7E2B18-9E03-17AE-CA86-5CB425C2FC30}
@@ -218,6 +231,7 @@ Global
 		Projects\!Generated\MsBuild\Library\HttpHosting\UnitOffice.HttpHosting.Shared.vcxitems*{096a27fd-4fb5-09a6-62d2-490d70988bdb}*SharedItemsImports = 4
 		Projects\!Generated\MsBuild\Library\Excel.Core\UnitOffice.Excel.Core.Shared.vcxitems*{1b237096-9f34-4339-9197-9136e329384b}*SharedItemsImports = 9
 		Projects\!Generated\MsBuild\Library\Reflaction.Core\UnitOffice.Reflaction.Core.Shared.vcxitems*{1efcb88a-04ec-e6ec-708e-1a5752a83d59}*SharedItemsImports = 4
+		Projects\!Generated\MsBuild\Library\DataTransfer.Core\UnitOffice.DataTransfer.Core.Shared.vcxitems*{21cb444a-0e7c-699f-9327-81bb75cb678d}*SharedItemsImports = 4
 		Projects\!Generated\MsBuild\Library\Reflaction.Core\UnitOffice.Reflaction.Core.Shared.vcxitems*{35c08a71-a4ec-4085-b770-067129bfe808}*SharedItemsImports = 9
 		Projects\!Generated\MsBuild\Library\Excel.Core\UnitOffice.Excel.Core.Shared.vcxitems*{36b6d913-a5bc-c9e1-42a5-e27350c89e75}*SharedItemsImports = 4
 		Projects\!Generated\MsBuild\Application\AscodSite\UnitOffice.AscodSite.Shared.vcxitems*{47fc5a4e-ac67-458b-a158-95518b88e8b9}*SharedItemsImports = 4
@@ -232,6 +246,7 @@ Global
 		Projects\!Generated\MsBuild\Application\AscodInteropServer\UnitOffice.AscodInteropServer.Shared.vcxitems*{926bda50-c062-8e35-e30d-e7837b3acb5a}*SharedItemsImports = 9
 		Projects\!Generated\MsBuild\Application\AscodInteropServer\UnitOffice.AscodInteropServer.Shared.vcxitems*{b582509a-99a0-484d-82ed-d9dc1a4342bf}*SharedItemsImports = 4
 		Projects\!Generated\MsBuild\Application\AscodSite\UnitOffice.AscodSite.Shared.vcxitems*{c7126b91-444c-7d84-5b96-36bd9a3204ce}*SharedItemsImports = 9
+		Projects\!Generated\MsBuild\Library\DataTransfer.Core\UnitOffice.DataTransfer.Core.Shared.vcxitems*{d83435d1-ea78-457a-bbab-23333f9b7492}*SharedItemsImports = 9
 		Projects\!Generated\MsBuild\Application\CursorGenerator\UnitOffice.CursorGenerator.Shared.vcxitems*{d97d1faa-d363-f0e6-02c4-daa2638f227a}*SharedItemsImports = 9
 		Projects\!Generated\MsBuild\Library\Templates.Core\UnitOffice.Templates.Core.Shared.vcxitems*{e8e57fbf-d2a9-b209-ca33-0636c4a475d0}*SharedItemsImports = 4
 		Projects\!Generated\MsBuild\Library\Templates.Core\UnitOffice.Templates.Core.Shared.vcxitems*{ed5e56f8-128a-4917-be3c-eb29698e9421}*SharedItemsImports = 9
@@ -241,6 +256,7 @@ Global
 		{096A27FD-4FB5-09A6-62D2-490D70988BDB} = ProjectTools|{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}|Projects\!Generated\MsBuild\Library\HttpHosting\UnitOffice.HttpHosting.HeaderCheck.vcxproj
 		{1B237096-9F34-4339-9197-9136E329384B} = ProjectTools|{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}|Projects\!Generated\MsBuild\Library\Excel.Core\UnitOffice.Excel.Core.Shared.vcxitems
 		{1EFCB88A-04EC-E6EC-708E-1A5752A83D59} = ProjectTools|{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}|Projects\!Generated\MsBuild\Library\Reflaction.Core\UnitOffice.Reflaction.Core.HeaderCheck.vcxproj
+		{21CB444A-0E7C-699F-9327-81BB75CB678D} = ProjectTools|{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}|Projects\!Generated\MsBuild\Library\DataTransfer.Core\UnitOffice.DataTransfer.Core.HeaderCheck.vcxproj
 		{35C08A71-A4EC-4085-B770-067129BFE808} = ProjectTools|{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}|Projects\!Generated\MsBuild\Library\Reflaction.Core\UnitOffice.Reflaction.Core.Shared.vcxitems
 		{36B6D913-A5BC-C9E1-42A5-E27350C89E75} = ProjectTools|{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}|Projects\!Generated\MsBuild\Library\Excel.Core\UnitOffice.Excel.Core.Dynamic.vcxproj
 		{47FC5A4E-AC67-458B-A158-95518B88E8B9} = ProjectTools|{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}|Projects\!Generated\MsBuild\Application\AscodSite\UnitOffice.AscodSite.vcxproj
@@ -256,6 +272,7 @@ Global
 		{A9FEC4C5-22B7-BC25-B544-984BC555B877} = ProjectTools|{9A19103F-16F7-4668-BE54-9A1E7A4F7556}|Projects\!Generated\MsBuild\Library\PersonalEventsBuilder.WinRt\UnitOffice.PersonalEventsBuilder.WinRt.Projection.csproj
 		{B582509A-99A0-484D-82ED-D9DC1A4342BF} = ProjectTools|{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}|Projects\!Generated\MsBuild\Application\AscodInteropServer\UnitOffice.AscodInteropServer.vcxproj
 		{C7126B91-444C-7D84-5B96-36BD9A3204CE} = ProjectTools|{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}|Projects\!Generated\MsBuild\Application\AscodSite\UnitOffice.AscodSite.Shared.vcxitems
+		{D83435D1-EA78-457A-BBAB-23333F9B7492} = ProjectTools|{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}|Projects\!Generated\MsBuild\Library\DataTransfer.Core\UnitOffice.DataTransfer.Core.Shared.vcxitems
 		{D97D1FAA-D363-F0E6-02C4-DAA2638F227A} = ProjectTools|{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}|Projects\!Generated\MsBuild\Application\CursorGenerator\UnitOffice.CursorGenerator.Shared.vcxitems
 		{E297DA24-DFCD-433B-84B5-AC3D76CD6579} = ProjectTools|{9A19103F-16F7-4668-BE54-9A1E7A4F7556}|Projects\!Generated\MsBuild\Application\PersonalEventsBuilder\UnitOffice.PersonalEventsBuilder.csproj
 		{E8E57FBF-D2A9-B209-CA33-0636C4A475D0} = ProjectTools|{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}|Projects\!Generated\MsBuild\Library\Templates.Core\UnitOffice.Templates.Core.Static.vcxproj

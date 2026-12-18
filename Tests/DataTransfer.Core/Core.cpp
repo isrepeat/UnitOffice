@@ -1,0 +1,208 @@
+#include <UnitOffice/DataTransfer.Core/Transfer.h>
+
+#include <stdexcept>
+#include <cassert>
+#include <utility>
+#include <string>
+
+namespace dt = unitoffice::datatransfer::core;
+namespace refl = unitoffice::reflaction::core;
+
+namespace tests {
+    struct Person {
+        std::wstring name;
+        int rank{};
+    };
+
+    struct Row;
+
+    struct RowDesc : dt::TransferEntityDescBase<RowDesc, Row> {};
+
+    struct Row {
+        const RowDesc& rowDesc;
+        Person person;
+        int* reads{};
+
+        const RowDesc& GetTransferDesc() const {
+            return this->rowDesc;
+        }
+
+        int ReadRank() const {
+            if (this->reads) {
+                ++*this->reads;
+            }
+            if (this->person.rank < 0) {
+                throw std::runtime_error("Rejected rank");
+            }
+            return this->person.rank;
+        }
+    };
+
+    struct Report;
+
+    struct ReportDesc : dt::TransferEntityDescBase<ReportDesc, Report> {};
+
+    struct Report {
+        const ReportDesc& reportDesc;
+        Person author;
+
+        const ReportDesc& GetTransferDesc() const {
+            return this->reportDesc;
+        }
+    };
+
+    struct ByValue {
+        struct Desc : dt::TransferEntityDescBase<Desc, ByValue> {};
+        Desc GetTransferDesc() const;
+    };
+
+    struct WrongRole {
+        const RowDesc& GetTransferDesc() const;
+    };
+
+    static_assert(dt::concepts::TransferEntity<Row>);
+    static_assert(dt::concepts::TransferEntity<const Report>);
+    static_assert(!dt::concepts::TransferEntity<Person>);
+    static_assert(!dt::concepts::TransferEntity<ByValue>);
+    static_assert(!dt::concepts::TransferEntity<WrongRole>);
+
+    inline constexpr RowDesc cx_Personnel{};
+    inline constexpr RowDesc cx_Candidates{};
+    inline constexpr ReportDesc cx_Report{};
+    inline constexpr auto name = refl::field(L"name", refl::Path{ &Row::person, &Person::name });
+    inline constexpr auto rank = refl::Path{ &Row::person, &Person::rank };
+    inline constexpr auto checkedRank = refl::field(L"rank", &Row::ReadRank);
+
+    inline constexpr auto trans_Import = dt::TransferDesc{
+        cx_Personnel / name >> cx_Candidates / &Row::person / &Person::name,
+        cx_Personnel / rank >> cx_Candidates / rank
+    };
+    inline constexpr auto trans_Apply = dt::TransferDesc{
+        cx_Candidates / name >> cx_Report / &Report::author / &Person::name,
+        cx_Candidates / checkedRank >> cx_Report / &Report::author / &Person::rank
+    };
+    inline constexpr auto trans_All = trans_Import >> trans_Apply;
+
+    void Automatic() {
+        int reads = 0;
+        const Row source{ cx_Personnel, { L"First", 7 } };
+        Row candidate{ cx_Candidates, {}, &reads };
+        Report report{ cx_Report, {} };
+        dt::Transfer::st_Execute(trans_All, report, candidate, source);
+        assert(reads == 1);
+        assert(candidate.person.name == source.person.name);
+        assert(report.author.name == source.person.name && report.author.rank == 7);
+
+        // Совпадающее описание у двух экземпляров требует явного выбора.
+        try {
+            dt::Transfer::st_Execute(trans_All, report, candidate, source, source);
+            assert(false);
+        } catch (const std::invalid_argument&) {
+            assert(reads == 1);
+        }
+    }
+
+    void Explicit() {
+        Row first{ cx_Personnel, { L"A", 1 } };
+        Row second{ cx_Personnel, { L"B", 2 } };
+        Row output{ cx_Personnel, {} };
+        dt::Transfer transfer{ trans_Import };
+        transfer.Bind(cx_Personnel, first).Bind(cx_Candidates, output).Execute();
+        assert(output.person.name == L"A");
+        transfer.Bind(cx_Personnel, second);
+        transfer.Execute();
+        assert(output.person.name == L"B" && output.person.rank == 2);
+
+        // Обычные структуры без GetTransferDesc тоже можно привязать явно.
+        struct PersonDesc : dt::TransferEntityDescBase<PersonDesc, Person> {};
+        static constexpr PersonDesc cx_From{};
+        static constexpr PersonDesc cx_To{};
+        constexpr auto trans_Copy = dt::TransferDesc{ cx_From / &Person::name >> cx_To / &Person::name };
+        dt::Transfer{ trans_Copy }.Bind(cx_To, second.person).Bind(cx_From, first.person).Execute();
+        assert(second.person.name == L"A" && second.person.rank == 2);
+    }
+
+    void CopyFailure() {
+        struct Value {
+            int number{};
+
+            explicit Value(int number)
+                : number{ number } {
+            }
+
+            Value(const Value& value)
+                : number{ value.number } {
+                if (this->number < 0) {
+                    throw std::runtime_error("Copy failed");
+                }
+            }
+
+            Value(Value&&) noexcept = default;
+            Value& operator=(Value&&) noexcept = default;
+        };
+        struct Record {
+            Value first;
+            Value second;
+        };
+        struct RecordDesc : dt::TransferEntityDescBase<RecordDesc, Record> {};
+        static constexpr RecordDesc cx_From{};
+        static constexpr RecordDesc cx_To{};
+        constexpr auto trans_Copy = dt::TransferDesc{
+            cx_From / &Record::first >> cx_To / &Record::first,
+            cx_From / &Record::second >> cx_To / &Record::second
+        };
+        const Record source{ Value{ 1 }, Value{ -1 } };
+        Record target{ Value{ 3 }, Value{ 4 } };
+        try {
+            dt::Transfer{ trans_Copy }.Bind(cx_From, source).Bind(cx_To, target).Execute();
+            assert(false);
+        } catch (const std::runtime_error&) {
+            assert(target.first.number == 3 && target.second.number == 4);
+        }
+    }
+
+    void Rollback() {
+        int reads = 0;
+        Row source{ cx_Personnel, { L"Rejected", -1 } };
+        Row candidate{ cx_Candidates, { L"Original", 5 }, &reads };
+        Report report{ cx_Report, { L"Author", 2 } };
+        constexpr auto trans_Repeated = dt::TransferDesc{
+            trans_Import,
+            cx_Personnel / name >> cx_Report / &Report::author / &Person::name,
+            trans_Apply
+        };
+        try {
+            dt::Transfer::st_Execute(trans_Repeated, source, candidate, report);
+            assert(false);
+        } catch (const std::runtime_error&) {
+            assert(reads == 1);
+            assert(candidate.person.name == L"Original" && candidate.person.rank == 5);
+            assert(report.author.name == L"Author" && report.author.rank == 2);
+        }
+
+        // Ошибку в последнем правиле обнаруживаем до первого вызова геттера.
+        constexpr auto trans_Check = dt::TransferDesc{
+            cx_Candidates / checkedRank >> cx_Report / &Report::author / &Person::rank,
+            trans_Import
+        };
+        try {
+            dt::Transfer::st_Execute(trans_Check, candidate, report);
+            assert(false);
+        } catch (const std::invalid_argument&) {
+            assert(reads == 1);
+        }
+        try {
+            dt::Transfer::st_Execute(trans_Check, std::as_const(candidate), report, source);
+            assert(false);
+        } catch (const std::invalid_argument&) {
+            assert(reads == 1);
+        }
+    }
+}
+
+int main() {
+    tests::Automatic();
+    tests::Explicit();
+    tests::CopyFailure();
+    tests::Rollback();
+}
