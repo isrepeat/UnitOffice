@@ -1,4 +1,6 @@
 #pragma once
+#include "PathTraits.h"
+
 #include <type_traits>
 #include <stdexcept>
 #include <utility>
@@ -6,92 +8,160 @@
 
 namespace unitoffice::reflaction::core {
     namespace details {
-        template<class T>
-        struct Owner;
-
-        template<class T, class TObject>
-        struct Owner<T TObject::*> {
-            using Type_t = TObject;
+        // Для указателя на член тип корня уже известен.
+        template<class TRoot, class... TSegments>
+        struct PathTypes {
+            using Root_t = TRoot;
+            using Segments_t = std::tuple<TSegments...>;
         };
-    } // namespace details
+
+        template<class TObject, class TValue, class... TRest>
+        struct PathTypes<TValue TObject::*, TRest...> : PathTypes<TObject, TValue TObject::*, TRest...> {};
+
+        template<class TRoot, class TSegments, std::size_t Count>
+        struct PathStep {
+            using Parent_t = PathStep<TRoot, TSegments, Count - 1>;
+            using Object_t = std::remove_const_t<typename Parent_t::Value_t>;
+            using Segment_t = std::tuple_element_t<Count - 1, TSegments>;
+            using Traits_t = PathTraits<Object_t, Segment_t>;
+            using Value_t = typename Traits_t::Value_t;
+
+            static_assert(concepts::PathSegment<Object_t, Segment_t>);
+            static_assert(Parent_t::stable, "Intermediate path must return a stable reference");
+
+            static constexpr decltype(auto) Get(const TRoot& root, const TSegments& segments) {
+                return Traits_t::Get(Parent_t::Get(root, segments), std::get<Count - 1>(segments));
+            }
+
+            using Result_t = decltype(Traits_t::Get(std::declval<const Object_t&>(), std::declval<const Segment_t&>()));
+            static constexpr bool stable = std::is_lvalue_reference_v<Result_t>;
+
+            static constexpr Value_t& Ref(TRoot& root, const TSegments& segments)
+                requires (!std::is_const_v<Value_t>) && requires {
+                    { Traits_t::Ref(Parent_t::Ref(root, segments), std::get<Count - 1>(segments)) } -> std::same_as<Value_t&>;
+                } {
+                return Traits_t::Ref(Parent_t::Ref(root, segments), std::get<Count - 1>(segments));
+            }
+
+            template<class T>
+            static constexpr decltype(auto) Set(TRoot& root, const TSegments& segments, T&& value)
+                requires requires {
+                    { Traits_t::Set(Parent_t::Ref(root, segments), std::get<Count - 1>(segments), std::forward<T>(value)) } -> concepts::SetResult;
+                } {
+                return Traits_t::Set(Parent_t::Ref(root, segments), std::get<Count - 1>(segments), std::forward<T>(value));
+            }
+        };
+
+        template<class TRoot, class TSegments>
+        struct PathStep<TRoot, TSegments, 0> {
+            using Value_t = TRoot;
+            static constexpr bool stable = true;
+
+            static constexpr const TRoot& Get(const TRoot& root, const TSegments&) {
+                return root;
+            }
+
+            static constexpr TRoot& Ref(TRoot& root, const TSegments&) requires (!std::is_const_v<TRoot>) {
+                return root;
+            }
+        };
+
+        template<class T>
+        constexpr void ValidateSegment(const T& segment) {
+            if constexpr (std::is_member_object_pointer_v<T>) {
+                if (!segment) {
+                    throw std::invalid_argument("Null member in path");
+                }
+            }
+        }
+    }
 
     template<class TFirst, class... TRest>
     class Path {
-    public:
-        using Root_t = typename details::Owner<TFirst>::Type_t;
-        using Value_t = std::remove_reference_t<decltype(
-            ((std::declval<Root_t&>().*std::declval<TFirst>()) .* ... .* std::declval<TRest>())
-        )>;
+        using Types_t = details::PathTypes<TFirst, TRest...>;
+        using Segments_t = typename Types_t::Segments_t;
+        using Step_t = details::PathStep<typename Types_t::Root_t, Segments_t, std::tuple_size_v<Segments_t>>;
 
-        constexpr explicit Path(TFirst first, TRest... rest)
-            : members{ first, rest... } {
-            static_assert(std::is_member_object_pointer_v<TFirst> && (std::is_member_object_pointer_v<TRest> && ...));
-            if (!first || ((!rest) || ...)) {
-                throw std::invalid_argument("Null member in path");
-            }
+    public:
+        using Root_t = typename Types_t::Root_t;
+        using Value_t = typename Step_t::Value_t;
+
+        template<class... TSegments>
+            requires std::same_as<Segments_t, std::tuple<TSegments...>>
+        constexpr explicit Path(TSegments... segments)
+            : segments{ segments... } {
+            (details::ValidateSegment(segments), ...);
         }
 
         //
         // Api
         //
-        constexpr Value_t& Get(Root_t& root) const noexcept {
-            return this->Access(root);
+        constexpr decltype(auto) Get(const Root_t& root) const {
+            return Step_t::Get(root, this->segments);
         }
 
-        constexpr const Value_t& Get(const Root_t& root) const noexcept {
-            return this->Access(root);
+        constexpr Value_t& Get(Root_t& root) const
+            requires requires(const Segments_t& segments) { Step_t::Ref(root, segments); } {
+            return this->Ref(root);
         }
 
         const Value_t& Get(const Root_t&&) const = delete;
 
-        constexpr Value_t& Ref(Root_t& root) const noexcept requires (!std::is_const_v<Value_t>) {
-            return this->Get(root);
+        constexpr Value_t& Ref(Root_t& root) const
+            requires requires(const Segments_t& segments) { Step_t::Ref(root, segments); } {
+            return Step_t::Ref(root, this->segments);
         }
 
         template<class T>
-        constexpr void Set(Root_t& root, T&& value) const
-            requires std::is_assignable_v<Value_t&, T&&> {
-            this->Get(root) = std::forward<T>(value);
+        constexpr decltype(auto) Set(Root_t& root, T&& value) const
+            requires requires(const Segments_t& segments) { Step_t::Set(root, segments, std::forward<T>(value)); } {
+            return Step_t::Set(root, this->segments, std::forward<T>(value));
         }
 
-        template<class T, class TOwner>
-        constexpr Path<TFirst, TRest..., T TOwner::*> operator/(T TOwner::* member) const {
-            return *this / Path<T TOwner::*>{ member };
+        template<class TSegment>
+            requires Step_t::stable && concepts::PathSegment<std::remove_const_t<Value_t>, TSegment>
+        constexpr auto operator/(TSegment segment) const {
+            return std::make_from_tuple<Path<TFirst, TRest..., TSegment>>(std::tuple_cat(this->segments, std::tuple<TSegment>{ segment }));
         }
 
-        template<class TNext, class... TTail>
-        constexpr Path<TFirst, TRest..., TNext, TTail...> operator/(const Path<TNext, TTail...>& tail) const {
-            return std::make_from_tuple<Path<TFirst, TRest..., TNext, TTail...>>(std::tuple_cat(this->members, tail.members));
+        template<class... TTail>
+            requires Step_t::stable && std::same_as<std::remove_const_t<Value_t>, typename Path<TTail...>::Root_t>
+        constexpr auto operator/(const Path<TTail...>& tail) const {
+            return std::apply([this](const auto&... segment) {
+                return (*this / ... / segment);
+            }, tail.segments);
         }
 
         // Остаток пути относительно указанного вложенного объекта.
         template<class... TPrefix>
         constexpr auto RelativeTo(const Path<TPrefix...>& prefix) const {
-            constexpr auto offset = sizeof...(TPrefix);
-            static_assert(offset <= sizeof...(TRest), "Expected a proper path prefix");
+            constexpr auto offset = std::tuple_size_v<typename Path<TPrefix...>::Segments_t>;
+            static_assert(offset < std::tuple_size_v<Segments_t>, "Expected a proper path prefix");
             const bool matches = [&]<std::size_t... I>(std::index_sequence<I...>) {
-                return ((std::get<I>(this->members) == std::get<I>(prefix.members)) && ...);
-            }(std::index_sequence_for<TPrefix...>{});
+                return ((std::get<I>(this->segments) == std::get<I>(prefix.segments)) && ...);
+            }(std::make_index_sequence<offset>{});
             if (!matches) {
                 throw std::invalid_argument("Mismatched path prefix");
             }
+            using Owner_t = std::remove_const_t<typename Path<TPrefix...>::Value_t>;
             return [&]<std::size_t... I>(std::index_sequence<I...>) {
-                return unitoffice::reflaction::core::Path{ std::get<offset + I>(this->members)... };
-            }(std::make_index_sequence<1 + sizeof...(TRest) - offset>{});
+                using First_t = std::tuple_element_t<offset, Segments_t>;
+                if constexpr (std::is_member_object_pointer_v<First_t>) {
+                    return core::Path{ std::get<offset + I>(this->segments)... };
+                } else {
+                    return Path<Owner_t, std::tuple_element_t<offset + I, Segments_t>...>{ std::get<offset + I>(this->segments)... };
+                }
+            }(std::make_index_sequence<std::tuple_size_v<Segments_t> - offset>{});
         }
 
     private:
         template<class, class...>
         friend class Path;
 
-        template<class T>
-        constexpr decltype(auto) Access(T& root) const noexcept {
-            return std::apply([&root](TFirst first, TRest... rest) -> decltype(auto) {
-                return ((root.*first) .* ... .* rest);
-            }, this->members);
-        }
-
-    private:
-        std::tuple<TFirst, TRest...> members;
+        Segments_t segments;
     };
+
+    template<class TFirst, class... TRest>
+        requires std::is_member_object_pointer_v<TFirst>
+    Path(TFirst, TRest...) -> Path<TFirst, TRest...>;
 }

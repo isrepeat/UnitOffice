@@ -13,6 +13,7 @@ namespace unitoffice::datatransfer::core {
         TPath path;
 
         template<class T>
+            requires requires(const TPath& path, T property) { path / reflaction::core::AsPath(property); }
         constexpr auto operator/(T property) const {
             const auto nested = this->path / reflaction::core::AsPath(property);
             return TransferPath<TDesc, std::remove_cv_t<decltype(nested)>>{ this->desc, nested };

@@ -17,6 +17,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\Reflaction.Core\UnitOffice\Reflaction.Core\IdentityPath.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\Reflaction.Core\UnitOffice\Reflaction.Core\Path.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\Reflaction.Core\UnitOffice\Reflaction.Core\PathConcepts.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\Reflaction.Core\UnitOffice\Reflaction.Core\PathTraits.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\Reflaction.Core\UnitOffice\Reflaction.Core\Projections\IndexedProjection.h">
       <Filter>Projections</Filter>
     </ClInclude>

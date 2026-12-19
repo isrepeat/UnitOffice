@@ -1,5 +1,5 @@
 #pragma once
-#include "Path.h"
+#include "Accessor.h"
 
 #include <functional>
 #include <stdexcept>
@@ -64,17 +64,24 @@ namespace unitoffice::reflaction::core {
         template<class TFirst, class... TRest>
         explicit Binding(const Path<TFirst, TRest...>& path)
             : Base_t{
-                [path](const TRoot& root) -> TValue { return path.Get(root); },
-                [path](const TRoot& root) { return std::addressof(path.Get(root)); }
+                [path](const TRoot& root) -> TValue {
+                    return path.Get(root);
+                },
+                [path](const TRoot& root) {
+                    return core::Bind(root, path).TryGetRef();
+                },
             } {
             using Path_t = Path<TFirst, TRest...>;
             static_assert(std::is_same_v<TRoot, typename Path_t::Root_t>);
             static_assert(std::is_same_v<TValue, std::remove_const_t<typename Path_t::Value_t>>);
-            if constexpr (std::is_assignable_v<typename Path_t::Value_t&, const TValue&>) {
-                this->mutableRefFn = [path](TRoot& root) { return std::addressof(path.Get(root)); };
+            if constexpr (concepts::ReferenceablePath<Path_t>) {
+                this->mutableRefFn = [path](TRoot& root) {
+                    return std::addressof(path.Ref(root));
+                };
+            }
+            if constexpr (concepts::WritablePath<Path_t>) {
                 this->setFn = [path](TRoot& root, const TValue& value) {
-                    path.Set(root, value);
-                    return true;
+                    return core::Bind(root, path).Set(value);
                 };
             }
         }

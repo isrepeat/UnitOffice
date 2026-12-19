@@ -8,6 +8,7 @@
 #include <UnitOffice/Reflaction.Core/IdentityPath.h>
 #include <UnitOffice/Reflaction.Core/Path.h>
 #include <UnitOffice/Reflaction.Core/PathConcepts.h>
+#include <UnitOffice/Reflaction.Core/PathTraits.h>
 #include <UnitOffice/Reflaction.Core/Projections/IndexedProjection.h>
 #include <UnitOffice/Reflaction.Core/Property.h>
 #include <UnitOffice/Reflaction.Core/Schema.h>

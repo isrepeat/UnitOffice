@@ -373,7 +373,121 @@ namespace tests {
     }
 }
 
+namespace table {
+    struct ExcelRow {
+        std::vector<std::wstring> cells;
+    };
+
+    using ExcelTable = std::vector<ExcelRow>;
+
+    struct Row {
+        std::size_t index;
+        constexpr bool operator==(const Row&) const = default;
+    };
+
+    struct Column {
+        std::size_t index;
+    };
+
+    struct Cell {
+        std::size_t row;
+        std::size_t column;
+    };
+}
+
+template<>
+struct refl::PathTraits<table::ExcelTable, table::Row> {
+    using Value_t = table::ExcelRow;
+
+    static const Value_t& Get(const table::ExcelTable& excelTable, table::Row row) {
+        return excelTable.at(row.index);
+    }
+
+    static Value_t& Ref(table::ExcelTable& excelTable, table::Row row) {
+        return excelTable.at(row.index);
+    }
+};
+
+template<>
+struct refl::PathTraits<table::ExcelRow, table::Column> {
+    using Value_t = std::wstring;
+
+    static Value_t Get(const table::ExcelRow& excelRow, table::Column column) {
+        return excelRow.cells.at(column.index);
+    }
+
+    static bool Set(table::ExcelRow& excelRow, table::Column column, const Value_t& value) {
+        if (value.empty()) {
+            return false;
+        }
+        excelRow.cells.at(column.index) = value;
+        return true;
+    }
+};
+
+template<>
+struct refl::PathTraits<table::ExcelTable, table::Cell> {
+    using Value_t = std::wstring;
+
+    static const Value_t& Get(const table::ExcelTable& excelTable, table::Cell cell) {
+        return excelTable.at(cell.row).cells.at(cell.column);
+    }
+};
+
+namespace table {
+    namespace concepts {
+        template<class TPath, class TSegment>
+        concept CanAppend = requires(TPath path, TSegment segment) { path / segment; };
+    }
+
+    void CheckTransfers() {
+        struct TableDesc : dt::TransferEntityDescBase<TableDesc, ExcelTable> {};
+        struct Person {
+            std::wstring name;
+        };
+        struct PersonDesc : dt::TransferEntityDescBase<PersonDesc, Person> {};
+        static constexpr TableDesc tbPersonnel{};
+        static constexpr PersonDesc objAuthor{};
+        static constexpr auto row = tbPersonnel / Row{ 0 };
+        static constexpr auto name = row / Column{ 1 };
+        static constexpr auto cell = tbPersonnel / Cell{ 0, 0 };
+        static_assert(!concepts::CanAppend<TableDesc, Column>);
+        static_assert(!concepts::CanAppend<decltype(row), Row>);
+        static_assert(!refl::concepts::WritablePath<decltype(cell.path)>);
+        static_assert(refl::concepts::WritablePath<decltype(name.path)>);
+        static_assert(!refl::concepts::ReferenceablePath<decltype(name.path)>);
+
+        // Читаем значение по составному пути и записываем его в объект.
+        ExcelTable data{ ExcelRow{ { L"First", L"Second" } } };
+        Person author{};
+        constexpr auto fill = dt::TransferDesc{ name >> objAuthor / &Person::name };
+        dt::Transfer{ fill }.Bind(tbPersonnel, data).Bind(objAuthor, author).Execute();
+        assert(author.name == L"Second");
+        assert(name.path.RelativeTo(row.path).Get(data.front()) == author.name);
+        assert((row / &ExcelRow::cells).Read(data).size() == 2);
+
+        // Ошибка второго правила откатывает запись в ячейку.
+        author.name.clear();
+        constexpr auto save = dt::TransferDesc{
+            cell >> name,
+            objAuthor / &Person::name >> name,
+        };
+        dt::Transfer transfer{ save };
+        transfer.Bind(tbPersonnel, data).Bind(objAuthor, author);
+        try {
+            transfer.Execute();
+            assert(false);
+        } catch (const std::runtime_error&) {
+            assert(name.Read(data) == L"Second");
+        }
+        author.name = L"Third";
+        transfer.Execute();
+        assert(name.Read(data) == author.name);
+    }
+}
+
 int main() {
+    table::CheckTransfers();
     {
         struct NumberDesc : dt::TransferEntityDescBase<NumberDesc, int> {};
         static_assert(!dt::concepts::TransferOperand<NumberDesc>);

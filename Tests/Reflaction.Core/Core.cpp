@@ -197,7 +197,77 @@ namespace tests {
     }
 }
 
+namespace segments {
+    struct At {
+        std::size_t index;
+    };
+
+    struct Copy {};
+
+    struct Item {
+        int value;
+    };
+
+    struct Storage {
+        std::array<Item, 2> items;
+    };
+
+    namespace concepts {
+        template<class TPath>
+        concept CanReadValue = requires(TPath path) { path / &Item::value; };
+    }
+}
+
+template<>
+struct bind::PathTraits<std::array<segments::Item, 2>, segments::At> {
+    using Value_t = segments::Item;
+
+    static constexpr const Value_t& Get(const std::array<Value_t, 2>& items, segments::At at) {
+        return items.at(at.index);
+    }
+
+    static constexpr Value_t& Ref(std::array<Value_t, 2>& items, segments::At at) {
+        return items.at(at.index);
+    }
+};
+
+template<>
+struct bind::PathTraits<segments::Item, segments::Copy> {
+    using Value_t = segments::Item;
+
+    static constexpr Value_t Get(const Value_t& item, segments::Copy) {
+        return item;
+    }
+};
+
+namespace segments {
+    constexpr auto item = bind::IdentityPath<std::array<Item, 2>>{} / At{ 1 };
+    constexpr auto value = bind::Path{ &Storage::items } / segments::item / &Item::value;
+    constexpr auto copy = segments::item / Copy{};
+    static_assert(!concepts::CanReadValue<decltype(segments::copy)>);
+    static_assert(!bind::concepts::WritablePath<decltype(segments::copy)>);
+
+    constexpr bool CheckPath() {
+        Storage storage{};
+        segments::value.Set(storage, 42);
+        return segments::value.Ref(storage) == 42 && segments::copy.Get(storage.items).value == 42;
+    }
+
+    static_assert(segments::CheckPath());
+
+    void CheckBinding() {
+        Storage storage{};
+        const bind::Binding<Storage, int> writable{ segments::value };
+        assert(writable.Set(storage, 12));
+        assert(writable.TryGetMutableRef(storage) == &storage.items[1].value);
+        const bind::Binding<std::array<Item, 2>, Item> snapshot{ segments::copy };
+        assert(snapshot.Get(storage.items).value == 12);
+        assert(!snapshot.CanWrite() && !snapshot.TryGetRef(storage.items) && !snapshot.TryGetMutableRef(storage.items));
+    }
+}
+
 int main() {
+    segments::CheckBinding();
     {
         int value = 1;
         auto accessor = bind::Bind(value);

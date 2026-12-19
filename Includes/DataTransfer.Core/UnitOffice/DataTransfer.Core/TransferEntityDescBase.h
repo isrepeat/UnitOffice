@@ -10,8 +10,9 @@ namespace unitoffice::datatransfer::core {
         using Object_t = TObject;
 
         template<class T>
+            requires requires(T property) { reflaction::core::IdentityPath<TObject>{} / reflaction::core::AsPath(property); }
         constexpr auto operator/(T property) const & {
-            auto path = reflaction::core::AsPath(property);
+            auto path = reflaction::core::IdentityPath<TObject>{} / reflaction::core::AsPath(property);
             return TransferPath<TDesc, decltype(path)>{ std::addressof(static_cast<const TDesc&>(*this)), path };
         }
 
