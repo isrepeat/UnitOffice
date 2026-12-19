@@ -33,6 +33,9 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\DataTransfer.Core\UnitOffice\DataTransfer.Core\TransferDesc.h">
       <__UniversalDevKitFilter></__UniversalDevKitFilter>
     </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\DataTransfer.Core\UnitOffice\DataTransfer.Core\TransferEntityDesc.h">
+      <__UniversalDevKitFilter></__UniversalDevKitFilter>
+    </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\DataTransfer.Core\UnitOffice\DataTransfer.Core\TransferEntityDescBase.h">
       <__UniversalDevKitFilter></__UniversalDevKitFilter>
     </ClInclude>

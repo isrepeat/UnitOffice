@@ -1,7 +1,7 @@
 #pragma once
 #include "Details/Transaction.h"
 #include "Details/Bindings.h"
-#include "TransferEntityDescBase.h"
+#include "TransferEntityDesc.h"
 #include "TransferDesc.h"
 
 #include <type_traits>

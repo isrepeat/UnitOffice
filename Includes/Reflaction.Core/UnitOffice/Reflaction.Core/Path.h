@@ -7,6 +7,14 @@
 #include <tuple>
 
 namespace unitoffice::reflaction::core {
+    namespace concepts {
+        // Ссылка после временного представления должна вести к данным владельца.
+        template<class TParent, class TSegment, class TObject = std::remove_const_t<typename TParent::Value_t>, class TTraits = PathTraits<TObject, TSegment>>
+        concept NextSegment = PathSegment<TObject, TSegment> && (TParent::stable ||
+            (TParent::borrowed && (ReferencesElement<TTraits> ||
+                !std::is_reference_v<decltype(TTraits::Get(std::declval<const TObject&>(), std::declval<const TSegment&>()))>)));
+    }
+
     namespace details {
         // Для указателя на член тип корня уже известен.
         template<class TRoot, class... TSegments>
@@ -26,15 +34,16 @@ namespace unitoffice::reflaction::core {
             using Traits_t = PathTraits<Object_t, Segment_t>;
             using Value_t = typename Traits_t::Value_t;
 
-            static_assert(concepts::PathSegment<Object_t, Segment_t>);
-            static_assert(Parent_t::stable, "Intermediate path must return a stable reference");
+            static_assert(concepts::NextSegment<Parent_t, Segment_t>, "Invalid or unsafe path segment");
 
             static constexpr decltype(auto) Get(const TRoot& root, const TSegments& segments) {
-                return Traits_t::Get(Parent_t::Get(root, segments), std::get<Count - 1>(segments));
+                const auto& parent = Parent_t::Get(root, segments);
+                return Traits_t::Get(parent, std::get<Count - 1>(segments));
             }
 
             using Result_t = decltype(Traits_t::Get(std::declval<const Object_t&>(), std::declval<const Segment_t&>()));
             static constexpr bool stable = std::is_lvalue_reference_v<Result_t>;
+            static constexpr bool borrowed = concepts::BorrowedView<Traits_t>;
 
             static constexpr Value_t& Ref(TRoot& root, const TSegments& segments)
                 requires (!std::is_const_v<Value_t>) && requires {
@@ -56,6 +65,7 @@ namespace unitoffice::reflaction::core {
         struct PathStep<TRoot, TSegments, 0> {
             using Value_t = TRoot;
             static constexpr bool stable = true;
+            static constexpr bool borrowed = false;
 
             static constexpr const TRoot& Get(const TRoot& root, const TSegments&) {
                 return root;
@@ -119,13 +129,14 @@ namespace unitoffice::reflaction::core {
         }
 
         template<class TSegment>
-            requires Step_t::stable && concepts::PathSegment<std::remove_const_t<Value_t>, TSegment>
+            requires concepts::NextSegment<Step_t, TSegment>
         constexpr auto operator/(TSegment segment) const {
             return std::make_from_tuple<Path<TFirst, TRest..., TSegment>>(std::tuple_cat(this->segments, std::tuple<TSegment>{ segment }));
         }
 
         template<class... TTail>
-            requires Step_t::stable && std::same_as<std::remove_const_t<Value_t>, typename Path<TTail...>::Root_t>
+            requires std::same_as<std::remove_const_t<Value_t>, typename Path<TTail...>::Root_t> &&
+                concepts::NextSegment<Step_t, std::tuple_element_t<0, typename Path<TTail...>::Segments_t>>
         constexpr auto operator/(const Path<TTail...>& tail) const {
             return std::apply([this](const auto&... segment) {
                 return (*this / ... / segment);

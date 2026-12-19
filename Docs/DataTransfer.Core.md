@@ -6,6 +6,8 @@
 
 ## Описание и выполнение
 
+`dt::TransferEntityDesc<T>` объявляет роль участника с данными типа `T`. Две декларации одного типа различаются по адресу. Для обычной структуры используйте `Bind`, а для автоматической привязки возвращайте ссылку на декларацию из `GetTransferDesc()`.
+
 ```cpp
 #include <UnitOffice/DataTransfer.Core/Transfer.h>
 
@@ -15,7 +17,7 @@ namespace dt = unitoffice::datatransfer::core;
 
 struct Person;
 
-struct PersonDesc : dt::TransferEntityDescBase<PersonDesc, Person> {};
+using PersonDesc = dt::TransferEntityDesc<Person>;
 
 struct Person {
     const PersonDesc& personDesc;

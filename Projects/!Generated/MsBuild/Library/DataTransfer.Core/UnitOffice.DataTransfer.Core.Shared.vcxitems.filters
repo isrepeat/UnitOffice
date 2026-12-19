@@ -21,6 +21,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\DataTransfer.Core\UnitOffice\DataTransfer.Core\TransactionTraits.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\DataTransfer.Core\UnitOffice\DataTransfer.Core\Transfer.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\DataTransfer.Core\UnitOffice\DataTransfer.Core\TransferDesc.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\DataTransfer.Core\UnitOffice\DataTransfer.Core\TransferEntityDesc.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\DataTransfer.Core\UnitOffice\DataTransfer.Core\TransferEntityDescBase.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\DataTransfer.Core\UnitOffice\DataTransfer.Core\TransferPath.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\DataTransfer.Core\UnitOffice\DataTransfer.Core\TransferRule.h" />

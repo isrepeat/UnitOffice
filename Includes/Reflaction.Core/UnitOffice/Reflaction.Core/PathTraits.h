@@ -29,6 +29,12 @@ namespace unitoffice::reflaction::core {
     };
 
     namespace concepts {
+        template<class TTraits>
+        concept BorrowedView = requires { requires TTraits::isBorrowedView; };
+
+        template<class TTraits>
+        concept ReferencesElement = requires { requires TTraits::referencesElement; };
+
         template<class TResult>
         concept SetResult = std::same_as<TResult, void> || std::same_as<TResult, bool>;
 

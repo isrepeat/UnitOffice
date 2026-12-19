@@ -9,16 +9,16 @@
 
 namespace unitoffice::personaleventsbuilder::core::presentation::form::composition {
     inline constexpr auto primaryRow = FormCompositor::st_Row<
-        definitions::personnel::layouts::rank,
-        definitions::personnel::layouts::name,
-        definitions::personnel::layouts::taxId,
-        definitions::personnel::layouts::positionCode,
-        definitions::personnel::layouts::positionTitle,
-        definitions::personnel::layouts::reportRank,
-        definitions::personnel::layouts::reportName,
-        definitions::personnel::layouts::reportPositionCode,
-        definitions::personnel::layouts::incomingNumber,
-        definitions::personnel::layouts::incomingDate,
+        definitions::Personnel::Layouts::rank,
+        definitions::Personnel::Layouts::name,
+        definitions::Personnel::Layouts::taxId,
+        definitions::Personnel::Layouts::positionCode,
+        definitions::Personnel::Layouts::positionTitle,
+        definitions::Personnel::Layouts::reportRank,
+        definitions::Personnel::Layouts::reportName,
+        definitions::Personnel::Layouts::reportPositionCode,
+        definitions::Personnel::Layouts::incomingNumber,
+        definitions::Personnel::Layouts::incomingDate,
         definitions::event::layouts::documentType,
         definitions::event::layouts::documentNumber,
         definitions::event::layouts::documentDate

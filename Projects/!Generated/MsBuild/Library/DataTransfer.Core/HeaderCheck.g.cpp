@@ -6,6 +6,7 @@
 #include <UnitOffice/DataTransfer.Core/TransactionTraits.h>
 #include <UnitOffice/DataTransfer.Core/Transfer.h>
 #include <UnitOffice/DataTransfer.Core/TransferDesc.h>
+#include <UnitOffice/DataTransfer.Core/TransferEntityDesc.h>
 #include <UnitOffice/DataTransfer.Core/TransferEntityDescBase.h>
 #include <UnitOffice/DataTransfer.Core/TransferPath.h>
 #include <UnitOffice/DataTransfer.Core/TransferRule.h>

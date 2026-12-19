@@ -441,17 +441,21 @@ namespace table {
     }
 
     void CheckTransfers() {
-        struct TableDesc : dt::TransferEntityDescBase<TableDesc, ExcelTable> {};
         struct Person {
             std::wstring name;
         };
-        struct PersonDesc : dt::TransferEntityDescBase<PersonDesc, Person> {};
-        static constexpr TableDesc tbPersonnel{};
-        static constexpr PersonDesc objAuthor{};
+        struct Form {
+            std::wstring authorName;
+            std::wstring recipientName;
+        };
+        static constexpr dt::TransferEntityDesc<ExcelTable> tbPersonnel{};
+        static constexpr dt::TransferEntityDesc<Person> objAuthor{};
+        static constexpr dt::TransferEntityDesc<Person> objRecipient{};
+        static constexpr dt::TransferEntityDesc<Form> form{};
         static constexpr auto row = tbPersonnel / Row{ 0 };
         static constexpr auto name = row / Column{ 1 };
         static constexpr auto cell = tbPersonnel / Cell{ 0, 0 };
-        static_assert(!concepts::CanAppend<TableDesc, Column>);
+        static_assert(!concepts::CanAppend<decltype(tbPersonnel), Column>);
         static_assert(!concepts::CanAppend<decltype(row), Row>);
         static_assert(!refl::concepts::WritablePath<decltype(cell.path)>);
         static_assert(refl::concepts::WritablePath<decltype(name.path)>);
@@ -465,6 +469,16 @@ namespace table {
         assert(author.name == L"Second");
         assert(name.path.RelativeTo(row.path).Get(data.front()) == author.name);
         assert((row / &ExcelRow::cells).Read(data).size() == 2);
+
+        // Две декларации одного типа связываются с разными экземплярами.
+        constexpr auto fillForm = dt::TransferDesc{
+            objAuthor / &Person::name >> form / &Form::authorName,
+            objRecipient / &Person::name >> form / &Form::recipientName,
+        };
+        const Person recipient{ L"Recipient" };
+        Form mainForm{};
+        dt::Transfer{ fillForm }.Bind(objRecipient, recipient).Bind(form, mainForm).Bind(objAuthor, author).Execute();
+        assert(mainForm.authorName == author.name && mainForm.recipientName == recipient.name);
 
         // Ошибка второго правила откатывает запись в ячейку.
         author.name.clear();

@@ -1,49 +1,75 @@
 #pragma once
-#include "UnitOffice/PersonalEventsBuilder.Core/Presentation/Form/FormFieldLayoutDesc.h"
+#include <UnitOffice/DataTransfer.Core/Transfer.h>
 
-namespace unitoffice::personaleventsbuilder::core::definitions::personnel {
+#include "UnitOffice/PersonalEventsBuilder.Core/Presentation/Form/FormFieldLayoutDesc.h"
+#include "UnitOffice/PersonalEventsBuilder.Core/Data/Personal.h"
+#include "PathTraitsSpecializations.p.h"
+
+#include <cstddef>
+#include <string>
+
+namespace unitoffice::personaleventsbuilder::core::definitions {
+    namespace dt = datatransfer::core;
     namespace form = presentation::form;
 
-    namespace layouts {
-        inline constexpr form::FormFieldLayoutDesc rank{
-            .regionId = enums::RegionId::FieldRank,
-            .caption = L"Tr_Field_person_rank",
+    struct Personnel {
+        struct Layouts {
+            static constexpr form::FormFieldLayoutDesc rank{
+                .regionId = enums::RegionId::FieldRank,
+                .caption = L"Tr_Field_person_rank",
+            };
+            static constexpr form::FormFieldLayoutDesc name{
+                .regionId = enums::RegionId::FieldName,
+                .caption = L"Tr_Field_person_fullName",
+            };
+            static constexpr form::FormFieldLayoutDesc taxId{
+                .regionId = enums::RegionId::FieldTaxId,
+                .caption = L"Tr_Field_person_taxId",
+            };
+            static constexpr form::FormFieldLayoutDesc positionCode{
+                .regionId = enums::RegionId::FieldPositionCode,
+                .caption = L"Tr_Field_position_code",
+            };
+            static constexpr form::FormFieldLayoutDesc positionTitle{
+                .regionId = enums::RegionId::FieldPositionTitle,
+                .caption = L"Tr_Field_position_title",
+            };
+            static constexpr form::FormFieldLayoutDesc reportRank{
+                .regionId = enums::RegionId::FieldReportRank,
+                .caption = L"Tr_Field_report_rank",
+            };
+            static constexpr form::FormFieldLayoutDesc reportName{
+                .regionId = enums::RegionId::FieldReportName,
+                .caption = L"Tr_Field_report_fullName",
+            };
+            static constexpr form::FormFieldLayoutDesc reportPositionCode{
+                .regionId = enums::RegionId::FieldReportPositionCode,
+                .caption = L"Tr_Field_report_positionCode",
+            };
+            static constexpr form::FormFieldLayoutDesc incomingNumber{
+                .regionId = enums::RegionId::FieldIncomingNumber,
+                .caption = L"Tr_Field_incoming_number",
+            };
+            static constexpr form::FormFieldLayoutDesc incomingDate{
+                .regionId = enums::RegionId::FieldIncomingDate,
+                .caption = L"Tr_Field_incoming_date",
+            };
         };
-        inline constexpr form::FormFieldLayoutDesc name{
-            .regionId = enums::RegionId::FieldName,
-            .caption = L"Tr_Field_person_fullName",
+
+        struct Entities {
+            static constexpr dt::TransferEntityDesc<excel::core::Table<std::wstring>> tbPersonnel{};
+            static constexpr dt::TransferEntityDesc<data::Personal> objAuthor{};
         };
-        inline constexpr form::FormFieldLayoutDesc taxId{
-            .regionId = enums::RegionId::FieldTaxId,
-            .caption = L"Tr_Field_person_taxId",
+
+        struct Transfers {
+            static constexpr auto LoadAuthor(std::size_t index) {
+                const auto row = Entities::tbPersonnel / path::Row{ index };
+                return dt::TransferDesc{
+                    row / path::Column{ 0 } >> Entities::objAuthor / &data::Personal::fullName,
+                    row / path::Column{ 1 } >> Entities::objAuthor / &data::Personal::rank,
+                    row / path::Column{ 2 } >> Entities::objAuthor / &data::Personal::taxId,
+                };
+            }
         };
-        inline constexpr form::FormFieldLayoutDesc positionCode{
-            .regionId = enums::RegionId::FieldPositionCode,
-            .caption = L"Tr_Field_position_code",
-        };
-        inline constexpr form::FormFieldLayoutDesc positionTitle{
-            .regionId = enums::RegionId::FieldPositionTitle,
-            .caption = L"Tr_Field_position_title",
-        };
-        inline constexpr form::FormFieldLayoutDesc reportRank{
-            .regionId = enums::RegionId::FieldReportRank,
-            .caption = L"Tr_Field_report_rank",
-        };
-        inline constexpr form::FormFieldLayoutDesc reportName{
-            .regionId = enums::RegionId::FieldReportName,
-            .caption = L"Tr_Field_report_fullName",
-        };
-        inline constexpr form::FormFieldLayoutDesc reportPositionCode{
-            .regionId = enums::RegionId::FieldReportPositionCode,
-            .caption = L"Tr_Field_report_positionCode",
-        };
-        inline constexpr form::FormFieldLayoutDesc incomingNumber{
-            .regionId = enums::RegionId::FieldIncomingNumber,
-            .caption = L"Tr_Field_incoming_number",
-        };
-        inline constexpr form::FormFieldLayoutDesc incomingDate{
-            .regionId = enums::RegionId::FieldIncomingDate,
-            .caption = L"Tr_Field_incoming_date",
-        };
-    }
+    };
 }
