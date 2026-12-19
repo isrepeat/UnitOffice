@@ -1,5 +1,6 @@
 #pragma once
 #include <UnitOffice/DataTransfer.Core/Transfer.h>
+#include <UnitOffice/Excel.Core/Query.h>
 
 #include "UnitOffice/PersonalEventsBuilder.Core/Presentation/Form/FormFieldLayoutDesc.h"
 #include "UnitOffice/PersonalEventsBuilder.Core/Data/Personal.h"
@@ -56,6 +57,19 @@ namespace unitoffice::personaleventsbuilder::core::definitions {
             };
         };
 
+        struct PersonnelQuery {
+            static constexpr excel::core::Column fullName{ L"ПІБ" };
+            static constexpr excel::core::Column rank{ L"Звання" };
+            static constexpr excel::core::Column taxId{ L"РНОКПП" };
+
+            static constexpr auto query = excel::core::Query{
+                L"SELECT {0}, {1}, {2} FROM [Personnel$]",
+                fullName,
+                rank,
+                taxId,
+            };
+        };
+
         struct Entities {
             static constexpr dt::TransferEntityDesc<excel::core::Table<std::wstring>> tbPersonnel{};
             static constexpr dt::TransferEntityDesc<data::Personal> objAuthor{};
@@ -65,9 +79,9 @@ namespace unitoffice::personaleventsbuilder::core::definitions {
             static constexpr auto LoadAuthor(std::size_t index) {
                 const auto row = Entities::tbPersonnel / path::Row{ index };
                 return dt::TransferDesc{
-                    row / path::Column{ 0 } >> Entities::objAuthor / &data::Personal::fullName,
-                    row / path::Column{ 1 } >> Entities::objAuthor / &data::Personal::rank,
-                    row / path::Column{ 2 } >> Entities::objAuthor / &data::Personal::taxId,
+                    row / PersonnelQuery::fullName >> Entities::objAuthor / &data::Personal::fullName,
+                    row / PersonnelQuery::rank >> Entities::objAuthor / &data::Personal::rank,
+                    row / PersonnelQuery::taxId >> Entities::objAuthor / &data::Personal::taxId,
                 };
             }
         };

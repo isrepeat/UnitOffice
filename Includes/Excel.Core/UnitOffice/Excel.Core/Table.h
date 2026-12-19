@@ -1,4 +1,8 @@
 #pragma once
+#include "Enums/Direction.h"
+#include "Column.h"
+
+#include <type_traits>
 #include <functional>
 #include <stdexcept>
 #include <iterator>
@@ -8,15 +12,17 @@
 #include <string>
 #include <vector>
 #include <span>
+#include <map>
 
 namespace unitoffice::excel::core {
     template<class TColumnMetadata>
     class Table {
     public:
         using Row_t = std::vector<std::wstring>;
-        using RowView_t = std::span<const std::wstring>;
 
-        class ColumnView {
+        template<enums::Direction direction>
+        class SliceView {
+            static constexpr bool horizontal = direction == enums::Direction::Horizontal;
         public:
             class Iterator {
             public:
@@ -32,7 +38,7 @@ namespace unitoffice::excel::core {
                 // Api
                 //
                 reference operator*() const noexcept {
-                    return this->table->cells[this->row * this->table->ColumnCount() + this->column];
+                    return this->table->cells[this->offset + this->position * this->stride];
                 }
 
                 pointer operator->() const noexcept {
@@ -40,7 +46,7 @@ namespace unitoffice::excel::core {
                 }
 
                 Iterator& operator++() noexcept {
-                    ++this->row;
+                    ++this->position;
                     return *this;
                 }
 
@@ -53,55 +59,77 @@ namespace unitoffice::excel::core {
                 bool operator==(const Iterator&) const noexcept = default;
 
             private:
-                friend class ColumnView;
+                friend class SliceView;
 
-                Iterator(const Table* table, std::size_t column, std::size_t row) noexcept
+                Iterator(const Table* table, std::size_t offset, std::size_t stride, std::size_t position) noexcept
                     : table{ table }
-                    , column{ column }
-                    , row{ row } {
+                    , offset{ offset }
+                    , stride{ stride }
+                    , position{ position } {
                 }
 
             private:
                 const Table* table = nullptr;
-                std::size_t column = 0;
-                std::size_t row = 0;
+                std::size_t offset = 0;
+                std::size_t stride = 0;
+                std::size_t position = 0;
             };
 
             //
             // Api
             //
-            const TColumnMetadata& Metadata() const noexcept {
-                return this->table->columns[this->column];
+            const TColumnMetadata& Metadata() const noexcept requires (!horizontal) {
+                return this->table->columns[this->index];
             }
 
             std::size_t Size() const noexcept {
-                return this->table->RowCount();
+                return horizontal ? this->table->ColumnCount() : this->table->RowCount();
             }
 
-            const std::wstring& operator[](std::size_t row) const noexcept {
-                return *Iterator{ this->table, this->column, row };
+            const std::wstring& operator[](std::size_t position) const {
+                if (position >= this->Size()) {
+                    throw std::out_of_range("Table slice index is out of range");
+                }
+                return *this->At(position);
+            }
+
+            const std::wstring& operator[](Column column) const requires (horizontal && std::is_same_v<TColumnMetadata, std::wstring>) {
+                return (*this)[this->table->IndexOf(column)];
+            }
+
+            operator std::span<const std::wstring>() const noexcept requires horizontal {
+                const auto width = this->Size();
+                return std::span<const std::wstring>{ this->table->cells }.subspan(this->index * width, width);
             }
 
             Iterator begin() const noexcept {
-                return Iterator{ this->table, this->column, 0 };
+                return this->At(0);
             }
 
             Iterator end() const noexcept {
-                return Iterator{ this->table, this->column, this->Size() };
+                return this->At(this->Size());
             }
 
         private:
             friend class Table;
 
-            ColumnView(const Table* table, std::size_t column) noexcept
+            SliceView(const Table* table, std::size_t index) noexcept
                 : table{ table }
-                , column{ column } {
+                , index{ index } {
+            }
+
+            Iterator At(std::size_t position) const noexcept {
+                const auto width = this->table->ColumnCount();
+                return Iterator{ this->table, horizontal ? this->index * width : this->index, horizontal ? 1 : width, position };
             }
 
         private:
             const Table* table;
-            std::size_t column;
+            std::size_t index;
         };
+
+        using RowView_t = SliceView<enums::Direction::Horizontal>;
+        using ColumnView_t = SliceView<enums::Direction::Vertical>;
 
         //
         // Api
@@ -118,32 +146,36 @@ namespace unitoffice::excel::core {
             if (row >= this->rowCount) {
                 throw std::out_of_range("Table row index is out of range");
             }
-            const auto width = this->ColumnCount();
-            return RowView_t{ this->cells }.subspan(row * width, width);
+            return RowView_t{ this, row };
         }
 
-        ColumnView ColumnAt(std::size_t column) const & {
+        ColumnView_t ColumnAt(Column column) const & requires std::is_same_v<TColumnMetadata, std::wstring> {
+            return this->ColumnAt(this->IndexOf(column));
+        }
+
+        ColumnView_t ColumnAt(std::size_t column) const & {
             if (column >= this->ColumnCount()) {
                 throw std::out_of_range("Table column index is out of range");
             }
-            return ColumnView{ this, column };
+            return ColumnView_t{ this, column };
         }
 
         template<class TPredicateFn>
-        std::optional<ColumnView> FindColumn(TPredicateFn&& predicateFn) const & {
+        std::optional<ColumnView_t> FindColumn(TPredicateFn&& predicateFn) const & {
             for (std::size_t i = 0; i < this->ColumnCount(); ++i) {
                 if (std::invoke(predicateFn, this->columns[i])) {
-                    return ColumnView{ this, i };
+                    return ColumnView_t{ this, i };
                 }
             }
             return std::nullopt;
         }
 
         RowView_t RowAt(std::size_t row) const && = delete;
-        ColumnView ColumnAt(std::size_t column) const && = delete;
+        ColumnView_t ColumnAt(Column column) const && = delete;
+        ColumnView_t ColumnAt(std::size_t column) const && = delete;
 
         template<class TPredicateFn>
-        std::optional<ColumnView> FindColumn(TPredicateFn&& predicateFn) const && = delete;
+        std::optional<ColumnView_t> FindColumn(TPredicateFn&& predicateFn) const && = delete;
 
         static Table st_FromRows(std::vector<TColumnMetadata> columns, std::vector<Row_t> rows) {
             return Table{ std::move(columns), std::move(rows) };
@@ -164,6 +196,16 @@ namespace unitoffice::excel::core {
                 }
             }
 
+            // Сохраняем все столбцы, включая повторяющиеся заголовки для доступа по индексу.
+            if constexpr (std::is_same_v<TColumnMetadata, std::wstring>) {
+                for (std::size_t i = 0; i < width; ++i) {
+                    auto [entry, inserted] = this->indices.emplace(this->columns[i], i);
+                    if (!inserted) {
+                        entry->second = width;
+                    }
+                }
+            }
+
             // Переносим строки в общий буфер по порядку.
             this->cells.reserve(this->rowCount * width);
             for (auto& row : rows) {
@@ -173,10 +215,22 @@ namespace unitoffice::excel::core {
             }
         }
 
+        std::size_t IndexOf(Column column) const {
+            const auto entry = this->indices.find(column.name);
+            if (entry == this->indices.end()) {
+                throw std::out_of_range("Missing table column");
+            }
+            if (entry->second == this->ColumnCount()) {
+                throw std::invalid_argument("Ambiguous table column");
+            }
+            return entry->second;
+        }
+
     private:
         std::vector<TColumnMetadata> columns;
 
         std::size_t rowCount;
         std::vector<std::wstring> cells;
+        std::map<std::wstring, std::size_t, std::less<>> indices;
     };
 }

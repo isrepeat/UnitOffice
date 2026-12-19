@@ -4,14 +4,14 @@
 
 #include "Paths.p.h"
 
-#include <stdexcept>
 #include <string>
-#include <span>
 
 namespace unitoffice::reflaction::core {
+    using ExcelRow_t = excel::core::Table<std::wstring>::RowView_t;
+
     template<>
     struct PathTraits<excel::core::Table<std::wstring>, personaleventsbuilder::core::definitions::Row> {
-        using Value_t = std::span<const std::wstring>;
+        using Value_t = ExcelRow_t;
         static constexpr bool isBorrowedView = true;
 
         static Value_t Get(const excel::core::Table<std::wstring>& table, personaleventsbuilder::core::definitions::Row row) {
@@ -20,15 +20,22 @@ namespace unitoffice::reflaction::core {
     };
 
     template<>
-    struct PathTraits<std::span<const std::wstring>, personaleventsbuilder::core::definitions::Column> {
+    struct PathTraits<ExcelRow_t, personaleventsbuilder::core::definitions::Column> {
         using Value_t = std::wstring;
         static constexpr bool referencesElement = true;
 
-        static const Value_t& Get(std::span<const std::wstring> row, personaleventsbuilder::core::definitions::Column column) {
-            if (column.index >= row.size()) {
-                throw std::out_of_range("Table column index is out of range");
-            }
+        static const Value_t& Get(ExcelRow_t row, personaleventsbuilder::core::definitions::Column column) {
             return row[column.index];
+        }
+    };
+
+    template<>
+    struct PathTraits<ExcelRow_t, excel::core::Column> {
+        using Value_t = std::wstring;
+        static constexpr bool referencesElement = true;
+
+        static const Value_t& Get(ExcelRow_t row, excel::core::Column column) {
+            return row[column];
         }
     };
 
@@ -37,7 +44,7 @@ namespace unitoffice::reflaction::core {
         using Value_t = std::wstring;
 
         static const Value_t& Get(const excel::core::Table<std::wstring>& table, personaleventsbuilder::core::definitions::Cell cell) {
-            return PathTraits<std::span<const std::wstring>, personaleventsbuilder::core::definitions::Column>::Get(
+            return PathTraits<ExcelRow_t, personaleventsbuilder::core::definitions::Column>::Get(
                 table.RowAt(cell.row),
                 { cell.column }
             );
