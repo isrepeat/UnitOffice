@@ -118,9 +118,6 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Definitions\PathTraitsSpecializations.p.h">
       <Filter>Definitions</Filter>
     </ClInclude>
-    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Definitions\Paths.p.h">
-      <Filter>Definitions</Filter>
-    </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Definitions\Personnel.p.h">
       <Filter>Definitions</Filter>
     </ClInclude>

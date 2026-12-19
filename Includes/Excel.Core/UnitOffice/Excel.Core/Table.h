@@ -1,6 +1,7 @@
 #pragma once
 #include "Enums/Direction.h"
 #include "Column.h"
+#include "Row.h"
 
 #include <type_traits>
 #include <functional>
@@ -97,6 +98,10 @@ namespace unitoffice::excel::core {
                 return (*this)[this->table->IndexOf(column)];
             }
 
+            const std::wstring& operator[](Row row) const requires (!horizontal) {
+                return (*this)[row.index];
+            }
+
             operator std::span<const std::wstring>() const noexcept requires horizontal {
                 const auto width = this->Size();
                 return std::span<const std::wstring>{ this->table->cells }.subspan(this->index * width, width);
@@ -142,6 +147,14 @@ namespace unitoffice::excel::core {
             return this->columns.size();
         }
 
+        RowView_t operator[](Row row) const & {
+            return this->RowAt(row.index);
+        }
+
+        ColumnView_t operator[](Column column) const & requires std::is_same_v<TColumnMetadata, std::wstring> {
+            return this->ColumnAt(column);
+        }
+
         RowView_t RowAt(std::size_t row) const & {
             if (row >= this->rowCount) {
                 throw std::out_of_range("Table row index is out of range");
@@ -170,6 +183,8 @@ namespace unitoffice::excel::core {
             return std::nullopt;
         }
 
+        RowView_t operator[](Row row) const && = delete;
+        ColumnView_t operator[](Column column) const && = delete;
         RowView_t RowAt(std::size_t row) const && = delete;
         ColumnView_t ColumnAt(Column column) const && = delete;
         ColumnView_t ColumnAt(std::size_t column) const && = delete;
@@ -216,7 +231,10 @@ namespace unitoffice::excel::core {
         }
 
         std::size_t IndexOf(Column column) const {
-            const auto entry = this->indices.find(column.name);
+            if (const auto* index = std::get_if<std::size_t>(&column.key)) {
+                return *index;
+            }
+            const auto entry = this->indices.find(std::get<std::wstring_view>(column.key));
             if (entry == this->indices.end()) {
                 throw std::out_of_range("Missing table column");
             }

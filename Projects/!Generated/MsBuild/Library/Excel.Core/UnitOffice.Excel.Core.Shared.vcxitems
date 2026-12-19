@@ -20,6 +20,9 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\Excel.Core\UnitOffice\Excel.Core\Query.h">
       <__UniversalDevKitFilter></__UniversalDevKitFilter>
     </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\Excel.Core\UnitOffice\Excel.Core\Row.h">
+      <__UniversalDevKitFilter></__UniversalDevKitFilter>
+    </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\Excel.Core\UnitOffice\Excel.Core\Table.h">
       <__UniversalDevKitFilter></__UniversalDevKitFilter>
     </ClInclude>

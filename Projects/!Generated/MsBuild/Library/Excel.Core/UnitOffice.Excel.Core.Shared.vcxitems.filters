@@ -26,6 +26,7 @@
     </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\Excel.Core\UnitOffice\Excel.Core\HeaderTableView.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\Excel.Core\UnitOffice\Excel.Core\Query.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\Excel.Core\UnitOffice\Excel.Core\Row.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\Excel.Core\UnitOffice\Excel.Core\Table.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\Excel.Core\UnitOffice\Excel.Core\TableQuery.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\Excel.Core\UnitOffice\Excel.Core\TableSnapshotManager.h" />

@@ -31,29 +31,41 @@ struct refl::PathTraits<unitoffice::excel::core::Table<std::wstring>::RowView_t,
 };
 
 namespace unitoffice::personaleventsbuilder::core::definitions::tests {
+    using Columns_t = Personnel::Columns;
+    using Rows_t = Personnel::Rows;
+
     void CheckQuery() {
-        using Query_t = Personnel::PersonnelQuery;
         using Table_t = excel::core::Table<std::wstring>;
         const auto table = Table_t::st_FromRows(
             { L"Звання", L"Посада", L"РНОКПП", L"ПІБ" },
             { { L"майор", L"Командир", L"00456", L"Петренко" }, { L"солдат", L"Водій", L"123", L"Іваненко" } }
         );
-        assert(Query_t::query.BuildSql() == L"SELECT [ПІБ], [Звання], [РНОКПП] FROM [Personnel$]");
+        assert(Personnel::Queries::load.BuildSql() == L"SELECT [ПІБ], [Звання], [РНОКПП], [Посада] FROM [Personnel$]");
 
         // Колонка фильтра не обязана входить в результат, повторный индекс использует то же имя.
         constexpr auto query = excel::core::Query{
             L"SELECT {0}, {1} FROM [Personnel$] WHERE {2} = ? ORDER BY {0}",
-            Query_t::fullName,
-            Query_t::rank,
-            Query_t::taxId,
+            Columns_t::fullName,
+            Columns_t::rank,
+            Columns_t::taxId,
         };
         assert(query.BuildSql() == L"SELECT [ПІБ], [Звання] FROM [Personnel$] WHERE [РНОКПП] = ? ORDER BY [ПІБ]");
 
+        try {
+            constexpr auto positional = excel::core::Query{ L"SELECT {0} FROM [Personnel$]", Columns_t::At(0) };
+            positional.BuildSql();
+            assert(false);
+        } catch (const std::format_error&) {
+        }
+
         // Строка и колонка ссылаются на один буфер, заголовок хранится отдельно.
-        const auto row = table.RowAt(0);
-        const auto column = table.ColumnAt(Query_t::fullName);
+        const auto row = table[Rows_t::first];
+        const auto column = table[Columns_t::fullName];
+        assert(&row[Columns_t::fullName] == &column[Rows_t::first]);
+        assert(&table[Rows_t::At(1)][Columns_t::At(3)] == &table[Columns_t::At(3)][Rows_t::At(1)]);
+        assert(&table.RowAt(0)[3] == &table.ColumnAt(3)[0]);
         assert(row.Size() == 4 && column.Size() == 2 && column.Metadata() == L"ПІБ");
-        assert(&row[Query_t::fullName] == &column[0] && &column[0] == &row[3]);
+        assert(&row[Columns_t::fullName] == &column[0] && &column[0] == &row[3]);
         assert(std::vector<std::wstring>(row.begin(), row.end()).at(1) == L"Командир");
         assert(std::vector<std::wstring>(column.begin(), column.end()).at(1) == L"Іваненко");
 
@@ -67,13 +79,13 @@ namespace unitoffice::personaleventsbuilder::core::definitions::tests {
         const auto duplicate = Table_t::st_FromRows({ L"ПІБ", L"ПІБ", L"Звання", L"РНОКПП" }, {});
         assert(duplicate.ColumnAt(0).Size() == 0);
         try {
-            duplicate.ColumnAt(Query_t::fullName);
+            duplicate.ColumnAt(Columns_t::fullName);
             assert(false);
         } catch (const std::invalid_argument&) {
         }
         try {
             const auto incomplete = Table_t::st_FromRows({ L"ПІБ", L"Звання" }, {});
-            incomplete.ColumnAt(Query_t::taxId);
+            incomplete.ColumnAt(Columns_t::taxId);
             assert(false);
         } catch (const std::out_of_range&) {
         }
@@ -86,17 +98,19 @@ namespace unitoffice::personaleventsbuilder::core::definitions::tests {
         );
 
         // Обе записи пути возвращают ссылку на одну ячейку буфера таблицы.
-        constexpr auto row = refl::IdentityPath<excel::core::Table<std::wstring>>{} / Row{ 1 };
-        constexpr auto rank = row / Column{ 1 };
-        constexpr auto cell = Personnel::Entities::tbPersonnel / Cell{ 1, 1 };
+        constexpr auto row = refl::IdentityPath<excel::core::Table<std::wstring>>{} / Rows_t::At(1);
+        constexpr auto rank = row / Columns_t::At(1);
+        constexpr auto cell = Personnel::Entities::tbPersonnel / Columns_t::rank / Rows_t::At(1);
         static_assert(!view::concepts::CanReferenceView<decltype(row)>);
-        static_assert(!view::concepts::CanReferenceView<decltype(Personnel::Entities::tbPersonnel / Row{ 0 })>);
+        static_assert(!view::concepts::CanReferenceView<decltype(Personnel::Entities::tbPersonnel / Rows_t::first)>);
         static_assert(!refl::concepts::WritablePath<decltype(rank)>);
         static_assert(!refl::concepts::ReferenceablePath<decltype(cell.path)>);
         static_assert(std::same_as<decltype(rank.Get(table)), const std::wstring&>);
         const auto& value = rank.Get(table);
         assert(&value == &table.RowAt(1)[1] && &value == &cell.Read(table));
         assert(value == L"майор");
+        constexpr auto firstName = Personnel::Entities::tbPersonnel / Columns_t::fullName / Rows_t::first;
+        assert(&firstName.Read(table) == &table[Rows_t::first][Columns_t::fullName]);
 
         // Проверяем выбор строки при построении транзакции.
         data::Personal author{};
@@ -117,7 +131,7 @@ namespace unitoffice::personaleventsbuilder::core::definitions::tests {
             assert(author.fullName == L"Петренко" && author.rank == L"майор" && author.taxId == L"00456");
         }
         try {
-            (Personnel::Entities::tbPersonnel / Cell{ 2, 0 }).Read(table);
+            (Personnel::Entities::tbPersonnel / Columns_t::At(0) / Rows_t::At(2)).Read(table);
             assert(false);
         } catch (const std::out_of_range&) {
         }

@@ -57,16 +57,32 @@ namespace unitoffice::personaleventsbuilder::core::definitions {
             };
         };
 
-        struct PersonnelQuery {
+        struct Rows : excel::core::Rows {
+            static constexpr excel::core::Row first{ 0 };
+        };
+
+        struct Columns : excel::core::Columns {
             static constexpr excel::core::Column fullName{ L"ПІБ" };
             static constexpr excel::core::Column rank{ L"Звання" };
             static constexpr excel::core::Column taxId{ L"РНОКПП" };
+            static constexpr excel::core::Column position{ L"Посада" };
+        };
 
-            static constexpr auto query = excel::core::Query{
-                L"SELECT {0}, {1}, {2} FROM [Personnel$]",
-                fullName,
-                rank,
-                taxId,
+        struct Queries {
+            static constexpr auto load = excel::core::Query{
+                L"SELECT {0}, {1}, {2}, {3} FROM [Personnel$]",
+                Columns::fullName,
+                Columns::rank,
+                Columns::taxId,
+                Columns::position,
+            };
+
+            static constexpr auto findByTaxId = excel::core::Query{
+                L"SELECT {0}, {1}, {2}, {3} FROM [Personnel$] WHERE {2} = ?",
+                Columns::fullName,
+                Columns::rank,
+                Columns::taxId,
+                Columns::position,
             };
         };
 
@@ -77,11 +93,11 @@ namespace unitoffice::personaleventsbuilder::core::definitions {
 
         struct Transfers {
             static constexpr auto LoadAuthor(std::size_t index) {
-                const auto row = Entities::tbPersonnel / path::Row{ index };
+                const auto row = Entities::tbPersonnel / Rows::At(index);
                 return dt::TransferDesc{
-                    row / PersonnelQuery::fullName >> Entities::objAuthor / &data::Personal::fullName,
-                    row / PersonnelQuery::rank >> Entities::objAuthor / &data::Personal::rank,
-                    row / PersonnelQuery::taxId >> Entities::objAuthor / &data::Personal::taxId,
+                    row / Columns::fullName >> Entities::objAuthor / &data::Personal::fullName,
+                    row / Columns::rank >> Entities::objAuthor / &data::Personal::rank,
+                    row / Columns::taxId >> Entities::objAuthor / &data::Personal::taxId,
                 };
             }
         };
