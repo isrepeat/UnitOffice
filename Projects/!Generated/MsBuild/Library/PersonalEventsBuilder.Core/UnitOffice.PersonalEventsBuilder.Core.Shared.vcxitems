@@ -8,9 +8,6 @@
   <Import Project="$(MSBuildThisFileDirectory)..\..\UnitOffice.Sources.Public.g.props" Condition="'$(__IsUniversalDevKitPublicPropsImported)' != 'true'" />
   <Import Project="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\PersonalEventsBuilder.Core.Packages.props" />
   <ItemGroup>
-    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Data\Personal.h">
-      <__UniversalDevKitFilter>Data</__UniversalDevKitFilter>
-    </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Enums\EventModeGroup.h">
       <__UniversalDevKitFilter>Enums</__UniversalDevKitFilter>
     </ClInclude>
@@ -103,6 +100,15 @@
     </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Udk\OperationManager.h">
       <__UniversalDevKitFilter>Udk</__UniversalDevKitFilter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Configuration\Configuration.p.h">
+      <__UniversalDevKitFilter>Configuration</__UniversalDevKitFilter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Configuration\ConfigurationSchema.p.h">
+      <__UniversalDevKitFilter>Configuration</__UniversalDevKitFilter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Data\Personal.p.h">
+      <__UniversalDevKitFilter>Data</__UniversalDevKitFilter>
     </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Definitions\EventFields.p.h">
       <__UniversalDevKitFilter>Definitions</__UniversalDevKitFilter>
@@ -197,6 +203,10 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Projects\!Generated\Includes\UnitOffice\PersonalEventsBuilder.Core\Export.g.h">
       <__UniversalDevKitFilter></__UniversalDevKitFilter>
     </ClInclude>
+    <ClCompile Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Configuration\Configuration.p.cpp">
+      <__UniversalDevKitComponent>PersonalEventsBuilder.Core</__UniversalDevKitComponent>
+      <__UniversalDevKitFilter>Configuration</__UniversalDevKitFilter>
+    </ClCompile>
     <ClCompile Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\EventBuilder.cpp">
       <__UniversalDevKitComponent>PersonalEventsBuilder.Core</__UniversalDevKitComponent>
       <__UniversalDevKitFilter></__UniversalDevKitFilter>

@@ -2,8 +2,10 @@
 #include <UnitOffice/DataTransfer.Core/Transfer.h>
 #include <UnitOffice/Excel.Core/Query.h>
 
+#include "../Configuration/Configuration.p.h"
+#include "../Data/Personal.p.h"
+
 #include "UnitOffice/PersonalEventsBuilder.Core/Presentation/Form/FormFieldLayoutDesc.h"
-#include "UnitOffice/PersonalEventsBuilder.Core/Data/Personal.h"
 #include "PathTraitsSpecializations.p.h"
 
 #include <cstddef>
@@ -15,6 +17,8 @@ namespace unitoffice::personaleventsbuilder::core::definitions {
 
     struct Personnel {
         struct Source {
+            static constexpr std::wstring_view workbookId = L"main";
+            static constexpr std::wstring_view sheetId = L"personnel";
             static constexpr excel::core::Sheet sheet{ L"Personnel$" };
 
             struct Columns : excel::core::Columns {
@@ -62,6 +66,11 @@ namespace unitoffice::personaleventsbuilder::core::definitions {
                     sheet,
                 };
             };
+
+            template<class... TArguments>
+            static excel::core::TableSource Resolve(const configuration::Configuration& config, const excel::core::Query<TArguments...>& query) {
+                return config.GetWorkbook(workbookId).MakeSource(sheetId, query);
+            }
         };
 
         struct Entities {

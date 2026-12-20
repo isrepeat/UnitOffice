@@ -45,7 +45,7 @@ namespace unitoffice::reflaction::core {
         std::vector<FieldInfo> children;
     };
 
-    template<class TPath, class TSchema = std::monostate, bool Collection = false>
+    template<class TPath, class TSchema = std::monostate, bool Collection = false, class TMetadata = std::monostate>
     struct Field {
         using Root_t = typename TPath::Root_t;
         using Value_t = typename TPath::Value_t;
@@ -59,6 +59,18 @@ namespace unitoffice::reflaction::core {
         TPath path;
         TSchema schema;
         bool isDefault{};
+        [[no_unique_address]] TMetadata metadata{};
+
+        template<class T>
+        consteval auto With(T value) const {
+            return Field<TPath, TSchema, Collection, T>{
+                this->name,
+                this->path,
+                this->schema,
+                this->isDefault,
+                value,
+            };
+        }
     };
 
     template<concepts::ReadablePath TPath, class TSchema = std::monostate>

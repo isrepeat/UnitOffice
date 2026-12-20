@@ -12,10 +12,13 @@
                     visibility="private"
                     linkage="same" />
         <Dependency target="Excel.Core.Native"
-                    visibility="public"
+                    visibility="private"
                     linkage="same" />
         <Dependency target="Reflaction.Core.Native"
-                    visibility="public"
+                    visibility="private"
+                    linkage="same" />
+        <Dependency target="Xml.Core.Native"
+                    visibility="private"
                     linkage="same" />
       </Dependencies>
       <Files>

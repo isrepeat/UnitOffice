@@ -24,18 +24,17 @@ namespace unitoffice::reflaction::core {
         consteval explicit Schema(TFields... fields)
             : fields{ fields... } {
             static_assert((std::is_same_v<TRoot, typename TFields::Root_t> && ...));
-            this->VisitFields([this](const auto& field) {
-                if (field.isDefault) {
-                    if (!this->defaultName.empty()) {
-                        throw "Duplicate default field";
-                    }
-                    this->defaultName = field.name;
-                }
-            });
-            const auto names = this->Names();
+            const std::array<std::wstring_view, sizeof...(TFields)> names{ fields.name... };
+            const std::array<bool, sizeof...(TFields)> defaults{ fields.isDefault... };
             for (std::size_t i = 0; i < names.size(); ++i) {
                 if (!details::ValidName(names[i])) {
                     throw "Invalid field name";
+                }
+                if (defaults[i]) {
+                    if (!this->defaultName.empty()) {
+                        throw "Duplicate default field";
+                    }
+                    this->defaultName = names[i];
                 }
                 for (std::size_t j = 0; j < i; ++j) {
                     if (names[i] == names[j]) {

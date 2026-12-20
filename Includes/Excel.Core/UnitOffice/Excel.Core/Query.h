@@ -27,15 +27,17 @@ namespace unitoffice::excel::core {
             , arguments{ arguments... } {
         }
 
-        std::wstring BuildSql(const ColumnNames_t& names) const {
+        std::wstring BuildSql(const ColumnNames_t& names, Sheet sheet = {}) const {
             // Подмена заголовка не меняет имя результата и исходную декларацию.
-            const auto resolveFn = [&names](auto& argument) {
+            const auto resolveFn = [&names, sheet](auto& argument) {
                 if constexpr (std::same_as<decltype(argument), Column&>) {
                     const auto entry = names.find(argument.ResultName());
                     if (!argument.index && entry != names.end()) {
                         argument.alias = argument.ResultName();
                         argument.name = entry->second;
                     }
+                } else if (!sheet.name.empty()) {
+                    argument = sheet;
                 }
             };
             auto resolved = this->arguments;

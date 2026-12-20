@@ -9,6 +9,7 @@
     <Component>Projects/Components/Library/PersonalEventsBuilder.WinRt.xml</Component>
     <Component>Projects/Components/Library/Reflaction.Core.xml</Component>
     <Component>Projects/Components/Library/Templates.Core.xml</Component>
+    <Component>Projects/Components/Library/Xml.Core.xml</Component>
     <Component>Projects/Components/Application/AscodSite.xml</Component>
     <Component>Projects/Components/Application/CursorGenerator.xml</Component>
     <Component>Projects/Components/Application/AscodInteropServer.xml</Component>

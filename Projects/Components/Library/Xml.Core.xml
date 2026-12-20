@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Component name="Xml.Core">
+  <Projects>
+    <Project id="native"
+             kind="library"
+             projectType="native"
+             target="Xml.Core.Native"
+             projectGuid="{987AAEBD-4506-4BF1-812E-6586D75FEE58}">
+      <Variants>static</Variants>
+      <Dependencies>
+        <Dependency target="Reflaction.Core.Native"
+                    visibility="public"
+                    linkage="same" />
+      </Dependencies>
+      <Files>
+        <Input role="header">Includes/Xml.Core/UnitOffice/Xml.Core/**/*.h</Input>
+        <Input role="header">Sources/Xml.Core/**/*.p.h</Input>
+        <Input role="source">Sources/Xml.Core/**/*.cpp</Input>
+        <Group id="BuildFiles">
+          <Ref tag="Output" id="ROOT-Dependencies" />
+        </Group>
+      </Files>
+      <Filters>
+        <Filter filter="{Tree:Project}"
+                preserveTree="true">
+          <Match>Includes/Xml.Core/UnitOffice/Xml.Core/**/*</Match>
+          <Match>Sources/Xml.Core/**/*</Match>
+        </Filter>
+        <Filter filter="{Tree:Project}/Build">
+          <Ref tag="Group" id="BuildFiles" />
+        </Filter>
+      </Filters>
+      <Requirements cxxStandard="20" />
+      <Compile>
+        <IncludeDirectories>
+          <IncludeDirectory>Includes/Xml.Core</IncludeDirectory>
+        </IncludeDirectories>
+        <PrecompiledHeader>notUsing</PrecompiledHeader>
+      </Compile>
+    </Project>
+  </Projects>
+</Component>

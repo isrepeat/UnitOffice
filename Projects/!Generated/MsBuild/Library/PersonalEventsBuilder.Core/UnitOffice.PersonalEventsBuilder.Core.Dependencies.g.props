@@ -3,7 +3,7 @@
 <Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemDefinitionGroup Condition="'$(ConfigurationType)' == 'StaticLibrary'">
     <ClCompile>
-      <AdditionalIncludeDirectories>$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\DataTransfer.Core;$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\Excel.Core;$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\Reflaction.Core;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\DataTransfer.Core;$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\Excel.Core;$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\Reflaction.Core;$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\Xml.Core;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
   </ItemDefinitionGroup>
   <ItemGroup Condition="'$(ConfigurationType)' == 'StaticLibrary'">
@@ -22,8 +22,17 @@
     </__UniversalDevKitCompileRequirement>
   </ItemGroup>
   <ItemGroup Condition="'$(ConfigurationType)' == 'StaticLibrary'">
+    <__UniversalDevKitCompileRequirement Include="Xml.Core">
+      <MinimumStandard>20</MinimumStandard>
+    </__UniversalDevKitCompileRequirement>
+  </ItemGroup>
+  <ItemGroup Condition="'$(ConfigurationType)' == 'StaticLibrary'">
     <ProjectReference Include="$(MSBuildThisFileDirectory)..\Excel.Core\UnitOffice.Excel.Core.Static.vcxproj">
       <Project>{58A88A87-3417-9EE4-B1E4-4AE5AE6660CE}</Project>
+      <LinkLibraryDependencies>false</LinkLibraryDependencies>
+    </ProjectReference>
+    <ProjectReference Include="$(MSBuildThisFileDirectory)..\Xml.Core\UnitOffice.Xml.Core.Static.vcxproj">
+      <Project>{5FD6A55C-468A-DBEA-62D6-CE799C5C7191}</Project>
       <LinkLibraryDependencies>false</LinkLibraryDependencies>
     </ProjectReference>
   </ItemGroup>

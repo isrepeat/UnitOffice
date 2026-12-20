@@ -82,8 +82,8 @@ namespace unitoffice::reflaction::core {
         return Path{ member };
     }
 
-    template<class TPath, class TSchema, bool Collection>
-    constexpr TPath AsPath(const Field<TPath, TSchema, Collection>& field) {
+    template<class TPath, class TSchema, bool Collection, class TMetadata>
+    constexpr TPath AsPath(const Field<TPath, TSchema, Collection, TMetadata>& field) {
         return field.path;
     }
 
