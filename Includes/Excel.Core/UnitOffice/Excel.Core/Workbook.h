@@ -19,10 +19,10 @@ namespace unitoffice::excel::core {
             std::stop_token stopToken = {}
         );
 
-        template<class... TColumns>
+        template<class... TArguments>
         static Table<std::wstring> st_Query(
             const std::wstring& path,
-            const Query<TColumns...>& query,
+            const Query<TArguments...>& query,
             std::span<const std::wstring> parameters = {},
             std::stop_token stopToken = {}
         ) {

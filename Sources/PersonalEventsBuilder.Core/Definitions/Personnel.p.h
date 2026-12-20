@@ -14,6 +14,72 @@ namespace unitoffice::personaleventsbuilder::core::definitions {
     namespace form = presentation::form;
 
     struct Personnel {
+        struct Source {
+            static constexpr excel::core::Sheet sheet{ L"Personnel$" };
+
+            struct Columns : excel::core::Columns {
+                static constexpr excel::core::Column fullName{ .name = L"ПІБ", .alias = L"fullName" };
+                static constexpr excel::core::Column rank{ .name = L"Звання", .alias = L"rank" };
+                static constexpr excel::core::Column taxId{ .name = L"РНОКПП", .alias = L"taxId" };
+                static constexpr excel::core::Column position{ .name = L"Посада", .alias = L"position" };
+            };
+
+            struct Rows : excel::core::Rows {
+                static constexpr excel::core::Row first{ 0 };
+            };
+
+            struct Queries {
+                static constexpr auto load = excel::core::Query{
+                    LR"(
+                        SELECT
+                            {0:name} AS {0:alias},
+                            {1:name} AS {1:alias},
+                            {2:name} AS {2:alias},
+                            {3:name} AS {3:alias}
+                        FROM {4:name}
+                    )",
+                    Columns::fullName,
+                    Columns::rank,
+                    Columns::taxId,
+                    Columns::position,
+                    sheet,
+                };
+
+                static constexpr auto findByTaxId = excel::core::Query{
+                    LR"(
+                        SELECT
+                            {0:name} AS {0:alias},
+                            {1:name} AS {1:alias},
+                            {2:name} AS {2:alias},
+                            {3:name} AS {3:alias}
+                        FROM {4:name}
+                        WHERE {2:name} = ?
+                    )",
+                    Columns::fullName,
+                    Columns::rank,
+                    Columns::taxId,
+                    Columns::position,
+                    sheet,
+                };
+            };
+        };
+
+        struct Entities {
+            static constexpr dt::TransferEntityDesc<excel::core::Table<std::wstring>> tbPersonnel{};
+            static constexpr dt::TransferEntityDesc<data::Personal> objAuthor{};
+        };
+
+        struct Transfers {
+            static constexpr auto LoadAuthor(std::size_t index) {
+                const auto row = Entities::tbPersonnel / Source::Rows::At(index);
+                return dt::TransferDesc{
+                    row / Source::Columns::fullName >> Entities::objAuthor / &data::Personal::fullName,
+                    row / Source::Columns::rank >> Entities::objAuthor / &data::Personal::rank,
+                    row / Source::Columns::taxId >> Entities::objAuthor / &data::Personal::taxId,
+                };
+            }
+        };
+
         struct Layouts {
             static constexpr form::FormFieldLayoutDesc rank{
                 .regionId = enums::RegionId::FieldRank,
@@ -55,51 +121,6 @@ namespace unitoffice::personaleventsbuilder::core::definitions {
                 .regionId = enums::RegionId::FieldIncomingDate,
                 .caption = L"Tr_Field_incoming_date",
             };
-        };
-
-        struct Rows : excel::core::Rows {
-            static constexpr excel::core::Row first{ 0 };
-        };
-
-        struct Columns : excel::core::Columns {
-            static constexpr excel::core::Column fullName{ .name = L"ПІБ", .alias = L"fullName" };
-            static constexpr excel::core::Column rank{ .name = L"Звання", .alias = L"rank" };
-            static constexpr excel::core::Column taxId{ .name = L"РНОКПП", .alias = L"taxId" };
-            static constexpr excel::core::Column position{ .name = L"Посада", .alias = L"position" };
-        };
-
-        struct Queries {
-            static constexpr auto load = excel::core::Query{
-                L"SELECT {0:name} AS {0:alias}, {1:name} AS {1:alias}, {2:name} AS {2:alias}, {3:name} AS {3:alias} FROM [Personnel$]",
-                Columns::fullName,
-                Columns::rank,
-                Columns::taxId,
-                Columns::position,
-            };
-
-            static constexpr auto findByTaxId = excel::core::Query{
-                L"SELECT {0:name} AS {0:alias}, {1:name} AS {1:alias}, {2:name} AS {2:alias}, {3:name} AS {3:alias} FROM [Personnel$] WHERE {2:name} = ?",
-                Columns::fullName,
-                Columns::rank,
-                Columns::taxId,
-                Columns::position,
-            };
-        };
-
-        struct Entities {
-            static constexpr dt::TransferEntityDesc<excel::core::Table<std::wstring>> tbPersonnel{};
-            static constexpr dt::TransferEntityDesc<data::Personal> objAuthor{};
-        };
-
-        struct Transfers {
-            static constexpr auto LoadAuthor(std::size_t index) {
-                const auto row = Entities::tbPersonnel / Rows::At(index);
-                return dt::TransferDesc{
-                    row / Columns::fullName >> Entities::objAuthor / &data::Personal::fullName,
-                    row / Columns::rank >> Entities::objAuthor / &data::Personal::rank,
-                    row / Columns::taxId >> Entities::objAuthor / &data::Personal::taxId,
-                };
-            }
         };
     };
 }

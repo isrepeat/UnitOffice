@@ -31,8 +31,8 @@ struct refl::PathTraits<unitoffice::excel::core::Table<std::wstring>::RowView_t,
 };
 
 namespace unitoffice::personaleventsbuilder::core::definitions::tests {
-    using Columns_t = Personnel::Columns;
-    using Rows_t = Personnel::Rows;
+    using Columns_t = Personnel::Source::Columns;
+    using Rows_t = Personnel::Source::Rows;
 
     void CheckQuery() {
         using Table_t = excel::core::Table<std::wstring>;
@@ -40,14 +40,21 @@ namespace unitoffice::personaleventsbuilder::core::definitions::tests {
             { L"rank", L"position", L"taxId", L"fullName" },
             { { L"майор", L"Командир", L"00456", L"Петренко" }, { L"солдат", L"Водій", L"123", L"Іваненко" } }
         );
-        assert(Personnel::Queries::load.BuildSql() == L"SELECT [ПІБ] AS [fullName], [Звання] AS [rank], [РНОКПП] AS [taxId], [Посада] AS [position] FROM [Personnel$]");
+        const auto sql = Personnel::Source::Queries::load.BuildSql();
+        assert(sql.find(L"FROM [Personnel$]") != std::wstring::npos);
+        assert(sql.find(L"[ПІБ] AS [fullName]") != std::wstring::npos);
+        assert(Personnel::Source::Queries::findByTaxId.BuildSql().find(L"WHERE [РНОКПП] = ?") != std::wstring::npos);
 
         // Колонка фильтра не обязана входить в результат, повторный индекс использует то же имя.
         constexpr auto query = excel::core::Query{
-            L"SELECT {0:name} AS {0:alias}, {1:name} AS {1:alias} FROM [Personnel$] WHERE {2:name} = ? ORDER BY {0:name}",
+            L"SELECT {0:name} AS {0:alias}, {1:name} AS {1:alias} "
+            L"FROM {3:name} "
+            L"WHERE {2:name} = ? "
+            L"ORDER BY {0:name}",
             Columns_t::fullName,
             Columns_t::rank,
             Columns_t::taxId,
+            Personnel::Source::sheet,
         };
         assert(query.BuildSql() == L"SELECT [ПІБ] AS [fullName], [Звання] AS [rank] FROM [Personnel$] WHERE [РНОКПП] = ? ORDER BY [ПІБ]");
 
@@ -61,6 +68,7 @@ namespace unitoffice::personaleventsbuilder::core::definitions::tests {
         const excel::core::ColumnNames_t names{
             { L"fullName", L"Повне ім'я" },
             { L"taxId", L"ІПН" },
+            { L"Personnel$", L"ignored" },
         };
         assert(query.BuildSql(names) == L"SELECT [Повне ім'я] AS [fullName], [Звання] AS [rank] FROM [Personnel$] WHERE [ІПН] = ? ORDER BY [Повне ім'я]");
         assert(query.BuildSql().find(L"[ПІБ]") != std::wstring::npos);

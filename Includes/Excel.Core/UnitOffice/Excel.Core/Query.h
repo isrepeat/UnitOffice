@@ -1,42 +1,47 @@
 #pragma once
 #include "Column.h"
 
+#include <string_view>
 #include <concepts>
+#include <utility>
 #include <format>
 #include <string>
 #include <tuple>
 #include <map>
 
 namespace unitoffice::excel::core {
+    struct Sheet {
+        std::wstring_view name;
+    };
+
     using ColumnNames_t = std::map<std::wstring, std::wstring, std::less<>>;
 
-    template<class... TColumns>
-        requires (std::same_as<TColumns, Column> && ...)
+    template<class... TArguments>
+        requires ((std::same_as<TArguments, Column> || std::same_as<TArguments, Sheet>) && ...)
     struct Query {
-        std::wformat_string<const TColumns&...> sql;
-        std::tuple<TColumns...> columns;
+        std::wformat_string<const TArguments&...> sql;
+        std::tuple<TArguments...> arguments;
 
-        constexpr Query(std::wformat_string<const TColumns&...> sql, TColumns... columns)
+        constexpr Query(std::wformat_string<const TArguments&...> sql, TArguments... arguments)
             : sql{ sql }
-            , columns{ columns... } {
+            , arguments{ arguments... } {
         }
 
         std::wstring BuildSql(const ColumnNames_t& names) const {
             // Подмена заголовка не меняет имя результата и исходную декларацию.
-            const auto resolveFn = [&names](Column column) {
-                const auto entry = names.find(column.ResultName());
-                if (!column.index && entry != names.end()) {
-                    column.alias = column.ResultName();
-                    column.name = entry->second;
+            const auto resolveFn = [&names](auto& argument) {
+                if constexpr (std::same_as<decltype(argument), Column&>) {
+                    const auto entry = names.find(argument.ResultName());
+                    if (!argument.index && entry != names.end()) {
+                        argument.alias = argument.ResultName();
+                        argument.name = entry->second;
+                    }
                 }
-                return column;
             };
-            auto resolved = this->columns;
-            std::apply([&resolveFn](auto&... arguments) {
-                ((arguments = resolveFn(arguments)), ...);
-            }, resolved);
-            return std::apply([this](const auto&... arguments) {
-                return std::format(this->sql, arguments...);
+            auto resolved = this->arguments;
+            return std::apply([this, &resolveFn](auto&... values) {
+                (resolveFn(values), ...);
+                return std::format(this->sql, std::as_const(values)...);
             }, resolved);
         }
 
@@ -45,6 +50,28 @@ namespace unitoffice::excel::core {
         }
     };
 
-    template<class... TColumns>
-    Query(const wchar_t*, TColumns...) -> Query<TColumns...>;
+    template<class... TArguments>
+    Query(const wchar_t*, TArguments...) -> Query<TArguments...>;
 }
+
+template<>
+struct std::formatter<unitoffice::excel::core::Sheet, wchar_t> {
+    constexpr auto parse(std::wformat_parse_context& context) {
+        const auto first = context.begin();
+        auto end = first;
+        while (end != context.end() && *end != L'}') {
+            ++end;
+        }
+        if (std::wstring_view{ first, end } != L"name") {
+            throw std::format_error("Excel sheet requires :name");
+        }
+        return end;
+    }
+
+    auto format(unitoffice::excel::core::Sheet sheet, std::wformat_context& context) const {
+        if (sheet.name.empty() || sheet.name.find_first_of(L"[]") != std::wstring_view::npos || sheet.name.find(L'\0') != std::wstring_view::npos) {
+            throw std::format_error("Invalid Excel sheet name");
+        }
+        return std::format_to(context.out(), L"[{}]", sheet.name);
+    }
+};
