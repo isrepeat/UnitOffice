@@ -62,15 +62,15 @@ namespace unitoffice::personaleventsbuilder::core::definitions {
         };
 
         struct Columns : excel::core::Columns {
-            static constexpr excel::core::Column fullName{ L"ПІБ" };
-            static constexpr excel::core::Column rank{ L"Звання" };
-            static constexpr excel::core::Column taxId{ L"РНОКПП" };
-            static constexpr excel::core::Column position{ L"Посада" };
+            static constexpr excel::core::Column fullName{ .name = L"ПІБ", .alias = L"fullName" };
+            static constexpr excel::core::Column rank{ .name = L"Звання", .alias = L"rank" };
+            static constexpr excel::core::Column taxId{ .name = L"РНОКПП", .alias = L"taxId" };
+            static constexpr excel::core::Column position{ .name = L"Посада", .alias = L"position" };
         };
 
         struct Queries {
             static constexpr auto load = excel::core::Query{
-                L"SELECT {0}, {1}, {2}, {3} FROM [Personnel$]",
+                L"SELECT {0:name} AS {0:alias}, {1:name} AS {1:alias}, {2:name} AS {2:alias}, {3:name} AS {3:alias} FROM [Personnel$]",
                 Columns::fullName,
                 Columns::rank,
                 Columns::taxId,
@@ -78,7 +78,7 @@ namespace unitoffice::personaleventsbuilder::core::definitions {
             };
 
             static constexpr auto findByTaxId = excel::core::Query{
-                L"SELECT {0}, {1}, {2}, {3} FROM [Personnel$] WHERE {2} = ?",
+                L"SELECT {0:name} AS {0:alias}, {1:name} AS {1:alias}, {2:name} AS {2:alias}, {3:name} AS {3:alias} FROM [Personnel$] WHERE {2:name} = ?",
                 Columns::fullName,
                 Columns::rank,
                 Columns::taxId,

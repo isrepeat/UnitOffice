@@ -231,10 +231,10 @@ namespace unitoffice::excel::core {
         }
 
         std::size_t IndexOf(Column column) const {
-            if (const auto* index = std::get_if<std::size_t>(&column.key)) {
-                return *index;
+            if (column.index) {
+                return *column.index;
             }
-            const auto entry = this->indices.find(std::get<std::wstring_view>(column.key));
+            const auto entry = this->indices.find(column.ResultName());
             if (entry == this->indices.end()) {
                 throw std::out_of_range("Missing table column");
             }

@@ -37,23 +37,39 @@ namespace unitoffice::personaleventsbuilder::core::definitions::tests {
     void CheckQuery() {
         using Table_t = excel::core::Table<std::wstring>;
         const auto table = Table_t::st_FromRows(
-            { L"Звання", L"Посада", L"РНОКПП", L"ПІБ" },
+            { L"rank", L"position", L"taxId", L"fullName" },
             { { L"майор", L"Командир", L"00456", L"Петренко" }, { L"солдат", L"Водій", L"123", L"Іваненко" } }
         );
-        assert(Personnel::Queries::load.BuildSql() == L"SELECT [ПІБ], [Звання], [РНОКПП], [Посада] FROM [Personnel$]");
+        assert(Personnel::Queries::load.BuildSql() == L"SELECT [ПІБ] AS [fullName], [Звання] AS [rank], [РНОКПП] AS [taxId], [Посада] AS [position] FROM [Personnel$]");
 
         // Колонка фильтра не обязана входить в результат, повторный индекс использует то же имя.
         constexpr auto query = excel::core::Query{
-            L"SELECT {0}, {1} FROM [Personnel$] WHERE {2} = ? ORDER BY {0}",
+            L"SELECT {0:name} AS {0:alias}, {1:name} AS {1:alias} FROM [Personnel$] WHERE {2:name} = ? ORDER BY {0:name}",
             Columns_t::fullName,
             Columns_t::rank,
             Columns_t::taxId,
         };
-        assert(query.BuildSql() == L"SELECT [ПІБ], [Звання] FROM [Personnel$] WHERE [РНОКПП] = ? ORDER BY [ПІБ]");
+        assert(query.BuildSql() == L"SELECT [ПІБ] AS [fullName], [Звання] AS [rank] FROM [Personnel$] WHERE [РНОКПП] = ? ORDER BY [ПІБ]");
 
         try {
-            constexpr auto positional = excel::core::Query{ L"SELECT {0} FROM [Personnel$]", Columns_t::At(0) };
+            constexpr auto positional = excel::core::Query{ L"SELECT {0:name} FROM [Personnel$]", Columns_t::At(0) };
             positional.BuildSql();
+            assert(false);
+        } catch (const std::format_error&) {
+        }
+
+        const excel::core::ColumnNames_t names{
+            { L"fullName", L"Повне ім'я" },
+            { L"taxId", L"ІПН" },
+        };
+        assert(query.BuildSql(names) == L"SELECT [Повне ім'я] AS [fullName], [Звання] AS [rank] FROM [Personnel$] WHERE [ІПН] = ? ORDER BY [Повне ім'я]");
+        assert(query.BuildSql().find(L"[ПІБ]") != std::wstring::npos);
+
+        constexpr excel::core::Column plain{ .name = L"ПІБ" };
+        assert(std::format(L"{0:name} AS {0:alias}", plain) == L"[ПІБ] AS [ПІБ]");
+        try {
+            constexpr excel::core::Column invalid{ .name = L"ПІБ", .alias = L"bad]" };
+            (void)std::format(L"{0:alias}", invalid);
             assert(false);
         } catch (const std::format_error&) {
         }
@@ -64,7 +80,7 @@ namespace unitoffice::personaleventsbuilder::core::definitions::tests {
         assert(&row[Columns_t::fullName] == &column[Rows_t::first]);
         assert(&table[Rows_t::At(1)][Columns_t::At(3)] == &table[Columns_t::At(3)][Rows_t::At(1)]);
         assert(&table.RowAt(0)[3] == &table.ColumnAt(3)[0]);
-        assert(row.Size() == 4 && column.Size() == 2 && column.Metadata() == L"ПІБ");
+        assert(row.Size() == 4 && column.Size() == 2 && column.Metadata() == L"fullName");
         assert(&row[Columns_t::fullName] == &column[0] && &column[0] == &row[3]);
         assert(std::vector<std::wstring>(row.begin(), row.end()).at(1) == L"Командир");
         assert(std::vector<std::wstring>(column.begin(), column.end()).at(1) == L"Іваненко");
@@ -76,7 +92,7 @@ namespace unitoffice::personaleventsbuilder::core::definitions::tests {
         assert(author.fullName == L"Петренко" && author.rank == L"майор" && author.taxId == L"00456");
 
         // Отсутствующие и неоднозначные заголовки проверяются при обращении.
-        const auto duplicate = Table_t::st_FromRows({ L"ПІБ", L"ПІБ", L"Звання", L"РНОКПП" }, {});
+        const auto duplicate = Table_t::st_FromRows({ L"fullName", L"fullName", L"rank", L"taxId" }, {});
         assert(duplicate.ColumnAt(0).Size() == 0);
         try {
             duplicate.ColumnAt(Columns_t::fullName);
@@ -84,7 +100,7 @@ namespace unitoffice::personaleventsbuilder::core::definitions::tests {
         } catch (const std::invalid_argument&) {
         }
         try {
-            const auto incomplete = Table_t::st_FromRows({ L"ПІБ", L"Звання" }, {});
+            const auto incomplete = Table_t::st_FromRows({ L"fullName", L"rank" }, {});
             incomplete.ColumnAt(Columns_t::taxId);
             assert(false);
         } catch (const std::out_of_range&) {
@@ -93,7 +109,7 @@ namespace unitoffice::personaleventsbuilder::core::definitions::tests {
 
     void CheckPaths() {
         const auto table = excel::core::Table<std::wstring>::st_FromRows(
-            { L"ПІБ", L"Звання", L"РНОКПП", L"Посада" },
+            { L"fullName", L"rank", L"taxId", L"position" },
             { { L"Іваненко", L"солдат", L"123", L"Водій" }, { L"Петренко", L"майор", L"00456", L"Командир" } }
         );
 
@@ -120,7 +136,7 @@ namespace unitoffice::personaleventsbuilder::core::definitions::tests {
 
         // Отсутствие третьей колонки откатывает первые две записи.
         const auto incomplete = excel::core::Table<std::wstring>::st_FromRows(
-            { L"ПІБ", L"Звання" },
+            { L"fullName", L"rank" },
             { { L"Іваненко", L"солдат" } }
         );
         try {
