@@ -21,25 +21,26 @@ namespace unitoffice::personaleventsbuilder::core {
     }
 
     const presentation::form::FormLayout_t& EventBuilder::GetFormLayout() const {
-        return this->layouts.at(this->selectedMode.value);
+        return this->mapEventModeIdToModeLayout.at(this->selectedMode).formLayout;
     }
 
     void EventBuilder::AddDocument() {
-        presentation::form::FormBuilder::st_AppendDocument(this->layouts.at(this->selectedMode.value));
+        presentation::form::FormBuilder::st_AppendDocument(this->mapEventModeIdToModeLayout.at(this->selectedMode).formLayout);
     }
 
     void EventBuilder::SelectMode(const EventModeId& eventModeId) {
         const auto& mode = this->eventModeCatalog.Find(eventModeId);
 
-        // Сохраняем ввод и дополнительные документы отдельно для каждого режима.
-        if (!this->layouts.contains(mode.id.value)) {
-            auto layout = presentation::form::FormBuilder::st_CreateLayout(mode.formGroups);
+        // Создаём раскладку формы при первом выборе режима.
+        if (!this->mapEventModeIdToModeLayout.contains(mode.id)) {
+            ModeLayout modeLayout;
+            modeLayout.formLayout = presentation::form::FormBuilder::st_CreateLayout(mode.formGroups);
             for (const auto group : mode.formGroups) {
                 if (group == enums::GroupId::FormExDocument) {
-                    presentation::form::FormBuilder::st_AppendDocument(layout);
+                    presentation::form::FormBuilder::st_AppendDocument(modeLayout.formLayout);
                 }
             }
-            this->layouts.emplace(mode.id.value, std::move(layout));
+            this->mapEventModeIdToModeLayout.emplace(mode.id, std::move(modeLayout));
         }
         this->selectedMode = mode.id;
     }

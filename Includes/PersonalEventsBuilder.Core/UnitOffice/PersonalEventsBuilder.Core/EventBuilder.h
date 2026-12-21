@@ -2,7 +2,6 @@
 #include "Presentation/Form/FormModel.h"
 #include "EventModeCatalog.h"
 
-#include <string>
 #include <map>
 
 namespace unitoffice::personaleventsbuilder::core {
@@ -20,8 +19,12 @@ namespace unitoffice::personaleventsbuilder::core {
         void SelectMode(const EventModeId& eventModeId);
 
     private:
+        struct ModeLayout {
+            presentation::form::FormLayout_t formLayout;
+        };
+
         EventModeId selectedMode;
         EventModeCatalog eventModeCatalog;
-        std::map<std::wstring, presentation::form::FormLayout_t> layouts;
+        std::map<EventModeId, ModeLayout> mapEventModeIdToModeLayout;
     };
 }

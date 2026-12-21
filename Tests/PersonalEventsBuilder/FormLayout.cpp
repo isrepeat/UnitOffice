@@ -57,7 +57,8 @@ int main() {
 
     // При добавлении документа уже введённые значения остаются в форме.
     eventBuilder.SelectMode(peb::modes::arrival::st_FromTreatment);
-    const auto first = eventBuilder.GetFormLayout();
+    const auto& firstForm = eventBuilder.GetFormLayout();
+    const auto first = firstForm;
     assert(first.Find({ GroupId_t::FormHospital, RegionId_t::FieldHospital }));
     assert(first.Find({ GroupId_t::FormArrivalDate, RegionId_t::FieldArrivalDate }));
     assert(tests::GetField(first, GroupId_t::FormHospital, RegionId_t::FieldHospital).GetPlacement() == peb::enums::Placement::Left);
@@ -80,10 +81,12 @@ int main() {
     // Переключение меняет состав полей и сохраняет независимые значения.
     eventBuilder.SelectMode(peb::modes::departure::st_ToAnnualLeave);
     const auto& departure = eventBuilder.GetFormLayout();
+    assert(&departure != &firstForm);
     assert(!departure.Find({ GroupId_t::FormHospital, RegionId_t::FieldHospital }));
     assert(departure.Find({ GroupId_t::FormDepartureDate, RegionId_t::FieldDepartureDate }));
     assert(tests::GetField(departure, GroupId_t::Form, RegionId_t::FieldName).GetValue().empty());
     eventBuilder.SelectMode(peb::modes::arrival::st_FromTreatment);
+    assert(&eventBuilder.GetFormLayout() == &firstForm);
     assert(tests::GetField(eventBuilder.GetFormLayout(), GroupId_t::Form, RegionId_t::FieldName).GetValue() == L"First");
     assert(tests::GetField(eventBuilder.GetFormLayout(), GroupId_t::FormExDocument, RegionId_t::FieldDocumentNumber).GetValue() == L"002");
     try {
