@@ -65,9 +65,6 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Presentation\Form\FormFieldLayoutDesc.h">
       <__UniversalDevKitFilter>Presentation\Form</__UniversalDevKitFilter>
     </ClInclude>
-    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Presentation\Form\FormModel.h">
-      <__UniversalDevKitFilter>Presentation\Form</__UniversalDevKitFilter>
-    </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Presentation\Grid\GridArea.h">
       <__UniversalDevKitFilter>Presentation\Grid</__UniversalDevKitFilter>
     </ClInclude>
@@ -88,6 +85,12 @@
     </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Presentation\Grid\RegionKey.h">
       <__UniversalDevKitFilter>Presentation\Grid</__UniversalDevKitFilter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Presentation\Tables\TableContent.h">
+      <__UniversalDevKitFilter>Presentation\Tables</__UniversalDevKitFilter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Presentation\Workspace\WorkspaceLayout.h">
+      <__UniversalDevKitFilter>Presentation\Workspace</__UniversalDevKitFilter>
     </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Udk\Helpers\Text\Characters.h">
       <__UniversalDevKitFilter>Udk\Helpers\Text</__UniversalDevKitFilter>
@@ -200,6 +203,9 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Presentation\Grid\GridPoint.p.h">
       <__UniversalDevKitFilter>Presentation\Grid</__UniversalDevKitFilter>
     </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Presentation\Workspace\WorkspacePresentation.p.h">
+      <__UniversalDevKitFilter>Presentation\Workspace</__UniversalDevKitFilter>
+    </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Projects\!Generated\Includes\UnitOffice\PersonalEventsBuilder.Core\Export.g.h">
       <__UniversalDevKitFilter></__UniversalDevKitFilter>
     </ClInclude>
@@ -218,6 +224,14 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Presentation\Form\FormBuilder.p.cpp">
       <__UniversalDevKitComponent>PersonalEventsBuilder.Core</__UniversalDevKitComponent>
       <__UniversalDevKitFilter>Presentation\Form</__UniversalDevKitFilter>
+    </ClCompile>
+    <ClCompile Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Presentation\Tables\TableContent.cpp">
+      <__UniversalDevKitComponent>PersonalEventsBuilder.Core</__UniversalDevKitComponent>
+      <__UniversalDevKitFilter>Presentation\Tables</__UniversalDevKitFilter>
+    </ClCompile>
+    <ClCompile Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Presentation\Workspace\WorkspacePresentation.p.cpp">
+      <__UniversalDevKitComponent>PersonalEventsBuilder.Core</__UniversalDevKitComponent>
+      <__UniversalDevKitFilter>Presentation\Workspace</__UniversalDevKitFilter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>

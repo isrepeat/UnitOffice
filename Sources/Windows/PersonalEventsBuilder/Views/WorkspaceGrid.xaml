@@ -1,4 +1,4 @@
-<udkGridControls:GridSectionBase x:Class="PersonalEventsBuilder.Views.EventForm"
+<udkGridControls:GridSectionBase x:Class="PersonalEventsBuilder.Views.WorkspaceGrid"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:enums="using:PersonalEventsBuilder.WinRt.enums"
@@ -7,8 +7,9 @@
              xmlns:converters="using:CommunityToolkit.WinUI.Converters"
              xmlns:udkControls="using:UDK.WinUI.Controls"
              xmlns:udkGridControls="using:UDK.WinUI.Grid.Controls"
+             xmlns:gridTableControls="using:PersonalEventsBuilder.Views.GridTableParts.Controls"
              xmlns:eventFormControls="using:PersonalEventsBuilder.Views.EventFormParts.Controls"
-             x:Name="FormRoot">
+             x:Name="GridRoot">
     <udkGridControls:GridSectionBase.Resources>
         <converters:SwitchConverter x:Key="cvrt_SwitchConverter"
                                     TargetType="enums:Placement">
@@ -50,10 +51,13 @@
                         AutomationProperties.Name="{Binding Source=Tr_AddDocument, Converter={StaticResource cvrt_StringToLocalizedStringConvertor}}" />
             </Grid>
         </DataTemplate>
+        <DataTemplate x:Key="TableTemplate">
+            <gridTableControls:GridTableRegion />
+        </DataTemplate>
     </udkGridControls:GridSectionBase.Resources>
-    <udkGridControls:GridCanvas x:Name="FieldCanvas"
+    <udkGridControls:GridCanvas x:Name="RegionCanvas"
                                 Section="{x:Bind}"
-                                DataContext="{Binding ElementName=FormRoot}"
+                                DataContext="{Binding ElementName=GridRoot}"
                                 GridAxesDesc="{Binding GridAxesDesc}"
                                 GridLayoutData="{Binding GridLayoutData}"
                                 ShowDebugLayer="{Binding ShowGridDebugLayer, Source={StaticResource WorkspaceContentMode}}"
@@ -65,6 +69,8 @@
                                           ItemTemplate="{StaticResource FieldTemplate}" />
                 <udkControls:TemplateCase Type="winrt:FormButtonData"
                                           ItemTemplate="{StaticResource ButtonTemplate}" />
+                <udkControls:TemplateCase Type="winrt:ITableContent"
+                                          ItemTemplate="{StaticResource TableTemplate}" />
             </udkControls:TypeTemplateSelector>
         </udkGridControls:GridCanvas.RegionTemplateSelector>
     </udkGridControls:GridCanvas>

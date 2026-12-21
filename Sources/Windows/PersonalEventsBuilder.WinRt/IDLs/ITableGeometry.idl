@@ -1,0 +1,7 @@
+namespace PersonalEventsBuilder.WinRt {
+    interface ITableGeometry {
+        Windows.Foundation.Collections.IVectorView<Int32> ColumnWidths { get; };
+        Windows.Foundation.Collections.IVectorView<Int32> RowHeights { get; };
+        Int32 HeaderHeight { get; };
+    }
+}

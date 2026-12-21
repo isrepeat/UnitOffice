@@ -26,11 +26,29 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Windows\PersonalEventsBuilder.WinRt\Interop\GridLayoutInterop.p.h">
       <__UniversalDevKitFilter>Interop</__UniversalDevKitFilter>
     </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Windows\PersonalEventsBuilder.WinRt\NativeTable.p.h">
+      <__UniversalDevKitFilter></__UniversalDevKitFilter>
+    </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Windows\PersonalEventsBuilder.WinRt\OperationManager.p.h">
+      <__UniversalDevKitFilter></__UniversalDevKitFilter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Windows\PersonalEventsBuilder.WinRt\Table.p.h">
+      <__UniversalDevKitFilter></__UniversalDevKitFilter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Windows\PersonalEventsBuilder.WinRt\TableColumn.p.h">
+      <__UniversalDevKitFilter></__UniversalDevKitFilter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Windows\PersonalEventsBuilder.WinRt\TableContent.p.h">
+      <__UniversalDevKitFilter></__UniversalDevKitFilter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Windows\PersonalEventsBuilder.WinRt\TableRow.p.h">
       <__UniversalDevKitFilter></__UniversalDevKitFilter>
     </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Windows\PersonalEventsBuilder.WinRt\Udk\OperationRunner.p.h">
       <__UniversalDevKitFilter>Udk</__UniversalDevKitFilter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Windows\PersonalEventsBuilder.WinRt\WorkspaceLayout.p.h">
+      <__UniversalDevKitFilter></__UniversalDevKitFilter>
     </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Projects\!Generated\Includes\UnitOffice\PersonalEventsBuilder.WinRt\Export.g.h">
       <__UniversalDevKitFilter></__UniversalDevKitFilter>
@@ -139,10 +157,6 @@
       <__UniversalDevKitComponent>PersonalEventsBuilder.WinRt</__UniversalDevKitComponent>
       <__UniversalDevKitFilter>IDLs</__UniversalDevKitFilter>
     </Midl>
-    <Midl Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Windows\PersonalEventsBuilder.WinRt\IDLs\IPresentedTable.idl">
-      <__UniversalDevKitComponent>PersonalEventsBuilder.WinRt</__UniversalDevKitComponent>
-      <__UniversalDevKitFilter>IDLs</__UniversalDevKitFilter>
-    </Midl>
     <Midl Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Windows\PersonalEventsBuilder.WinRt\IDLs\ITable.idl">
       <__UniversalDevKitComponent>PersonalEventsBuilder.WinRt</__UniversalDevKitComponent>
       <__UniversalDevKitFilter>IDLs</__UniversalDevKitFilter>
@@ -151,7 +165,19 @@
       <__UniversalDevKitComponent>PersonalEventsBuilder.WinRt</__UniversalDevKitComponent>
       <__UniversalDevKitFilter>IDLs</__UniversalDevKitFilter>
     </Midl>
+    <Midl Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Windows\PersonalEventsBuilder.WinRt\IDLs\ITableContent.idl">
+      <__UniversalDevKitComponent>PersonalEventsBuilder.WinRt</__UniversalDevKitComponent>
+      <__UniversalDevKitFilter>IDLs</__UniversalDevKitFilter>
+    </Midl>
+    <Midl Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Windows\PersonalEventsBuilder.WinRt\IDLs\ITableGeometry.idl">
+      <__UniversalDevKitComponent>PersonalEventsBuilder.WinRt</__UniversalDevKitComponent>
+      <__UniversalDevKitFilter>IDLs</__UniversalDevKitFilter>
+    </Midl>
     <Midl Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Windows\PersonalEventsBuilder.WinRt\IDLs\ITableRow.idl">
+      <__UniversalDevKitComponent>PersonalEventsBuilder.WinRt</__UniversalDevKitComponent>
+      <__UniversalDevKitFilter>IDLs</__UniversalDevKitFilter>
+    </Midl>
+    <Midl Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Windows\PersonalEventsBuilder.WinRt\IDLs\IWorkspaceLayout.idl">
       <__UniversalDevKitComponent>PersonalEventsBuilder.WinRt</__UniversalDevKitComponent>
       <__UniversalDevKitFilter>IDLs</__UniversalDevKitFilter>
     </Midl>

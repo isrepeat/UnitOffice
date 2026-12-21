@@ -1,10 +1,10 @@
 import "EventModeDefinition.idl";
-import "IGridLayoutData.idl";
+import "IWorkspaceLayout.idl";
 
 namespace PersonalEventsBuilder.WinRt {
     runtimeclass EventBuilder {
         EventBuilder();
-        IGridLayoutData GetFormLayout();
+        IWorkspaceLayout GetWorkspaceLayout();
         IGridLayoutData AddDocument();
         EventModeDefinition SelectedMode { get; };
         EventModeDefinition[] GetModes();

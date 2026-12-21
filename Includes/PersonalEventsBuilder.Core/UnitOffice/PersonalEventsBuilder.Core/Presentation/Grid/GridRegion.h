@@ -8,7 +8,7 @@ namespace unitoffice::personaleventsbuilder::core::presentation::grid {
         using GridRegionData_t = TData;
 
         GridArea bounds{};
-        TData data{};
+        TData content{};
         GridPresentationParams presentation{};
     };
 }

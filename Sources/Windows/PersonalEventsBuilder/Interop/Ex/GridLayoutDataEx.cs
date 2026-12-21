@@ -25,7 +25,7 @@ namespace PersonalEventsBuilder.Interop.Ex {
                 var nt_region = sourceRegions[index];
                 regions[index] = new UDK.WinUI.Grid.GridRegion(
                     nt_region.Bounds.ex_ToWinUI(),
-                    nt_region.Data,
+                    nt_region.Content,
                     new UDK.WinUI.Grid.GridPresentationParams(nt_region.Presentation.ShowBackgroundGridLines)
                 );
             }
@@ -41,7 +41,7 @@ namespace PersonalEventsBuilder.Interop.Ex {
 
         private static object? FindChild(object data, object key) {
             while (data is WinRt.IGridRegion region) {
-                data = region.Data;
+                data = region.Content;
             }
             return (data as WinRt.ILookupScope)?.Find(key);
         }

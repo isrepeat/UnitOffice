@@ -12,7 +12,7 @@
                     visibility="private"
                     linkage="same" />
         <Dependency target="Excel.Core.Native"
-                    visibility="private"
+                    visibility="public"
                     linkage="same" />
         <Dependency target="Reflaction.Core.Native"
                     visibility="private"

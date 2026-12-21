@@ -8,7 +8,7 @@
 namespace winrt::PersonalEventsBuilder::WinRt::implementation {
     struct EventBuilder : EventBuilderT<EventBuilder> {
         EventBuilder() = default;
-        WinRt::IGridLayoutData GetFormLayout();
+        WinRt::IWorkspaceLayout GetWorkspaceLayout();
         WinRt::IGridLayoutData AddDocument();
         WinRt::EventModeDefinition SelectedMode();
         winrt::com_array<WinRt::EventModeDefinition> GetModes();

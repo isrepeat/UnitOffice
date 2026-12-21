@@ -6,18 +6,19 @@
 
 #include "Interop/GridLayoutInterop.p.h"
 #include "Interop/EventModeInterop.p.h"
+#include "WorkspaceLayout.p.h"
 #include "EventBuilder.g.cpp"
 
 #include <vector>
 
 namespace winrt::PersonalEventsBuilder::WinRt::implementation {
-    WinRt::IGridLayoutData EventBuilder::GetFormLayout() {
-        return interop::st_ToWinRt(this->eventBuilder.GetFormLayout());
+    WinRt::IWorkspaceLayout EventBuilder::GetWorkspaceLayout() {
+        return winrt::make<WorkspaceLayout>(this->eventBuilder.GetWorkspaceLayout());
     }
 
     WinRt::IGridLayoutData EventBuilder::AddDocument() {
         this->eventBuilder.AddDocument();
-        return this->GetFormLayout();
+        return interop::st_ToWinRt(this->eventBuilder.GetWorkspaceLayout().form);
     }
 
     WinRt::EventModeDefinition EventBuilder::SelectedMode() {

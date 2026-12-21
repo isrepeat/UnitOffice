@@ -1,5 +1,5 @@
 #pragma once
-#include "UnitOffice/PersonalEventsBuilder.Core/Presentation/Form/FormModel.h"
+#include "UnitOffice/PersonalEventsBuilder.Core/Presentation/Workspace/WorkspaceLayout.h"
 #include "UnitOffice/PersonalEventsBuilder.Core/Enums/GroupId.h"
 
 #include <span>
@@ -10,7 +10,7 @@ namespace unitoffice::personaleventsbuilder::core::presentation::form {
         //
         // Api
         //
-        static FormLayout_t st_CreateLayout(std::span<const enums::GroupId> groups);
-        static void st_AppendDocument(FormLayout_t& layout);
+        static workspace::GridLayout_t st_CreateLayout(std::span<const enums::GroupId> groups);
+        static void st_AppendDocument(workspace::GridLayout_t& layout);
     };
 }

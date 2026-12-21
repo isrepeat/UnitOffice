@@ -20,7 +20,7 @@ namespace unitoffice::personaleventsbuilder::core::presentation::grid {
                 }
             }
             else if constexpr (requires { typename TScope::GridRegionData_t; }) {
-                return GridPath::st_FindPath<TResult>(scope.data, key, keys...);
+                return GridPath::st_FindPath<TResult>(scope.content, key, keys...);
             }
             else if constexpr (requires { std::variant_size<TScope>::value; }) {
                 return std::visit([&](const auto& value) {

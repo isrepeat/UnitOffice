@@ -52,15 +52,33 @@
                                         Size="Auto"
                                         Title="Форма події"
                                         CanCollapse="False">
-                            <views:EventForm x:Name="EventForm"
+                            <views:WorkspaceGrid x:Name="EventForm"
                                              Composition="{x:Bind EventGrids}"
                                              GridLayoutData="{Binding FormLayoutData}"
                                              CompositionOrder="0"
                                              OnAddDocumentCommand="{Binding OnAddDocumentCommand}">
-                                <views:EventForm.RowAxis>
+                                <views:WorkspaceGrid.RowAxis>
                                     <udkGrid:GridAxis Step="30" />
-                                </views:EventForm.RowAxis>
-                            </views:EventForm>
+                                </views:WorkspaceGrid.RowAxis>
+                            </views:WorkspaceGrid>
+                        </udkLayout:Zone>
+                        <udkLayout:Splitter Thickness="{StaticResource MainSplitterThickness}"
+                                            HitTestSize="{StaticResource MainSplitterHitTestSize}" />
+                        <udkLayout:Zone x:Name="CandidatesZone"
+                                        Style="{StaticResource ZonePanelStyle}"
+                                        Size="Auto"
+                                        Title="Кандидати">
+                            <Grid MinHeight="144">
+                                <views:WorkspaceGrid VerticalAlignment="Top"
+                                                 Composition="{x:Bind EventGrids}"
+                                                 GridLayoutData="{Binding CandidateLayoutData}"
+                                                 CompositionOrder="1"
+                                                 OnAddDocumentCommand="{Binding OnAddDocumentCommand}">
+                                    <views:WorkspaceGrid.RowAxis>
+                                        <udkGrid:GridAxis Step="8" />
+                                    </views:WorkspaceGrid.RowAxis>
+                                </views:WorkspaceGrid>
+                            </Grid>
                         </udkLayout:Zone>
                     </udkLayout:Zone>
                 </udkLayout:Zone>
@@ -94,6 +112,7 @@
                                       HorizontalScrollBarVisibility="Disabled">
                             <StackPanel>
                                 <udkLayoutControls:ZoneTab TargetZone="{x:Bind FormZone}" />
+                                <udkLayoutControls:ZoneTab TargetZone="{x:Bind CandidatesZone}" />
                             </StackPanel>
                         </ScrollViewer>
                     </udkLayout:Zone>

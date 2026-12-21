@@ -33,13 +33,13 @@ namespace unitoffice::personaleventsbuilder::core::presentation::form {
                     throw "Invalid field extent";
                 }
                 for (std::size_t j = 0; j < i; ++j) {
-                    if (fields[j].data->regionId == formFieldLayoutDesc.regionId) {
+                    if (fields[j].content->regionId == formFieldLayoutDesc.regionId) {
                         throw "Duplicate field ID in form group";
                     }
                 }
                 fields[i] = {
                     .bounds = { column, 0, width, style.height.value() },
-                    .data = &formFieldLayoutDesc,
+                    .content = &formFieldLayoutDesc,
                     .presentation = { .showBackgroundGridLines = false },
                 };
                 column += width;

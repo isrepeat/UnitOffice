@@ -1,0 +1,9 @@
+import "ITableGeometry.idl";
+import "ITable.idl";
+
+namespace PersonalEventsBuilder.WinRt {
+    interface ITableContent {
+        ITable Data { get; };
+        ITableGeometry Geometry { get; };
+    }
+}

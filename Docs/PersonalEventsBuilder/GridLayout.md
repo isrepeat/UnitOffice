@@ -24,10 +24,12 @@ grid::geometry::rule(
 
 [Архитектура формы и контракт IFormField](FormFields.md) описывают хранение и изменение значений. Сетка отвечает за геометрию и время жизни визуальных элементов.
 
-1. Core строит `GridLayoutData` с границами сетки `GridBounds`, границами содержимого `ContentBounds` и упорядоченными регионами. `Bounds` региона задаёт положение и размер в единицах сетки. `Presentation` задаёт параметры отображения.
-2. [IGridLayoutData](../../Sources/Windows/PersonalEventsBuilder.WinRt/IDLs/IGridLayoutData.idl) предоставляет коллекцию `Regions` и необязательный ключ через `GetRegionKey(index)`. [GridLayoutDataEx](../../Sources/Windows/PersonalEventsBuilder/Interop/Ex/GridLayoutDataEx.cs) переносит объект `Data` в WinUI и использует идентификатор режима как `LayoutIdentity`.
-3. Представление задаёт `RegionTemplate` или `RegionTemplateSelector`. [TypeTemplateSelector](../../Sources/Windows/PersonalEventsBuilder/UDK/WinUI/Controls/TypeTemplateSelector.cs) выбирает первый подходящий тип. В [EventForm.xaml](../../Sources/Windows/PersonalEventsBuilder/Views/EventForm.xaml) это `IFormField` для поля и `FormButtonData` для кнопки. [GridTable.xaml](../../Sources/Windows/PersonalEventsBuilder/Views/GridTable.xaml) задаёт шаблон таблицы. Для каждого региона должен найтись шаблон.
+1. `EventBuilder::GetWorkspaceLayout()` возвращает раскладки `form` и `candidates` выбранного режима. Обе используют общий тип `GridLayout_t` с границами сетки `GridBounds`, границами содержимого `ContentBounds` и упорядоченными регионами. `Bounds` региона задаёт положение и размер в единицах сетки. `Presentation` задаёт параметры отображения.
+2. [IGridLayoutData](../../Sources/Windows/PersonalEventsBuilder.WinRt/IDLs/IGridLayoutData.idl) предоставляет коллекцию `Regions` и необязательный ключ через `GetRegionKey(index)`. [GridLayoutDataEx](../../Sources/Windows/PersonalEventsBuilder/Interop/Ex/GridLayoutDataEx.cs) переносит `IGridRegion.Content` в `GridRegion.Data` библиотеки UDK и использует идентификатор режима как `LayoutIdentity`.
+3. Представление задаёт `RegionTemplate` или `RegionTemplateSelector`. [TypeTemplateSelector](../../Sources/Windows/PersonalEventsBuilder/UDK/WinUI/Controls/TypeTemplateSelector.cs) выбирает первый подходящий тип. В [WorkspaceGrid.xaml](../../Sources/Windows/PersonalEventsBuilder/Views/WorkspaceGrid.xaml) обе зоны используют шаблоны для поля `IFormField`, кнопки `FormButtonData` и таблицы `ITableContent`. Для каждого региона должен найтись шаблон.
 4. [GridCanvas](../../Sources/Windows/PersonalEventsBuilder/UDK/WinUI/Grid/Controls/GridCanvas.xaml.cs) размещает контролы. Для него `Data` — объект контекста шаблона. Сетка не читает значение поля и не выполняет подстановку кандидата.
+
+Таблица занимает один регион. `ITableContent.Data` предоставляет доступ к исходной таблице, а `Geometry` содержит ширины колонок, высоты строк данных и отдельную высоту заголовка. Индекс в `RowHeights` совпадает с индексом строки данных. Core вычисляет размер региона суммированием размеров, включая заголовок. Контрол использует те же размеры для размещения ячеек и навигации.
 
 ### Когда переиспользуется контрол
 
@@ -104,11 +106,11 @@ grid::geometry::rule(
 В соответствующих зонах разместите представления.
 
 ```xml
-<views:EventForm GridAxesDesc="{StaticResource FormGrid}" />
+<views:WorkspaceGrid GridAxesDesc="{StaticResource FormGrid}" />
 ```
 
 ```xml
-<views:GridTable GridAxesDesc="{StaticResource CandidatesGrid}" />
+<views:WorkspaceGrid GridAxesDesc="{StaticResource CandidatesGrid}" />
 ```
 
 Горизонтальная прокрутка сдвигает обе сетки. Изменение высоты строки или вертикальная прокрутка внутри таблицы затрагивает только таблицу. Между связанными зонами может находиться сводка или другое представление.
@@ -143,11 +145,11 @@ grid::geometry::rule(
 Чтобы синхронизировать обе оси, передайте один ресурс `GridAxesDesc` целиком. Например, с ресурсом `FormGrid` из второго примера замените и ось строк на `SharedGridAxis`.
 
 ```xml
-<views:EventForm GridAxesDesc="{StaticResource FormGrid}" />
+<views:WorkspaceGrid GridAxesDesc="{StaticResource FormGrid}" />
 ```
 
 ```xml
-<views:GridTable GridAxesDesc="{StaticResource FormGrid}" />
+<views:WorkspaceGrid GridAxesDesc="{StaticResource FormGrid}" />
 ```
 
 Оба представления получают одинаковые шаги и общее начало координат. В каждой зоне по-прежнему рисуется только помещающаяся часть сетки.

@@ -4,7 +4,7 @@ import "GridArea.idl";
 namespace PersonalEventsBuilder.WinRt {
     interface IGridRegion {
         GridArea Bounds { get; };
-        Object Data { get; };
+        Object Content { get; };
         GridPresentationParams Presentation { get; };
     };
 }

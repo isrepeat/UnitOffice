@@ -1,0 +1,8 @@
+import "IGridLayoutData.idl";
+
+namespace PersonalEventsBuilder.WinRt {
+    interface IWorkspaceLayout {
+        IGridLayoutData Form { get; };
+        IGridLayoutData Candidates { get; };
+    }
+}

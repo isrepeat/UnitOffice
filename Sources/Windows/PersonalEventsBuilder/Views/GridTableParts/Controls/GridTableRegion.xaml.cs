@@ -1,6 +1,7 @@
 using System;
 using System.ComponentModel;
 using System.Collections.Generic;
+
 using Windows.Foundation;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -18,7 +19,7 @@ namespace PersonalEventsBuilder.Views.GridTableParts.Controls {
         public GridTableData? Table { get; private set; }
 
         private GridTableCell? activeGridTableCell;
-        private WinRt.IPresentedTable? nt_presentedTable;
+        private WinRt.ITableContent? nt_tableContent;
         private readonly List<GridTableCell> realizedCells;
         private readonly UDK.WinUI.Animations.FrameAnimator frameAnimator;
 
@@ -27,13 +28,13 @@ namespace PersonalEventsBuilder.Views.GridTableParts.Controls {
             this.InitializeComponent();
             this.frameAnimator = new UDK.WinUI.Animations.FrameAnimator(this.SelectionFrame);
             this.DataContextChanged += (_, args) => {
-                var nt_presentedTable = args.NewValue as WinRt.IPresentedTable;
-                if (ReferenceEquals(this.nt_presentedTable, nt_presentedTable)) {
+                var nt_tableContent = args.NewValue as WinRt.ITableContent;
+                if (ReferenceEquals(this.nt_tableContent, nt_tableContent)) {
                     return;
                 }
                 this.ClearSelection();
-                this.nt_presentedTable = nt_presentedTable;
-                this.Table = nt_presentedTable == null ? null : new GridTableData(nt_presentedTable);
+                this.nt_tableContent = nt_tableContent;
+                this.Table = nt_tableContent == null ? null : new GridTableData(nt_tableContent);
                 this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(this.Table)));
             };
         }

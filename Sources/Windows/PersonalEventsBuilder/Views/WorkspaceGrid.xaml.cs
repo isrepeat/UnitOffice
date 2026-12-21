@@ -1,12 +1,13 @@
 using System.Windows.Input;
 using System.Collections.Generic;
+
 using Windows.System;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 
 namespace PersonalEventsBuilder.Views {
-    public sealed partial class EventForm :
+    public sealed partial class WorkspaceGrid :
         UDK.WinUI.Grid.Controls.GridSectionBase,
         UDK.WinUI.Grid.Navigation.INavigationSurface,
         UDK.WinUI.Grid.Navigation.INavigationAnchorProvider<WinRt.RegionKey> {
@@ -17,7 +18,7 @@ namespace PersonalEventsBuilder.Views {
         public static readonly DependencyProperty GridLayoutDataProperty = DependencyProperty.Register(
             nameof(GridLayoutData),
             typeof(UDK.WinUI.Grid.GridLayoutData),
-            typeof(EventForm),
+            typeof(WorkspaceGrid),
             new PropertyMetadata(null)
         );
 
@@ -28,9 +29,20 @@ namespace PersonalEventsBuilder.Views {
             set => this.SetValue(OnAddDocumentCommandProperty, value);
         }
         public static readonly DependencyProperty OnAddDocumentCommandProperty = DependencyProperty.Register(
-            nameof(OnAddDocumentCommand), typeof(ICommand), typeof(EventForm), new PropertyMetadata(null));
+            nameof(OnAddDocumentCommand), typeof(ICommand), typeof(WorkspaceGrid), new PropertyMetadata(null));
 
-        public EventForm() {
+        public ICommand? OnAcceptRowCommand {
+            get => (ICommand?)this.GetValue(OnAcceptRowCommandProperty);
+            set => this.SetValue(OnAcceptRowCommandProperty, value);
+        }
+        public static readonly DependencyProperty OnAcceptRowCommandProperty = DependencyProperty.Register(
+            nameof(OnAcceptRowCommand),
+            typeof(ICommand),
+            typeof(WorkspaceGrid),
+            new PropertyMetadata(null)
+        );
+
+        public WorkspaceGrid() {
             this.InitializeComponent();
             this.AddHandler(UIElement.DoubleTappedEvent, new DoubleTappedEventHandler(this.OnDoubleTapped), true);
         }
@@ -57,7 +69,16 @@ namespace PersonalEventsBuilder.Views {
         // INavigationSurface
         //
         public bool HandleKey(UDK.WinUI.Grid.Navigation.INavigationTarget target, VirtualKey key) {
-            return target is EventFormParts.Controls.FormField formField && formField.HandleKey(this.formFieldEditor, key);
+            if (target is EventFormParts.Controls.FormField formField) {
+                return formField.HandleKey(this.formFieldEditor, key);
+            }
+            if (!this.IsEnabled || key != VirtualKey.Enter || this.OnAcceptRowCommand is not { } command
+                || target is not GridTableParts.Controls.GridTableCell { DataContext: GridTableParts.GridTableCellData cell }
+                || !command.CanExecute(cell.Row.SourceIndex)) {
+                return false;
+            }
+            command.Execute(cell.Row.SourceIndex);
+            return true;
         }
 
         public bool HandleCharacter(UDK.WinUI.Grid.Navigation.INavigationTarget target, char character) {
@@ -72,10 +93,17 @@ namespace PersonalEventsBuilder.Views {
         }
 
         public IEnumerable<UDK.WinUI.Grid.Navigation.INavigationTarget> EnumerateNavigationTargets() {
-            foreach (var (bounds, element) in this.FieldCanvas.GetRealizedRegions()) {
+            if (!this.IsEnabled) {
+                yield break;
+            }
+            foreach (var (bounds, element) in this.RegionCanvas.GetRealizedRegions()) {
                 if (element is EventFormParts.Controls.FormField { IsReadOnly: false } formField) {
                     formField.NavigationBounds = bounds;
                     yield return formField;
+                } else if (element is GridTableParts.Controls.GridTableRegion table) {
+                    foreach (var cell in table.EnumerateNavigationTargets(bounds.X, bounds.Y)) {
+                        yield return cell;
+                    }
                 }
             }
         }

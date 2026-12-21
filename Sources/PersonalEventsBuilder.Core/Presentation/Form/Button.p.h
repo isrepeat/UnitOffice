@@ -1,5 +1,5 @@
 #pragma once
-#include "UnitOffice/PersonalEventsBuilder.Core/Presentation/Form/FormModel.h"
+#include "UnitOffice/PersonalEventsBuilder.Core/Presentation/Workspace/WorkspaceLayout.h"
 
 #include "../Grid/GridPlacement.p.h"
 #include "../Grid/GridGroup.p.h"
@@ -22,14 +22,14 @@ namespace unitoffice::personaleventsbuilder::core::presentation::form {
             this->bounds = { 0, 0, style.width.value(), style.height.value() };
         }
 
-        grid::GridGroup<FormRegionData_t> CreateGroup() const {
+        grid::GridGroup<workspace::RegionContent_t> CreateGroup() const {
             return {
                 .id = this->groupId,
                 .items = {{
                     .id = this->regionId,
                     .region = {
                         .bounds = this->bounds,
-                        .data = FormButtonData{ this->regionId },
+                        .content = FormButtonData{ this->regionId },
                     },
                 }},
             };

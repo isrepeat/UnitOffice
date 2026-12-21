@@ -11,8 +11,8 @@
 
 namespace unitoffice::personaleventsbuilder::core::presentation::form {
     namespace details {
-        using Layout_t = grid::GridLayout<FormRegionData_t>;
-        using Group_t = grid::GridGroup<FormRegionData_t>;
+        using Layout_t = grid::GridLayout<workspace::RegionContent_t>;
+        using Group_t = grid::GridGroup<workspace::RegionContent_t>;
 
         Group_t CreateFieldGroup(
             enums::GroupId groupId,
@@ -25,7 +25,7 @@ namespace unitoffice::personaleventsbuilder::core::presentation::form {
                     .id = formFieldLayoutDesc->regionId,
                     .region = {
                         .bounds = bounds,
-                        .data = std::make_shared<FormField>(*formFieldLayoutDesc, placement),
+                        .content = std::make_shared<FormField>(*formFieldLayoutDesc, placement),
                         .presentation = presentation,
                     },
                 });
@@ -46,8 +46,8 @@ namespace unitoffice::personaleventsbuilder::core::presentation::form {
     //
     // Api
     //
-    FormLayout_t FormBuilder::st_CreateLayout(std::span<const enums::GroupId> groups) {
-        FormLayout_t data{};
+    workspace::GridLayout_t FormBuilder::st_CreateLayout(std::span<const enums::GroupId> groups) {
+        workspace::GridLayout_t data{};
         data.contentBounds = geometry::formBounds;
         details::Layout_t layout{ data };
         const auto root = layout.Add(
@@ -86,7 +86,7 @@ namespace unitoffice::personaleventsbuilder::core::presentation::form {
         return data;
     }
 
-    void FormBuilder::st_AppendDocument(FormLayout_t& layout) {
+    void FormBuilder::st_AppendDocument(workspace::GridLayout_t& layout) {
         const auto& extension = details::FindExtension(enums::GroupId::FormExDocument);
         details::Layout_t{ layout }.Add(
             details::CreateFieldGroup(extension.groupId, extension.fields, extension.placement),

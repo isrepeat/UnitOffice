@@ -6,7 +6,7 @@
 #include <winrt/Microsoft.UI.Xaml.Data.h>
 #include <winrt/Windows.Foundation.h>
 
-#include <UnitOffice/PersonalEventsBuilder.Core/Presentation/Form/FormModel.h>
+#include <UnitOffice/PersonalEventsBuilder.Core/Presentation/Form/FormField.h>
 
 #include <string_view>
 #include <stdexcept>

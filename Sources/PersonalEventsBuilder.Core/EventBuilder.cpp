@@ -1,8 +1,7 @@
 #include "UnitOffice/PersonalEventsBuilder.Core/EventBuilder.h"
 
+#include "Presentation/Workspace/WorkspacePresentation.p.h"
 #include "Presentation/Form/FormBuilder.p.h"
-
-#include <utility>
 
 namespace unitoffice::personaleventsbuilder::core {
     EventBuilder::EventBuilder() {
@@ -20,27 +19,23 @@ namespace unitoffice::personaleventsbuilder::core {
         return this->eventModeCatalog.Find(this->selectedMode);
     }
 
-    const presentation::form::FormLayout_t& EventBuilder::GetFormLayout() const {
-        return this->mapEventModeIdToModeLayout.at(this->selectedMode).formLayout;
+    const presentation::workspace::WorkspaceLayout& EventBuilder::GetWorkspaceLayout() const {
+        return this->mapEventModeIdToWorkspaceLayout.at(this->selectedMode);
     }
 
     void EventBuilder::AddDocument() {
-        presentation::form::FormBuilder::st_AppendDocument(this->mapEventModeIdToModeLayout.at(this->selectedMode).formLayout);
+        presentation::form::FormBuilder::st_AppendDocument(this->mapEventModeIdToWorkspaceLayout.at(this->selectedMode).form);
     }
 
     void EventBuilder::SelectMode(const EventModeId& eventModeId) {
         const auto& mode = this->eventModeCatalog.Find(eventModeId);
 
-        // Создаём раскладку формы при первом выборе режима.
-        if (!this->mapEventModeIdToModeLayout.contains(mode.id)) {
-            ModeLayout modeLayout;
-            modeLayout.formLayout = presentation::form::FormBuilder::st_CreateLayout(mode.formGroups);
-            for (const auto group : mode.formGroups) {
-                if (group == enums::GroupId::FormExDocument) {
-                    presentation::form::FormBuilder::st_AppendDocument(modeLayout.formLayout);
-                }
-            }
-            this->mapEventModeIdToModeLayout.emplace(mode.id, std::move(modeLayout));
+        // Создаём обе раскладки при первом выборе режима.
+        if (!this->mapEventModeIdToWorkspaceLayout.contains(mode.id)) {
+            this->mapEventModeIdToWorkspaceLayout.emplace(
+                mode.id,
+                presentation::workspace::WorkspacePresentation::st_Create(mode.formGroups)
+            );
         }
         this->selectedMode = mode.id;
     }

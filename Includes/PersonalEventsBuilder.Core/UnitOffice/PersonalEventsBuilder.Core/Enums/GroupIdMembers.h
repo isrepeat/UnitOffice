@@ -10,4 +10,5 @@
     FormDepartureTerm = 7, \
     FormStatusChangeDate = 8, \
     FormExDocument = 9, \
-    FormBtnDocument = 10,
+    FormBtnDocument = 10, \
+    Candidates = 11,

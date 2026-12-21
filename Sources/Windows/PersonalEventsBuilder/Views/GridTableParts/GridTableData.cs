@@ -9,10 +9,11 @@ namespace PersonalEventsBuilder.Views.GridTableParts {
         public IReadOnlyList<GridTableRowData> Rows { get; }
         public IReadOnlyList<GridTableColumn> Columns { get; }
 
-        internal GridTableData(WinRt.IPresentedTable nt_presentation) {
+        internal GridTableData(WinRt.ITableContent nt_tableContent) {
             // Заголовки и строки используют одну геометрию столбцов.
-            var nt_table = nt_presentation.Data;
-            var widths = nt_presentation.ColumnWidthsInGridUnits;
+            var nt_table = nt_tableContent.Data;
+            var nt_geometry = nt_tableContent.Geometry;
+            var widths = nt_geometry.ColumnWidths;
             var columns = new GridTableColumn[nt_table.ColumnCount];
             int x = 0;
             for (int i = 0; i < columns.Length; i++) {
@@ -22,13 +23,12 @@ namespace PersonalEventsBuilder.Views.GridTableParts {
             }
             this.Columns = columns;
 
-            // В WinRT первая высота относится к шапке, а индексы данных начинаются с нуля.
-            var heights = nt_presentation.RowHeightsInGridUnits;
-            int headerUnits = heights[0];
+            var heights = nt_geometry.RowHeights;
+            int headerUnits = nt_geometry.HeaderHeight;
             var rows = new GridTableRowData[nt_table.RowCount];
             int y = headerUnits;
             for (int i = 0; i < rows.Length; i++) {
-                rows[i] = new GridTableRowData(i, y, heights[i + 1], columns, nt_table.GetRow(i));
+                rows[i] = new GridTableRowData(i, y, heights[i], columns, nt_table.GetRow(i));
                 y += rows[i].Units;
             }
             this.Rows = rows;
