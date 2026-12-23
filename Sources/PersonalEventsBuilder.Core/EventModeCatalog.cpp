@@ -5,7 +5,7 @@
 
 namespace unitoffice::personaleventsbuilder::core {
     namespace details {
-        static std::vector<EventModeDefinition> st_CreateDefaultModes() {
+        std::vector<EventModeDefinition> CreateDefaultModes() {
             return {
                 {
                     .id = modes::arrival::st_FromTreatment,
@@ -131,7 +131,7 @@ namespace unitoffice::personaleventsbuilder::core {
     } // namespace details
 
     EventModeCatalog::EventModeCatalog()
-        : modes{ details::st_CreateDefaultModes() } {
+        : modes{ details::CreateDefaultModes() } {
     }
 
     //

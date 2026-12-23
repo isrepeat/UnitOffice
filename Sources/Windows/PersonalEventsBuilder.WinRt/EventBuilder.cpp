@@ -18,18 +18,18 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation {
 
     WinRt::IGridLayoutData EventBuilder::AddDocument() {
         this->eventBuilder.AddDocument();
-        return interop::st_ToWinRt(this->eventBuilder.GetWorkspaceLayout().form);
+        return interop::ToWinRt(this->eventBuilder.GetWorkspaceLayout().form);
     }
 
     WinRt::EventModeDefinition EventBuilder::SelectedMode() {
-        return interop::st_ToWinRt(this->eventBuilder.SelectedMode());
+        return interop::ToWinRt(this->eventBuilder.SelectedMode());
     }
 
     winrt::com_array<WinRt::EventModeDefinition> EventBuilder::GetModes() {
         auto const& modes = this->eventBuilder.Catalog().Modes();
         std::vector<WinRt::EventModeDefinition> definitions;
         for (const auto& mode : modes) {
-            definitions.push_back(interop::st_ToWinRt(mode));
+            definitions.push_back(interop::ToWinRt(mode));
         }
         return winrt::com_array<WinRt::EventModeDefinition>(definitions.begin(), definitions.end());
     }

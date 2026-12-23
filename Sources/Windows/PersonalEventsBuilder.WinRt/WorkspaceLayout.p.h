@@ -4,8 +4,8 @@
 namespace winrt::PersonalEventsBuilder::WinRt::implementation {
     struct WorkspaceLayout : winrt::implements<WorkspaceLayout, WinRt::IWorkspaceLayout> {
         explicit WorkspaceLayout(const interop::core::presentation::workspace::WorkspaceLayout& workspaceLayout)
-            : form{ interop::st_ToWinRt(workspaceLayout.form) }
-            , candidates{ interop::st_ToWinRt(workspaceLayout.candidates) } {
+            : form{ interop::ToWinRt(workspaceLayout.form) }
+            , candidates{ interop::ToWinRt(workspaceLayout.candidates) } {
         }
 
         WinRt::IGridLayoutData Form() const {

@@ -5,5 +5,5 @@
 #include <UnitOffice/PersonalEventsBuilder.Core/EventModeCatalog.h>
 
 namespace winrt::PersonalEventsBuilder::WinRt::implementation::interop {
-    WinRt::EventModeDefinition st_ToWinRt(const ::unitoffice::personaleventsbuilder::core::EventModeDefinition& eventModeDefinition);
+    WinRt::EventModeDefinition ToWinRt(const ::unitoffice::personaleventsbuilder::core::EventModeDefinition& eventModeDefinition);
 }

@@ -9,7 +9,7 @@
 namespace winrt::PersonalEventsBuilder::WinRt::implementation::interop {
     namespace core = ::unitoffice::personaleventsbuilder::core;
 
-    WinRt::enums::RegionId st_ToWinRt(core::enums::RegionId regionId);
+    WinRt::enums::RegionId ToWinRt(core::enums::RegionId regionId);
 
-    WinRt::IGridLayoutData st_ToWinRt(core::presentation::workspace::GridLayout_t gridLayoutData);
+    WinRt::IGridLayoutData ToWinRt(core::presentation::workspace::GridLayout_t gridLayoutData);
 }

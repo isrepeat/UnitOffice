@@ -1,7 +1,7 @@
 #include "EventModeInterop.p.h"
 
 namespace winrt::PersonalEventsBuilder::WinRt::implementation::interop {
-    WinRt::EventModeDefinition st_ToWinRt(const ::unitoffice::personaleventsbuilder::core::EventModeDefinition& eventModeDefinition) {
+    WinRt::EventModeDefinition ToWinRt(const ::unitoffice::personaleventsbuilder::core::EventModeDefinition& eventModeDefinition) {
         return {
             winrt::hstring{eventModeDefinition.id.value},
             static_cast<WinRt::enums::EventModeGroup>(eventModeDefinition.group),

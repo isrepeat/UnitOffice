@@ -36,22 +36,22 @@ namespace unitoffice::personaleventsbuilder::core::configuration {
         void Validate(const ExcelConfig& excelConfig) {
             std::set<std::wstring_view> books;
             for (const auto& book : excelConfig.workbooks) {
-                RequireValue(book.id);
-                RequireValue(book.path);
+                details::RequireValue(book.id);
+                details::RequireValue(book.path);
                 if (!books.insert(book.id).second) {
                     throw std::invalid_argument("Duplicate workbook id");
                 }
                 std::set<std::wstring_view> sheets;
                 for (const auto& sheet : book.sheets) {
-                    RequireValue(sheet.id);
-                    RequireValue(sheet.name);
+                    details::RequireValue(sheet.id);
+                    details::RequireValue(sheet.name);
                     if (!sheets.insert(sheet.id).second) {
                         throw std::invalid_argument("Duplicate sheet id");
                     }
                     std::set<std::wstring_view> aliases;
                     for (const auto& column : sheet.columns) {
-                        RequireValue(column.alias);
-                        RequireValue(column.name);
+                        details::RequireValue(column.alias);
+                        details::RequireValue(column.name);
                         if (!aliases.insert(column.alias).second) {
                             throw std::invalid_argument("Duplicate column alias");
                         }
