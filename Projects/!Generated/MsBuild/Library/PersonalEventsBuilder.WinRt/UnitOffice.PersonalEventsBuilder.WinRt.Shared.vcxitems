@@ -136,7 +136,7 @@
       <__UniversalDevKitComponent>PersonalEventsBuilder.WinRt</__UniversalDevKitComponent>
       <__UniversalDevKitFilter>IDLs</__UniversalDevKitFilter>
     </Midl>
-    <Midl Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Windows\PersonalEventsBuilder.WinRt\IDLs\GroupKey.idl">
+    <Midl Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Windows\PersonalEventsBuilder.WinRt\IDLs\GridRange.idl">
       <__UniversalDevKitComponent>PersonalEventsBuilder.WinRt</__UniversalDevKitComponent>
       <__UniversalDevKitFilter>IDLs</__UniversalDevKitFilter>
     </Midl>

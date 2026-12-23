@@ -1,8 +1,10 @@
 #pragma once
+#include "UnitOffice/PersonalEventsBuilder.Core/Presentation/Grid/GridCompositor.h"
+
+#include "../../Definitions/StyleTraitsSpecializations.p.h"
 #include "../../Definitions/Personnel.p.h"
 #include "../../Definitions/Event.p.h"
-#include "../Form/FormCompositor.p.h"
-#include "../FormStyles.p.h"
+#include "../Form/Extension.p.h"
 
 #include <array>
 
@@ -15,68 +17,49 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
             .height = style::StyleTraits<form::FormFieldLayoutDesc>::defaults.height.value(),
         };
 
-        static constexpr auto primaryRow = form::FormCompositor::st_Row<
-            definitions::Personnel::Layouts::rank,
-            definitions::Personnel::Layouts::name,
-            definitions::Personnel::Layouts::taxId,
-            definitions::Personnel::Layouts::positionCode,
-            definitions::Personnel::Layouts::positionTitle,
-            definitions::Personnel::Layouts::reportRank,
-            definitions::Personnel::Layouts::reportName,
-            definitions::Personnel::Layouts::reportPositionCode,
-            definitions::Personnel::Layouts::incomingNumber,
-            definitions::Personnel::Layouts::incomingDate,
-            definitions::Event::Layouts::documentType,
-            definitions::Event::Layouts::documentNumber,
-            definitions::Event::Layouts::documentDate
-        >();
-        static constexpr auto primary = form::FormCompositor::st_Resolve(primaryRow);
-
-        static constexpr auto documentAnchor = form::FormCompositor::st_Anchor(
-            { enums::GroupId::Form },
-            enums::RegionId::FieldDocumentType
+        static constexpr auto primary = grid::GridCompositor::st_Row(
+            definitions::Personnel::Fields::rank,
+            definitions::Personnel::Fields::name,
+            definitions::Personnel::Fields::taxId,
+            definitions::Personnel::Fields::positionCode,
+            definitions::Personnel::Fields::positionTitle,
+            definitions::Personnel::Fields::reportRank,
+            definitions::Personnel::Fields::reportName,
+            definitions::Personnel::Fields::reportPositionCode,
+            definitions::Personnel::Fields::incomingNumber,
+            definitions::Personnel::Fields::incomingDate,
+            definitions::Event::Fields::documentType,
+            definitions::Event::Fields::documentNumber,
+            definitions::Event::Fields::documentDate
         );
-        static constexpr std::array buttonDescs{
-            form::FormButtonLayoutDesc{
-                enums::GroupId::FormBtnDocument,
-                enums::RegionId::FieldBtnAddDocument,
-                { documentAnchor, enums::GridDirection::Above },
-            },
+
+        static constexpr auto documentAnchor = primary[definitions::Event::Fields::documentType];
+        static constexpr form::FormButtonLayoutDesc addDocument{
+            .groupId = enums::GroupId::FormBtnDocument,
+            .regionId = enums::RegionId::FieldBtnAddDocument,
+            .anchor = documentAnchor,
+            .direction = enums::GridDirection::Above,
         };
+        static constexpr auto buttons = grid::GridCompositor::st_Row(addDocument);
 
-        static constexpr auto buttons = form::FormCompositor::st_Resolve(buttonDescs);
-
-        static constexpr auto extensions = form::FormCompositor::st_Extensions(
-            form::FormCompositor::st_Left(
-                enums::GroupId::FormEventPlace,
-                form::FormCompositor::st_Row<definitions::Event::Layouts::eventPlace>()
-            ),
-            form::FormCompositor::st_Right(
-                enums::GroupId::FormArrivalDate,
-                form::FormCompositor::st_Row<definitions::Event::Layouts::arrivalDate>()
-            ),
-            form::FormCompositor::st_Right(
-                enums::GroupId::FormDepartureDate,
-                form::FormCompositor::st_Row<definitions::Event::Layouts::departureDate>()
-            ),
-            form::FormCompositor::st_Right(
-                enums::GroupId::FormDepartureTerm,
-                form::FormCompositor::st_Row<definitions::Event::Layouts::departureTerm>()
-            ),
-            form::FormCompositor::st_Right(
-                enums::GroupId::FormStatusChangeDate,
-                form::FormCompositor::st_Row<definitions::Event::Layouts::statusChangeDate>()
-            ),
-            form::FormCompositor::st_Below(
-                enums::GroupId::FormExDocument,
-                documentAnchor,
-                form::FormCompositor::st_Row<
-                    definitions::Event::Layouts::documentType,
-                    definitions::Event::Layouts::documentNumber,
-                    definitions::Event::Layouts::documentDate
-                >()
-            )
+        static constexpr auto eventPlace = grid::GridCompositor::st_Row(definitions::Event::Fields::eventPlace);
+        static constexpr auto arrivalDate = grid::GridCompositor::st_Row(definitions::Event::Fields::arrivalDate);
+        static constexpr auto departureDate = grid::GridCompositor::st_Row(definitions::Event::Fields::departureDate);
+        static constexpr auto departureTerm = grid::GridCompositor::st_Row(definitions::Event::Fields::departureTerm);
+        static constexpr auto statusChangeDate = grid::GridCompositor::st_Row(definitions::Event::Fields::statusChangeDate);
+        static constexpr auto document = grid::GridCompositor::st_Row(
+            definitions::Event::Fields::documentType,
+            definitions::Event::Fields::documentNumber,
+            definitions::Event::Fields::documentDate
         );
-        static constexpr auto extensionViews = extensions.Views();
+
+        static constexpr std::array extensions{
+            form::Extension{ enums::Placement::Left, enums::GroupId::FormEventPlace, eventPlace.regions },
+            form::Extension{ enums::Placement::Right, enums::GroupId::FormArrivalDate, arrivalDate.regions },
+            form::Extension{ enums::Placement::Right, enums::GroupId::FormDepartureDate, departureDate.regions },
+            form::Extension{ enums::Placement::Right, enums::GroupId::FormDepartureTerm, departureTerm.regions },
+            form::Extension{ enums::Placement::Right, enums::GroupId::FormStatusChangeDate, statusChangeDate.regions },
+            form::Extension{ enums::Placement::Below, enums::GroupId::FormExDocument, document.regions, documentAnchor },
+        };
     };
 }

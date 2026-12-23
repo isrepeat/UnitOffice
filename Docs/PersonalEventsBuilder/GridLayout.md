@@ -2,6 +2,30 @@
 
 Сквозная сетка позволяет нескольким представлениям показывать одни и те же логические колонки или строки. Например, форма может показывать колонки 1–15, а более узкая таблица под ней — 1–13. После прокрутки вправо видимые диапазоны станут 2–16 и 2–14.
 
+## Логическая геометрия в Core
+
+[GridCompositor](../../Includes/PersonalEventsBuilder.Core/UnitOffice/PersonalEventsBuilder.Core/Presentation/Grid/GridCompositor.h) вычисляет границы в делениях сетки. Операции доступны при компиляции и во время выполнения. Для размещения нужны только координаты и размеры. `GridLayout` проверяет уникальность ключей и обрабатывает коллизии. Ключи формирует вызывающий код.
+
+`GridArea::Horizontal()` и `Vertical()` возвращают диапазоны `GridRange{ offset, size }`. Начало входит в диапазон, конец исключён. Координаты могут быть отрицательными. Для размещения требуются положительные размеры и представимые типом `int` границы. При накоплении объединения `GridArea{}` обозначает пустую область.
+
+```cpp
+constexpr grid::GridArea code{ 6, 0, 1, 3 };
+constexpr auto title = grid::GridCompositor::st_Right(code, { 4, 3 });
+constexpr auto horizontal = grid::GridCompositor::st_Span(code.Horizontal(), title.Horizontal());
+constexpr auto area = grid::GridCompositor::st_FromRanges(horizontal, { 4, 2 });
+static_assert(area == grid::GridArea{ 6, 4, 5, 2 });
+```
+
+`st_Span` берёт начало первого диапазона и конец последнего, включая промежуток. Обе границы последнего диапазона должны идти не раньше соответствующих границ первого. Для объединения прямоугольников в произвольном порядке служит `st_Union`. Соседние области с общей границей не пересекаются.
+
+## Размещение регионов
+
+`GridLayout::Add` принимает одну запись или набор записей и возвращает их общие границы. Без параметров размещения координаты сохраняются. В `GridPlacement` передаётся прямоугольник якоря. Его можно получить через `layout.Bounds(key)` или взять из результата предыдущего вызова `Add`.
+
+При относительном размещении все записи получают одинаковое смещение. Проверяются отдельные прямоугольники, поэтому промежутки остаются свободными. При конфликте `Reject` отклоняет весь набор, а `FindFree` ищет свободное место по заданному направлению. Записи без ключей тоже участвуют в проверке пересечений.
+
+`FormBuilder` присваивает полям документа одинаковый номер экземпляра. Группа в ключе обозначает принадлежность поля. Совместное перемещение определяется тем, какие записи переданы в одном вызове `Add`.
+
 ## Размеры элементов в Core
 
 [StyleResolver](../../Includes/PersonalEventsBuilder.Core/UnitOffice/PersonalEventsBuilder.Core/Presentation/Style/StyleResolver.h) получает стиль из специализации `StyleTraits<T>`. Обязательный `defaults` задаёт размеры в делениях сетки. Для отдельных элементов можно добавить `rules` и функцию `Key`. Каждое совпадение заменяет только указанные свойства. При компиляции проверяется, что заданные размеры положительны.
@@ -9,11 +33,15 @@
 Пример для нового типа элемента в пространстве имён `presentation::style`
 
 ```cpp
+struct Item : grid::GridElement<Item> {
+    int id;
+};
+
 template<>
 struct StyleTraits<Item> {
     static constexpr Style defaults{ .width = 1, .height = 3 };
     static constexpr StyleRule<Item> rules[] = {
-        { Item{ 7 }, { .width = 4 } },
+        { Item{ .id = 7 }, { .width = 4 } },
     };
 
     static constexpr int Key(const Item& item) {
@@ -21,15 +49,31 @@ struct StyleTraits<Item> {
     }
 };
 
-constexpr auto style = StyleResolver::st_Resolve(Item{ 7 });
+constexpr auto style = StyleResolver::st_Resolve(Item{ .id = 7 });
 static_assert(style.width == 4 && style.height == 3);
 ```
 
-В `Presentation/Workspace` находятся состав формы, колонки кандидатов и типы содержимого регионов. `Presentation/Form` и `Presentation/Grid` предоставляют инструменты раскладки, а `Presentation/Style` отвечает за разрешение стилей. Специализации `style::StyleTraits` объявлены в `presentation`.
+[StyleTraitsSpecializations.p.h](../../Sources/PersonalEventsBuilder.Core/Definitions/StyleTraitsSpecializations.p.h) задаёт размеры полей, кнопок, колонок, строк и заголовка. Дескрипторы наследуют `grid::GridElement<TDerived>`. Концепт `grid::concepts::IsDerivedFromGridElement` проверяет этот контракт. В [Personnel.p.h](../../Sources/PersonalEventsBuilder.Core/Definitions/Personnel.p.h) раздел `Source::Columns` описывает источник данных, `Fields` — поля формы, `Columns` — отображаемые колонки с ключами локализации.
 
-[FormStyles.p.h](../../Sources/PersonalEventsBuilder.Core/Presentation/FormStyles.p.h) задаёт размеры полей и кнопок. При компиляции `FormCompositor` размещает поля по порядку объявления. Во время выполнения `GridLayout` размещает группы по якорям.
+## Композиция формы и таблицы
 
-[TableStyles.p.h](../../Sources/PersonalEventsBuilder.Core/Presentation/TableStyles.p.h) задаёт размеры колонок, строк и заголовка. `TableGeometry::st_Create(table)` обходит фактические колонки и строки таблицы. Для сопоставления по логическому имени используются `Column::ResultName()` и соответствия ключей локализации тестовой таблицы. Неизвестная колонка получает базовую ширину. Размеры колонок независимы от формы.
+[FormComposition](../../Sources/PersonalEventsBuilder.Core/Presentation/Workspace/FormComposition.p.h) использует `GridCompositor::st_Row` для строк полей. Метод `st_Column` размещает элементы сверху вниз. Оба принимают однотипные декларации с шириной и высотой либо объекты `GridSize`. Результат `GridComposition` хранит массив `regions` и находит границы элемента по адресу декларации. Декларации должны жить дольше композиции. Повтор одной декларации внутри последовательности и поиск отсутствующего элемента приводят к ошибке.
+
+[TableComposition](../../Sources/PersonalEventsBuilder.Core/Presentation/Workspace/TableComposition.p.h) закрепляет колонку за диапазоном одного или нескольких полей. Например, для должности используется весь диапазон от начала кода до конца названия.
+
+```cpp
+static constexpr auto columns = grid::GridCompositor::st_Row(
+    grid::GridCompositor::st_Align(
+        definitions::Personnel::Columns::position,
+        grid::GridCompositor::st_Span(
+            FormComposition::primary[definitions::Personnel::Fields::positionCode].Horizontal(),
+            FormComposition::primary[definitions::Personnel::Fields::positionTitle].Horizontal()
+        )
+    )
+);
+```
+
+Привязка `st_Align` задаёт положение и размер по оси композиции. По другой оси действует стиль. Первый свободный элемент начинается с нуля, каждый следующий свободный элемент размещается сразу после предыдущего. Привязки могут оставлять промежутки. Нарушение порядка или пересечение вызывает ошибку при вычислении `constexpr`. Для таблицы без композиции `TableGeometry::st_Create(table)` подбирает ширины по логическим именам колонок результата.
 
 ## Контракт раскладки
 
@@ -40,14 +84,14 @@ static_assert(style.width == 4 && style.height == 3);
 3. Представление задаёт `RegionTemplate` или `RegionTemplateSelector`. [TypeTemplateSelector](../../Sources/Windows/PersonalEventsBuilder/UDK/WinUI/Controls/TypeTemplateSelector.cs) выбирает первый подходящий тип. В [WorkspaceGrid.xaml](../../Sources/Windows/PersonalEventsBuilder/Views/WorkspaceGrid.xaml) обе зоны используют шаблоны для поля `IFieldContent`, кнопки `IButtonContent` и таблицы `ITableContent`. Для каждого региона должен найтись шаблон.
 4. [GridCanvas](../../Sources/Windows/PersonalEventsBuilder/UDK/WinUI/Grid/Controls/GridCanvas.xaml.cs) размещает контролы. Для него `Data` — объект контекста шаблона. Сетка не читает значение поля и не выполняет подстановку кандидата.
 
-Таблица занимает один регион. `ITableContent.Data` предоставляет доступ к исходной таблице, а `Geometry` содержит ширины колонок, высоты строк данных и отдельную высоту заголовка. Индекс в `RowHeights` совпадает с индексом строки данных. Core вычисляет размер региона суммированием размеров, включая заголовок. Контрол использует те же размеры для размещения ячеек и навигации.
+Таблица занимает один регион. `ITableContent.Data` предоставляет данные, а `ITableGeometry.Columns` и `Rows` передают диапазоны `GridRange` со смещением и размером. Колонки задаются в координатах сетки, начало региона совпадает с началом первой колонки. Строки отсчитываются от верха таблицы с учётом `HeaderHeight`. При отрисовке WinUI вычитает начало первой колонки и высоту шапки для соответствующих панелей. Навигация использует координаты ячейки относительно всего региона.
 
 ### Когда переиспользуется контрол
 
 | Уровень | Как определяется идентичность |
 | --- | --- |
 | Слой | Каждый `GridCanvas` ведёт собственный кэш по `LayoutIdentity`. Форма и таблица одного режима используют разные поверхности. |
-| Регион | Внутри слоя `RegionKey` объединяет `GroupId`, `Occurrence` группы и `RegionId`. Непустые ключи должны быть уникальны в пределах снимка. |
+| Регион | Внутри слоя `RegionKey` объединяет `GroupId`, `Id` региона и `Occurrence` группы. Непустые ключи должны быть уникальны в пределах снимка. |
 | Контрол | [GridLayer](../../Sources/Windows/PersonalEventsBuilder/UDK/WinUI/Grid/Controls/GridLayer.cs) сохраняет элемент при совпадении ключа и экземпляра `DataTemplate`. [RealizedRegion](../../Sources/Windows/PersonalEventsBuilder/UDK/WinUI/Grid/Controls/RealizedRegion.cs) обновляет `DataContext`, если объект данных сменился. |
 
 Передавайте новый снимок при изменении состава, порядка или границ регионов. Для обновления существующего слоя сохраните `LayoutIdentity`. Регион без ключа при обработке нового снимка создаётся заново. Изменение значения через `IFieldContent` не требует нового снимка.

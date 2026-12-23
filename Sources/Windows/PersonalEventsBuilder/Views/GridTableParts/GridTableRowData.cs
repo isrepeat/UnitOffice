@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+
 using Microsoft.UI.Xaml;
 
 namespace PersonalEventsBuilder.Views.GridTableParts {
@@ -6,6 +7,7 @@ namespace PersonalEventsBuilder.Views.GridTableParts {
         //
         // UDK.WinUI.Layout.IWeightedTrack
         //
+        public int? Offset { get; }
         public int Units { get; }
 
         public int SourceIndex { get; }
@@ -15,8 +17,9 @@ namespace PersonalEventsBuilder.Views.GridTableParts {
         public IReadOnlyList<GridTableCellData> Cells { get; }
         public IReadOnlyList<MetadataGroup> Extensions { get; }
 
-        internal GridTableRowData(int index, int y, int units, IReadOnlyList<GridTableColumn> columns, WinRt.ITableRow nt_source) {
-            this.Units = units;
+        internal GridTableRowData(int index, WinRt.GridRange nt_range, int headerUnits, IReadOnlyList<GridTableColumn> columns, WinRt.ITableRow nt_source) {
+            this.Offset = nt_range.Offset - headerUnits;
+            this.Units = nt_range.Size;
             this.SourceIndex = index;
             this.Extensions = MetadataGroup.st_FromRow(nt_source);
             this.ExtensionHeight = new GridLength(this.HasExtensions ? 1 : 0, GridUnitType.Star);
@@ -25,7 +28,7 @@ namespace PersonalEventsBuilder.Views.GridTableParts {
             var cells = new GridTableCellData[columns.Count];
             for (int i = 0; i < columns.Count; i++) {
                 var column = columns[i];
-                var bounds = new UDK.WinUI.Grid.GridArea(column.X, y, column.Units, units);
+                var bounds = new UDK.WinUI.Grid.GridArea(column.X, nt_range.Offset, column.Units, this.Units);
                 cells[i] = new GridTableCellData(this, values[i], bounds);
             }
             this.Cells = cells;

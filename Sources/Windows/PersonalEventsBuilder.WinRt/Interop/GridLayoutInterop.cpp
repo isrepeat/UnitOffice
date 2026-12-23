@@ -17,13 +17,11 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation::interop {
     }
 
     namespace details {
-        WinRt::RegionKey ToWinRtKey(const core::presentation::grid::RegionKey& regionKey) {
+        WinRt::RegionKey ToWinRtKey(const core::presentation::workspace::RegionKey& regionKey) {
             return {
-                .Group = {
-                    .Id = static_cast<WinRt::enums::GroupId>(regionKey.group.id),
-                    .Occurrence = regionKey.group.occurrence,
-                },
+                .GroupId = static_cast<WinRt::enums::GroupId>(regionKey.groupId),
                 .Id = interop::ToWinRt(regionKey.id),
+                .Occurrence = regionKey.occurrence,
             };
         }
 

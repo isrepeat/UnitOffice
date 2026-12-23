@@ -1,22 +1,32 @@
 #include <UnitOffice/PersonalEventsBuilder.Core/Presentation/Style/StyleResolver.h>
+#include <UnitOffice/PersonalEventsBuilder.Core/Presentation/Grid/GridCompositor.h>
 #include <UnitOffice/PersonalEventsBuilder.Core/EventBuilder.h>
+
+#include "../../Sources/PersonalEventsBuilder.Core/Presentation/Grid/GridLayout.p.h"
 
 #include <string_view>
 #include <algorithm>
 #include <stdexcept>
 #include <cassert>
+#include <utility>
+#include <limits>
 #include <memory>
 #include <vector>
+#include <array>
 
 namespace peb = unitoffice::personaleventsbuilder::core;
 namespace form = peb::presentation::form;
+namespace grid = peb::presentation::grid;
 namespace workspace = peb::presentation::workspace;
 using RegionId_t = peb::enums::RegionId;
 using GroupId_t = peb::enums::GroupId;
 
 namespace tests {
-    struct Element {
+    struct Element : grid::GridElement<Element> {
         int id;
+
+        constexpr Element(int id) : id{ id } {
+        }
     };
 }
 
@@ -39,14 +49,169 @@ namespace tests {
     static_assert(custom.width == 4 && custom.height == 3);
     static_assert(peb::presentation::style::StyleResolver::st_Resolve(Element{ 8 }).width == 1);
 
+    namespace concepts {
+        template<typename TElement>
+        concept IsRowArgument = requires(TElement&& element) {
+            grid::GridCompositor::st_Row(std::forward<TElement>(element));
+        };
+    }
+
+    static_assert(concepts::IsRowArgument<const Element&>);
+    static_assert(!concepts::IsRowArgument<Element>);
+    static_assert(!concepts::IsRowArgument<const int&>);
+    static_assert(!concepts::IsRowArgument<const unitoffice::excel::core::Column&>);
+
+    void CheckComposition() {
+        using grid::GridArea;
+        using grid::GridCompositor;
+
+        // Равные по значению декларации различаются по адресу.
+        static constexpr Element first{ 7 };
+        static constexpr Element second{ 8 };
+        static constexpr Element third{ 7 };
+        constexpr auto row = GridCompositor::st_Row(first, second, third);
+        constexpr auto column = GridCompositor::st_Column(first, second, third);
+        static_assert(row[first] == GridArea{ 0, 0, 4, 3 });
+        static_assert(row[third] == GridArea{ 5, 0, 4, 3 });
+        static_assert(column[second] == GridArea{ 0, 3, 1, 3 });
+        static_assert(column[third] == GridArea{ 0, 6, 4, 3 });
+
+        // Привязки сохраняют промежутки, свободные элементы следуют за ближайшим правым краем.
+        constexpr auto aligned = GridCompositor::st_Row(
+            GridCompositor::st_Align(first, { -2, 2 }),
+            second,
+            GridCompositor::st_Align(third, { 3, 2 })
+        );
+        static_assert(aligned[first] == GridArea{ -2, 0, 2, 3 });
+        static_assert(aligned[second] == GridArea{ 0, 0, 1, 3 });
+        static_assert(aligned[third] == GridArea{ 3, 0, 2, 3 });
+        constexpr auto vertical = GridCompositor::st_Column(
+            first,
+            GridCompositor::st_Align(second, { 4, 2 })
+        );
+        static_assert(vertical[second] == GridArea{ 0, 4, 1, 2 });
+        try {
+            GridCompositor::st_Row(first, GridCompositor::st_Align(second, { 3, 2 }));
+            assert(false);
+        } catch (const std::invalid_argument&) {
+        }
+
+        // Явные размеры можно компоновать без специализации стилей.
+        static constexpr grid::GridSize small{ 2, 1 };
+        static constexpr grid::GridSize large{ 4, 5 };
+        constexpr auto sizes = GridCompositor::st_Column(small, large);
+        static_assert(sizes[large] == GridArea{ 0, 1, 4, 5 });
+
+        try {
+            row[Element{ 7 }];
+            assert(false);
+        } catch (const std::invalid_argument&) {
+        }
+        try {
+            GridCompositor::st_Row(first, second, first);
+            assert(false);
+        } catch (const std::invalid_argument&) {
+        }
+    }
+
+    void CheckGeometry() {
+        using grid::GridArea;
+        using grid::GridCompositor;
+        using grid::GridRange;
+        using peb::enums::GridAlignment;
+
+        // Координаты могут быть отрицательными. Соприкасающиеся границы не пересекаются.
+        constexpr GridArea anchor{ -3, -2, 6, 4 };
+        constexpr auto right = GridCompositor::st_Right(anchor, { 2, 2 });
+        static_assert(right == GridArea{ 3, -2, 2, 2 });
+        static_assert(!GridCompositor::st_Intersects(anchor, right));
+        static_assert(GridCompositor::st_Intersects(anchor, { 2, 1, 1, 1 }));
+        static_assert(GridCompositor::st_Left(anchor, { 2, 2 }, GridAlignment::End, 1) == GridArea{ -6, 0, 2, 2 });
+        static_assert(GridCompositor::st_Above(anchor, { 2, 1 }, GridAlignment::Center) == GridArea{ -1, -3, 2, 1 });
+        static_assert(GridCompositor::st_Below(anchor, { 8, 1 }, GridAlignment::Center) == GridArea{ -4, 2, 8, 1 });
+        static_assert(GridCompositor::st_Union({}, anchor) == anchor);
+        static_assert(GridCompositor::st_Union(right, anchor) == GridArea{ -3, -2, 8, 4 });
+        static_assert(GridCompositor::st_Rebase(right, anchor.Origin(), { 0, 0 }) == GridArea{ 6, 0, 2, 2 });
+
+        // Один диапазон переносит и положение, и размер. Два включают промежуток.
+        constexpr GridArea code{ 6, 0, 1, 3 };
+        constexpr GridArea title{ 8, 0, 4, 3 };
+        constexpr auto span = GridCompositor::st_Span(code.Horizontal(), title.Horizontal());
+        static_assert(span == GridRange{ 6, 6 });
+        static_assert(GridCompositor::st_Span(span, span) == span);
+        static_assert(GridCompositor::st_FromRanges(span, anchor.Vertical()) == GridArea{ 6, -2, 6, 4 });
+
+        // Некорректные диапазоны и переполнение должны отклоняться до изменения раскладки.
+        try {
+            GridCompositor::st_Span(title.Horizontal(), code.Horizontal());
+            assert(false);
+        } catch (const std::invalid_argument&) {
+        }
+        try {
+            GridCompositor::st_Right(anchor, { 0, 2 });
+            assert(false);
+        } catch (const std::invalid_argument&) {
+        }
+        try {
+            GridCompositor::st_Right({ (std::numeric_limits<int>::max)() - 1, 0, 1, 1 }, { 1, 1 });
+            assert(false);
+        } catch (const std::overflow_error&) {
+        }
+        try {
+            GridCompositor::st_Span({ (std::numeric_limits<int>::min)(), 1 }, { 0, 1 });
+            assert(false);
+        } catch (const std::overflow_error&) {
+        }
+    }
+
+    void CheckPlacement() {
+        using Layout_t = grid::GridLayoutData<int, int>;
+        using Entry_t = Layout_t::Entry;
+        Layout_t data;
+        grid::GridLayout layout{ data };
+        const auto anchor = layout.Add(Entry_t{ .region = { .bounds = { -2, 1, 3, 1 } }, .key = 1 });
+        assert(layout.Bounds(1) == anchor);
+        assert(!layout.IsFree(anchor));
+
+        // Промежуток между регионами можно занять отдельно.
+        const std::array entries{
+            Entry_t{ .region = { .bounds = { 5, 0, 1, 1 } }, .key = 2 },
+            Entry_t{ .region = { .bounds = { 7, 0, 1, 1 } }, .key = 3 },
+        };
+        const auto placed = layout.Add(entries, grid::GridPlacement{ anchor, peb::enums::GridDirection::Below });
+        assert((placed == grid::GridArea{ -2, 2, 3, 1 }));
+        assert(layout.IsFree({ -1, 2, 1, 1 }));
+        layout.Add(Entry_t{ .region = { .bounds = { -1, 2, 1, 1 } } });
+
+        // При ошибке в последнем регионе первый тоже не должен попасть в раскладку.
+        const auto previous = data.gridBounds;
+        auto invalid = entries;
+        invalid[0].key = 4;
+        invalid[1].key = 5;
+        invalid[1].region.bounds = anchor;
+        try {
+            layout.Add(invalid);
+            assert(false);
+        } catch (const std::invalid_argument&) {
+            assert(data.entries.size() == 4 && !data.Find(4));
+            assert(data.gridBounds == previous && data.contentBounds == previous);
+        }
+        try {
+            layout.Add(entries);
+            assert(false);
+        } catch (const std::invalid_argument&) {
+            assert(data.entries.size() == 4 && layout.Bounds(1) == anchor);
+        }
+    }
+
     void CheckTableStyles() {
         const auto table = unitoffice::excel::core::Table<std::wstring>::st_FromRows(
             { L"position", L"unknown", L"rank", L"fullName", L"taxId" },
             {}
         );
         const auto geometry = workspace::TableGeometry::st_Create(table);
-        assert((geometry.columnWidths == std::vector<int>{ 4, 2, 2, 4, 2 }));
-        assert(geometry.rowHeights.empty() && geometry.headerHeight == 5);
+        assert((geometry.columns == std::vector<grid::GridRange>{ { 0, 4 }, { 4, 2 }, { 6, 2 }, { 8, 4 }, { 12, 2 } }));
+        assert(geometry.rows.empty() && geometry.headerHeight == 5);
     }
 
     workspace::FieldContent& GetField(const workspace::GridLayout_t& layout, GroupId_t groupId, RegionId_t regionId) {
@@ -57,6 +222,9 @@ namespace tests {
 }
 
 int main() {
+    tests::CheckComposition();
+    tests::CheckGeometry();
+    tests::CheckPlacement();
     tests::CheckTableStyles();
 
     // Повторная запись не меняет поле, а запись нового значения запрещена в режиме чтения.
@@ -102,7 +270,7 @@ int main() {
                 assert(tests::GetField(layout, groupId, RegionId_t::FieldEventPlace).GetPlacement() == peb::enums::Placement::Left);
             }
             assert(std::ranges::any_of(layout.entries, [groupId](const auto& entry) {
-                return entry.key && entry.key->group.id == groupId;
+                return entry.key && entry.key->groupId == groupId;
             }));
         }
     }
@@ -116,17 +284,41 @@ int main() {
     const auto& table = std::get<workspace::TableContent>(region.content);
     assert(table.data->ColumnCount() == 4 && table.data->RowCount() == 5);
     assert(table.data->RowAt(0)[1] == L"Кандидат 1");
-    assert((table.geometry.columnWidths == std::vector<int>{ 2, 4, 2, 4 }));
-    assert(table.geometry.rowHeights == std::vector<int>(5, 6));
-    assert(region.bounds.width == 12 && region.bounds.height == 35);
+    const auto& columns = table.geometry.columns;
+    const auto fieldRange = [&](RegionId_t regionId) {
+        return firstForm.Find({ GroupId_t::Form, regionId })->bounds.Horizontal();
+    };
+    assert(columns.size() == 4);
+    assert(columns[0] == fieldRange(RegionId_t::FieldRank));
+    assert(columns[1] == fieldRange(RegionId_t::FieldName));
+    assert(columns[2] == fieldRange(RegionId_t::FieldTaxId));
+    assert(columns[3] == grid::GridCompositor::st_Span(
+        fieldRange(RegionId_t::FieldPositionCode),
+        fieldRange(RegionId_t::FieldPositionTitle)
+    ));
+    assert(table.data->ColumnAt(3).Metadata() == L"Tr_Field_position_title");
+    assert((table.geometry.rows == std::vector<grid::GridRange>{ { 5, 6 }, { 11, 6 }, { 17, 6 }, { 23, 6 }, { 29, 6 } }));
+    assert(region.bounds.x == columns.front().offset && region.bounds.width == columns.back().End() - columns.front().offset);
+    assert(region.bounds.height == 35);
+
+    auto shifted = table;
+    shifted.geometry.columns = { { -3, 1 }, { 0, 1 }, { 1, 1 }, { 2, 2 } };
+    shifted.geometry.rows.back().offset += 2;
+    assert((shifted.Bounds() == grid::GridArea{ -3, 0, 7, 37 }));
+    shifted.geometry.columns[1].offset = -3;
+    try {
+        shifted.Bounds();
+        assert(false);
+    } catch (const std::invalid_argument&) {
+    }
     auto invalid = table;
     assert(invalid.data == table.data);
-    invalid.geometry.rowHeights.pop_back();
+    invalid.geometry.rows.pop_back();
     try {
         invalid.Bounds();
         assert(false);
     } catch (const std::invalid_argument&) {
-        assert(table.geometry.rowHeights.size() == 5);
+        assert(table.geometry.rows.size() == 5);
     }
     const auto* firstTable = firstCandidates.entries.data();
     const auto first = firstForm;
@@ -148,6 +340,18 @@ int main() {
     assert(tests::GetField(expanded, GroupId_t::FormExDocument, RegionId_t::FieldDocumentNumber).GetPlacement() == peb::enums::Placement::Below);
     tests::GetField(expanded, GroupId_t::FormExDocument, RegionId_t::FieldDocumentNumber).SetValue(L"002");
     assert(tests::GetField(expanded, GroupId_t::Form, RegionId_t::FieldDocumentNumber).GetValue().empty());
+
+    // Все поля следующего документа получают один номер экземпляра и смещаются вместе.
+    eventBuilder.AddDocument();
+    assert(expanded.entries.size() == first.entries.size() + 6);
+    for (const auto id : { RegionId_t::FieldDocumentType, RegionId_t::FieldDocumentNumber, RegionId_t::FieldDocumentDate }) {
+        const auto* previous = expanded.Find({ GroupId_t::FormExDocument, id, 0 });
+        const auto* next = expanded.Find({ GroupId_t::FormExDocument, id, 1 });
+        assert(previous && next);
+        assert(next->bounds.Horizontal() == previous->bounds.Horizontal());
+        assert(next->bounds.y == previous->bounds.Vertical().End());
+        assert(std::get<std::shared_ptr<workspace::FieldContent>>(next->content)->GetValue().empty());
+    }
 
     // Переключение меняет состав полей и сохраняет независимые значения.
     eventBuilder.SelectMode(peb::modes::departure::st_ToAnnualLeave);

@@ -1,5 +1,6 @@
 namespace PersonalEventsBuilder.Views.GridTableParts {
     public sealed class GridTableColumn : UDK.WinUI.Layout.IWeightedTrack {
+        public int? Offset => this.X;
         public int Units { get; }
         public string Title { get; }
 

@@ -5,7 +5,7 @@ namespace unitoffice::personaleventsbuilder::core::definitions {
     namespace form = presentation::form;
 
     struct Event {
-        struct Layouts {
+        struct Fields {
             static constexpr form::FormFieldLayoutDesc documentType{
                 .regionId = enums::RegionId::FieldDocumentType,
                 .caption = L"Tr_Field_document_type",

@@ -1,18 +1,5 @@
-using System.Collections.Generic;
-
 namespace PersonalEventsBuilder.Interop.Ex {
     internal static class GridLayoutDataEx {
-        internal static IEnumerable<UDK.WinUI.Grid.GridRegion> ex_GetRegionsInGroup(
-            this UDK.WinUI.Grid.GridLayoutData<WinRt.RegionKey> gridLayoutData,
-            WinRt.GroupKey groupKey
-        ) {
-            for (int index = 0; index < gridLayoutData.Regions.Count; index++) {
-                if (gridLayoutData.GetRegionKey(index) is WinRt.RegionKey regionKey && regionKey.Group.Equals(groupKey)) {
-                    yield return gridLayoutData.Regions[index];
-                }
-            }
-        }
-
         internal static UDK.WinUI.Grid.GridLayoutData<WinRt.RegionKey> ex_ToWinUI(
             this WinRt.IGridLayoutData nt_layout,
             string mode

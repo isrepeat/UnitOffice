@@ -32,7 +32,8 @@ namespace UDK.WinUI.Layout {
             this.realizedTracks.Clear();
             int totalUnits = 0;
             for (int index = 0; index < context.ItemCount; index++) {
-                totalUnits += ((IWeightedTrack)context.GetItemAt(index)).Units;
+                var track = (IWeightedTrack)context.GetItemAt(index);
+                totalUnits = (track.Offset ?? totalUnits) + track.Units;
             }
             bool horizontal = this.Orientation == Orientation.Horizontal;
             double step = (horizontal ? availableSize.Width : availableSize.Height) / Math.Max(1, totalUnits);
@@ -42,6 +43,7 @@ namespace UDK.WinUI.Layout {
             // Крайние строки обеспечивают вход с обеих сторон, соседние — переход стрелками.
             for (int index = 0; index < context.ItemCount; index++) {
                 var track = (IWeightedTrack)context.GetItemAt(index);
+                start = track.Offset ?? start;
                 var bounds = horizontal
                     ? new Rect(start * step, 0, track.Units * step, availableSize.Height)
                     : new Rect(0, start * step, availableSize.Width, track.Units * step);

@@ -3,6 +3,7 @@ namespace PersonalEventsBuilder.Views.GridTableParts {
         //
         // UDK.WinUI.Layout.IWeightedTrack
         //
+        public int? Offset => this.Bounds.X;
         public int Units { get; }
 
         public string Text { get; }

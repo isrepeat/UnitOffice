@@ -1,0 +1,6 @@
+namespace PersonalEventsBuilder.WinRt {
+    struct GridRange {
+        Int32 Offset;
+        Int32 Size;
+    };
+}

@@ -7,21 +7,23 @@
 #include "Table.p.h"
 
 #include <utility>
+#include <vector>
+#include <span>
 
 namespace winrt::PersonalEventsBuilder::WinRt::implementation {
     struct TableGeometry : winrt::implements<TableGeometry, WinRt::ITableGeometry> {
         explicit TableGeometry(::unitoffice::personaleventsbuilder::core::presentation::workspace::TableGeometry tableGeometry)
-            : columnWidths{ winrt::single_threaded_vector(std::move(tableGeometry.columnWidths)).GetView() }
-            , rowHeights{ winrt::single_threaded_vector(std::move(tableGeometry.rowHeights)).GetView() }
+            : columns{ st_ToRanges(tableGeometry.columns) }
+            , rows{ st_ToRanges(tableGeometry.rows) }
             , headerHeight{ tableGeometry.headerHeight } {
         }
 
-        auto ColumnWidths() const {
-            return this->columnWidths;
+        auto Columns() const {
+            return this->columns;
         }
 
-        auto RowHeights() const {
-            return this->rowHeights;
+        auto Rows() const {
+            return this->rows;
         }
 
         int HeaderHeight() const {
@@ -29,8 +31,19 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation {
         }
 
     private:
-        winrt::Windows::Foundation::Collections::IVectorView<int> columnWidths;
-        winrt::Windows::Foundation::Collections::IVectorView<int> rowHeights;
+        using Ranges_t = Windows::Foundation::Collections::IVectorView<WinRt::GridRange>;
+
+        static Ranges_t st_ToRanges(std::span<const ::unitoffice::personaleventsbuilder::core::presentation::grid::GridRange> ranges) {
+            std::vector<WinRt::GridRange> values;
+            values.reserve(ranges.size());
+            for (const auto& range : ranges) {
+                values.push_back({ range.offset, range.size });
+            }
+            return winrt::single_threaded_vector(std::move(values)).GetView();
+        }
+
+        Ranges_t columns;
+        Ranges_t rows;
         int headerHeight;
     };
 

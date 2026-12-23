@@ -38,6 +38,7 @@ namespace PersonalEventsBuilder.Views.GridTableParts {
             int start = 0;
             foreach (var child in this.Children) {
                 int units = st_Units(child);
+                start = st_Offset(child) ?? start;
                 child.Arrange(horizontal
                     ? new Rect(start * step, 0, units * step, finalSize.Height)
                     : new Rect(0, start * step, finalSize.Width, units * step));
@@ -49,9 +50,13 @@ namespace PersonalEventsBuilder.Views.GridTableParts {
         private int TotalUnits() {
             int total = 0;
             foreach (var child in this.Children) {
-                total += st_Units(child);
+                total = (st_Offset(child) ?? total) + st_Units(child);
             }
             return total;
+        }
+
+        private static int? st_Offset(UIElement child) {
+            return child is ContentPresenter { Content: UDK.WinUI.Layout.IWeightedTrack track } ? track.Offset : null;
         }
 
         private static int st_Units(UIElement child) {

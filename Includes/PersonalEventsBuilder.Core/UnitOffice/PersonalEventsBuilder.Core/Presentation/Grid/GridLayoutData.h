@@ -22,11 +22,5 @@ namespace unitoffice::personaleventsbuilder::core::presentation::grid {
         }
 
         const Region_t* Find(const TKey& key) const && = delete;
-
-        const Region_t* FindRegion(const TKey& key) const & {
-            return this->Find(key);
-        }
-
-        const Region_t* FindRegion(const TKey& key) const && = delete;
     };
 }

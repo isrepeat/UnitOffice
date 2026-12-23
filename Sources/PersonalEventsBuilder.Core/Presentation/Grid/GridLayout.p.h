@@ -1,22 +1,23 @@
 #pragma once
+#include "UnitOffice/PersonalEventsBuilder.Core/Presentation/Grid/GridCompositor.h"
 #include "UnitOffice/PersonalEventsBuilder.Core/Presentation/Grid/GridLayoutData.h"
 
 #include "GridPlacement.p.h"
-#include "GridGroup.p.h"
-#include "GridPoint.p.h"
 
+#include <type_traits>
 #include <algorithm>
 #include <stdexcept>
 #include <cstdint>
+#include <optional>
 #include <utility>
-#include <variant>
-#include <limits>
+#include <vector>
+#include <span>
 
 namespace unitoffice::personaleventsbuilder::core::presentation::grid {
-    template<typename TData>
+    template<typename TData, typename TKey>
     class GridLayout {
-        using Layout_t = GridLayoutData<TData, RegionKey>;
-        using Group_t = GridGroup<TData>;
+        using Layout_t = GridLayoutData<TData, TKey>;
+        using Entry_t = typename Layout_t::Entry;
         using Coordinate_t = std::int64_t;
 
     public:
@@ -24,181 +25,137 @@ namespace unitoffice::personaleventsbuilder::core::presentation::grid {
             : layout{ layout } {
         }
 
-        GridArea Bounds(const RegionKey& regionKey) const {
-            if (const auto* region = this->layout.FindRegion(regionKey)) {
+        GridArea Bounds(const TKey& key) const {
+            if (const auto* region = this->layout.Find(key)) {
                 return region->bounds;
             }
             throw std::invalid_argument("Unknown region anchor");
         }
 
-        GridArea Bounds(const GroupKey& groupKey) const {
-            GridArea bounds{};
-            for (const auto& entry : this->layout.entries) {
-                if (entry.key && entry.key->group == groupKey) {
-                    bounds = GridLayout::st_Union(bounds, entry.region.bounds);
-                }
-            }
-            if (!bounds.width) {
-                throw std::invalid_argument("Unknown group anchor");
-            }
-            return bounds;
+        bool IsFree(GridArea area) const {
+            GridCompositor::st_At(area.Origin(), area.Size());
+            return std::ranges::none_of(this->layout.entries, [&](const auto& entry) {
+                return GridCompositor::st_Intersects(area, entry.region.bounds);
+            });
         }
 
-        GroupKey Add(Group_t group, GridPoint gridPoint) {
-            const auto bounds = GridLayout::st_Validate(group);
-            return this->Place(group, gridPoint, bounds, 0, 0);
+        GridArea Add(Entry_t entry, std::optional<GridPlacement> placement = std::nullopt) {
+            return this->Place({ &entry, 1 }, placement);
         }
 
-        GroupKey Add(Group_t group, const GridPlacement& gridPlacement) {
-            // Resolve the anchor before changing the layout.
-            if (gridPlacement.gap < 0) {
-                throw std::invalid_argument("Negative grid gap");
-            }
-            const auto anchor = std::visit(
-                [this](const auto& key) {
-                    return this->Bounds(key);
-                },
-                gridPlacement.anchor
-            );
-            const auto bounds = GridLayout::st_Validate(group);
+        GridArea Add(std::vector<Entry_t>&& entries, std::optional<GridPlacement> placement = std::nullopt) {
+            return this->Place(entries, placement);
+        }
 
-            // Align on the transverse axis and search only in the requested direction.
-            const int dx = (gridPlacement.direction == enums::GridDirection::Right) - (gridPlacement.direction == enums::GridDirection::Left);
-            const int dy = (gridPlacement.direction == enums::GridDirection::Below) - (gridPlacement.direction == enums::GridDirection::Above);
-            const auto offset = [&](int direction, int extent, int size) -> Coordinate_t {
-                if (direction > 0) {
-                    return Coordinate_t{ extent } + gridPlacement.gap;
-                }
-                if (direction < 0) {
-                    return -Coordinate_t{ size } - gridPlacement.gap;
-                }
-                const int difference = extent - size;
-                switch (gridPlacement.alignment) {
-                    case enums::GridAlignment::Start: return 0;
-                    case enums::GridAlignment::Center: return difference / 2;
-                    case enums::GridAlignment::End: return difference;
-                }
-                throw std::invalid_argument("Unknown grid alignment");
-            };
-            const GridPoint point{
-                GridLayout::st_Checked(anchor.x + offset(dx, anchor.width, bounds.width)),
-                GridLayout::st_Checked(anchor.y + offset(dy, anchor.height, bounds.height)),
-            };
-            const bool search = gridPlacement.collisionPolicy == enums::CollisionPolicy::FindFree;
-            return this->Place(group, point, bounds, search ? dx : 0, search ? dy : 0);
+        GridArea Add(std::span<const Entry_t> entries, std::optional<GridPlacement> placement = std::nullopt) {
+            return this->Add(std::vector<Entry_t>{ entries.begin(), entries.end() }, placement);
         }
 
     private:
         Layout_t& layout;
 
-        static int st_Checked(Coordinate_t value) {
+        GridArea Validate(std::span<const Entry_t> entries) const {
+            if (entries.empty()) {
+                throw std::invalid_argument("Empty grid placement");
+            }
+            GridArea bounds{};
+            for (auto item = entries.begin(); item != entries.end(); ++item) {
+                const auto area = item->region.bounds;
+                if (area.width <= 0 || area.height <= 0) {
+                    throw std::invalid_argument("Invalid region size");
+                }
+                if (item->key && this->layout.Find(*item->key)) {
+                    throw std::invalid_argument("Duplicate region key");
+                }
+                for (auto previous = entries.begin(); previous != item; ++previous) {
+                    if ((item->key && previous->key == item->key) || GridCompositor::st_Intersects(previous->region.bounds, area)) {
+                        throw std::invalid_argument("Duplicate or overlapping regions");
+                    }
+                }
+                bounds = GridCompositor::st_Union(bounds, area);
+            }
+            return bounds;
+        }
+
+        static Coordinate_t st_Clearance(int direction, GridRange moving, GridRange occupied) {
+            return direction > 0 ? occupied.End() - moving.offset : moving.End() - occupied.offset;
+        }
+
+        static int st_Shift(int start, int direction, Coordinate_t distance) {
+            const auto value = start + direction * distance;
             if (!std::in_range<int>(value)) {
                 throw std::overflow_error("Grid coordinate overflow");
             }
             return static_cast<int>(value);
         }
 
-        static GridArea st_Union(GridArea a, GridArea b) {
-            const auto right = Coordinate_t{ b.x } + b.width;
-            const auto bottom = Coordinate_t{ b.y } + b.height;
-            GridLayout::st_Checked(right);
-            GridLayout::st_Checked(bottom);
-            if (!a.width || !a.height) {
-                return b;
-            }
-            const int left = std::min(a.x, b.x);
-            const int top = std::min(a.y, b.y);
-            return {
-                left,
-                top,
-                GridLayout::st_Checked(std::max(Coordinate_t{ a.x } + a.width, right) - left),
-                GridLayout::st_Checked(std::max(Coordinate_t{ a.y } + a.height, bottom) - top),
-            };
-        }
-
-        static bool st_Intersects(GridArea a, GridArea b) {
-            return a.x < Coordinate_t{ b.x } + b.width && b.x < Coordinate_t{ a.x } + a.width
-                && a.y < Coordinate_t{ b.y } + b.height && b.y < Coordinate_t{ a.y } + a.height;
-        }
-
-        static GridArea st_Validate(const Group_t& group) {
-            if (group.items.empty()) {
-                throw std::invalid_argument("Empty grid group");
-            }
-            GridArea bounds{};
-            for (auto item = group.items.begin(); item != group.items.end(); ++item) {
-                const auto area = item->region.bounds;
-                if (area.width <= 0 || area.height <= 0) {
-                    throw std::invalid_argument("Invalid region size");
-                }
-                for (auto previous = group.items.begin(); previous != item; ++previous) {
-                    if (previous->id == item->id || GridLayout::st_Intersects(previous->region.bounds, area)) {
-                        throw std::invalid_argument("Duplicate or overlapping group region");
-                    }
-                }
-                bounds = GridLayout::st_Union(bounds, area);
-            }
-            return bounds;
-        }
-
-        static Coordinate_t st_Clearance(int direction, int start, int size, int obstacle, int extent) {
-            return direction > 0 ? Coordinate_t{ obstacle } + extent - start : Coordinate_t{ start } + size - obstacle;
-        }
-
-        GroupKey Place(Group_t& group, GridPoint point, GridArea bounds, int dx, int dy) {
-            // Allocate one key for all regions of this instance.
-            GroupKey key{ group.id };
-            for (const auto& entry : this->layout.entries) {
-                if (entry.key && entry.key->group.id == group.id) {
-                    if (entry.key->group.occurrence == std::numeric_limits<std::uint64_t>::max()) {
-                        throw std::overflow_error("Grid group occurrence overflow");
-                    }
-                    key.occurrence = std::max(key.occurrence, entry.key->group.occurrence + 1);
+        GridArea Place(std::span<Entry_t> entries, const std::optional<GridPlacement>& placement) {
+            // Без якоря сохраняем координаты, заданные в самих регионах.
+            const auto bounds = this->Validate(entries);
+            auto point = bounds.Origin();
+            int dx = 0;
+            int dy = 0;
+            if (placement) {
+                const auto direction = placement->direction;
+                point = GridCompositor::st_Place(
+                    placement->anchor,
+                    bounds.Size(),
+                    direction,
+                    placement->alignment,
+                    placement->gap
+                ).Origin();
+                if (placement->collisionPolicy == enums::CollisionPolicy::FindFree) {
+                    dx = (direction == enums::GridDirection::Right) - (direction == enums::GridDirection::Left);
+                    dy = (direction == enums::GridDirection::Below) - (direction == enums::GridDirection::Above);
                 }
             }
 
-            // Test individual rectangles so holes in a group remain usable.
+            // Проверяем регионы по отдельности, чтобы оставлять свободными промежутки.
             const auto translated = [&](GridArea area) {
-                area.x = GridLayout::st_Checked(Coordinate_t{ point.x } + area.x - bounds.x);
-                area.y = GridLayout::st_Checked(Coordinate_t{ point.y } + area.y - bounds.y);
-                return area;
+                return GridCompositor::st_Rebase(area, bounds.Origin(), point);
             };
             for (;;) {
                 Coordinate_t shift = 0;
-                for (const auto& item : group.items) {
+                for (const auto& item : entries) {
                     const auto area = translated(item.region.bounds);
                     for (const auto& entry : this->layout.entries) {
                         const auto& occupied = entry.region.bounds;
-                        if (!GridLayout::st_Intersects(area, occupied)) {
+                        if (!GridCompositor::st_Intersects(area, occupied)) {
                             continue;
                         }
                         if (!dx && !dy) {
                             throw std::invalid_argument("Grid placement overlaps another region");
                         }
                         const auto distance = dx
-                            ? GridLayout::st_Clearance(dx, area.x, area.width, occupied.x, occupied.width)
-                            : GridLayout::st_Clearance(dy, area.y, area.height, occupied.y, occupied.height);
+                            ? GridLayout::st_Clearance(dx, area.Horizontal(), occupied.Horizontal())
+                            : GridLayout::st_Clearance(dy, area.Vertical(), occupied.Vertical());
                         shift = std::max(shift, distance);
                     }
                 }
                 if (!shift) {
                     break;
                 }
-                point.x = GridLayout::st_Checked(point.x + dx * shift);
-                point.y = GridLayout::st_Checked(point.y + dy * shift);
+                point.x = st_Shift(point.x, dx, shift);
+                point.y = st_Shift(point.y, dy, shift);
             }
 
-            // Commit only after the entire group fits.
-            const auto content = GridLayout::st_Union(this->layout.contentBounds, translated(bounds));
-            const auto grid = GridLayout::st_Union(this->layout.gridBounds, content);
-            this->layout.entries.reserve(this->layout.entries.size() + group.items.size());
-            for (auto& item : group.items) {
-                item.region.bounds = translated(item.region.bounds);
-                this->layout.entries.push_back({ std::move(item.region), RegionKey{ key, item.id } });
+            // До изменения раскладки проверяем границы и резервируем место для всего набора.
+            const auto result = translated(bounds);
+            const auto content = GridCompositor::st_Union(this->layout.contentBounds, result);
+            const auto grid = GridCompositor::st_Union(this->layout.gridBounds, content);
+            auto& target = this->layout.entries;
+            if (entries.size() > target.max_size() - target.size()) {
+                throw std::length_error("Too many grid regions");
+            }
+            static_assert(std::is_nothrow_move_constructible_v<Entry_t>);
+            target.reserve(target.size() + entries.size());
+            for (auto& entry : entries) {
+                entry.region.bounds = translated(entry.region.bounds);
+                target.push_back(std::move(entry));
             }
             this->layout.contentBounds = content;
             this->layout.gridBounds = grid;
-            return key;
+            return result;
         }
     };
 }

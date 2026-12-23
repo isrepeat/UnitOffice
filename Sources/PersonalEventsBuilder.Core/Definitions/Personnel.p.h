@@ -5,6 +5,7 @@
 #include "../Configuration/Configuration.p.h"
 #include "../Data/Personal.p.h"
 
+#include "UnitOffice/PersonalEventsBuilder.Core/Presentation/Table/TableColumnLayoutDesc.h"
 #include "UnitOffice/PersonalEventsBuilder.Core/Presentation/Form/FormFieldLayoutDesc.h"
 #include "PathTraitsSpecializations.p.h"
 
@@ -89,7 +90,7 @@ namespace unitoffice::personaleventsbuilder::core::definitions {
             }
         };
 
-        struct Layouts {
+        struct Fields {
             static constexpr form::FormFieldLayoutDesc rank{
                 .regionId = enums::RegionId::FieldRank,
                 .caption = L"Tr_Field_person_rank",
@@ -129,6 +130,25 @@ namespace unitoffice::personaleventsbuilder::core::definitions {
             static constexpr form::FormFieldLayoutDesc incomingDate{
                 .regionId = enums::RegionId::FieldIncomingDate,
                 .caption = L"Tr_Field_incoming_date",
+            };
+        };
+
+        struct Columns {
+            static constexpr presentation::table::TableColumnLayoutDesc rank{
+                .source = Source::Columns::rank,
+                .caption = Fields::rank.caption,
+            };
+            static constexpr presentation::table::TableColumnLayoutDesc fullName{
+                .source = Source::Columns::fullName,
+                .caption = Fields::name.caption,
+            };
+            static constexpr presentation::table::TableColumnLayoutDesc taxId{
+                .source = Source::Columns::taxId,
+                .caption = Fields::taxId.caption,
+            };
+            static constexpr presentation::table::TableColumnLayoutDesc position{
+                .source = Source::Columns::position,
+                .caption = Fields::positionTitle.caption,
             };
         };
     };

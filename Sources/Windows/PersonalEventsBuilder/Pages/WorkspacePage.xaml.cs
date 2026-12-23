@@ -59,7 +59,7 @@ namespace PersonalEventsBuilder.Pages {
         private void RegisterFormAnchor(VirtualKey key, WinRt.enums.RegionId nt_regionId) {
             var keyboardShortcut = new UDK.WinUI.Navigation.KeyboardShortcut(key, VirtualKeyModifiers.Control);
             var nt_regionKey = new WinRt.RegionKey {
-                Group = new WinRt.GroupKey { Id = WinRt.enums.GroupId.Form },
+                GroupId = WinRt.enums.GroupId.Form,
                 Id = nt_regionId,
             };
             this.workspaceNavigation.NavigationAnchorManager.Register(keyboardShortcut, () => {
