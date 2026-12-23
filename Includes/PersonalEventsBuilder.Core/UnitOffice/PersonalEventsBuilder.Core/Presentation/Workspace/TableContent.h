@@ -3,17 +3,12 @@
 
 #include "../Grid/GridArea.h"
 
+#include "TableGeometry.h"
+
 #include <memory>
 #include <string>
-#include <vector>
 
-namespace unitoffice::personaleventsbuilder::core::presentation::tables {
-    struct TableGeometry {
-        std::vector<int> columnWidths;
-        std::vector<int> rowHeights;
-        int headerHeight{};
-    };
-
+namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
     struct TableContent {
         std::shared_ptr<const excel::core::Table<std::wstring>> data;
         TableGeometry geometry;

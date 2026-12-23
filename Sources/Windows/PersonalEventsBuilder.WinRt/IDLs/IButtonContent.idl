@@ -1,0 +1,7 @@
+import "RegionId.idl";
+
+namespace PersonalEventsBuilder.WinRt {
+    interface IButtonContent {
+        PersonalEventsBuilder.WinRt.enums.RegionId Id { get; };
+    }
+}

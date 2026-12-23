@@ -1,9 +1,10 @@
 #include "GridLayoutInterop.p.h"
 
 #include "../GridLayoutData.p.h"
+#include "../ButtonContent.p.h"
+#include "../FieldContent.p.h"
 #include "../TableContent.p.h"
 #include "../GridRegion.p.h"
-#include "../FormField.p.h"
 
 #include <utility>
 #include <variant>
@@ -35,15 +36,15 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation::interop {
             };
         }
 
-        Windows::Foundation::IInspectable BoxRegionContent(std::shared_ptr<core::presentation::form::FormField>&& field) {
-            return winrt::make<FormField>(std::move(field));
+        Windows::Foundation::IInspectable BoxRegionContent(std::shared_ptr<core::presentation::workspace::FieldContent>&& field) {
+            return winrt::make<FieldContent>(std::move(field));
         }
 
-        Windows::Foundation::IInspectable BoxRegionContent(const core::presentation::form::FormButtonData& formButtonData) {
-            return winrt::box_value(WinRt::FormButtonData{ interop::ToWinRt(formButtonData.id) });
+        Windows::Foundation::IInspectable BoxRegionContent(const core::presentation::workspace::ButtonContent& buttonContent) {
+            return winrt::make<ButtonContent>(interop::ToWinRt(buttonContent.id));
         }
 
-        Windows::Foundation::IInspectable BoxRegionContent(core::presentation::tables::TableContent&& tableContent) {
+        Windows::Foundation::IInspectable BoxRegionContent(core::presentation::workspace::TableContent&& tableContent) {
             return winrt::make<TableContent>(std::move(tableContent));
         }
 

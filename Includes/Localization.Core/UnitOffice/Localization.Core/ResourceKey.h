@@ -3,31 +3,31 @@
 #include <array>
 
 namespace unitoffice::localization::core {
-    template<std::size_t Size>
+    template<std::size_t TSize>
     struct ResourceKey {
-        std::array<wchar_t, Size> value{};
+        std::array<wchar_t, TSize> value{};
 
-        consteval ResourceKey(const wchar_t (&name)[Size]) {
-            for (std::size_t index = 0; index < Size; ++index) {
+        consteval ResourceKey(const wchar_t (&name)[TSize]) {
+            for (std::size_t index = 0; index < TSize; ++index) {
                 this->value[index] = name[index];
             }
         }
 
         constexpr operator std::wstring_view() const {
-            return { this->value.data(), Size - 1 };
+            return { this->value.data(), TSize - 1 };
         }
 
-        template<std::size_t Other>
-        consteval auto operator/(const ResourceKey<Other>& variant) const {
-            wchar_t name[Size + Other]{};
-            for (std::size_t index = 0; index < Size - 1; ++index) {
+        template<std::size_t TOtherSize>
+        consteval auto operator/(const ResourceKey<TOtherSize>& variant) const {
+            wchar_t name[TSize + TOtherSize]{};
+            for (std::size_t index = 0; index < TSize - 1; ++index) {
                 name[index] = this->value[index];
             }
-            name[Size - 1] = L'_';
-            for (std::size_t index = 0; index < Other; ++index) {
-                name[Size + index] = variant.value[index];
+            name[TSize - 1] = L'_';
+            for (std::size_t index = 0; index < TOtherSize; ++index) {
+                name[TSize + index] = variant.value[index];
             }
-            return ResourceKey<Size + Other>{ name };
+            return ResourceKey<TSize + TOtherSize>{ name };
         }
     };
 }

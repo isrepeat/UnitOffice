@@ -1,16 +1,15 @@
 #pragma once
+#include "../Form/FormFieldLayoutDesc.h"
 #include "../../Enums/Placement.h"
-
-#include "FormFieldLayoutDesc.h"
 
 #include <string_view>
 #include <stdexcept>
 #include <string>
 
-namespace unitoffice::personaleventsbuilder::core::presentation::form {
-    class FormField final {
+namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
+    class FieldContent final {
     public:
-        FormField(const FormFieldLayoutDesc& formFieldLayoutDesc, enums::Placement placement)
+        FieldContent(const form::FormFieldLayoutDesc& formFieldLayoutDesc, enums::Placement placement)
             : formFieldLayoutDesc{ formFieldLayoutDesc }
             , placement{ placement } {
         }
@@ -18,7 +17,7 @@ namespace unitoffice::personaleventsbuilder::core::presentation::form {
         //
         // Api
         //
-        const FormFieldLayoutDesc& GetDesc() const noexcept {
+        const form::FormFieldLayoutDesc& GetDesc() const noexcept {
             return this->formFieldLayoutDesc;
         }
 
@@ -42,7 +41,7 @@ namespace unitoffice::personaleventsbuilder::core::presentation::form {
         }
 
     private:
-        FormFieldLayoutDesc formFieldLayoutDesc;
+        form::FormFieldLayoutDesc formFieldLayoutDesc;
         enums::Placement placement;
         std::wstring value;
     };

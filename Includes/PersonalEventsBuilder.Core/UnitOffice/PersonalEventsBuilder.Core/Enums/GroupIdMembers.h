@@ -1,7 +1,6 @@
 #pragma once
 #define UNITOFFICE_GROUP_ID_MEMBERS \
     Form = 0, \
-    FormHospital = 1, \
     FormSourcePlace = 2, \
     FormDestinationPlace = 3, \
     FormEventPlace = 4, \

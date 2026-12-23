@@ -1,3 +1,4 @@
+#include <UnitOffice/PersonalEventsBuilder.Core/Presentation/Style/StyleResolver.h>
 #include <UnitOffice/PersonalEventsBuilder.Core/EventBuilder.h>
 
 #include <string_view>
@@ -5,28 +6,66 @@
 #include <stdexcept>
 #include <cassert>
 #include <memory>
+#include <vector>
 
 namespace peb = unitoffice::personaleventsbuilder::core;
 namespace form = peb::presentation::form;
+namespace workspace = peb::presentation::workspace;
 using RegionId_t = peb::enums::RegionId;
 using GroupId_t = peb::enums::GroupId;
 
 namespace tests {
-    form::FormField& GetField(const peb::presentation::workspace::GridLayout_t& layout, GroupId_t groupId, RegionId_t regionId) {
+    struct Element {
+        int id;
+    };
+}
+
+namespace unitoffice::personaleventsbuilder::core::presentation::style {
+    template<>
+    struct StyleTraits<tests::Element> {
+        static constexpr Style defaults{ .width = 1, .height = 3 };
+        static constexpr StyleRule<tests::Element> rules[] = {
+            { { 7 }, { .width = 4 } },
+        };
+
+        static constexpr int Key(const tests::Element& element) {
+            return element.id;
+        }
+    };
+}
+
+namespace tests {
+    constexpr auto custom = peb::presentation::style::StyleResolver::st_Resolve(Element{ 7 });
+    static_assert(custom.width == 4 && custom.height == 3);
+    static_assert(peb::presentation::style::StyleResolver::st_Resolve(Element{ 8 }).width == 1);
+
+    void CheckTableStyles() {
+        const auto table = unitoffice::excel::core::Table<std::wstring>::st_FromRows(
+            { L"position", L"unknown", L"rank", L"fullName", L"taxId" },
+            {}
+        );
+        const auto geometry = workspace::TableGeometry::st_Create(table);
+        assert((geometry.columnWidths == std::vector<int>{ 4, 2, 2, 4, 2 }));
+        assert(geometry.rowHeights.empty() && geometry.headerHeight == 5);
+    }
+
+    workspace::FieldContent& GetField(const workspace::GridLayout_t& layout, GroupId_t groupId, RegionId_t regionId) {
         const auto* region = layout.Find({ groupId, regionId });
         assert(region);
-        return *std::get<std::shared_ptr<form::FormField>>(region->content);
+        return *std::get<std::shared_ptr<workspace::FieldContent>>(region->content);
     }
 }
 
 int main() {
+    tests::CheckTableStyles();
+
     // Повторная запись не меняет поле, а запись нового значения запрещена в режиме чтения.
     constexpr form::FormFieldLayoutDesc fieldDesc{
         .regionId = RegionId_t::FieldName,
         .caption = L"Tr_Field_person_fullName",
         .isReadOnly = true,
     };
-    form::FormField readOnlyField{ fieldDesc, peb::enums::Placement::Primary };
+    workspace::FieldContent readOnlyField{ fieldDesc, peb::enums::Placement::Primary };
     assert(readOnlyField.GetDesc().isReadOnly);
     assert(!readOnlyField.SetValue(L""));
     try {
@@ -48,7 +87,20 @@ int main() {
         const auto* nameRegion = layout.Find({ GroupId_t::Form, RegionId_t::FieldName });
         assert(rankRegion && nameRegion);
         assert(nameRegion->bounds.x == rankRegion->bounds.x + rankRegion->bounds.width);
+
+        // Кнопка добавления документа должна стоять над полем типа документа.
+        const auto* document = layout.Find({ GroupId_t::Form, RegionId_t::FieldDocumentType });
+        const auto* button = layout.Find({ GroupId_t::FormBtnDocument, RegionId_t::FieldBtnAddDocument });
+        assert(document && button);
+        assert(std::get<workspace::ButtonContent>(button->content).id == RegionId_t::FieldBtnAddDocument);
+        assert(button->bounds.width == 1 && button->bounds.height == 1);
+        assert(button->bounds.x == document->bounds.x);
+        assert(button->bounds.y + button->bounds.height == document->bounds.y);
+
         for (const auto groupId : mode.formGroups) {
+            if (groupId == GroupId_t::FormEventPlace) {
+                assert(tests::GetField(layout, groupId, RegionId_t::FieldEventPlace).GetPlacement() == peb::enums::Placement::Left);
+            }
             assert(std::ranges::any_of(layout.entries, [groupId](const auto& entry) {
                 return entry.key && entry.key->group.id == groupId;
             }));
@@ -61,9 +113,11 @@ int main() {
     const auto& firstCandidates = eventBuilder.GetWorkspaceLayout().candidates;
     assert(firstCandidates.entries.size() == 1);
     const auto& region = firstCandidates.entries.front().region;
-    const auto& table = std::get<peb::presentation::tables::TableContent>(region.content);
+    const auto& table = std::get<workspace::TableContent>(region.content);
     assert(table.data->ColumnCount() == 4 && table.data->RowCount() == 5);
     assert(table.data->RowAt(0)[1] == L"Кандидат 1");
+    assert((table.geometry.columnWidths == std::vector<int>{ 2, 4, 2, 4 }));
+    assert(table.geometry.rowHeights == std::vector<int>(5, 6));
     assert(region.bounds.width == 12 && region.bounds.height == 35);
     auto invalid = table;
     assert(invalid.data == table.data);
@@ -76,9 +130,7 @@ int main() {
     }
     const auto* firstTable = firstCandidates.entries.data();
     const auto first = firstForm;
-    assert(first.Find({ GroupId_t::FormHospital, RegionId_t::FieldHospital }));
     assert(first.Find({ GroupId_t::FormArrivalDate, RegionId_t::FieldArrivalDate }));
-    assert(tests::GetField(first, GroupId_t::FormHospital, RegionId_t::FieldHospital).GetPlacement() == peb::enums::Placement::Left);
     assert(tests::GetField(first, GroupId_t::FormArrivalDate, RegionId_t::FieldArrivalDate).GetPlacement() == peb::enums::Placement::Right);
     auto& nameField = tests::GetField(first, GroupId_t::Form, RegionId_t::FieldName);
     assert(nameField.GetPlacement() == peb::enums::Placement::Primary);
@@ -102,7 +154,7 @@ int main() {
     const auto& departure = eventBuilder.GetWorkspaceLayout().form;
     assert(&departure != &firstForm);
     assert(&eventBuilder.GetWorkspaceLayout().candidates != &firstCandidates);
-    assert(!departure.Find({ GroupId_t::FormHospital, RegionId_t::FieldHospital }));
+    assert(!departure.Find({ GroupId_t::FormArrivalDate, RegionId_t::FieldArrivalDate }));
     assert(departure.Find({ GroupId_t::FormDepartureDate, RegionId_t::FieldDepartureDate }));
     assert(tests::GetField(departure, GroupId_t::Form, RegionId_t::FieldName).GetValue().empty());
     eventBuilder.SelectMode(peb::modes::arrival::st_FromTreatment);

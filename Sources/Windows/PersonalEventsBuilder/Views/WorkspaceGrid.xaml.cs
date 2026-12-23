@@ -52,12 +52,12 @@ namespace PersonalEventsBuilder.Views {
         //
         public UDK.WinUI.Grid.Navigation.INavigationTarget? PrepareAnchor(WinRt.RegionKey nt_regionKey) {
             if (this.GridLayoutData is not UDK.WinUI.Grid.GridLayoutData<WinRt.RegionKey> layout ||
-                layout.FindRegion(nt_regionKey)?.Data is not WinRt.IFormField nt_formField) {
+                layout.FindRegion(nt_regionKey)?.Data is not WinRt.IFieldContent nt_fieldContent) {
                 return null;
             }
             foreach (var target in this.EnumerateNavigationTargets()) {
                 if (target is EventFormParts.Controls.FormField { IsLoaded: true, IsEnabled: true } formField &&
-                    ReferenceEquals(formField.DataContext, nt_formField)) {
+                    ReferenceEquals(formField.DataContext, nt_fieldContent)) {
                     this.ConfirmInput();
                     return formField;
                 }

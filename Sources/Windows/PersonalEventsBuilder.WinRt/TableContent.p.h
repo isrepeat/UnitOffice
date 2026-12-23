@@ -2,7 +2,7 @@
 #include <winrt/Windows.Foundation.Collections.h>
 #include <winrt/PersonalEventsBuilder.WinRt.h>
 
-#include <UnitOffice/PersonalEventsBuilder.Core/Presentation/Tables/TableContent.h>
+#include <UnitOffice/PersonalEventsBuilder.Core/Presentation/Workspace/TableContent.h>
 
 #include "Table.p.h"
 
@@ -10,7 +10,7 @@
 
 namespace winrt::PersonalEventsBuilder::WinRt::implementation {
     struct TableGeometry : winrt::implements<TableGeometry, WinRt::ITableGeometry> {
-        explicit TableGeometry(::unitoffice::personaleventsbuilder::core::presentation::tables::TableGeometry tableGeometry)
+        explicit TableGeometry(::unitoffice::personaleventsbuilder::core::presentation::workspace::TableGeometry tableGeometry)
             : columnWidths{ winrt::single_threaded_vector(std::move(tableGeometry.columnWidths)).GetView() }
             , rowHeights{ winrt::single_threaded_vector(std::move(tableGeometry.rowHeights)).GetView() }
             , headerHeight{ tableGeometry.headerHeight } {
@@ -35,7 +35,7 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation {
     };
 
     struct TableContent : winrt::implements<TableContent, WinRt::ITableContent> {
-        explicit TableContent(::unitoffice::personaleventsbuilder::core::presentation::tables::TableContent tableContent)
+        explicit TableContent(::unitoffice::personaleventsbuilder::core::presentation::workspace::TableContent tableContent)
             : tableImpl{ winrt::make<Table>(std::move(tableContent.data)) }
             , tableGeometryImpl{ winrt::make<TableGeometry>(std::move(tableContent.geometry)) } {
         }

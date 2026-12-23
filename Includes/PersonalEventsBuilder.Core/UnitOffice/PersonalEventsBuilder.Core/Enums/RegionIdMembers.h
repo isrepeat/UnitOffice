@@ -1,7 +1,5 @@
 #pragma once
 #define UNITOFFICE_REGION_ID_MEMBERS \
-    FieldHospital = 0, \
-    FieldHospitalShortName = 1, \
     FieldName = 2, \
     FieldRank = 3, \
     FieldTaxId = 4, \

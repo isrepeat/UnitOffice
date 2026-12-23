@@ -1,9 +1,10 @@
-#include "UnitOffice/PersonalEventsBuilder.Core/Presentation/Tables/TableContent.h"
+#include "UnitOffice/PersonalEventsBuilder.Core/Presentation/Workspace/TableContent.h"
 
 #include <stdexcept>
 #include <limits>
+#include <vector>
 
-namespace unitoffice::personaleventsbuilder::core::presentation::tables {
+namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
     namespace details {
         int TotalSize(const std::vector<int>& sizes, int total) {
             for (const int size : sizes) {

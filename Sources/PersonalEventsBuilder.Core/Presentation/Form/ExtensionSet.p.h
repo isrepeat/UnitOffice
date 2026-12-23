@@ -3,9 +3,9 @@
 #include <tuple>
 
 namespace unitoffice::personaleventsbuilder::core::presentation::form {
-    template<typename... Groups>
+    template<typename... TGroups>
     struct ExtensionSet {
-        std::tuple<Groups...> groups;
+        std::tuple<TGroups...> groups;
 
         constexpr auto Views() const & {
             return std::apply(

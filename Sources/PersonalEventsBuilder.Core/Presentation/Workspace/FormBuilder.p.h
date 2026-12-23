@@ -4,13 +4,13 @@
 
 #include <span>
 
-namespace unitoffice::personaleventsbuilder::core::presentation::form {
+namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
     class FormBuilder {
     public:
         //
         // Api
         //
-        static workspace::GridLayout_t st_CreateLayout(std::span<const enums::GroupId> groups);
-        static void st_AppendDocument(workspace::GridLayout_t& layout);
+        static GridLayout_t st_CreateLayout(std::span<const enums::GroupId> groups);
+        static void st_AppendDocument(GridLayout_t& layout);
     };
 }

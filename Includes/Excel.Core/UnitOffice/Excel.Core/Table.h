@@ -21,9 +21,9 @@ namespace unitoffice::excel::core {
     public:
         using Row_t = std::vector<std::wstring>;
 
-        template<enums::Direction direction>
+        template<enums::Direction TDirection>
         class SliceView {
-            static constexpr bool horizontal = direction == enums::Direction::Horizontal;
+            static constexpr bool horizontal = TDirection == enums::Direction::Horizontal;
         public:
             class Iterator {
             public:

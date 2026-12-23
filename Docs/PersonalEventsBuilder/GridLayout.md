@@ -2,31 +2,42 @@
 
 Сквозная сетка позволяет нескольким представлениям показывать одни и те же логические колонки или строки. Например, форма может показывать колонки 1–15, а более узкая таблица под ней — 1–13. После прокрутки вправо видимые диапазоны станут 2–16 и 2–14.
 
-## Геометрические стили Native
+## Размеры элементов в Core
 
-[FormGeometry.p.h](../../Sources/PersonalEventsBuilder.Core/Presentation/Form/Geometry/FormGeometry.p.h) задаёт размеры в целых делениях сетки. Шаг каждой оси фиксирован и задаётся в WinUI. Правила применяются в порядке объявления. Более позднее совпадение заменяет только указанные свойства. Нулевой или отрицательный размер вызывает ошибку компиляции.
+[StyleResolver](../../Includes/PersonalEventsBuilder.Core/UnitOffice/PersonalEventsBuilder.Core/Presentation/Style/StyleResolver.h) получает стиль из специализации `StyleTraits<T>`. Обязательный `defaults` задаёт размеры в делениях сетки. Для отдельных элементов можно добавить `rules` и функцию `Key`. Каждое совпадение заменяет только указанные свойства. При компиляции проверяется, что заданные размеры положительны.
 
-Например, следующие правила после базовых расширят поле ПІБ во всех группах и изменят высоту номера документа только в дополнительных документах.
+Пример для нового типа элемента в пространстве имён `presentation::style`
 
 ```cpp
-grid::geometry::rule(region<enums::RegionId::FieldName>(), { .width = 2 }),
-grid::geometry::rule(
-    group<enums::GroupId::FormExDocument>() && region<enums::RegionId::FieldDocumentNumber>(),
-    { .height = 4 }
-)
+template<>
+struct StyleTraits<Item> {
+    static constexpr Style defaults{ .width = 1, .height = 3 };
+    static constexpr StyleRule<Item> rules[] = {
+        { Item{ 7 }, { .width = 4 } },
+    };
+
+    static constexpr int Key(const Item& item) {
+        return item.id;
+    }
+};
+
+constexpr auto style = StyleResolver::st_Resolve(Item{ 7 });
+static_assert(style.width == 4 && style.height == 3);
 ```
 
-При компиляции `FormCompositor::st_Resolve` получает идентификатор группы, вычисляет размеры полей и размещает их в строке. Каждое поле начинается сразу после предыдущего в порядке объявления. Во время выполнения `GridLayout` размещает готовые группы по якорям и ищет свободное место для расширений.
+В `Presentation/Workspace` находятся состав формы, колонки кандидатов и типы содержимого регионов. `Presentation/Form` и `Presentation/Grid` предоставляют инструменты раскладки, а `Presentation/Style` отвечает за разрешение стилей. Специализации `style::StyleTraits` объявлены в `presentation`.
 
-Колонки кандидатов повторяют границы полей верхнего ряда. Правила `TableHeader` и `TableRow` задают только высоту. Строка с расширением занимает две высоты обычной строки, поскольку WinUI делит её на две равные части.
+[FormStyles.p.h](../../Sources/PersonalEventsBuilder.Core/Presentation/FormStyles.p.h) задаёт размеры полей и кнопок. При компиляции `FormCompositor` размещает поля по порядку объявления. Во время выполнения `GridLayout` размещает группы по якорям.
+
+[TableStyles.p.h](../../Sources/PersonalEventsBuilder.Core/Presentation/TableStyles.p.h) задаёт размеры колонок, строк и заголовка. `TableGeometry::st_Create(table)` обходит фактические колонки и строки таблицы. Для сопоставления по логическому имени используются `Column::ResultName()` и соответствия ключей локализации тестовой таблицы. Неизвестная колонка получает базовую ширину. Размеры колонок независимы от формы.
 
 ## Контракт раскладки
 
-[Архитектура формы и контракт IFormField](FormFields.md) описывают хранение и изменение значений. Сетка отвечает за геометрию и время жизни визуальных элементов.
+[Архитектура формы и контракт IFieldContent](FormFields.md) описывают хранение и изменение значений. Сетка отвечает за геометрию и время жизни визуальных элементов.
 
 1. `EventBuilder::GetWorkspaceLayout()` возвращает раскладки `form` и `candidates` выбранного режима. Обе используют общий тип `GridLayout_t` с границами сетки `GridBounds`, границами содержимого `ContentBounds` и упорядоченными регионами. `Bounds` региона задаёт положение и размер в единицах сетки. `Presentation` задаёт параметры отображения.
 2. [IGridLayoutData](../../Sources/Windows/PersonalEventsBuilder.WinRt/IDLs/IGridLayoutData.idl) предоставляет коллекцию `Regions` и необязательный ключ через `GetRegionKey(index)`. [GridLayoutDataEx](../../Sources/Windows/PersonalEventsBuilder/Interop/Ex/GridLayoutDataEx.cs) переносит `IGridRegion.Content` в `GridRegion.Data` библиотеки UDK и использует идентификатор режима как `LayoutIdentity`.
-3. Представление задаёт `RegionTemplate` или `RegionTemplateSelector`. [TypeTemplateSelector](../../Sources/Windows/PersonalEventsBuilder/UDK/WinUI/Controls/TypeTemplateSelector.cs) выбирает первый подходящий тип. В [WorkspaceGrid.xaml](../../Sources/Windows/PersonalEventsBuilder/Views/WorkspaceGrid.xaml) обе зоны используют шаблоны для поля `IFormField`, кнопки `FormButtonData` и таблицы `ITableContent`. Для каждого региона должен найтись шаблон.
+3. Представление задаёт `RegionTemplate` или `RegionTemplateSelector`. [TypeTemplateSelector](../../Sources/Windows/PersonalEventsBuilder/UDK/WinUI/Controls/TypeTemplateSelector.cs) выбирает первый подходящий тип. В [WorkspaceGrid.xaml](../../Sources/Windows/PersonalEventsBuilder/Views/WorkspaceGrid.xaml) обе зоны используют шаблоны для поля `IFieldContent`, кнопки `IButtonContent` и таблицы `ITableContent`. Для каждого региона должен найтись шаблон.
 4. [GridCanvas](../../Sources/Windows/PersonalEventsBuilder/UDK/WinUI/Grid/Controls/GridCanvas.xaml.cs) размещает контролы. Для него `Data` — объект контекста шаблона. Сетка не читает значение поля и не выполняет подстановку кандидата.
 
 Таблица занимает один регион. `ITableContent.Data` предоставляет доступ к исходной таблице, а `Geometry` содержит ширины колонок, высоты строк данных и отдельную высоту заголовка. Индекс в `RowHeights` совпадает с индексом строки данных. Core вычисляет размер региона суммированием размеров, включая заголовок. Контрол использует те же размеры для размещения ячеек и навигации.
@@ -39,7 +50,7 @@ grid::geometry::rule(
 | Регион | Внутри слоя `RegionKey` объединяет `GroupId`, `Occurrence` группы и `RegionId`. Непустые ключи должны быть уникальны в пределах снимка. |
 | Контрол | [GridLayer](../../Sources/Windows/PersonalEventsBuilder/UDK/WinUI/Grid/Controls/GridLayer.cs) сохраняет элемент при совпадении ключа и экземпляра `DataTemplate`. [RealizedRegion](../../Sources/Windows/PersonalEventsBuilder/UDK/WinUI/Grid/Controls/RealizedRegion.cs) обновляет `DataContext`, если объект данных сменился. |
 
-Передавайте новый снимок при изменении состава, порядка или границ регионов. Для обновления существующего слоя сохраните `LayoutIdentity`. Регион без ключа при обработке нового снимка создаётся заново. Изменение значения через `IFormField` не требует нового снимка.
+Передавайте новый снимок при изменении состава, порядка или границ регионов. Для обновления существующего слоя сохраните `LayoutIdentity`. Регион без ключа при обработке нового снимка создаётся заново. Изменение значения через `IFieldContent` не требует нового снимка.
 
 Например, после нажатия «+» форма получает ещё три региона с новым `Occurrence` группы `FormExDocument`. У существующих полей сохраняются ключи и шаблоны. При смене режима прежний слой скрывается. У формы и таблицы `GridLayoutDataCache="12"`. При превышении лимита удаляется слой, который дольше всего не показывали. Данные черновика при этом сохраняются в Core.
 

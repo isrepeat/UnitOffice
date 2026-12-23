@@ -2,21 +2,21 @@
 
 #include "../Grid/GridLayout.p.h"
 
-#include "Composition/FormComposition.p.h"
+#include "FormComposition.p.h"
 
 #include <algorithm>
 #include <stdexcept>
 #include <memory>
 #include <span>
 
-namespace unitoffice::personaleventsbuilder::core::presentation::form {
+namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
     namespace details {
-        using Layout_t = grid::GridLayout<workspace::RegionContent_t>;
-        using Group_t = grid::GridGroup<workspace::RegionContent_t>;
+        using Layout_t = grid::GridLayout<RegionContent_t>;
+        using Group_t = grid::GridGroup<RegionContent_t>;
 
         Group_t CreateFieldGroup(
             enums::GroupId groupId,
-            std::span<const grid::GridRegion<const FormFieldLayoutDesc*>> fields,
+            std::span<const grid::GridRegion<const form::FormFieldLayoutDesc*>> fields,
             enums::Placement placement
         ) {
             Group_t group{ groupId, {} };
@@ -25,7 +25,7 @@ namespace unitoffice::personaleventsbuilder::core::presentation::form {
                     .id = formFieldLayoutDesc->regionId,
                     .region = {
                         .bounds = bounds,
-                        .content = std::make_shared<FormField>(*formFieldLayoutDesc, placement),
+                        .content = std::make_shared<FieldContent>(*formFieldLayoutDesc, placement),
                         .presentation = presentation,
                     },
                 });
@@ -33,9 +33,24 @@ namespace unitoffice::personaleventsbuilder::core::presentation::form {
             return group;
         }
 
-        const Extension& FindExtension(enums::GroupId groupId) {
-            const auto& extensions = composition::extensionViews;
-            const auto found = std::ranges::find(extensions, groupId, &Extension::groupId);
+        Group_t CreateButtonGroup(const grid::GridRegion<const form::FormButtonLayoutDesc*>& gridRegion) {
+            const auto& [bounds, formButtonLayoutDesc, presentation] = gridRegion;
+            return {
+                .id = formButtonLayoutDesc->groupId,
+                .items = {{
+                    .id = formButtonLayoutDesc->regionId,
+                    .region = {
+                        .bounds = bounds,
+                        .content = ButtonContent{ formButtonLayoutDesc->regionId },
+                        .presentation = presentation,
+                    },
+                }},
+            };
+        }
+
+        const form::Extension& FindExtension(enums::GroupId groupId) {
+            const auto& extensions = FormComposition::extensionViews;
+            const auto found = std::ranges::find(extensions, groupId, &form::Extension::groupId);
             if (found == extensions.end()) {
                 throw std::invalid_argument("Unknown form group");
             }
@@ -46,12 +61,12 @@ namespace unitoffice::personaleventsbuilder::core::presentation::form {
     //
     // Api
     //
-    workspace::GridLayout_t FormBuilder::st_CreateLayout(std::span<const enums::GroupId> groups) {
-        workspace::GridLayout_t data{};
-        data.contentBounds = geometry::formBounds;
+    GridLayout_t FormBuilder::st_CreateLayout(std::span<const enums::GroupId> groups) {
+        GridLayout_t data{};
+        data.contentBounds = FormComposition::formBounds;
         details::Layout_t layout{ data };
         const auto root = layout.Add(
-            details::CreateFieldGroup(enums::GroupId::Form, composition::primary, enums::Placement::Primary),
+            details::CreateFieldGroup(enums::GroupId::Form, FormComposition::primary, enums::Placement::Primary),
             grid::GridPoint{ 0, 0 }
         );
 
@@ -80,13 +95,13 @@ namespace unitoffice::personaleventsbuilder::core::presentation::form {
         }
 
         // Размещаем кнопки относительно полей формы.
-        for (const auto& button : composition::buttons) {
-            layout.Add(button.CreateGroup(), button.gridPlacement);
+        for (const auto& button : FormComposition::buttons) {
+            layout.Add(details::CreateButtonGroup(button), button.content->gridPlacement);
         }
         return data;
     }
 
-    void FormBuilder::st_AppendDocument(workspace::GridLayout_t& layout) {
+    void FormBuilder::st_AppendDocument(GridLayout_t& layout) {
         const auto& extension = details::FindExtension(enums::GroupId::FormExDocument);
         details::Layout_t{ layout }.Add(
             details::CreateFieldGroup(extension.groupId, extension.fields, extension.placement),

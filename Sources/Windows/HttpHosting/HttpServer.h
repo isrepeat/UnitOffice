@@ -14,8 +14,8 @@ namespace unitoffice::windows::httphosting {
 		//
 		// Api
 		//
-		template<typename Route>
-		static void st_Run(const std::wstring& url, Route& route) {
+		template<typename TRoute>
+		static void st_Run(const std::wstring& url, TRoute& route) {
 			HttpServer httpServer;
 			HttpServer::st_Check(::HttpCreateHttpHandle(&httpServer.requestQueue, 0), "HttpCreateHttpHandle");
 			HttpServer::st_Check(::HttpAddUrl(httpServer.requestQueue, url.c_str(), nullptr), "HttpAddUrl");
@@ -46,8 +46,8 @@ namespace unitoffice::windows::httphosting {
 			}
 		}
 
-		template<typename Route>
-		static void st_Serve(HANDLE requestQueue, Route& route) {
+		template<typename TRoute>
+		static void st_Serve(HANDLE requestQueue, TRoute& route) {
 			constexpr ULONG requestBufferSize = 32768;
 			const auto requestBuffer = std::make_unique<unsigned char[]>(requestBufferSize);
 			auto* request = reinterpret_cast<HTTP_REQUEST*>(requestBuffer.get());

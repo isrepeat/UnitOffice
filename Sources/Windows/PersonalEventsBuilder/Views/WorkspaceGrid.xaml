@@ -23,7 +23,7 @@
                           Content="{StaticResource EventFormFieldBrush}" />
         </converters:SwitchConverter>
         <DataTemplate x:Key="FieldTemplate"
-                      x:DataType="winrt:IFormField">
+                      x:DataType="winrt:IFieldContent">
             <eventFormControls:FormField Value="{x:Bind Value, Mode=TwoWay}"
                                          Caption="{x:Bind FormFieldDesc.Caption, Converter={StaticResource cvrt_StringToLocalizedStringConvertor}}"
                                          FieldBrush="{x:Bind FormFieldDesc.Placement, Converter={StaticResource cvrt_SwitchConverter}}"
@@ -37,7 +37,7 @@
                           Content="{StaticResource AddDocumentCommand}" />
         </converters:SwitchConverter>
         <DataTemplate x:Key="ButtonTemplate"
-                      x:DataType="winrt:FormButtonData">
+                      x:DataType="winrt:IButtonContent">
             <Grid>
                 <Button Height="26"
                         MinHeight="0"
@@ -65,9 +65,9 @@
                                 GridLinesVisibility="Visible">
         <udkGridControls:GridCanvas.RegionTemplateSelector>
             <udkControls:TypeTemplateSelector>
-                <udkControls:TemplateCase Type="winrt:IFormField"
+                <udkControls:TemplateCase Type="winrt:IFieldContent"
                                           ItemTemplate="{StaticResource FieldTemplate}" />
-                <udkControls:TemplateCase Type="winrt:FormButtonData"
+                <udkControls:TemplateCase Type="winrt:IButtonContent"
                                           ItemTemplate="{StaticResource ButtonTemplate}" />
                 <udkControls:TemplateCase Type="winrt:ITableContent"
                                           ItemTemplate="{StaticResource TableTemplate}" />

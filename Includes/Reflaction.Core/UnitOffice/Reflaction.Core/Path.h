@@ -26,11 +26,11 @@ namespace unitoffice::reflaction::core {
         template<class TObject, class TValue, class... TRest>
         struct PathTypes<TValue TObject::*, TRest...> : PathTypes<TObject, TValue TObject::*, TRest...> {};
 
-        template<class TRoot, class TSegments, std::size_t Count>
+        template<class TRoot, class TSegments, std::size_t TCount>
         struct PathStep {
-            using Parent_t = PathStep<TRoot, TSegments, Count - 1>;
+            using Parent_t = PathStep<TRoot, TSegments, TCount - 1>;
             using Object_t = std::remove_const_t<typename Parent_t::Value_t>;
-            using Segment_t = std::tuple_element_t<Count - 1, TSegments>;
+            using Segment_t = std::tuple_element_t<TCount - 1, TSegments>;
             using Traits_t = PathTraits<Object_t, Segment_t>;
             using Value_t = typename Traits_t::Value_t;
 
@@ -38,7 +38,7 @@ namespace unitoffice::reflaction::core {
 
             static constexpr decltype(auto) Get(const TRoot& root, const TSegments& segments) {
                 const auto& parent = Parent_t::Get(root, segments);
-                return Traits_t::Get(parent, std::get<Count - 1>(segments));
+                return Traits_t::Get(parent, std::get<TCount - 1>(segments));
             }
 
             using Result_t = decltype(Traits_t::Get(std::declval<const Object_t&>(), std::declval<const Segment_t&>()));
@@ -47,17 +47,17 @@ namespace unitoffice::reflaction::core {
 
             static constexpr Value_t& Ref(TRoot& root, const TSegments& segments)
                 requires (!std::is_const_v<Value_t>) && requires {
-                    { Traits_t::Ref(Parent_t::Ref(root, segments), std::get<Count - 1>(segments)) } -> std::same_as<Value_t&>;
+                    { Traits_t::Ref(Parent_t::Ref(root, segments), std::get<TCount - 1>(segments)) } -> std::same_as<Value_t&>;
                 } {
-                return Traits_t::Ref(Parent_t::Ref(root, segments), std::get<Count - 1>(segments));
+                return Traits_t::Ref(Parent_t::Ref(root, segments), std::get<TCount - 1>(segments));
             }
 
             template<class T>
             static constexpr decltype(auto) Set(TRoot& root, const TSegments& segments, T&& value)
                 requires requires {
-                    { Traits_t::Set(Parent_t::Ref(root, segments), std::get<Count - 1>(segments), std::forward<T>(value)) } -> concepts::SetResult;
+                    { Traits_t::Set(Parent_t::Ref(root, segments), std::get<TCount - 1>(segments), std::forward<T>(value)) } -> concepts::SetResult;
                 } {
-                return Traits_t::Set(Parent_t::Ref(root, segments), std::get<Count - 1>(segments), std::forward<T>(value));
+                return Traits_t::Set(Parent_t::Ref(root, segments), std::get<TCount - 1>(segments), std::forward<T>(value));
             }
         };
 
@@ -148,19 +148,19 @@ namespace unitoffice::reflaction::core {
         constexpr auto RelativeTo(const Path<TPrefix...>& prefix) const {
             constexpr auto offset = std::tuple_size_v<typename Path<TPrefix...>::Segments_t>;
             static_assert(offset < std::tuple_size_v<Segments_t>, "Expected a proper path prefix");
-            const bool matches = [&]<std::size_t... I>(std::index_sequence<I...>) {
-                return ((std::get<I>(this->segments) == std::get<I>(prefix.segments)) && ...);
+            const bool matches = [&]<std::size_t... TIndices>(std::index_sequence<TIndices...>) {
+                return ((std::get<TIndices>(this->segments) == std::get<TIndices>(prefix.segments)) && ...);
             }(std::make_index_sequence<offset>{});
             if (!matches) {
                 throw std::invalid_argument("Mismatched path prefix");
             }
             using Owner_t = std::remove_const_t<typename Path<TPrefix...>::Value_t>;
-            return [&]<std::size_t... I>(std::index_sequence<I...>) {
+            return [&]<std::size_t... TIndices>(std::index_sequence<TIndices...>) {
                 using First_t = std::tuple_element_t<offset, Segments_t>;
                 if constexpr (std::is_member_object_pointer_v<First_t>) {
-                    return core::Path{ std::get<offset + I>(this->segments)... };
+                    return core::Path{ std::get<offset + TIndices>(this->segments)... };
                 } else {
-                    return Path<Owner_t, std::tuple_element_t<offset + I, Segments_t>...>{ std::get<offset + I>(this->segments)... };
+                    return Path<Owner_t, std::tuple_element_t<offset + TIndices, Segments_t>...>{ std::get<offset + TIndices>(this->segments)... };
                 }
             }(std::make_index_sequence<std::tuple_size_v<Segments_t> - offset>{});
         }

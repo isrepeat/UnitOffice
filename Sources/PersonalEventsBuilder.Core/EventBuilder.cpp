@@ -1,7 +1,7 @@
 #include "UnitOffice/PersonalEventsBuilder.Core/EventBuilder.h"
 
 #include "Presentation/Workspace/WorkspacePresentation.p.h"
-#include "Presentation/Form/FormBuilder.p.h"
+#include "Presentation/Workspace/FormBuilder.p.h"
 
 namespace unitoffice::personaleventsbuilder::core {
     EventBuilder::EventBuilder() {
@@ -24,7 +24,7 @@ namespace unitoffice::personaleventsbuilder::core {
     }
 
     void EventBuilder::AddDocument() {
-        presentation::form::FormBuilder::st_AppendDocument(this->mapEventModeIdToWorkspaceLayout.at(this->selectedMode).form);
+        presentation::workspace::FormBuilder::st_AppendDocument(this->mapEventModeIdToWorkspaceLayout.at(this->selectedMode).form);
     }
 
     void EventBuilder::SelectMode(const EventModeId& eventModeId) {

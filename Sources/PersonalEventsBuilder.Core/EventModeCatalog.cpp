@@ -12,7 +12,6 @@ namespace unitoffice::personaleventsbuilder::core {
                     .set = enums::EventModeSet::Base,
                     .group = enums::EventModeGroup::Arrival,
                     .formGroups = {
-                        enums::GroupId::FormHospital,
                         enums::GroupId::FormArrivalDate,
                     },
                 },
@@ -48,7 +47,6 @@ namespace unitoffice::personaleventsbuilder::core {
                     .set = enums::EventModeSet::Base,
                     .group = enums::EventModeGroup::Departure,
                     .formGroups = {
-                        enums::GroupId::FormHospital,
                         enums::GroupId::FormDepartureDate,
                     },
                 },
@@ -98,7 +96,6 @@ namespace unitoffice::personaleventsbuilder::core {
                     .set = enums::EventModeSet::Base,
                     .group = enums::EventModeGroup::StatusChange,
                     .formGroups = {
-                        enums::GroupId::FormHospital,
                         enums::GroupId::FormStatusChangeDate,
                     },
                 },
@@ -107,7 +104,6 @@ namespace unitoffice::personaleventsbuilder::core {
                     .set = enums::EventModeSet::Base,
                     .group = enums::EventModeGroup::StatusChange,
                     .formGroups = {
-                        enums::GroupId::FormHospital,
                         enums::GroupId::FormEventPlace,
                         enums::GroupId::FormStatusChangeDate,
                         enums::GroupId::FormDepartureTerm,

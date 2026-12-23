@@ -6,7 +6,7 @@
 #include <winrt/Microsoft.UI.Xaml.Data.h>
 #include <winrt/Windows.Foundation.h>
 
-#include <UnitOffice/PersonalEventsBuilder.Core/Presentation/Form/FormField.h>
+#include <UnitOffice/PersonalEventsBuilder.Core/Presentation/Workspace/FieldContent.h>
 
 #include <string_view>
 #include <stdexcept>
@@ -14,11 +14,11 @@
 #include <memory>
 
 namespace winrt::PersonalEventsBuilder::WinRt::implementation {
-    struct FormField : winrt::implements<FormField, WinRt::IFormField, Microsoft::UI::Xaml::Data::INotifyPropertyChanged> {
-        using Field_t = ::unitoffice::personaleventsbuilder::core::presentation::form::FormField;
+    struct FieldContent : winrt::implements<FieldContent, WinRt::IFieldContent, Microsoft::UI::Xaml::Data::INotifyPropertyChanged> {
+        using Field_t = ::unitoffice::personaleventsbuilder::core::presentation::workspace::FieldContent;
         using Handler_t = Microsoft::UI::Xaml::Data::PropertyChangedEventHandler;
 
-        explicit FormField(std::shared_ptr<Field_t> field)
+        explicit FieldContent(std::shared_ptr<Field_t> field)
             : field{ std::move(field) } {
         }
 

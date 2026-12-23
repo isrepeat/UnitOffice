@@ -1,5 +1,7 @@
 #pragma once
-#include "Geometry/FormGeometry.p.h"
+#include "UnitOffice/PersonalEventsBuilder.Core/Presentation/Style/StyleResolver.h"
+
+#include "FormButtonLayoutDesc.p.h"
 #include "ExtensionSet.p.h"
 #include "Group.p.h"
 
@@ -13,21 +15,21 @@ namespace unitoffice::personaleventsbuilder::core::presentation::form {
     public:
         FormCompositor() = delete;
 
-        template<const auto&... Descs>
+        template<const auto&... TDescs>
         static consteval auto st_Row() {
             return std::array{
-                &Descs...,
+                &TDescs...,
             };
         }
 
-        template<std::size_t Size>
-        static consteval auto st_Resolve(enums::GroupId groupId, const std::array<const FormFieldLayoutDesc*, Size>& formFieldLayoutDescs) {
-            std::array<grid::GridRegion<const FormFieldLayoutDesc*>, Size> fields{};
+        template<typename TField, std::size_t TSize>
+        static consteval auto st_Resolve(const std::array<const TField*, TSize>& formFieldLayoutDescs) {
+            std::array<grid::GridRegion<const FormFieldLayoutDesc*>, TSize> fields{};
             // Размещаем поля подряд в порядке объявления.
             int column = 0;
             for (std::size_t i = 0; i < formFieldLayoutDescs.size(); ++i) {
                 const auto& formFieldLayoutDesc = *formFieldLayoutDescs[i];
-                const auto style = geometry::styleSheet.Resolve(geometry::Context{ enums::Element::Field, groupId, formFieldLayoutDesc.regionId });
+                const auto style = style::StyleResolver::st_Resolve(formFieldLayoutDesc);
                 const int width = style.width.value();
                 if (column > std::numeric_limits<int>::max() - width) {
                     throw "Invalid field extent";
@@ -47,6 +49,19 @@ namespace unitoffice::personaleventsbuilder::core::presentation::form {
             return fields;
         }
 
+        template<std::size_t TSize>
+        static consteval auto st_Resolve(const std::array<FormButtonLayoutDesc, TSize>& buttons) {
+            std::array<grid::GridRegion<const FormButtonLayoutDesc*>, TSize> regions{};
+            for (std::size_t i = 0; i < TSize; ++i) {
+                const auto buttonStyle = style::StyleResolver::st_Resolve(buttons[i]);
+                regions[i] = {
+                    .bounds = { 0, 0, buttonStyle.width.value(), buttonStyle.height.value() },
+                    .content = &buttons[i],
+                };
+            }
+            return regions;
+        }
+
         static consteval grid::RegionKey st_Anchor(grid::GroupKey groupKey, enums::RegionId regionId) {
             return {
                 .group = groupKey,
@@ -55,7 +70,7 @@ namespace unitoffice::personaleventsbuilder::core::presentation::form {
         }
 
         static consteval auto st_Left(enums::GroupId groupId, auto content) {
-            auto fields = FormCompositor::st_Resolve(groupId, content);
+            auto fields = FormCompositor::st_Resolve(content);
             return Group<fields.size()>{
                 .placement = enums::Placement::Left,
                 .groupId = groupId,
@@ -65,7 +80,7 @@ namespace unitoffice::personaleventsbuilder::core::presentation::form {
         }
 
         static consteval auto st_Right(enums::GroupId groupId, auto content) {
-            auto fields = FormCompositor::st_Resolve(groupId, content);
+            auto fields = FormCompositor::st_Resolve(content);
             return Group<fields.size()>{
                 .placement = enums::Placement::Right,
                 .groupId = groupId,
@@ -75,7 +90,7 @@ namespace unitoffice::personaleventsbuilder::core::presentation::form {
         }
 
         static consteval auto st_Below(enums::GroupId groupId, grid::RegionKey regionKey, auto content) {
-            auto fields = FormCompositor::st_Resolve(groupId, content);
+            auto fields = FormCompositor::st_Resolve(content);
             return Group<fields.size()>{
                 .placement = enums::Placement::Below,
                 .groupId = groupId,

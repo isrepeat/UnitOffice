@@ -94,8 +94,6 @@
   <string id="Tr_ModeTreatmentToMedicalLeave.Content">Лікування → відпустка для лікування</string>
   <string id="Tr_ModeMedicalLeaveToHospital.Content">Відпустка для лікування → лікування в лікарні</string>
   <string id="Tr_ModeAbsenceToAssignment.Content">СЗЧ → Відрядження</string>
-  <string id="Tr_Field_hospital">Лікарня</string>
-  <string id="Tr_Field_hospital_shortName">Лікарня.СкороченаНазва</string>
   <string id="Tr_Field_departure_date">Вибуття.Дата</string>
   <string id="Tr_AddDocument">Додати документ</string>
   <string id="Tr_Field_person_rank">Звання</string>

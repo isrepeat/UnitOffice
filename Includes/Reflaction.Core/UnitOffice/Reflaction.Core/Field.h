@@ -45,13 +45,13 @@ namespace unitoffice::reflaction::core {
         std::vector<FieldInfo> children;
     };
 
-    template<class TPath, class TSchema = std::monostate, bool Collection = false, class TMetadata = std::monostate>
+    template<class TPath, class TSchema = std::monostate, bool TCollection = false, class TMetadata = std::monostate>
     struct Field {
         using Root_t = typename TPath::Root_t;
         using Value_t = typename TPath::Value_t;
         static constexpr bool optional = details::Value_t<Value_t>::optional;
-        static constexpr bool collection = Collection;
-        static constexpr bool nested = !Collection && !std::is_same_v<TSchema, std::monostate>;
+        static constexpr bool collection = TCollection;
+        static constexpr bool nested = !TCollection && !std::is_same_v<TSchema, std::monostate>;
         static constexpr bool computed = details::isProperty<TPath>;
         static constexpr bool writable = concepts::WritablePath<TPath>;
 
@@ -63,7 +63,7 @@ namespace unitoffice::reflaction::core {
 
         template<class T>
         consteval auto With(T value) const {
-            return Field<TPath, TSchema, Collection, T>{
+            return Field<TPath, TSchema, TCollection, T>{
                 this->name,
                 this->path,
                 this->schema,
