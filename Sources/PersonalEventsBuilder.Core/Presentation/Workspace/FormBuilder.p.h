@@ -10,7 +10,7 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
         //
         // Api
         //
-        static GridLayout_t st_CreateLayout(std::span<const enums::GroupId> groups);
+        static GridLayout_t st_CreateLayout(std::span<const enums::GroupId> groupIds);
         static void st_AppendDocument(GridLayout_t& layout);
     };
 }

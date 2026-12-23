@@ -1,12 +1,14 @@
 #pragma once
-#include "UnitOffice/PersonalEventsBuilder.Core/Presentation/Grid/GridCompositor.h"
-
 #include "../../Definitions/StyleTraitsSpecializations.p.h"
 #include "../../Definitions/Personnel.p.h"
 #include "../../Definitions/Event.p.h"
-#include "../Form/Extension.p.h"
+#include "../Form/FormButtonLayoutDesc.p.h"
 
-#include <array>
+#include "UnitOffice/PersonalEventsBuilder.Core/Presentation/Grid/GridCompositor.h"
+#include "UnitOffice/PersonalEventsBuilder.Core/Enums/GroupId.h"
+
+#include <cstddef>
+#include <tuple>
 
 namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
     struct FormComposition {
@@ -35,31 +37,44 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
 
         static constexpr auto documentAnchor = primary[definitions::Event::Fields::documentType];
         static constexpr form::FormButtonLayoutDesc addDocument{
-            .groupId = enums::GroupId::FormBtnDocument,
             .regionId = enums::RegionId::FieldBtnAddDocument,
-            .anchor = documentAnchor,
-            .direction = enums::GridDirection::Above,
         };
-        static constexpr auto buttons = grid::GridCompositor::st_Row(addDocument);
 
-        static constexpr auto eventPlace = grid::GridCompositor::st_Row(definitions::Event::Fields::eventPlace);
-        static constexpr auto arrivalDate = grid::GridCompositor::st_Row(definitions::Event::Fields::arrivalDate);
-        static constexpr auto departureDate = grid::GridCompositor::st_Row(definitions::Event::Fields::departureDate);
-        static constexpr auto departureTerm = grid::GridCompositor::st_Row(definitions::Event::Fields::departureTerm);
-        static constexpr auto statusChangeDate = grid::GridCompositor::st_Row(definitions::Event::Fields::statusChangeDate);
         static constexpr auto document = grid::GridCompositor::st_Row(
             definitions::Event::Fields::documentType,
             definitions::Event::Fields::documentNumber,
             definitions::Event::Fields::documentDate
         );
 
-        static constexpr std::array extensions{
-            form::Extension{ enums::Placement::Left, enums::GroupId::FormEventPlace, eventPlace.regions },
-            form::Extension{ enums::Placement::Right, enums::GroupId::FormArrivalDate, arrivalDate.regions },
-            form::Extension{ enums::Placement::Right, enums::GroupId::FormDepartureDate, departureDate.regions },
-            form::Extension{ enums::Placement::Right, enums::GroupId::FormDepartureTerm, departureTerm.regions },
-            form::Extension{ enums::Placement::Right, enums::GroupId::FormStatusChangeDate, statusChangeDate.regions },
-            form::Extension{ enums::Placement::Below, enums::GroupId::FormExDocument, document.regions, documentAnchor },
-        };
+        static constexpr auto composition = grid::GridCompositor::st_Compose(
+            grid::GridCompositor::st_Primary(enums::GroupId::Form, primary),
+            grid::GridCompositor::st_Left(enums::GroupId::FormEventPlace, definitions::Event::Fields::eventPlace),
+            grid::GridCompositor::st_Right(enums::GroupId::FormArrivalDate, definitions::Event::Fields::arrivalDate),
+            grid::GridCompositor::st_Right(enums::GroupId::FormDepartureDate, definitions::Event::Fields::departureDate),
+            grid::GridCompositor::st_Right(enums::GroupId::FormDepartureTerm, definitions::Event::Fields::departureTerm),
+            grid::GridCompositor::st_Right(enums::GroupId::FormStatusChangeDate, definitions::Event::Fields::statusChangeDate),
+            grid::GridCompositor::st_Above(enums::GroupId::FormBtnDocument, addDocument, documentAnchor),
+            grid::GridCompositor::st_Below(enums::GroupId::FormExDocument, document, documentAnchor)
+        );
+
+        static constexpr bool HasUniqueRegionIds(const auto& group) {
+            const auto& regions = group.gridComposition.regions;
+            for (std::size_t i = 0; i < regions.size(); ++i) {
+                for (std::size_t j = 0; j < i; ++j) {
+                    if (regions[i].content->regionId == regions[j].content->regionId) {
+                        return false;
+                    }
+                }
+            }
+            return true;
+        }
     };
+
+    // Одинаковые поля допустимы в разных группах, но не дважды в одной.
+    static_assert(std::apply(
+        [](const auto&... groups) {
+            return (FormComposition::HasUniqueRegionIds(groups) && ...);
+        },
+        FormComposition::composition.groups
+    ));
 }

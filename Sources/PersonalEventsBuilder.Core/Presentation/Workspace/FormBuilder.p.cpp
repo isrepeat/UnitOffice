@@ -6,7 +6,7 @@
 
 #include <algorithm>
 #include <stdexcept>
-#include <cstddef>
+#include <optional>
 #include <cstdint>
 #include <limits>
 #include <memory>
@@ -15,134 +15,140 @@
 
 namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
     namespace details {
-        using Entry_t = GridLayout_t::Entry;
+        struct GroupBuilder {
+            using Entry_t = GridLayout_t::Entry;
 
-        // Одна декларация может входить в разные строки, но внутри строки ключи уникальны.
-        constexpr bool HasUniqueRegionIds(const auto& regions) {
-            for (std::size_t i = 0; i < regions.size(); ++i) {
-                for (std::size_t j = 0; j < i; ++j) {
-                    if (regions[i].content->regionId == regions[j].content->regionId) {
-                        return false;
-                    }
+            static enums::Placement Placement(std::optional<enums::GridDirection> direction) {
+                if (!direction) {
+                    return enums::Placement::Primary;
+                }
+                switch (*direction) {
+                    case enums::GridDirection::Left: return enums::Placement::Left;
+                    case enums::GridDirection::Right: return enums::Placement::Right;
+                    case enums::GridDirection::Above: return enums::Placement::Above;
+                    case enums::GridDirection::Below: return enums::Placement::Below;
+                    default: throw std::invalid_argument("Unknown grid direction");
                 }
             }
-            return true;
-        }
 
-        static_assert(HasUniqueRegionIds(FormComposition::primary.regions));
-        static_assert(HasUniqueRegionIds(FormComposition::buttons.regions));
-        static_assert(std::ranges::all_of(FormComposition::extensions, [](const auto& extension) {
-            return HasUniqueRegionIds(extension.fields);
-        }));
-
-        std::vector<Entry_t> CreateFields(
-            enums::GroupId groupId,
-            std::span<const grid::GridRegion<const form::FormFieldLayoutDesc*>> fields,
-            enums::Placement placement,
-            std::uint64_t occurrence = 0
-        ) {
-            std::vector<Entry_t> entries;
-            entries.reserve(fields.size());
-            for (const auto& field : fields) {
-                entries.push_back({
+            static Entry_t CreateEntry(const auto& group, const grid::GridRegion<const form::FormFieldLayoutDesc*>& field, std::uint64_t occurrence) {
+                return {
                     .region = {
                         .bounds = field.bounds,
-                        .content = std::make_shared<FieldContent>(*field.content, placement),
+                        .content = std::make_shared<FieldContent>(*field.content, GroupBuilder::Placement(group.direction)),
                         .presentation = { .showBackgroundGridLines = false },
                     },
-                    .key = RegionKey{ groupId, field.content->regionId, occurrence },
-                });
+                    .key = RegionKey{ group.key, field.content->regionId, occurrence },
+                };
             }
-            return entries;
-        }
 
-        std::uint64_t NextOccurrence(const GridLayout_t& layout, enums::GroupId groupId) {
-            std::uint64_t next = 0;
-            for (const auto& entry : layout.entries) {
-                if (entry.key && entry.key->groupId == groupId) {
-                    if (entry.key->occurrence == (std::numeric_limits<std::uint64_t>::max)()) {
-                        throw std::overflow_error("Document occurrence overflow");
-                    }
-                    next = std::max(next, entry.key->occurrence + 1);
+            static Entry_t CreateEntry(const auto& group, const grid::GridRegion<const form::FormButtonLayoutDesc*>& button, std::uint64_t occurrence) {
+                return {
+                    .region = {
+                        .bounds = button.bounds,
+                        .content = ButtonContent{ button.content->regionId },
+                        .presentation = button.presentation,
+                    },
+                    .key = RegionKey{ group.key, button.content->regionId, occurrence },
+                };
+            }
+
+            static std::vector<Entry_t> CreateEntries(const auto& group, std::uint64_t occurrence = 0) {
+                const auto& regions = group.gridComposition.regions;
+                std::vector<Entry_t> entries;
+                entries.reserve(regions.size());
+                for (const auto& region : regions) {
+                    entries.push_back(GroupBuilder::CreateEntry(group, region, occurrence));
                 }
+                return entries;
             }
-            return next;
-        }
 
-        const form::Extension& FindExtension(enums::GroupId groupId) {
-            const auto& extensions = FormComposition::extensions;
-            const auto found = std::ranges::find(extensions, groupId, &form::Extension::groupId);
-            if (found == extensions.end()) {
-                throw std::invalid_argument("Unknown form group");
+            static std::uint64_t NextOccurrence(const GridLayout_t& layout, enums::GroupId groupId) {
+                std::uint64_t next = 0;
+                for (const auto& entry : layout.entries) {
+                    if (entry.key && entry.key->groupId == groupId) {
+                        if (entry.key->occurrence == (std::numeric_limits<std::uint64_t>::max)()) {
+                            throw std::overflow_error("Form group occurrence overflow");
+                        }
+                        next = std::max(next, entry.key->occurrence + 1);
+                    }
+                }
+                return next;
             }
-            return *found;
-        }
+
+            static grid::GridArea AddGroup(GridLayout_t& data, const auto& group, grid::GridArea anchor) {
+                const auto occurrence = GroupBuilder::NextOccurrence(data, group.key);
+                grid::GridLayout gridLayout{
+                    data,
+                };
+                return gridLayout.Add(
+                    GroupBuilder::CreateEntries(group, occurrence),
+                    grid::GridPlacement{
+                        .anchor = anchor,
+                        .direction = group.direction.value(),
+                        .collisionPolicy = occurrence > 0 ? enums::CollisionPolicy::FindFree : enums::CollisionPolicy::Reject,
+                    }
+                );
+            }
+        };
     } // namespace details
 
     //
     // Api
     //
-    GridLayout_t FormBuilder::st_CreateLayout(std::span<const enums::GroupId> groups) {
+    GridLayout_t FormBuilder::st_CreateLayout(std::span<const enums::GroupId> groupIds) {
+        // Режим начинается с основной группы, относительно неё размещаются остальные.
+        const auto& primary = FormComposition::composition.Primary();
+        if (groupIds.empty() || groupIds.front() != primary.key) {
+            throw std::invalid_argument("Expected primary form group");
+        }
         GridLayout_t data{};
         data.contentBounds = FormComposition::formBounds;
-        grid::GridLayout layout{ data };
-        const auto root = layout.Add(
-            details::CreateFields(enums::GroupId::Form, FormComposition::primary.regions, enums::Placement::Primary)
-        );
+        grid::GridLayout gridLayout{
+            data,
+        };
+        const auto root = gridLayout.Add(details::GroupBuilder::CreateEntries(primary));
 
-        // Слева добавляем группы в обратном порядке, начиная с ближайшей к основной строке.
+        // Группы без явного якоря продолжают ряд от соответствующего края формы.
         auto left = root;
-        for (auto it = groups.rbegin(); it != groups.rend(); ++it) {
-            const auto& extension = details::FindExtension(*it);
-            if (extension.placement == enums::Placement::Left) {
-                left = layout.Add(
-                    details::CreateFields(extension.groupId, extension.fields, extension.placement),
-                    grid::GridPlacement{ left, enums::GridDirection::Left }
-                );
-            }
-        }
-
-        // Справа группы следуют в порядке, заданном режимом.
         auto right = root;
-        for (const auto id : groups) {
-            const auto& extension = details::FindExtension(id);
-            if (extension.placement == enums::Placement::Right) {
-                right = layout.Add(
-                    details::CreateFields(extension.groupId, extension.fields, extension.placement),
-                    grid::GridPlacement{ right, enums::GridDirection::Right }
-                );
+        const auto placeFn = [&](const auto& group) {
+            auto& edge = group.direction == enums::GridDirection::Left ? left : right;
+            const bool horizontal = group.direction == enums::GridDirection::Left || group.direction == enums::GridDirection::Right;
+            const auto anchor = group.anchor.value_or(horizontal ? edge : root);
+            const auto bounds = details::GroupBuilder::AddGroup(data, group, anchor);
+            if (horizontal && !group.anchor) {
+                edge = bounds;
             }
+        };
+
+        // Слева начинаем с ближайшей к основной строке группы.
+        const auto extensions = groupIds.subspan(1);
+        const auto placeLeftFn = [&](const auto& group) {
+            if (group.direction == enums::GridDirection::Left) {
+                placeFn(group);
+            }
+        };
+        for (auto it = extensions.rbegin(); it != extensions.rend(); ++it) {
+            FormComposition::composition.Visit(*it, placeLeftFn);
         }
 
-        // Размещаем кнопки относительно полей формы.
-        for (const auto& button : FormComposition::buttons.regions) {
-            const auto& desc = *button.content;
-            layout.Add(
-                GridLayout_t::Entry{
-                    .region = {
-                        .bounds = button.bounds,
-                        .content = ButtonContent{ desc.regionId },
-                        .presentation = button.presentation,
-                    },
-                    .key = RegionKey{ desc.groupId, desc.regionId },
-                },
-                grid::GridPlacement{ desc.anchor, desc.direction }
-            );
+        // Остальные группы следуют в порядке режима, включая повторные строки документов.
+        const auto placeRemainingFn = [&](const auto& group) {
+            if (group.direction != enums::GridDirection::Left) {
+                placeFn(group);
+            }
+        };
+        for (const auto groupId : extensions) {
+            FormComposition::composition.Visit(groupId, placeRemainingFn);
         }
         return data;
     }
 
     void FormBuilder::st_AppendDocument(GridLayout_t& layout) {
-        const auto& extension = details::FindExtension(enums::GroupId::FormExDocument);
-        grid::GridLayout gridLayout{ layout };
-        const auto occurrence = details::NextOccurrence(layout, extension.groupId);
-        gridLayout.Add(
-            details::CreateFields(extension.groupId, extension.fields, extension.placement, occurrence),
-            grid::GridPlacement{
-                .anchor = extension.anchor.value(),
-                .direction = enums::GridDirection::Below,
-                .collisionPolicy = enums::CollisionPolicy::FindFree,
-            }
-        );
+        const auto appendFn = [&](const auto& group) {
+            details::GroupBuilder::AddGroup(layout, group, group.anchor.value());
+        };
+        FormComposition::composition.Visit(enums::GroupId::FormExDocument, appendFn);
     }
 }

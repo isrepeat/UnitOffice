@@ -6,6 +6,9 @@
 
 namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
     struct WorkspacePresentation {
-        static WorkspaceLayout st_Create(std::span<const enums::GroupId> groups);
+        static WorkspaceLayout st_Create(std::span<const enums::GroupId> groupIds);
+
+    private:
+        static GridLayout_t st_CreateCandidates();
     };
 }

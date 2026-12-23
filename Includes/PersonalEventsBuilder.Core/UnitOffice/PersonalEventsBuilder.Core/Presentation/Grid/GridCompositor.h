@@ -4,6 +4,7 @@
 
 #include "GridComposition.h"
 #include "GridElement.h"
+#include "GridGroups.h"
 #include "GridArea.h"
 
 #include <type_traits>
@@ -12,8 +13,8 @@
 #include <optional>
 #include <cstddef>
 #include <cstdint>
-#include <memory>
 #include <utility>
+#include <memory>
 #include <array>
 #include <span>
 
@@ -39,44 +40,122 @@ namespace unitoffice::personaleventsbuilder::core::presentation::grid {
             return binding;
         }
 
+        template<class TElement, std::size_t TSize>
+        static constexpr auto st_AsComposition(const GridComposition<TElement, TSize>& gridComposition) {
+            return gridComposition;
+        }
+
+        template<class TElement>
+            requires (concepts::IsDerivedFromGridElement<TElement> || std::same_as<std::remove_cv_t<TElement>, GridSize>)
+        static constexpr auto st_AsComposition(TElement& element) {
+            return GridCompositor::st_Row(element);
+        }
+
+        template<class TKey, class TContent>
+        static constexpr auto st_Group(TKey key, TContent&& content, std::optional<enums::GridDirection> direction, std::optional<GridArea> anchor) {
+            return GridGroup{
+                key,
+                GridCompositor::st_AsComposition(std::forward<TContent>(content)),
+                direction,
+                anchor,
+            };
+        }
+
     public:
         GridCompositor() = delete;
 
+        //
+        // Api
+        //
         template<concepts::IsDerivedFromGridElement TElement>
         static constexpr auto st_Align(TElement& element, GridRange gridRange) {
-            st_Validate(gridRange);
+            GridCompositor::st_Validate(gridRange);
             return GridBinding<std::remove_cv_t<TElement>>{ std::addressof(element), gridRange };
         }
 
         template<typename... TElements>
-            requires requires(TElements&&... elements) { std::array{ st_Bind(std::forward<TElements>(elements))... }; }
+            requires requires(TElements&&... elements) { std::array{ GridCompositor::st_Bind(std::forward<TElements>(elements))... }; }
         static constexpr auto st_Row(TElements&&... elements) {
-            return st_Sequence(true, std::array{ st_Bind(std::forward<TElements>(elements))... });
+            return GridCompositor::st_Sequence(true, std::array{ GridCompositor::st_Bind(std::forward<TElements>(elements))... });
         }
 
         template<typename... TElements>
-            requires requires(TElements&&... elements) { std::array{ st_Bind(std::forward<TElements>(elements))... }; }
+            requires requires(TElements&&... elements) { std::array{ GridCompositor::st_Bind(std::forward<TElements>(elements))... }; }
         static constexpr auto st_Column(TElements&&... elements) {
-            return st_Sequence(false, std::array{ st_Bind(std::forward<TElements>(elements))... });
+            return GridCompositor::st_Sequence(false, std::array{ GridCompositor::st_Bind(std::forward<TElements>(elements))... });
+        }
+
+        template<class TKey, class TContent>
+            requires requires { GridCompositor::st_AsComposition(std::declval<TContent>()); }
+        static constexpr auto st_Primary(TKey key, TContent&& content) {
+            return GridCompositor::st_Group(key, std::forward<TContent>(content), {}, {});
+        }
+
+        template<class TKey, class TContent>
+            requires (!std::same_as<TKey, GridArea> && requires { GridCompositor::st_AsComposition(std::declval<TContent>()); })
+        static constexpr auto st_Left(TKey key, TContent&& content, std::optional<GridArea> anchor = {}) {
+            return GridCompositor::st_Group(key, std::forward<TContent>(content), enums::GridDirection::Left, anchor);
+        }
+
+        template<class TKey, class TContent>
+            requires (!std::same_as<TKey, GridArea> && requires { GridCompositor::st_AsComposition(std::declval<TContent>()); })
+        static constexpr auto st_Right(TKey key, TContent&& content, std::optional<GridArea> anchor = {}) {
+            return GridCompositor::st_Group(key, std::forward<TContent>(content), enums::GridDirection::Right, anchor);
+        }
+
+        template<class TKey, class TContent>
+            requires (!std::same_as<TKey, GridArea> && requires { GridCompositor::st_AsComposition(std::declval<TContent>()); })
+        static constexpr auto st_Above(TKey key, TContent&& content, std::optional<GridArea> anchor = {}) {
+            return GridCompositor::st_Group(key, std::forward<TContent>(content), enums::GridDirection::Above, anchor);
+        }
+
+        template<class TKey, class TContent>
+            requires (!std::same_as<TKey, GridArea> && requires { GridCompositor::st_AsComposition(std::declval<TContent>()); })
+        static constexpr auto st_Below(TKey key, TContent&& content, std::optional<GridArea> anchor = {}) {
+            return GridCompositor::st_Group(key, std::forward<TContent>(content), enums::GridDirection::Below, anchor);
+        }
+
+        template<class TKey, class TPrimary, class... TCompositions>
+        static constexpr auto st_Compose(GridGroup<TKey, TPrimary> primary, GridGroup<TKey, TCompositions>... groups) {
+            // У основной группы нет направления, остальные размещаются относительно якоря.
+            if (primary.direction || (!groups.direction || ...)) {
+                throw std::invalid_argument("Expected a single leading primary group");
+            }
+
+            // Ключ однозначно определяет группу даже при разных типах содержимого.
+            const std::array keys{
+                primary.key,
+                groups.key...,
+            };
+            for (std::size_t i = 0; i < keys.size(); ++i) {
+                for (std::size_t j = 0; j < i; ++j) {
+                    if (keys[i] == keys[j]) {
+                        throw std::invalid_argument("Duplicate grid group");
+                    }
+                }
+            }
+            return GridGroups<TKey, decltype(primary), decltype(groups)...>{
+                { primary, groups... },
+            };
         }
 
         static constexpr GridArea st_FromRanges(GridRange horizontal, GridRange vertical) {
-            st_Validate(horizontal);
-            st_Validate(vertical);
+            GridCompositor::st_Validate(horizontal);
+            GridCompositor::st_Validate(vertical);
             return { horizontal.offset, vertical.offset, horizontal.size, vertical.size };
         }
 
         static constexpr GridArea st_At(GridPoint gridPoint, GridSize gridSize) {
-            return st_FromRanges({ gridPoint.x, gridSize.width }, { gridPoint.y, gridSize.height });
+            return GridCompositor::st_FromRanges({ gridPoint.x, gridSize.width }, { gridPoint.y, gridSize.height });
         }
 
         static constexpr GridRange st_Span(GridRange first, GridRange last) {
-            st_Validate(first);
-            st_Validate(last);
+            GridCompositor::st_Validate(first);
+            GridCompositor::st_Validate(last);
             if (last.offset < first.offset || last.End() < first.End()) {
                 throw std::invalid_argument("Reversed grid span");
             }
-            return { first.offset, st_Checked(last.End() - first.offset) };
+            return { first.offset, GridCompositor::st_Checked(last.End() - first.offset) };
         }
 
         static constexpr int st_TotalSize(std::span<const int> sizes, int initial = 0) {
@@ -87,7 +166,7 @@ namespace unitoffice::personaleventsbuilder::core::presentation::grid {
                 if (size <= 0) {
                     throw std::invalid_argument("Invalid grid extent");
                 }
-                initial = st_Checked(Coordinate_t{ initial } + size);
+                initial = GridCompositor::st_Checked(Coordinate_t{ initial } + size);
             }
             return initial;
         }
@@ -98,14 +177,14 @@ namespace unitoffice::personaleventsbuilder::core::presentation::grid {
                 return {};
             }
             if (first == GridArea{}) {
-                return st_At(second.Origin(), second.Size());
+                return GridCompositor::st_At(second.Origin(), second.Size());
             }
             if (second == GridArea{}) {
-                return st_At(first.Origin(), first.Size());
+                return GridCompositor::st_At(first.Origin(), first.Size());
             }
-            return st_FromRanges(
-                st_Envelope(first.Horizontal(), second.Horizontal()),
-                st_Envelope(first.Vertical(), second.Vertical())
+            return GridCompositor::st_FromRanges(
+                GridCompositor::st_Envelope(first.Horizontal(), second.Horizontal()),
+                GridCompositor::st_Envelope(first.Vertical(), second.Vertical())
             );
         }
 
@@ -113,15 +192,15 @@ namespace unitoffice::personaleventsbuilder::core::presentation::grid {
             if (first == GridArea{} || second == GridArea{}) {
                 return false;
             }
-            return st_Overlaps(first.Horizontal(), second.Horizontal())
-                && st_Overlaps(first.Vertical(), second.Vertical());
+            return GridCompositor::st_Overlaps(first.Horizontal(), second.Horizontal())
+                && GridCompositor::st_Overlaps(first.Vertical(), second.Vertical());
         }
 
         static constexpr GridArea st_Rebase(GridArea area, GridPoint from, GridPoint to) {
-            return st_At(
+            return GridCompositor::st_At(
                 {
-                    st_Checked(Coordinate_t{ to.x } + area.x - from.x),
-                    st_Checked(Coordinate_t{ to.y } + area.y - from.y),
+                    GridCompositor::st_Checked(Coordinate_t{ to.x } + area.x - from.x),
+                    GridCompositor::st_Checked(Coordinate_t{ to.y } + area.y - from.y),
                 },
                 area.Size()
             );
@@ -139,8 +218,8 @@ namespace unitoffice::personaleventsbuilder::core::presentation::grid {
             }
             const auto horizontal = anchor.Horizontal();
             const auto vertical = anchor.Vertical();
-            st_Validate(horizontal);
-            st_Validate(vertical);
+            GridCompositor::st_Validate(horizontal);
+            GridCompositor::st_Validate(vertical);
 
             // Вдоль направления задаём отступ, поперёк него выравниваем границы.
             switch (gridDirection) {
@@ -149,14 +228,14 @@ namespace unitoffice::personaleventsbuilder::core::presentation::grid {
                     const auto x = gridDirection == enums::GridDirection::Left
                         ? Coordinate_t{ anchor.x } - gap - gridSize.width
                         : horizontal.End() + gap;
-                    return st_At({ st_Checked(x), st_Align(vertical, gridSize.height, gridAlignment) }, gridSize);
+                    return GridCompositor::st_At({ GridCompositor::st_Checked(x), GridCompositor::st_Align(vertical, gridSize.height, gridAlignment) }, gridSize);
                 }
                 case enums::GridDirection::Above:
                 case enums::GridDirection::Below: {
                     const auto y = gridDirection == enums::GridDirection::Above
                         ? Coordinate_t{ anchor.y } - gap - gridSize.height
                         : vertical.End() + gap;
-                    return st_At({ st_Align(horizontal, gridSize.width, gridAlignment), st_Checked(y) }, gridSize);
+                    return GridCompositor::st_At({ GridCompositor::st_Align(horizontal, gridSize.width, gridAlignment), GridCompositor::st_Checked(y) }, gridSize);
                 }
                 default:
                     throw std::invalid_argument("Unknown grid direction");
@@ -164,19 +243,19 @@ namespace unitoffice::personaleventsbuilder::core::presentation::grid {
         }
 
         static constexpr GridArea st_Left(GridArea anchor, GridSize gridSize, enums::GridAlignment gridAlignment = enums::GridAlignment::Start, int gap = 0) {
-            return st_Place(anchor, gridSize, enums::GridDirection::Left, gridAlignment, gap);
+            return GridCompositor::st_Place(anchor, gridSize, enums::GridDirection::Left, gridAlignment, gap);
         }
 
         static constexpr GridArea st_Right(GridArea anchor, GridSize gridSize, enums::GridAlignment gridAlignment = enums::GridAlignment::Start, int gap = 0) {
-            return st_Place(anchor, gridSize, enums::GridDirection::Right, gridAlignment, gap);
+            return GridCompositor::st_Place(anchor, gridSize, enums::GridDirection::Right, gridAlignment, gap);
         }
 
         static constexpr GridArea st_Above(GridArea anchor, GridSize gridSize, enums::GridAlignment gridAlignment = enums::GridAlignment::Start, int gap = 0) {
-            return st_Place(anchor, gridSize, enums::GridDirection::Above, gridAlignment, gap);
+            return GridCompositor::st_Place(anchor, gridSize, enums::GridDirection::Above, gridAlignment, gap);
         }
 
         static constexpr GridArea st_Below(GridArea anchor, GridSize gridSize, enums::GridAlignment gridAlignment = enums::GridAlignment::Start, int gap = 0) {
-            return st_Place(anchor, gridSize, enums::GridDirection::Below, gridAlignment, gap);
+            return GridCompositor::st_Place(anchor, gridSize, enums::GridDirection::Below, gridAlignment, gap);
         }
 
     private:
@@ -193,18 +272,18 @@ namespace unitoffice::personaleventsbuilder::core::presentation::grid {
                 }
 
                 // Первая привязка задаёт начало, остальные сохраняют порядок и промежутки.
-                const auto size = st_Size(*element);
+                const auto size = GridCompositor::st_Size(*element);
                 const auto axis = range.value_or(GridRange{ cursor, horizontal ? size.width : size.height });
                 if (index && axis.offset < cursor) {
                     throw std::invalid_argument("Overlapping or unordered grid elements");
                 }
                 result.regions[index] = {
                     .bounds = horizontal
-                        ? st_FromRanges(axis, { 0, size.height })
-                        : st_FromRanges({ 0, size.width }, axis),
+                        ? GridCompositor::st_FromRanges(axis, { 0, size.height })
+                        : GridCompositor::st_FromRanges({ 0, size.width }, axis),
                     .content = element,
                 };
-                cursor = st_Checked(axis.End());
+                cursor = GridCompositor::st_Checked(axis.End());
             }
             return result;
         }
@@ -233,19 +312,19 @@ namespace unitoffice::personaleventsbuilder::core::presentation::grid {
             if (gridRange.size <= 0) {
                 throw std::invalid_argument("Invalid grid extent");
             }
-            st_Checked(gridRange.End());
+            GridCompositor::st_Checked(gridRange.End());
         }
 
         static constexpr GridRange st_Envelope(GridRange first, GridRange second) {
-            st_Validate(first);
-            st_Validate(second);
+            GridCompositor::st_Validate(first);
+            GridCompositor::st_Validate(second);
             const int offset = std::min(first.offset, second.offset);
-            return { offset, st_Checked(std::max(first.End(), second.End()) - offset) };
+            return { offset, GridCompositor::st_Checked(std::max(first.End(), second.End()) - offset) };
         }
 
         static constexpr bool st_Overlaps(GridRange first, GridRange second) {
-            st_Validate(first);
-            st_Validate(second);
+            GridCompositor::st_Validate(first);
+            GridCompositor::st_Validate(second);
             return first.offset < second.End() && second.offset < first.End();
         }
 
@@ -253,8 +332,8 @@ namespace unitoffice::personaleventsbuilder::core::presentation::grid {
             const int difference = anchor.size - size;
             switch (gridAlignment) {
                 case enums::GridAlignment::Start: return anchor.offset;
-                case enums::GridAlignment::Center: return st_Checked(Coordinate_t{ anchor.offset } + difference / 2);
-                case enums::GridAlignment::End: return st_Checked(anchor.End() - size);
+                case enums::GridAlignment::Center: return GridCompositor::st_Checked(Coordinate_t{ anchor.offset } + difference / 2);
+                case enums::GridAlignment::End: return GridCompositor::st_Checked(anchor.End() - size);
                 default: throw std::invalid_argument("Unknown grid alignment");
             }
         }

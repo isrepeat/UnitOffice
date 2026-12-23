@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <stdexcept>
+#include <array>
 
 namespace unitoffice::personaleventsbuilder::core {
     namespace details {
@@ -128,6 +129,13 @@ namespace unitoffice::personaleventsbuilder::core {
 
     EventModeCatalog::EventModeCatalog()
         : modes{ details::CreateDefaultModes() } {
+        static constexpr std::array commonGroups{
+            enums::GroupId::Form,
+            enums::GroupId::FormBtnDocument,
+        };
+        for (auto& mode : this->modes) {
+            mode.formGroups.insert(mode.formGroups.begin(), commonGroups.begin(), commonGroups.end());
+        }
     }
 
     //

@@ -13,6 +13,7 @@
 #include <memory>
 #include <vector>
 #include <array>
+#include <tuple>
 
 namespace peb = unitoffice::personaleventsbuilder::core;
 namespace form = peb::presentation::form;
@@ -62,36 +63,33 @@ namespace tests {
     static_assert(!concepts::IsRowArgument<const unitoffice::excel::core::Column&>);
 
     void CheckComposition() {
-        using grid::GridArea;
-        using grid::GridCompositor;
-
         // Равные по значению декларации различаются по адресу.
         static constexpr Element first{ 7 };
         static constexpr Element second{ 8 };
         static constexpr Element third{ 7 };
-        constexpr auto row = GridCompositor::st_Row(first, second, third);
-        constexpr auto column = GridCompositor::st_Column(first, second, third);
-        static_assert(row[first] == GridArea{ 0, 0, 4, 3 });
-        static_assert(row[third] == GridArea{ 5, 0, 4, 3 });
-        static_assert(column[second] == GridArea{ 0, 3, 1, 3 });
-        static_assert(column[third] == GridArea{ 0, 6, 4, 3 });
+        constexpr auto row = grid::GridCompositor::st_Row(first, second, third);
+        constexpr auto column = grid::GridCompositor::st_Column(first, second, third);
+        static_assert(row[first] == grid::GridArea{ 0, 0, 4, 3 });
+        static_assert(row[third] == grid::GridArea{ 5, 0, 4, 3 });
+        static_assert(column[second] == grid::GridArea{ 0, 3, 1, 3 });
+        static_assert(column[third] == grid::GridArea{ 0, 6, 4, 3 });
 
         // Привязки сохраняют промежутки, свободные элементы следуют за ближайшим правым краем.
-        constexpr auto aligned = GridCompositor::st_Row(
-            GridCompositor::st_Align(first, { -2, 2 }),
+        constexpr auto aligned = grid::GridCompositor::st_Row(
+            grid::GridCompositor::st_Align(first, { -2, 2 }),
             second,
-            GridCompositor::st_Align(third, { 3, 2 })
+            grid::GridCompositor::st_Align(third, { 3, 2 })
         );
-        static_assert(aligned[first] == GridArea{ -2, 0, 2, 3 });
-        static_assert(aligned[second] == GridArea{ 0, 0, 1, 3 });
-        static_assert(aligned[third] == GridArea{ 3, 0, 2, 3 });
-        constexpr auto vertical = GridCompositor::st_Column(
+        static_assert(aligned[first] == grid::GridArea{ -2, 0, 2, 3 });
+        static_assert(aligned[second] == grid::GridArea{ 0, 0, 1, 3 });
+        static_assert(aligned[third] == grid::GridArea{ 3, 0, 2, 3 });
+        constexpr auto vertical = grid::GridCompositor::st_Column(
             first,
-            GridCompositor::st_Align(second, { 4, 2 })
+            grid::GridCompositor::st_Align(second, { 4, 2 })
         );
-        static_assert(vertical[second] == GridArea{ 0, 4, 1, 2 });
+        static_assert(vertical[second] == grid::GridArea{ 0, 4, 1, 2 });
         try {
-            GridCompositor::st_Row(first, GridCompositor::st_Align(second, { 3, 2 }));
+            grid::GridCompositor::st_Row(first, grid::GridCompositor::st_Align(second, { 3, 2 }));
             assert(false);
         } catch (const std::invalid_argument&) {
         }
@@ -99,8 +97,18 @@ namespace tests {
         // Явные размеры можно компоновать без специализации стилей.
         static constexpr grid::GridSize small{ 2, 1 };
         static constexpr grid::GridSize large{ 4, 5 };
-        constexpr auto sizes = GridCompositor::st_Column(small, large);
-        static_assert(sizes[large] == GridArea{ 0, 1, 4, 5 });
+        constexpr auto sizes = grid::GridCompositor::st_Column(small, large);
+        static_assert(sizes[large] == grid::GridArea{ 0, 1, 4, 5 });
+
+        // Два объявления с одним ключом неоднозначны, даже если содержимое разное.
+        try {
+            grid::GridCompositor::st_Compose(
+                grid::GridCompositor::st_Primary(1, first),
+                grid::GridCompositor::st_Right(1, column)
+            );
+            assert(false);
+        } catch (const std::invalid_argument&) {
+        }
 
         try {
             row[Element{ 7 }];
@@ -108,7 +116,7 @@ namespace tests {
         } catch (const std::invalid_argument&) {
         }
         try {
-            GridCompositor::st_Row(first, second, first);
+            grid::GridCompositor::st_Row(first, second, first);
             assert(false);
         } catch (const std::invalid_argument&) {
         }
@@ -221,6 +229,30 @@ namespace tests {
     }
 }
 
+namespace tests {
+    // Один набор объединяет разные типы элементов с обычными числовыми ключами.
+    static constexpr Element firstElement{
+        7,
+    };
+    static constexpr Element secondElement{
+        8,
+    };
+    static constexpr grid::GridSize buttonSize{
+        2,
+        1,
+    };
+    static constexpr auto composition = grid::GridCompositor::st_Compose(
+        grid::GridCompositor::st_Primary(0, firstElement),
+        grid::GridCompositor::st_Right(1, grid::GridCompositor::st_Column(firstElement, secondElement)),
+        grid::GridCompositor::st_Above(2, buttonSize, grid::GridArea{ 1, 0, 2, 3 })
+    );
+    static_assert(composition.Primary().key == 0);
+    static_assert(!composition.Primary().direction);
+    static_assert(std::get<1>(composition.groups).gridComposition[secondElement].y == 3);
+    static_assert(std::get<2>(composition.groups).anchor->x == 1);
+    static_assert(std::get<2>(composition.groups).direction == peb::enums::GridDirection::Above);
+}
+
 int main() {
     tests::CheckComposition();
     tests::CheckGeometry();
@@ -248,6 +280,8 @@ int main() {
 
     // Во всех режимах проверяем наличие основной строки и заданных групп.
     for (const auto& mode : eventBuilder.Catalog().Modes()) {
+        assert(mode.formGroups.front() == GroupId_t::Form);
+        assert(std::ranges::count(mode.formGroups, GroupId_t::FormBtnDocument) == 1);
         eventBuilder.SelectMode(mode.id);
         assert(eventBuilder.SelectedMode().id == mode.id);
         const auto& layout = eventBuilder.GetWorkspaceLayout().form;
@@ -265,6 +299,12 @@ int main() {
         assert(button->bounds.x == document->bounds.x);
         assert(button->bounds.y + button->bounds.height == document->bounds.y);
 
+        // Число дополнительных строк определяется всеми вхождениями группы в режиме.
+        const auto documents = std::ranges::count(mode.formGroups, GroupId_t::FormExDocument);
+        const auto rows = std::ranges::count_if(layout.entries, [](const auto& entry) {
+            return entry.key && entry.key->groupId == GroupId_t::FormExDocument && entry.key->id == RegionId_t::FieldDocumentType;
+        });
+        assert(rows == documents);
         for (const auto groupId : mode.formGroups) {
             if (groupId == GroupId_t::FormEventPlace) {
                 assert(tests::GetField(layout, groupId, RegionId_t::FieldEventPlace).GetPlacement() == peb::enums::Placement::Left);
