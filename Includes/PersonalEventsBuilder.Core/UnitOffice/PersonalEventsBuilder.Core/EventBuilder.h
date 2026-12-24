@@ -1,6 +1,7 @@
 #pragma once
 #include "Presentation/Workspace/Workspace.h"
-#include "EventModeCatalog.h"
+#include "Definitions/EventModes.h"
+#include "Modes/EventModeCatalog.h"
 
 #include <optional>
 #include <string>

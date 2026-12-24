@@ -1,6 +1,6 @@
 #include "UnitOffice/PersonalEventsBuilder.Core/Presentation/Table/TableGeometry.h"
 
-#include "../../Definitions/StyleTraitsSpecializations.p.h"
+#include "../../Traits/StyleTraitsSpecializations.p.h"
 
 #include "UnitOffice/PersonalEventsBuilder.Core/Presentation/Framework/Grid/GridCompositor.h"
 

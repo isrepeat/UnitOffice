@@ -7,6 +7,7 @@
     <Filter Include="Data" />
     <Filter Include="Definitions" />
     <Filter Include="Enums" />
+    <Filter Include="Modes" />
     <Filter Include="Presentation" />
     <Filter Include="Presentation\Content" />
     <Filter Include="Presentation\Form" />
@@ -18,6 +19,7 @@
     <Filter Include="Presentation\Table" />
     <Filter Include="Presentation\Workspace" />
     <Filter Include="Presentation\Workspace\Composition" />
+    <Filter Include="Traits" />
     <Filter Include="Udk" />
     <Filter Include="Udk\Helpers" />
     <Filter Include="Udk\Helpers\Text" />
@@ -27,7 +29,9 @@
       <Filter>Configuration</Filter>
     </ClCompile>
     <ClCompile Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\EventBuilder.cpp" />
-    <ClCompile Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\EventModeCatalog.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Modes\EventModeCatalog.cpp">
+      <Filter>Modes</Filter>
+    </ClCompile>
     <ClCompile Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Presentation\Layout\GroupLayout.cpp">
       <Filter>Presentation\Layout</Filter>
     </ClCompile>
@@ -37,6 +41,9 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Presentation\Workspace\Workspace.cpp">
       <Filter>Presentation\Workspace</Filter>
     </ClCompile>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Definitions\EventModes.h">
+      <Filter>Definitions</Filter>
+    </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Enums\EventModeGroup.h">
       <Filter>Enums</Filter>
     </ClInclude>
@@ -71,10 +78,15 @@
       <Filter>Enums</Filter>
     </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\EventBuilder.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\EventModeCatalog.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\EventModeDefinition.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\EventModeId.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\EventModes.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Modes\EventModeCatalog.h">
+      <Filter>Modes</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Modes\EventModeDefinition.h">
+      <Filter>Modes</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Modes\EventModeId.h">
+      <Filter>Modes</Filter>
+    </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Presentation\Content\ButtonContent.h">
       <Filter>Presentation\Content</Filter>
     </ClInclude>
@@ -199,13 +211,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Definitions\Event.p.h">
       <Filter>Definitions</Filter>
     </ClInclude>
-    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Definitions\PathTraitsSpecializations.p.h">
-      <Filter>Definitions</Filter>
-    </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Definitions\Personnel.p.h">
-      <Filter>Definitions</Filter>
-    </ClInclude>
-    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Definitions\StyleTraitsSpecializations.p.h">
       <Filter>Definitions</Filter>
     </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Enums\OperationType.p.h">
@@ -231,6 +237,12 @@
     </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Presentation\Workspace\Composition\FormComposition.p.h">
       <Filter>Presentation\Workspace\Composition</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Traits\PathTraitsSpecializations.p.h">
+      <Filter>Traits</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Traits\StyleTraitsSpecializations.p.h">
+      <Filter>Traits</Filter>
     </ClInclude>
     <None Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\PersonalEventsBuilder.Core.Packages.props" />
     <None Include="$(MSBuildThisFileDirectory)UnitOffice.PersonalEventsBuilder.Core.Dependencies.g.props">

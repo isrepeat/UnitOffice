@@ -1,8 +1,8 @@
 #pragma once
 #include <UnitOffice/Excel.Core/Table.h>
 
-#include "../../EventModeDefinition.h"
 #include "../Layout/GroupLayout.h"
+#include "../../Modes/EventModeDefinition.h"
 
 #include "WorkspaceLayoutData.h"
 

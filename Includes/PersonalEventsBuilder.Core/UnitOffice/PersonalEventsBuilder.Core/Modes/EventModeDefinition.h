@@ -1,7 +1,8 @@
 #pragma once
-#include "Enums/EventModeGroup.h"
-#include "Enums/EventModeSet.h"
-#include "Enums/GroupId.h"
+#include "../Enums/EventModeGroup.h"
+#include "../Enums/EventModeSet.h"
+#include "../Enums/GroupId.h"
+
 #include "EventModeId.h"
 
 #include <vector>

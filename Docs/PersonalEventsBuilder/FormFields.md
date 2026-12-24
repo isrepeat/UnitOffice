@@ -1,6 +1,6 @@
 # Форма PersonalEventsBuilder
 
-[EventModeCatalog](../../Sources/PersonalEventsBuilder.Core/EventModeCatalog.cpp) задаёт группы полей для каждого режима. [FormComposition](../../Sources/PersonalEventsBuilder.Core/Presentation/Workspace/Composition/FormComposition.p.h) определяет основную строку, кнопки и расположение дополнительных групп.
+[EventModeCatalog](../../Sources/PersonalEventsBuilder.Core/Modes/EventModeCatalog.cpp) задаёт группы полей для каждого режима. [FormComposition](../../Sources/PersonalEventsBuilder.Core/Presentation/Workspace/Composition/FormComposition.p.h) определяет основную строку, кнопки и расположение дополнительных групп.
 
 В [описании полей](../../Sources/PersonalEventsBuilder.Core/Definitions/Personnel.p.h) указываются регион, ключ подписи и при необходимости режим чтения. Каждый экземпляр поля хранит собственный текст. WinRT читает и изменяет его через `GetValue()` и `SetValue()`.
 

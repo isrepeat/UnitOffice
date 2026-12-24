@@ -53,7 +53,7 @@ constexpr auto style = StyleResolver::st_Resolve(Item{ .id = 7 });
 static_assert(style.width == 4 && style.height == 3);
 ```
 
-[StyleTraitsSpecializations.p.h](../../Sources/PersonalEventsBuilder.Core/Definitions/StyleTraitsSpecializations.p.h) задаёт размеры полей, кнопок, колонок, строк и заголовка. Дескрипторы наследуют `framework::grid::GridElement<TDerived>`. Концепт `framework::grid::concepts::IsDerivedFromGridElement` проверяет этот контракт. В [Personnel.p.h](../../Sources/PersonalEventsBuilder.Core/Definitions/Personnel.p.h) раздел `Source::Columns` описывает источник данных, `Fields` — поля формы, `Columns` — отображаемые колонки с ключами локализации.
+[StyleTraitsSpecializations.p.h](../../Sources/PersonalEventsBuilder.Core/Traits/StyleTraitsSpecializations.p.h) задаёт размеры полей, кнопок, колонок, строк и заголовка. Дескрипторы наследуют `framework::grid::GridElement<TDerived>`. Концепт `framework::grid::concepts::IsDerivedFromGridElement` проверяет этот контракт. В [Personnel.p.h](../../Sources/PersonalEventsBuilder.Core/Definitions/Personnel.p.h) раздел `Source::Columns` описывает источник данных, `Fields` — поля формы, `Columns` — отображаемые колонки с ключами локализации.
 
 ## Композиция формы и таблицы
 

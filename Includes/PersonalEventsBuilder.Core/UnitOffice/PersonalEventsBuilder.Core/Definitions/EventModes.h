@@ -1,5 +1,5 @@
 #pragma once
-#include "EventModeId.h"
+#include "../Modes/EventModeId.h"
 
 namespace unitoffice::personaleventsbuilder::core {
     struct Modes {

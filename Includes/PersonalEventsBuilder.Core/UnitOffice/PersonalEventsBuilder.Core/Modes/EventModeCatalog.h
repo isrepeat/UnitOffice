@@ -1,6 +1,5 @@
 #pragma once
 #include "EventModeDefinition.h"
-#include "EventModes.h"
 
 #include <vector>
 

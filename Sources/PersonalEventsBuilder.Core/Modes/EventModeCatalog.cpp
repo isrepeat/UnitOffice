@@ -1,4 +1,6 @@
-#include "UnitOffice/PersonalEventsBuilder.Core/EventModeCatalog.h"
+#include "UnitOffice/PersonalEventsBuilder.Core/Modes/EventModeCatalog.h"
+
+#include "UnitOffice/PersonalEventsBuilder.Core/Definitions/EventModes.h"
 
 #include <algorithm>
 #include <stdexcept>

@@ -3,11 +3,11 @@
 #include <UnitOffice/Excel.Core/Query.h>
 
 #include "../Configuration/Configuration.p.h"
+#include "../Traits/PathTraitsSpecializations.p.h"
 #include "../Data/Personal.p.h"
 
 #include "UnitOffice/PersonalEventsBuilder.Core/Presentation/Table/TableColumnLayoutDesc.h"
 #include "UnitOffice/PersonalEventsBuilder.Core/Presentation/Form/FormFieldLayoutDesc.h"
-#include "PathTraitsSpecializations.p.h"
 
 #include <cstddef>
 #include <string>

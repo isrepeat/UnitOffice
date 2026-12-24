@@ -2,8 +2,8 @@
 #include <UnitOffice/Excel.Core/Row.h>
 
 #include "../Presentation/Form/FormButtonLayoutDesc.p.h"
+#include "../Definitions/Personnel.p.h"
 
-#include "Personnel.p.h"
 #include "UnitOffice/PersonalEventsBuilder.Core/Presentation/Framework/Style/StyleTraits.h"
 
 #include <string_view>
