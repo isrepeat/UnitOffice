@@ -12,7 +12,7 @@
 
 namespace winrt::PersonalEventsBuilder::WinRt::implementation {
     struct TableGeometry : winrt::implements<TableGeometry, WinRt::ITableGeometry> {
-        explicit TableGeometry(::unitoffice::personaleventsbuilder::core::presentation::workspace::TableGeometry tableGeometry)
+        explicit TableGeometry(::unitoffice::personaleventsbuilder::core::presentation::table::TableGeometry tableGeometry)
             : columns{ st_ToRanges(tableGeometry.columns) }
             , rows{ st_ToRanges(tableGeometry.rows) }
             , headerHeight{ tableGeometry.headerHeight } {

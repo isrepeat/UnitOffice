@@ -57,13 +57,15 @@ static_assert(style.width == 4 && style.height == 3);
 
 ## Композиция формы и таблицы
 
-[FormComposition](../../Sources/PersonalEventsBuilder.Core/Presentation/Workspace/FormComposition.p.h) использует `GridCompositor::st_Row` для строк полей. Метод `st_Column` размещает элементы сверху вниз. Оба принимают однотипные декларации с шириной и высотой либо объекты `GridSize`. Результат `GridComposition` хранит массив `regions` и находит границы элемента по адресу декларации. Декларации должны жить дольше композиции. Повтор одной декларации внутри последовательности и поиск отсутствующего элемента приводят к ошибке.
+`FormBuilder::st_CreateLayout` и `TableBuilder::st_CreateLayout` принимают схему первым аргументом и возвращают `GridLayout_t`. Для формы второй аргумент задаёт группы режима, для таблицы — данные. Схема формы содержит границы и группы, схема таблицы — ключ региона и диапазон колонок. Колонки должны жить дольше схемы.
+
+[FormComposition](../../Sources/PersonalEventsBuilder.Core/Presentation/Workspace/Composition/FormComposition.p.h) использует `GridCompositor::st_Row` для строк полей. Метод `st_Column` размещает элементы сверху вниз. Оба принимают однотипные декларации с шириной и высотой либо объекты `GridSize`. Результат `GridComposition` хранит массив `regions` и находит границы элемента по адресу декларации. Декларации должны жить дольше композиции. Повтор одной декларации внутри последовательности и поиск отсутствующего элемента приводят к ошибке.
 
 `GridCompositor::st_Compose` объединяет группы с ключами одного типа. Первой идёт единственная группа `st_Primary`. Методы `st_Left`, `st_Right`, `st_Above` и `st_Below` принимают одиночный элемент, строку или колонку. Каждая группа сохраняет свой тип содержимого и размещается целиком. Якорем может служить область поля основной строки, например `primary[definitions::Event::Fields::documentType]`. Без якоря боковые группы продолжают ряд, верхние и нижние привязываются к границам основной группы.
 
 `EventModeCatalog` добавляет основную группу и кнопку документа в начало `formGroups` каждого режима. Остальные группы следуют в порядке режима. При повторном вхождении ключа `FormBuilder` создаёт новый экземпляр и ищет свободное место в направлении размещения. Так начальные строки документов и строки, добавленные кнопкой, получают одинаковую геометрию и независимые значения.
 
-[TableComposition](../../Sources/PersonalEventsBuilder.Core/Presentation/Workspace/TableComposition.p.h) закрепляет колонку за диапазоном одного или нескольких полей. Например, для должности используется весь диапазон от начала кода до конца названия.
+[CandidatesTableComposition](../../Sources/PersonalEventsBuilder.Core/Presentation/Workspace/Composition/CandidatesTableComposition.p.h) закрепляет колонку за диапазоном одного или нескольких полей. Например, для должности используется весь диапазон от начала кода до конца названия.
 
 ```cpp
 static constexpr auto columns = grid::GridCompositor::st_Row(
@@ -83,7 +85,7 @@ static constexpr auto columns = grid::GridCompositor::st_Row(
 
 [Архитектура формы и контракт IFieldContent](FormFields.md) описывают хранение и изменение значений. Сетка отвечает за геометрию и время жизни визуальных элементов.
 
-1. `EventBuilder::GetWorkspaceLayout()` возвращает раскладки `form` и `candidates` выбранного режима. Обе используют общий тип `GridLayout_t` с границами сетки `GridBounds`, границами содержимого `ContentBounds` и упорядоченными регионами. `Bounds` региона задаёт положение и размер в единицах сетки. `Presentation` задаёт параметры отображения.
+1. `EventBuilder::GetWorkspaceLayout()` возвращает раскладки `formLayout` и `candidatesTableLayout` выбранного режима. Обе используют общий тип `GridLayout_t` с границами сетки `GridBounds`, границами содержимого `ContentBounds` и упорядоченными регионами. `Bounds` региона задаёт положение и размер в единицах сетки. `Presentation` задаёт параметры отображения.
 2. [IGridLayoutData](../../Sources/Windows/PersonalEventsBuilder.WinRt/IDLs/IGridLayoutData.idl) предоставляет коллекцию `Regions` и необязательный ключ через `GetRegionKey(index)`. [GridLayoutDataEx](../../Sources/Windows/PersonalEventsBuilder/Interop/Ex/GridLayoutDataEx.cs) переносит `IGridRegion.Content` в `GridRegion.Data` библиотеки UDK и использует идентификатор режима как `LayoutIdentity`.
 3. Представление задаёт `RegionTemplate` или `RegionTemplateSelector`. [TypeTemplateSelector](../../Sources/Windows/PersonalEventsBuilder/UDK/WinUI/Controls/TypeTemplateSelector.cs) выбирает первый подходящий тип. В [WorkspaceGrid.xaml](../../Sources/Windows/PersonalEventsBuilder/Views/WorkspaceGrid.xaml) обе зоны используют шаблоны для поля `IFieldContent`, кнопки `IButtonContent` и таблицы `ITableContent`. Для каждого региона должен найтись шаблон.
 4. [GridCanvas](../../Sources/Windows/PersonalEventsBuilder/UDK/WinUI/Grid/Controls/GridCanvas.xaml.cs) размещает контролы. Для него `Data` — объект контекста шаблона. Сетка не читает значение поля и не выполняет подстановку кандидата.

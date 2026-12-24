@@ -1,7 +1,6 @@
 #include "UnitOffice/PersonalEventsBuilder.Core/EventBuilder.h"
 
-#include "Presentation/Workspace/WorkspacePresentation.p.h"
-#include "Presentation/Workspace/FormBuilder.p.h"
+#include "Presentation/Workspace/Builders/WorkspaceBuilder.p.h"
 
 namespace unitoffice::personaleventsbuilder::core {
     EventBuilder::EventBuilder() {
@@ -24,7 +23,7 @@ namespace unitoffice::personaleventsbuilder::core {
     }
 
     void EventBuilder::AddDocument() {
-        presentation::workspace::FormBuilder::st_AppendDocument(this->mapEventModeIdToWorkspaceLayout.at(this->selectedMode).form);
+        presentation::workspace::WorkspaceBuilder::st_AppendDocument(this->mapEventModeIdToWorkspaceLayout.at(this->selectedMode));
     }
 
     void EventBuilder::SelectMode(const EventModeId& eventModeId) {
@@ -34,7 +33,7 @@ namespace unitoffice::personaleventsbuilder::core {
         if (!this->mapEventModeIdToWorkspaceLayout.contains(mode.id)) {
             this->mapEventModeIdToWorkspaceLayout.emplace(
                 mode.id,
-                presentation::workspace::WorkspacePresentation::st_Create(mode.formGroups)
+                presentation::workspace::WorkspaceBuilder::st_CreateLayout(mode.formGroups)
             );
         }
         this->selectedMode = mode.id;

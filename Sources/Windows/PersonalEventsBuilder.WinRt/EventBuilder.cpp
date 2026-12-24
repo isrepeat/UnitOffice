@@ -18,7 +18,7 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation {
 
     WinRt::IGridLayoutData EventBuilder::AddDocument() {
         this->eventBuilder.AddDocument();
-        return interop::ToWinRt(this->eventBuilder.GetWorkspaceLayout().form);
+        return interop::ToWinRt(this->eventBuilder.GetWorkspaceLayout().formLayout);
     }
 
     WinRt::EventModeDefinition EventBuilder::SelectedMode() {

@@ -17,7 +17,7 @@ namespace unitoffice::personaleventsbuilder::core::presentation::grid {
     template<typename TData, typename TKey>
     class GridLayout {
         using Layout_t = GridLayoutData<TData, TKey>;
-        using Entry_t = typename Layout_t::Entry;
+        using Entry_t = typename Layout_t::Entry_t;
         using Coordinate_t = std::int64_t;
 
     public:

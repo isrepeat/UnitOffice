@@ -13,6 +13,8 @@
     <Filter Include="Presentation\Style" />
     <Filter Include="Presentation\Table" />
     <Filter Include="Presentation\Workspace" />
+    <Filter Include="Presentation\Workspace\Builders" />
+    <Filter Include="Presentation\Workspace\Composition" />
     <Filter Include="Udk" />
     <Filter Include="Udk\Helpers" />
     <Filter Include="Udk\Helpers\Text" />
@@ -23,17 +25,14 @@
     </ClCompile>
     <ClCompile Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\EventBuilder.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\EventModeCatalog.cpp" />
-    <ClCompile Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Presentation\Workspace\FormBuilder.p.cpp">
-      <Filter>Presentation\Workspace</Filter>
+    <ClCompile Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Presentation\Table\TableGeometry.cpp">
+      <Filter>Presentation\Table</Filter>
     </ClCompile>
-    <ClCompile Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Presentation\Workspace\TableContent.cpp">
-      <Filter>Presentation\Workspace</Filter>
+    <ClCompile Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Presentation\Workspace\Builders\TableBuilder.p.cpp">
+      <Filter>Presentation\Workspace\Builders</Filter>
     </ClCompile>
-    <ClCompile Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Presentation\Workspace\TableGeometry.cpp">
-      <Filter>Presentation\Workspace</Filter>
-    </ClCompile>
-    <ClCompile Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Presentation\Workspace\WorkspacePresentation.p.cpp">
-      <Filter>Presentation\Workspace</Filter>
+    <ClCompile Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Presentation\Workspace\Builders\WorkspaceBuilder.p.cpp">
+      <Filter>Presentation\Workspace\Builders</Filter>
     </ClCompile>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Enums\EventModeGroup.h">
       <Filter>Enums</Filter>
@@ -133,6 +132,9 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Presentation\Table\TableColumnLayoutDesc.h">
       <Filter>Presentation\Table</Filter>
     </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Presentation\Table\TableGeometry.h">
+      <Filter>Presentation\Table</Filter>
+    </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Presentation\Workspace\ButtonContent.h">
       <Filter>Presentation\Workspace</Filter>
     </ClInclude>
@@ -143,9 +145,6 @@
       <Filter>Presentation\Workspace</Filter>
     </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Presentation\Workspace\TableContent.h">
-      <Filter>Presentation\Workspace</Filter>
-    </ClInclude>
-    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Presentation\Workspace\TableGeometry.h">
       <Filter>Presentation\Workspace</Filter>
     </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Presentation\Workspace\WorkspaceLayout.h">
@@ -200,17 +199,23 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Presentation\Grid\GridPlacement.p.h">
       <Filter>Presentation\Grid</Filter>
     </ClInclude>
-    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Presentation\Workspace\FormBuilder.p.h">
-      <Filter>Presentation\Workspace</Filter>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Presentation\Workspace\Builders\FormBuilder.p.h">
+      <Filter>Presentation\Workspace\Builders</Filter>
     </ClInclude>
-    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Presentation\Workspace\FormComposition.p.h">
-      <Filter>Presentation\Workspace</Filter>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Presentation\Workspace\Builders\TableBuilder.p.h">
+      <Filter>Presentation\Workspace\Builders</Filter>
     </ClInclude>
-    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Presentation\Workspace\TableComposition.p.h">
-      <Filter>Presentation\Workspace</Filter>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Presentation\Workspace\Builders\WorkspaceBuilder.p.h">
+      <Filter>Presentation\Workspace\Builders</Filter>
     </ClInclude>
-    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Presentation\Workspace\WorkspacePresentation.p.h">
-      <Filter>Presentation\Workspace</Filter>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Presentation\Workspace\Composition\CandidatesTableComposition.p.h">
+      <Filter>Presentation\Workspace\Composition</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Presentation\Workspace\Composition\FormComposition.p.h">
+      <Filter>Presentation\Workspace\Composition</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Presentation\Workspace\Composition\LayoutSchemas.p.h">
+      <Filter>Presentation\Workspace\Composition</Filter>
     </ClInclude>
     <None Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\PersonalEventsBuilder.Core.Packages.props" />
     <None Include="$(MSBuildThisFileDirectory)UnitOffice.PersonalEventsBuilder.Core.Dependencies.g.props">

@@ -1,13 +1,15 @@
-#include "UnitOffice/PersonalEventsBuilder.Core/Presentation/Workspace/TableGeometry.h"
+#include "UnitOffice/PersonalEventsBuilder.Core/Presentation/Table/TableGeometry.h"
 
 #include "../../Definitions/StyleTraitsSpecializations.p.h"
 
 #include "UnitOffice/PersonalEventsBuilder.Core/Presentation/Grid/GridCompositor.h"
 
 #include <stdexcept>
+#include <utility>
+#include <cstdint>
 #include <cstddef>
 
-namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
+namespace unitoffice::personaleventsbuilder::core::presentation::table {
     TableGeometry TableGeometry::st_Create(
         const excel::core::Table<std::wstring>& data,
         std::span<const grid::GridRegion<const table::TableColumnLayoutDesc*>> columns
@@ -41,5 +43,29 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
             y = static_cast<int>(range.End());
         }
         return geometry;
+    }
+
+    grid::GridArea TableGeometry::Bounds() const {
+        if (this->headerHeight <= 0 || this->columns.empty()) {
+            throw std::invalid_argument("Invalid table geometry");
+        }
+        const int x = this->columns.front().offset;
+        const int width = st_Extent(this->columns, x);
+        const int height = this->headerHeight + st_Extent(this->rows, this->headerHeight);
+        return grid::GridCompositor::st_At({ x, 0 }, { width, height });
+    }
+
+    int TableGeometry::st_Extent(std::span<const grid::GridRange> ranges, int origin) {
+        auto end = std::int64_t{ origin };
+        for (const auto& range : ranges) {
+            if (range.size <= 0 || range.offset < end || !std::in_range<int>(range.End())) {
+                throw std::invalid_argument("Invalid or overlapping table ranges");
+            }
+            end = range.End();
+        }
+        if (!std::in_range<int>(end - origin)) {
+            throw std::overflow_error("Table extent overflow");
+        }
+        return static_cast<int>(end - origin);
     }
 }

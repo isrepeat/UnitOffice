@@ -1,14 +1,16 @@
 #pragma once
 #include <UnitOffice/Excel.Core/Table.h>
 
-#include "../Table/TableColumnLayoutDesc.h"
 #include "../Grid/GridRegion.h"
+#include "../Grid/GridArea.h"
+
+#include "TableColumnLayoutDesc.h"
 
 #include <string>
 #include <vector>
 #include <span>
 
-namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
+namespace unitoffice::personaleventsbuilder::core::presentation::table {
     struct TableGeometry {
         // Колонки заданы в координатах сетки, строки отсчитываются от начала таблицы.
         std::vector<grid::GridRange> columns;
@@ -19,5 +21,10 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
             const excel::core::Table<std::wstring>& data,
             std::span<const grid::GridRegion<const table::TableColumnLayoutDesc*>> columns = {}
         );
+
+        grid::GridArea Bounds() const;
+
+    private:
+        static int st_Extent(std::span<const grid::GridRange> ranges, int origin);
     };
 }

@@ -1,8 +1,9 @@
-#include "FormBuilder.p.h"
+#pragma once
+#include "UnitOffice/PersonalEventsBuilder.Core/Presentation/Workspace/WorkspaceLayout.h"
 
-#include "../Grid/GridLayout.p.h"
-
-#include "FormComposition.p.h"
+#include "../../Form/FormButtonLayoutDesc.p.h"
+#include "../../Grid/GridLayout.p.h"
+#include "../Composition/LayoutSchemas.p.h"
 
 #include <algorithm>
 #include <stdexcept>
@@ -14,9 +15,10 @@
 #include <span>
 
 namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
-    namespace details {
+    struct FormBuilder {
+    private:
         struct GroupBuilder {
-            using Entry_t = GridLayout_t::Entry;
+            using Entry_t = GridLayout_t::Entry_t;
 
             static enums::Placement Placement(std::optional<enums::GridDirection> direction) {
                 if (!direction) {
@@ -91,64 +93,67 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
                 );
             }
         };
-    } // namespace details
 
-    //
-    // Api
-    //
-    GridLayout_t FormBuilder::st_CreateLayout(std::span<const enums::GroupId> groupIds) {
-        // Режим начинается с основной группы, относительно неё размещаются остальные.
-        const auto& primary = FormComposition::composition.Primary();
-        if (groupIds.empty() || groupIds.front() != primary.key) {
-            throw std::invalid_argument("Expected primary form group");
-        }
-        GridLayout_t data{};
-        data.contentBounds = FormComposition::formBounds;
-        grid::GridLayout gridLayout{
-            data,
-        };
-        const auto root = gridLayout.Add(details::GroupBuilder::CreateEntries(primary));
-
-        // Группы без явного якоря продолжают ряд от соответствующего края формы.
-        auto left = root;
-        auto right = root;
-        const auto placeFn = [&](const auto& group) {
-            auto& edge = group.direction == enums::GridDirection::Left ? left : right;
-            const bool horizontal = group.direction == enums::GridDirection::Left || group.direction == enums::GridDirection::Right;
-            const auto anchor = group.anchor.value_or(horizontal ? edge : root);
-            const auto bounds = details::GroupBuilder::AddGroup(data, group, anchor);
-            if (horizontal && !group.anchor) {
-                edge = bounds;
+    public:
+        template<class TGroups>
+        static GridLayout_t st_CreateLayout(const FormLayoutSchema<TGroups>& schema, std::span<const enums::GroupId> groupIds) {
+            // Режим начинается с основной группы, относительно неё размещаются остальные.
+            const auto& primary = schema.composition.Primary();
+            if (groupIds.empty() || groupIds.front() != primary.key) {
+                throw std::invalid_argument("Expected primary form group");
             }
-        };
+            GridLayout_t data{};
+            data.contentBounds = schema.formBounds;
+            grid::GridLayout gridLayout{
+                data,
+            };
+            const auto root = gridLayout.Add(GroupBuilder::CreateEntries(primary));
 
-        // Слева начинаем с ближайшей к основной строке группы.
-        const auto extensions = groupIds.subspan(1);
-        const auto placeLeftFn = [&](const auto& group) {
-            if (group.direction == enums::GridDirection::Left) {
-                placeFn(group);
+            // Группы без явного якоря продолжают ряд от соответствующего края формы.
+            auto left = root;
+            auto right = root;
+            const auto placeFn = [&](const auto& group) {
+                auto& edge = group.direction == enums::GridDirection::Left ? left : right;
+                const bool horizontal = group.direction == enums::GridDirection::Left || group.direction == enums::GridDirection::Right;
+                const auto anchor = group.anchor.value_or(horizontal ? edge : root);
+                const auto bounds = GroupBuilder::AddGroup(data, group, anchor);
+                if (horizontal && !group.anchor) {
+                    edge = bounds;
+                }
+            };
+
+            // Слева начинаем с ближайшей к основной строке группы.
+            const auto extensions = groupIds.subspan(1);
+            const auto placeLeftFn = [&](const auto& group) {
+                if (group.direction == enums::GridDirection::Left) {
+                    placeFn(group);
+                }
+            };
+            for (auto it = extensions.rbegin(); it != extensions.rend(); ++it) {
+                schema.composition.Visit(*it, placeLeftFn);
             }
-        };
-        for (auto it = extensions.rbegin(); it != extensions.rend(); ++it) {
-            FormComposition::composition.Visit(*it, placeLeftFn);
+
+            // Остальные группы следуют в порядке режима, включая повторные группы.
+            const auto placeRemainingFn = [&](const auto& group) {
+                if (group.direction != enums::GridDirection::Left) {
+                    placeFn(group);
+                }
+            };
+            for (const auto groupId : extensions) {
+                schema.composition.Visit(groupId, placeRemainingFn);
+            }
+            return data;
         }
 
-        // Остальные группы следуют в порядке режима, включая повторные строки документов.
-        const auto placeRemainingFn = [&](const auto& group) {
-            if (group.direction != enums::GridDirection::Left) {
-                placeFn(group);
-            }
-        };
-        for (const auto groupId : extensions) {
-            FormComposition::composition.Visit(groupId, placeRemainingFn);
+        template<class TGroups>
+        static void st_AppendAnchoredGroup(const FormLayoutSchema<TGroups>& schema, GridLayout_t& layout, enums::GroupId groupId) {
+            const auto appendFn = [&](const auto& group) {
+                if (!group.direction || !group.anchor) {
+                    throw std::invalid_argument("Expected an anchored form group");
+                }
+                GroupBuilder::AddGroup(layout, group, *group.anchor);
+            };
+            schema.composition.Visit(groupId, appendFn);
         }
-        return data;
-    }
-
-    void FormBuilder::st_AppendDocument(GridLayout_t& layout) {
-        const auto appendFn = [&](const auto& group) {
-            details::GroupBuilder::AddGroup(layout, group, group.anchor.value());
-        };
-        FormComposition::composition.Visit(enums::GroupId::FormExDocument, appendFn);
-    }
+    };
 }

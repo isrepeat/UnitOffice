@@ -1,8 +1,9 @@
 #pragma once
 #include "FormComposition.p.h"
+#include "LayoutSchemas.p.h"
 
 namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
-    struct TableComposition {
+    struct CandidatesTableComposition {
         static constexpr auto columns = grid::GridCompositor::st_Row(
             grid::GridCompositor::st_Align(
                 definitions::Personnel::Columns::rank,
@@ -24,5 +25,10 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
                 )
             )
         );
+
+        static constexpr TableLayoutSchema schema{
+            .regionKey = { enums::GroupId::Candidates, enums::RegionId::CandidatesTable },
+            .columns = columns.regions,
+        };
     };
 }

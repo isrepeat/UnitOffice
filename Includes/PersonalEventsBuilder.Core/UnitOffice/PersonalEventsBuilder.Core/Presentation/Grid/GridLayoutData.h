@@ -9,8 +9,8 @@ namespace unitoffice::personaleventsbuilder::core::presentation::grid {
         GridArea gridBounds{};
         GridArea contentBounds{};
         using Region_t = GridRegion<TData>;
-        using Entry = GridLayoutEntry<TData, TKey>;
-        std::vector<Entry> entries;
+        using Entry_t = GridLayoutEntry<TData, TKey>;
+        std::vector<Entry_t> entries;
 
         const Region_t* Find(const TKey& key) const & {
             for (const auto& entry : this->entries) {

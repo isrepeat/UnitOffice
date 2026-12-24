@@ -378,7 +378,7 @@ namespace table {
         std::vector<std::wstring> cells;
     };
 
-    using ExcelTable = std::vector<ExcelRow>;
+    using ExcelTable_t = std::vector<ExcelRow>;
 
     struct Row {
         std::size_t index;
@@ -396,14 +396,14 @@ namespace table {
 }
 
 template<>
-struct refl::PathTraits<table::ExcelTable, table::Row> {
+struct refl::PathTraits<table::ExcelTable_t, table::Row> {
     using Value_t = table::ExcelRow;
 
-    static const Value_t& Get(const table::ExcelTable& excelTable, table::Row row) {
+    static const Value_t& Get(const table::ExcelTable_t& excelTable, table::Row row) {
         return excelTable.at(row.index);
     }
 
-    static Value_t& Ref(table::ExcelTable& excelTable, table::Row row) {
+    static Value_t& Ref(table::ExcelTable_t& excelTable, table::Row row) {
         return excelTable.at(row.index);
     }
 };
@@ -426,10 +426,10 @@ struct refl::PathTraits<table::ExcelRow, table::Column> {
 };
 
 template<>
-struct refl::PathTraits<table::ExcelTable, table::Cell> {
+struct refl::PathTraits<table::ExcelTable_t, table::Cell> {
     using Value_t = std::wstring;
 
-    static const Value_t& Get(const table::ExcelTable& excelTable, table::Cell cell) {
+    static const Value_t& Get(const table::ExcelTable_t& excelTable, table::Cell cell) {
         return excelTable.at(cell.row).cells.at(cell.column);
     }
 };
@@ -448,7 +448,7 @@ namespace table {
             std::wstring authorName;
             std::wstring recipientName;
         };
-        static constexpr dt::TransferEntityDesc<ExcelTable> tbPersonnel{};
+        static constexpr dt::TransferEntityDesc<ExcelTable_t> tbPersonnel{};
         static constexpr dt::TransferEntityDesc<Person> objAuthor{};
         static constexpr dt::TransferEntityDesc<Person> objRecipient{};
         static constexpr dt::TransferEntityDesc<Form> form{};
@@ -462,7 +462,7 @@ namespace table {
         static_assert(!refl::concepts::ReferenceablePath<decltype(name.path)>);
 
         // Читаем значение по составному пути и записываем его в объект.
-        ExcelTable data{ ExcelRow{ { L"First", L"Second" } } };
+        ExcelTable_t data{ ExcelRow{ { L"First", L"Second" } } };
         Person author{};
         constexpr auto fill = dt::TransferDesc{ name >> objAuthor / &Person::name };
         dt::Transfer{ fill }.Bind(tbPersonnel, data).Bind(objAuthor, author).Execute();
