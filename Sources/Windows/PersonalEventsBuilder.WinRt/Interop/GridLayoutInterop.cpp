@@ -17,7 +17,7 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation::interop {
     }
 
     namespace details {
-        WinRt::RegionKey ToWinRtKey(const core::presentation::workspace::RegionKey& regionKey) {
+        WinRt::RegionKey ToWinRtKey(const core::presentation::layout::RegionKey& regionKey) {
             return {
                 .GroupId = static_cast<WinRt::enums::GroupId>(regionKey.groupKey.groupId),
                 .Id = interop::ToWinRt(regionKey.regionId),
@@ -25,7 +25,7 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation::interop {
             };
         }
 
-        WinRt::GridArea ToWinRt(const core::presentation::grid::GridArea& gridArea) {
+        WinRt::GridArea ToWinRt(const core::presentation::framework::grid::GridArea& gridArea) {
             return {
                 .X = gridArea.x,
                 .Y = gridArea.y,
@@ -34,15 +34,15 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation::interop {
             };
         }
 
-        Windows::Foundation::IInspectable BoxRegionContent(std::shared_ptr<core::presentation::workspace::FieldContent>&& field) {
+        Windows::Foundation::IInspectable BoxRegionContent(std::shared_ptr<core::presentation::content::FieldContent>&& field) {
             return winrt::make<FieldContent>(std::move(field));
         }
 
-        Windows::Foundation::IInspectable BoxRegionContent(const core::presentation::workspace::ButtonContent& buttonContent) {
+        Windows::Foundation::IInspectable BoxRegionContent(const core::presentation::content::ButtonContent& buttonContent) {
             return winrt::make<ButtonContent>(interop::ToWinRt(buttonContent.id));
         }
 
-        Windows::Foundation::IInspectable BoxRegionContent(core::presentation::workspace::TableContent&& tableContent) {
+        Windows::Foundation::IInspectable BoxRegionContent(core::presentation::content::TableContent&& tableContent) {
             return winrt::make<TableContent>(std::move(tableContent));
         }
 
@@ -54,7 +54,7 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation::interop {
         }
     } // namespace details
 
-    WinRt::IGridLayoutData ToWinRt(core::presentation::workspace::GridLayout_t gridLayoutData) {
+    WinRt::IGridLayoutData ToWinRt(core::presentation::layout::GridLayout_t gridLayoutData) {
         std::vector<Windows::Foundation::IReference<WinRt::RegionKey>> keys;
         std::vector<WinRt::IGridRegion> regions;
         regions.reserve(gridLayoutData.entries.size());

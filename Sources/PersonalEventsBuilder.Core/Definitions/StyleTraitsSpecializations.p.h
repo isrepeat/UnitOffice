@@ -3,8 +3,8 @@
 
 #include "../Presentation/Form/FormButtonLayoutDesc.p.h"
 
-#include "UnitOffice/PersonalEventsBuilder.Core/Presentation/Style/StyleTraits.h"
 #include "Personnel.p.h"
+#include "UnitOffice/PersonalEventsBuilder.Core/Presentation/Framework/Style/StyleTraits.h"
 
 #include <string_view>
 
@@ -12,7 +12,7 @@ namespace unitoffice::personaleventsbuilder::core::presentation::table {
     struct TableHeader {};
 }
 
-namespace unitoffice::personaleventsbuilder::core::presentation::style {
+namespace unitoffice::personaleventsbuilder::core::presentation::framework::style {
     template<>
     struct StyleTraits<form::FormFieldLayoutDesc> {
         static constexpr Style defaults{ .width = 1, .height = 3 };

@@ -13,12 +13,12 @@
 
 namespace winrt::PersonalEventsBuilder::WinRt::implementation {
     WinRt::IWorkspaceLayout EventBuilder::GetWorkspaceLayout() {
-        return winrt::make<WorkspaceLayout>(this->eventBuilder.GetWorkspaceLayout());
+        return winrt::make<WorkspaceLayout>(this->eventBuilder.GetWorkspace().GetLayoutData());
     }
 
     WinRt::IGridLayoutData EventBuilder::AddDocument() {
-        this->eventBuilder.AddDocument();
-        return interop::ToWinRt(this->eventBuilder.GetWorkspaceLayout().formLayout);
+        this->eventBuilder.GetWorkspace().AddDocument();
+        return interop::ToWinRt(this->eventBuilder.GetWorkspace().GetLayoutData().formLayout);
     }
 
     WinRt::EventModeDefinition EventBuilder::SelectedMode() {

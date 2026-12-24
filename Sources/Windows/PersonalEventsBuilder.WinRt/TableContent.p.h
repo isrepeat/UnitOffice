@@ -2,7 +2,7 @@
 #include <winrt/Windows.Foundation.Collections.h>
 #include <winrt/PersonalEventsBuilder.WinRt.h>
 
-#include <UnitOffice/PersonalEventsBuilder.Core/Presentation/Workspace/TableContent.h>
+#include <UnitOffice/PersonalEventsBuilder.Core/Presentation/Content/TableContent.h>
 
 #include "Table.p.h"
 
@@ -33,7 +33,7 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation {
     private:
         using Ranges_t = Windows::Foundation::Collections::IVectorView<WinRt::GridRange>;
 
-        static Ranges_t st_ToRanges(std::span<const ::unitoffice::personaleventsbuilder::core::presentation::grid::GridRange> ranges) {
+        static Ranges_t st_ToRanges(std::span<const ::unitoffice::personaleventsbuilder::core::presentation::framework::grid::GridRange> ranges) {
             std::vector<WinRt::GridRange> values;
             values.reserve(ranges.size());
             for (const auto& range : ranges) {
@@ -48,7 +48,7 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation {
     };
 
     struct TableContent : winrt::implements<TableContent, WinRt::ITableContent> {
-        explicit TableContent(::unitoffice::personaleventsbuilder::core::presentation::workspace::TableContent tableContent)
+        explicit TableContent(::unitoffice::personaleventsbuilder::core::presentation::content::TableContent tableContent)
             : tableImpl{ winrt::make<Table>(std::move(tableContent.data), std::move(tableContent.captions)) }
             , tableGeometryImpl{ winrt::make<TableGeometry>(std::move(tableContent.geometry)) } {
         }

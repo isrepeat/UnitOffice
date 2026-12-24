@@ -1,12 +1,11 @@
 #include "UnitOffice/PersonalEventsBuilder.Core/EventBuilder.h"
 
-#include "Presentation/Workspace/Builders/WorkspaceBuilder.p.h"
-
 #include <algorithm>
+#include <utility>
 
 namespace unitoffice::personaleventsbuilder::core {
     EventBuilder::EventBuilder() {
-        this->SelectMode(modes::statuschange::st_TreatmentToMedicalLeave);
+        this->SelectMode(Modes::StatusChange::st_TreatmentToMedicalLeave);
     }
 
     //
@@ -20,29 +19,12 @@ namespace unitoffice::personaleventsbuilder::core {
         return this->eventModeCatalog.Find(this->selectedMode);
     }
 
-    presentation::workspace::WorkspaceLayout EventBuilder::GetWorkspaceLayout() const {
-        return {
-            this->formLayout->GetLayoutData(),
-            this->candidatesTableLayout->GetLayoutData(),
-        };
+    presentation::workspace::Workspace& EventBuilder::GetWorkspace() & {
+        return this->workspace.value();
     }
 
-    void EventBuilder::UpdateCandidates(std::shared_ptr<const excel::core::Table<std::wstring>> data) {
-        auto& layout = *this->candidatesTableLayout;
-        auto& table = layout.GetContent<presentation::workspace::TableContent>({ { enums::GroupId::Candidates }, enums::RegionId::CandidatesTable });
-        table.SetData(std::move(data));
-        layout.Arrange();
-    }
-
-    void EventBuilder::AddDocument() {
-        auto& layout = *this->formLayout;
-        const auto key = layout.AppendGroup(enums::GroupId::FormExDocument);
-        try {
-            layout.Arrange();
-        } catch (...) {
-            layout.RemoveGroup(key);
-            throw;
-        }
+    const presentation::workspace::Workspace& EventBuilder::GetWorkspace() const & {
+        return this->workspace.value();
     }
 
     void EventBuilder::SelectMode(const EventModeId& eventModeId) {
@@ -51,31 +33,29 @@ namespace unitoffice::personaleventsbuilder::core {
         this->SaveFormValues();
 
         // Подготавливаем обе раскладки до замены текущих.
-        auto form = presentation::workspace::WorkspaceBuilder::st_CreateFormLayout(mode);
-        auto candidates = presentation::workspace::WorkspaceBuilder::st_CreateCandidatesTableLayout(mode);
-        this->RestoreFormValues(form);
+        presentation::workspace::Workspace nextWorkspace{ mode };
+        this->RestoreFormValues(nextWorkspace);
 
-        this->formLayout = std::move(form);
-        this->candidatesTableLayout = std::move(candidates);
+        this->workspace = std::move(nextWorkspace);
         this->selectedMode = mode.id;
     }
 
-        void EventBuilder::SaveFormValues() {
-        if (!this->formLayout) {
+    void EventBuilder::SaveFormValues() {
+        if (!this->workspace) {
             return;
         }
-        for (const auto& entry : this->formLayout->GetLayoutData().entries) {
+        for (const auto& entry : this->workspace->GetLayoutData().formLayout.entries) {
             if (!entry.key || !st_ShouldPreserveValue(entry.key->groupKey.groupId)) {
                 continue;
             }
-            if (const auto* field = std::get_if<std::shared_ptr<presentation::workspace::FieldContent>>(&entry.region.content)) {
+            if (const auto* field = std::get_if<std::shared_ptr<presentation::content::FieldContent>>(&entry.region.content)) {
                 this->mapRegionIdToValue.insert_or_assign(entry.key->regionId, (*field)->GetValue());
             }
         }
     }
 
-    void EventBuilder::RestoreFormValues(presentation::workspace::GroupLayout& layout) const {
-        for (const auto& entry : layout.GetLayoutData().entries) {
+    void EventBuilder::RestoreFormValues(presentation::workspace::Workspace& workspace) const {
+        for (const auto& entry : workspace.GetLayoutData().formLayout.entries) {
             if (!entry.key || !st_ShouldPreserveValue(entry.key->groupKey.groupId)) {
                 continue;
             }
@@ -83,7 +63,7 @@ namespace unitoffice::personaleventsbuilder::core {
             if (value == this->mapRegionIdToValue.end()) {
                 continue;
             }
-            if (const auto* field = std::get_if<std::shared_ptr<presentation::workspace::FieldContent>>(&entry.region.content)) {
+            if (const auto* field = std::get_if<std::shared_ptr<presentation::content::FieldContent>>(&entry.region.content)) {
                 (*field)->SetValue(value->second);
             }
         }

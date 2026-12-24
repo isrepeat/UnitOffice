@@ -1,25 +1,25 @@
 #pragma once
+#include "../../Form/FormButtonLayoutDesc.p.h"
 #include "../../../Definitions/StyleTraitsSpecializations.p.h"
 #include "../../../Definitions/Personnel.p.h"
 #include "../../../Definitions/Event.p.h"
-#include "../../Form/FormButtonLayoutDesc.p.h"
 
-#include "UnitOffice/PersonalEventsBuilder.Core/Presentation/Grid/GridCompositor.h"
+#include "UnitOffice/PersonalEventsBuilder.Core/Presentation/Framework/Grid/GridCompositor.h"
 #include "UnitOffice/PersonalEventsBuilder.Core/Enums/GroupId.h"
 
 #include <cstddef>
 #include <tuple>
 
-namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
+namespace unitoffice::personaleventsbuilder::core::presentation::workspace::composition {
     struct FormComposition {
-        static constexpr grid::GridArea formBounds{
+        static constexpr framework::grid::GridArea formBounds{
             .x = -3,
             .y = 0,
             .width = 18,
-            .height = style::StyleTraits<form::FormFieldLayoutDesc>::defaults.height.value(),
+            .height = framework::style::StyleTraits<form::FormFieldLayoutDesc>::defaults.height.value(),
         };
 
-        static constexpr auto primary = grid::GridCompositor::st_Row(
+        static constexpr auto primary = framework::grid::GridCompositor::st_Row(
             definitions::Personnel::Fields::rank,
             definitions::Personnel::Fields::name,
             definitions::Personnel::Fields::taxId,
@@ -40,22 +40,22 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
             .regionId = enums::RegionId::FieldBtnAddDocument,
         };
 
-        static constexpr auto document = grid::GridCompositor::st_Row(
+        static constexpr auto document = framework::grid::GridCompositor::st_Row(
             definitions::Event::Fields::documentType,
             definitions::Event::Fields::documentNumber,
             definitions::Event::Fields::documentDate
         );
 
-        static constexpr auto composition = grid::GridCompositor::st_Compose(
+        static constexpr auto composition = framework::grid::GridCompositor::st_Compose(
             formBounds,
-            grid::GridCompositor::st_Primary(enums::GroupId::Form, primary),
-            grid::GridCompositor::st_Left(enums::GroupId::FormEventPlace, definitions::Event::Fields::eventPlace),
-            grid::GridCompositor::st_Right(enums::GroupId::FormArrivalDate, definitions::Event::Fields::arrivalDate),
-            grid::GridCompositor::st_Right(enums::GroupId::FormDepartureDate, definitions::Event::Fields::departureDate),
-            grid::GridCompositor::st_Right(enums::GroupId::FormDepartureTerm, definitions::Event::Fields::departureTerm),
-            grid::GridCompositor::st_Right(enums::GroupId::FormStatusChangeDate, definitions::Event::Fields::statusChangeDate),
-            grid::GridCompositor::st_Above(enums::GroupId::FormBtnDocument, addDocument, documentAnchor),
-            grid::GridCompositor::st_Below(enums::GroupId::FormExDocument, document, documentAnchor)
+            framework::grid::GridCompositor::st_Primary(enums::GroupId::Form, primary),
+            framework::grid::GridCompositor::st_Left(enums::GroupId::FormEventPlace, definitions::Event::Fields::eventPlace),
+            framework::grid::GridCompositor::st_Right(enums::GroupId::FormArrivalDate, definitions::Event::Fields::arrivalDate),
+            framework::grid::GridCompositor::st_Right(enums::GroupId::FormDepartureDate, definitions::Event::Fields::departureDate),
+            framework::grid::GridCompositor::st_Right(enums::GroupId::FormDepartureTerm, definitions::Event::Fields::departureTerm),
+            framework::grid::GridCompositor::st_Right(enums::GroupId::FormStatusChangeDate, definitions::Event::Fields::statusChangeDate),
+            framework::grid::GridCompositor::st_Above(enums::GroupId::FormBtnDocument, addDocument, documentAnchor),
+            framework::grid::GridCompositor::st_Below(enums::GroupId::FormExDocument, document, documentAnchor)
         );
 
         static constexpr bool HasUniqueRegionIds(const auto& group) {

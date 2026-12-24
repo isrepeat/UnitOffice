@@ -9,7 +9,7 @@ namespace unitoffice::personaleventsbuilder::core {
         std::vector<EventModeDefinition> CreateDefaultModes() {
             return {
                 {
-                    .id = modes::arrival::st_FromTreatment,
+                    .id = Modes::Arrival::st_FromTreatment,
                     .set = enums::EventModeSet::Base,
                     .group = enums::EventModeGroup::Arrival,
                     .formGroups = {
@@ -17,16 +17,7 @@ namespace unitoffice::personaleventsbuilder::core {
                     },
                 },
                 {
-                    .id = modes::arrival::st_FromAnnualLeave,
-                    .set = enums::EventModeSet::Base,
-                    .group = enums::EventModeGroup::Arrival,
-                    .formGroups = {
-                        enums::GroupId::FormEventPlace,
-                        enums::GroupId::FormArrivalDate,
-                    },
-                },
-                {
-                    .id = modes::arrival::st_FromFamilyLeave,
+                    .id = Modes::Arrival::st_FromAnnualLeave,
                     .set = enums::EventModeSet::Base,
                     .group = enums::EventModeGroup::Arrival,
                     .formGroups = {
@@ -35,7 +26,7 @@ namespace unitoffice::personaleventsbuilder::core {
                     },
                 },
                 {
-                    .id = modes::arrival::st_FromMedicalLeave,
+                    .id = Modes::Arrival::st_FromFamilyLeave,
                     .set = enums::EventModeSet::Base,
                     .group = enums::EventModeGroup::Arrival,
                     .formGroups = {
@@ -44,7 +35,16 @@ namespace unitoffice::personaleventsbuilder::core {
                     },
                 },
                 {
-                    .id = modes::departure::st_ToTreatment,
+                    .id = Modes::Arrival::st_FromMedicalLeave,
+                    .set = enums::EventModeSet::Base,
+                    .group = enums::EventModeGroup::Arrival,
+                    .formGroups = {
+                        enums::GroupId::FormEventPlace,
+                        enums::GroupId::FormArrivalDate,
+                    },
+                },
+                {
+                    .id = Modes::Departure::st_ToTreatment,
                     .set = enums::EventModeSet::Base,
                     .group = enums::EventModeGroup::Departure,
                     .formGroups = {
@@ -52,17 +52,7 @@ namespace unitoffice::personaleventsbuilder::core {
                     },
                 },
                 {
-                    .id = modes::departure::st_ToAnnualLeave,
-                    .set = enums::EventModeSet::Base,
-                    .group = enums::EventModeGroup::Departure,
-                    .formGroups = {
-                        enums::GroupId::FormEventPlace,
-                        enums::GroupId::FormDepartureDate,
-                        enums::GroupId::FormDepartureTerm,
-                    },
-                },
-                {
-                    .id = modes::departure::st_ToFamilyLeave,
+                    .id = Modes::Departure::st_ToAnnualLeave,
                     .set = enums::EventModeSet::Base,
                     .group = enums::EventModeGroup::Departure,
                     .formGroups = {
@@ -72,7 +62,17 @@ namespace unitoffice::personaleventsbuilder::core {
                     },
                 },
                 {
-                    .id = modes::departure::st_ToMedicalLeave,
+                    .id = Modes::Departure::st_ToFamilyLeave,
+                    .set = enums::EventModeSet::Base,
+                    .group = enums::EventModeGroup::Departure,
+                    .formGroups = {
+                        enums::GroupId::FormEventPlace,
+                        enums::GroupId::FormDepartureDate,
+                        enums::GroupId::FormDepartureTerm,
+                    },
+                },
+                {
+                    .id = Modes::Departure::st_ToMedicalLeave,
                     .set = enums::EventModeSet::Base,
                     .group = enums::EventModeGroup::Departure,
                     .formGroups = {
@@ -83,7 +83,7 @@ namespace unitoffice::personaleventsbuilder::core {
                     },
                 },
                 {
-                    .id = modes::statuschange::st_AwolToBusinessTrip,
+                    .id = Modes::StatusChange::st_AwolToBusinessTrip,
                     .set = enums::EventModeSet::Base,
                     .group = enums::EventModeGroup::StatusChange,
                     .formGroups = {
@@ -93,7 +93,7 @@ namespace unitoffice::personaleventsbuilder::core {
                     },
                 },
                 {
-                    .id = modes::statuschange::st_MedicalLeaveToHospital,
+                    .id = Modes::StatusChange::st_MedicalLeaveToHospital,
                     .set = enums::EventModeSet::Base,
                     .group = enums::EventModeGroup::StatusChange,
                     .formGroups = {
@@ -101,7 +101,7 @@ namespace unitoffice::personaleventsbuilder::core {
                     },
                 },
                 {
-                    .id = modes::statuschange::st_TreatmentToMedicalLeave,
+                    .id = Modes::StatusChange::st_TreatmentToMedicalLeave,
                     .set = enums::EventModeSet::Base,
                     .group = enums::EventModeGroup::StatusChange,
                     .formGroups = {
@@ -113,7 +113,7 @@ namespace unitoffice::personaleventsbuilder::core {
                     },
                 },
                 {
-                    .id = modes::statuschange::st_MedicalLeaveToTreatment,
+                    .id = Modes::StatusChange::st_MedicalLeaveToTreatment,
                     .set = enums::EventModeSet::Base,
                     .group = enums::EventModeGroup::StatusChange,
                     .formGroups = {

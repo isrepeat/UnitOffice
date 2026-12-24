@@ -1,5 +1,5 @@
 #pragma once
-#include "Presentation/Workspace/GroupLayout.h"
+#include "Presentation/Workspace/Workspace.h"
 #include "EventModeCatalog.h"
 
 #include <optional>
@@ -17,9 +17,9 @@ namespace unitoffice::personaleventsbuilder::core {
         //
         const EventModeCatalog& Catalog() const noexcept;
         const EventModeDefinition& SelectedMode() const;
-        presentation::workspace::WorkspaceLayout GetWorkspaceLayout() const;
-        void UpdateCandidates(std::shared_ptr<const excel::core::Table<std::wstring>> data);
-        void AddDocument();
+        presentation::workspace::Workspace& GetWorkspace() &;
+        const presentation::workspace::Workspace& GetWorkspace() const &;
+        const presentation::workspace::Workspace& GetWorkspace() const && = delete;
         void SelectMode(const EventModeId& eventModeId);
 
     private:
@@ -33,13 +33,12 @@ namespace unitoffice::personaleventsbuilder::core {
         };
 
         void SaveFormValues();
-        void RestoreFormValues(presentation::workspace::GroupLayout& layout) const;
+        void RestoreFormValues(presentation::workspace::Workspace& workspace) const;
         static bool st_ShouldPreserveValue(enums::GroupId groupId);
 
         EventModeId selectedMode;
         EventModeCatalog eventModeCatalog;
         std::map<enums::RegionId, std::wstring> mapRegionIdToValue;
-        std::optional<presentation::workspace::GroupLayout> formLayout;
-        std::optional<presentation::workspace::GroupLayout> candidatesTableLayout;
+        std::optional<presentation::workspace::Workspace> workspace;
     };
 }

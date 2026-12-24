@@ -6,7 +6,7 @@
 #include <winrt/Microsoft.UI.Xaml.Data.h>
 #include <winrt/Windows.Foundation.h>
 
-#include <UnitOffice/PersonalEventsBuilder.Core/Presentation/Workspace/FieldContent.h>
+#include <UnitOffice/PersonalEventsBuilder.Core/Presentation/Content/FieldContent.h>
 
 #include <string_view>
 #include <stdexcept>
@@ -15,7 +15,7 @@
 
 namespace winrt::PersonalEventsBuilder::WinRt::implementation {
     struct FieldContent : winrt::implements<FieldContent, WinRt::IFieldContent, Microsoft::UI::Xaml::Data::INotifyPropertyChanged> {
-        using Field_t = ::unitoffice::personaleventsbuilder::core::presentation::workspace::FieldContent;
+        using Field_t = ::unitoffice::personaleventsbuilder::core::presentation::content::FieldContent;
         using Handler_t = Microsoft::UI::Xaml::Data::PropertyChangedEventHandler;
 
         explicit FieldContent(std::shared_ptr<Field_t> field)
