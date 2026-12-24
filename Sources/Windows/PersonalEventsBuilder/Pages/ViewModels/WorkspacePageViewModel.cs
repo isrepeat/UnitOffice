@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using System.ComponentModel;
 
 using Microsoft.UI.Xaml.Input;
@@ -19,15 +18,12 @@ namespace PersonalEventsBuilder.Pages.ViewModels {
         public UDK.WinUI.Grid.GridLayoutData<WinRt.RegionKey> CandidateLayoutData { get; private set; }
 
         private readonly WinRt.EventBuilder nt_eventBuilder;
-        private readonly Dictionary<string, ModeLayouts> modeLayouts;
 
         public XamlUICommand OnSelectModeCommand { get; }
         public XamlUICommand OnAddDocumentCommand { get; }
 
         public WorkspacePageViewModel() {
             this.nt_eventBuilder = new WinRt.EventBuilder();
-
-            this.modeLayouts = new Dictionary<string, ModeLayouts>();
             (this.FormLayoutData, this.CandidateLayoutData) = this.GetModeLayouts();
 
             this.OnSelectModeCommand = new XamlUICommand();
@@ -43,15 +39,13 @@ namespace PersonalEventsBuilder.Pages.ViewModels {
         void UDK.IDisposableBase.DisposeCore() {
             this.OnSelectModeCommand.ExecuteRequested -= this.OnSelectMode;
             this.OnAddDocumentCommand.ExecuteRequested -= this.OnAddDocument;
-            this.modeLayouts.Clear();
         }
 
         //
         // Internal
         //
         private void OnAddDocument(XamlUICommand sender, ExecuteRequestedEventArgs args) {
-            this.FormLayoutData = this.nt_eventBuilder.AddDocument().ex_ToWinUI(this.SelectedModeId);
-            this.modeLayouts[this.SelectedModeId] = (this.FormLayoutData, this.CandidateLayoutData);
+            this.FormLayoutData = this.nt_eventBuilder.AddDocument().ex_ToWinUI(nameof(this.FormLayoutData));
             this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(this.FormLayoutData)));
         }
 
@@ -63,13 +57,8 @@ namespace PersonalEventsBuilder.Pages.ViewModels {
         }
 
         private ModeLayouts GetModeLayouts() {
-            var mode = this.SelectedModeId;
-            if (!this.modeLayouts.TryGetValue(mode, out var layouts)) {
-                var nt_workspace = this.nt_eventBuilder.GetWorkspaceLayout();
-                layouts = (nt_workspace.Form.ex_ToWinUI(mode), nt_workspace.Candidates.ex_ToWinUI(mode));
-                this.modeLayouts.Add(mode, layouts);
-            }
-            return layouts;
+            var nt_workspace = this.nt_eventBuilder.GetWorkspaceLayout();
+            return (nt_workspace.Form.ex_ToWinUI(nameof(this.FormLayoutData)), nt_workspace.Candidates.ex_ToWinUI(nameof(this.CandidateLayoutData)));
         }
 
         private void UpdateLayouts() {

@@ -1,25 +1,15 @@
 #pragma once
-#include "../../Enums/GridDirection.h"
-
 #include "GridArea.h"
 
 #include <stdexcept>
-#include <optional>
 #include <tuple>
 
 namespace unitoffice::personaleventsbuilder::core::presentation::grid {
-    template<class TKey, class TComposition>
-    struct GridGroup {
-        TKey key;
-        TComposition gridComposition;
-        std::optional<enums::GridDirection> direction;
-        std::optional<GridArea> anchor;
-    };
-
     template<class TKey, class... TGroups>
-    struct GridGroups {
+    struct GridGroupComposition {
         // Храним композиции по значению, включая временные строки и колонки.
         std::tuple<TGroups...> groups;
+        GridArea contentBounds{};
 
         constexpr const auto& Primary() const & {
             return std::get<0>(this->groups);

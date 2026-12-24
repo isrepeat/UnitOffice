@@ -2,9 +2,10 @@
 #include "../../Enums/GridAlignment.h"
 #include "../../Enums/GridDirection.h"
 
-#include "GridComposition.h"
+#include "GridRegionComposition.h"
+#include "GridGroupComposition.h"
 #include "GridElement.h"
-#include "GridGroups.h"
+#include "GridGroup.h"
 #include "GridArea.h"
 
 #include <type_traits>
@@ -41,14 +42,20 @@ namespace unitoffice::personaleventsbuilder::core::presentation::grid {
         }
 
         template<class TElement, std::size_t TSize>
-        static constexpr auto st_AsComposition(const GridComposition<TElement, TSize>& gridComposition) {
-            return gridComposition;
+        static constexpr auto st_AsComposition(const GridRegionComposition<TElement, TSize>& gridRegionComposition) {
+            return gridRegionComposition;
         }
 
         template<class TElement>
             requires (concepts::IsDerivedFromGridElement<TElement> || std::same_as<std::remove_cv_t<TElement>, GridSize>)
         static constexpr auto st_AsComposition(TElement& element) {
-            return GridCompositor::st_Row(element);
+            if constexpr (concepts::IsDynamicGridElement<TElement>) {
+                GridRegionComposition<std::remove_cv_t<TElement>, 1> result{};
+                result.regions.front().content = std::addressof(element);
+                return result;
+            } else {
+                return GridCompositor::st_Row(element);
+            }
         }
 
         template<class TKey, class TContent>
@@ -63,6 +70,13 @@ namespace unitoffice::personaleventsbuilder::core::presentation::grid {
 
     public:
         GridCompositor() = delete;
+
+        template<class... TGroups>
+        static constexpr auto st_Compose(GridArea contentBounds, TGroups... groups) {
+            auto result = st_Compose(groups...);
+            result.contentBounds = contentBounds;
+            return result;
+        }
 
         //
         // Api
@@ -134,7 +148,7 @@ namespace unitoffice::personaleventsbuilder::core::presentation::grid {
                     }
                 }
             }
-            return GridGroups<TKey, decltype(primary), decltype(groups)...>{
+            return GridGroupComposition<TKey, decltype(primary), decltype(groups)...>{
                 { primary, groups... },
             };
         }
@@ -261,7 +275,7 @@ namespace unitoffice::personaleventsbuilder::core::presentation::grid {
     private:
         template<typename TElement, std::size_t TSize>
         static constexpr auto st_Sequence(bool horizontal, const std::array<GridBinding<TElement>, TSize>& bindings) {
-            GridComposition<TElement, TSize> result{};
+            GridRegionComposition<TElement, TSize> result{};
             int cursor = 0;
             for (std::size_t index = 0; index < TSize; ++index) {
                 const auto& [element, range] = bindings[index];

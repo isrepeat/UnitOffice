@@ -8,12 +8,14 @@
 
 #include <utility>
 #include <memory>
+#include <vector>
 #include <span>
 
 namespace winrt::PersonalEventsBuilder::WinRt::implementation {
     struct Table : winrt::implements<Table, WinRt::ITable> {
-        explicit Table(std::shared_ptr<const NativeTable_t> table)
-            : table{ std::move(table) } {
+        Table(std::shared_ptr<const NativeTable_t> table, std::vector<std::wstring> captions)
+            : table{ std::move(table) }
+            , captions{ std::move(captions) } {
         }
 
         int32_t RowCount() const {
@@ -35,7 +37,7 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation {
             if (column < 0 || column >= this->ColumnCount()) {
                 throw winrt::hresult_out_of_bounds();
             }
-            return winrt::make<TableColumn>(this->table, column);
+            return winrt::make<TableColumn>(this->table, column, this->captions.at(column));
         }
 
         winrt::com_array<winrt::hstring> ReadRange(int32_t row, int32_t column, int32_t rowCount, int32_t columnCount) const {
@@ -64,5 +66,6 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation {
 
     private:
         std::shared_ptr<const NativeTable_t> table;
+        std::vector<std::wstring> captions;
     };
 }

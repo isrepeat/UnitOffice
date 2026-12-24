@@ -1,6 +1,7 @@
 #pragma once
+#include "../../Table/TableLayoutDesc.p.h"
+
 #include "FormComposition.p.h"
-#include "LayoutSchemas.p.h"
 
 namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
     struct CandidatesTableComposition {
@@ -26,9 +27,13 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
             )
         );
 
-        static constexpr TableLayoutSchema schema{
-            .regionKey = { enums::GroupId::Candidates, enums::RegionId::CandidatesTable },
+        static constexpr table::TableLayoutDesc candidates{
+            .regionId = enums::RegionId::CandidatesTable,
             .columns = columns.regions,
         };
+
+        static constexpr auto composition = grid::GridCompositor::st_Compose(
+            grid::GridCompositor::st_Primary(enums::GroupId::Candidates, candidates)
+        );
     };
 }

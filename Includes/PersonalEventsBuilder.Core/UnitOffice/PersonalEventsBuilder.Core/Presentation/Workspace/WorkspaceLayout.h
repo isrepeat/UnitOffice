@@ -14,7 +14,7 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
     using GridLayout_t = grid::GridLayoutData<RegionContent_t, RegionKey>;
 
     struct WorkspaceLayout {
-        GridLayout_t formLayout;
-        GridLayout_t candidatesTableLayout;
+        const GridLayout_t& formLayout;
+        const GridLayout_t& candidatesTableLayout;
     };
 }

@@ -95,7 +95,13 @@ namespace UDK.WinUI.Grid.Controls {
             // Keep visual order and navigation order consistent with the new snapshot.
             for (int index = 0; index < ordered.Length; index++) {
                 var region = ordered[index];
-                region.UpdateData(layout.Regions[index].Data);
+                var source = layout.Regions[index];
+                region.UpdateData(source.Data);
+                if (region.Element is Control control) {
+                    control.IsEnabled = source.Presentation.IsEnabled;
+                } else {
+                    region.Element.IsHitTestVisible = source.Presentation.IsEnabled;
+                }
                 var element = region.Element;
                 if (index < children.Count && ReferenceEquals(children[index], element)) {
                     continue;

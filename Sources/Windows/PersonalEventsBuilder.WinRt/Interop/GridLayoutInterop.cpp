@@ -19,9 +19,9 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation::interop {
     namespace details {
         WinRt::RegionKey ToWinRtKey(const core::presentation::workspace::RegionKey& regionKey) {
             return {
-                .GroupId = static_cast<WinRt::enums::GroupId>(regionKey.groupId),
-                .Id = interop::ToWinRt(regionKey.id),
-                .Occurrence = regionKey.occurrence,
+                .GroupId = static_cast<WinRt::enums::GroupId>(regionKey.groupKey.groupId),
+                .Id = interop::ToWinRt(regionKey.regionId),
+                .Occurrence = regionKey.groupKey.occurrence,
             };
         }
 
@@ -62,6 +62,7 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation::interop {
             const auto gridArea = details::ToWinRt(region.bounds);
             const WinRt::GridPresentationParams gridPresentationParams{
                 .ShowBackgroundGridLines = region.presentation.showBackgroundGridLines,
+                .IsEnabled = region.presentation.isEnabled,
             };
             auto data = details::BoxRegionContent(std::move(region.content));
             keys.push_back(key ? Windows::Foundation::IReference<WinRt::RegionKey>(details::ToWinRtKey(*key)) : nullptr);

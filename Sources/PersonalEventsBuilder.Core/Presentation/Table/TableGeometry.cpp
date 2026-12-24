@@ -32,17 +32,23 @@ namespace unitoffice::personaleventsbuilder::core::presentation::table {
             geometry.columns.push_back(grid::GridCompositor::st_At({ x, 0 }, { column.GetStyle().width.value(), 1 }).Horizontal());
         }
 
+        geometry.RecalculateRows(data.RowCount());
+        return geometry;
+    }
+
+    void TableGeometry::RecalculateRows(std::size_t count) {
+        std::vector<grid::GridRange> ranges;
         // Номер строки данных не учитывает заголовок, её смещение учитывает.
-        geometry.rows.reserve(data.RowCount());
-        int y = geometry.headerHeight;
-        for (std::size_t index = 0; index < data.RowCount(); ++index) {
+        ranges.reserve(count);
+        int y = this->headerHeight;
+        for (std::size_t index = 0; index < count; ++index) {
             const auto row = excel::core::Rows::At(index);
             const int height = style::StyleResolver::st_Resolve(row).height.value();
             const auto range = grid::GridCompositor::st_At({ 0, y }, { 1, height }).Vertical();
-            geometry.rows.push_back(range);
+            ranges.push_back(range);
             y = static_cast<int>(range.End());
         }
-        return geometry;
+        this->rows = std::move(ranges);
     }
 
     grid::GridArea TableGeometry::Bounds() const {

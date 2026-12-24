@@ -10,13 +10,14 @@
 
 namespace winrt::PersonalEventsBuilder::WinRt::implementation {
     struct TableColumn : winrt::implements<TableColumn, WinRt::ITableColumn> {
-        TableColumn(std::shared_ptr<const NativeTable_t> table, std::size_t column)
+        TableColumn(std::shared_ptr<const NativeTable_t> table, std::size_t column, const std::wstring& caption)
             : table{ std::move(table) }
-            , column{ column } {
+            , column{ column }
+            , caption{ caption } {
         }
 
         winrt::hstring Title() const {
-            return winrt::hstring{this->table->ColumnAt(this->column).Metadata()};
+            return this->caption;
         }
 
         auto Values() const {
@@ -28,5 +29,6 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation {
     private:
         std::shared_ptr<const NativeTable_t> table;
         std::size_t column;
+        winrt::hstring caption;
     };
 }

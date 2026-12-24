@@ -7,8 +7,6 @@
 #include "UnitOffice/PersonalEventsBuilder.Core/Presentation/Grid/GridCompositor.h"
 #include "UnitOffice/PersonalEventsBuilder.Core/Enums/GroupId.h"
 
-#include "LayoutSchemas.p.h"
-
 #include <cstddef>
 #include <tuple>
 
@@ -48,22 +46,20 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
             definitions::Event::Fields::documentDate
         );
 
-        static constexpr auto schema = FormLayoutSchema{
+        static constexpr auto composition = grid::GridCompositor::st_Compose(
             formBounds,
-            grid::GridCompositor::st_Compose(
-                grid::GridCompositor::st_Primary(enums::GroupId::Form, primary),
-                grid::GridCompositor::st_Left(enums::GroupId::FormEventPlace, definitions::Event::Fields::eventPlace),
-                grid::GridCompositor::st_Right(enums::GroupId::FormArrivalDate, definitions::Event::Fields::arrivalDate),
-                grid::GridCompositor::st_Right(enums::GroupId::FormDepartureDate, definitions::Event::Fields::departureDate),
-                grid::GridCompositor::st_Right(enums::GroupId::FormDepartureTerm, definitions::Event::Fields::departureTerm),
-                grid::GridCompositor::st_Right(enums::GroupId::FormStatusChangeDate, definitions::Event::Fields::statusChangeDate),
-                grid::GridCompositor::st_Above(enums::GroupId::FormBtnDocument, addDocument, documentAnchor),
-                grid::GridCompositor::st_Below(enums::GroupId::FormExDocument, document, documentAnchor)
-            )
-        };
+            grid::GridCompositor::st_Primary(enums::GroupId::Form, primary),
+            grid::GridCompositor::st_Left(enums::GroupId::FormEventPlace, definitions::Event::Fields::eventPlace),
+            grid::GridCompositor::st_Right(enums::GroupId::FormArrivalDate, definitions::Event::Fields::arrivalDate),
+            grid::GridCompositor::st_Right(enums::GroupId::FormDepartureDate, definitions::Event::Fields::departureDate),
+            grid::GridCompositor::st_Right(enums::GroupId::FormDepartureTerm, definitions::Event::Fields::departureTerm),
+            grid::GridCompositor::st_Right(enums::GroupId::FormStatusChangeDate, definitions::Event::Fields::statusChangeDate),
+            grid::GridCompositor::st_Above(enums::GroupId::FormBtnDocument, addDocument, documentAnchor),
+            grid::GridCompositor::st_Below(enums::GroupId::FormExDocument, document, documentAnchor)
+        );
 
         static constexpr bool HasUniqueRegionIds(const auto& group) {
-            const auto& regions = group.gridComposition.regions;
+            const auto& regions = group.gridRegionComposition.regions;
             for (std::size_t i = 0; i < regions.size(); ++i) {
                 for (std::size_t j = 0; j < i; ++j) {
                     if (regions[i].content->regionId == regions[j].content->regionId) {
@@ -80,6 +76,6 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
         [](const auto&... groups) {
             return (FormComposition::HasUniqueRegionIds(groups) && ...);
         },
-        FormComposition::schema.composition.groups
+        FormComposition::composition.groups
     ));
 }

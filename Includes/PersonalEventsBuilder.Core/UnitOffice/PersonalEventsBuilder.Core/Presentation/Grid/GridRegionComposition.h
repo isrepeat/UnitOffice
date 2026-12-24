@@ -8,7 +8,7 @@
 
 namespace unitoffice::personaleventsbuilder::core::presentation::grid {
     template<typename TElement, std::size_t TSize>
-    struct GridComposition {
+    struct GridRegionComposition {
         std::array<GridRegion<const TElement*>, TSize> regions{};
 
         constexpr GridArea operator[](const TElement& element) const {

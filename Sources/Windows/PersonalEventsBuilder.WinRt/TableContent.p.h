@@ -49,7 +49,7 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation {
 
     struct TableContent : winrt::implements<TableContent, WinRt::ITableContent> {
         explicit TableContent(::unitoffice::personaleventsbuilder::core::presentation::workspace::TableContent tableContent)
-            : tableImpl{ winrt::make<Table>(std::move(tableContent.data)) }
+            : tableImpl{ winrt::make<Table>(std::move(tableContent.data), std::move(tableContent.captions)) }
             , tableGeometryImpl{ winrt::make<TableGeometry>(std::move(tableContent.geometry)) } {
         }
 

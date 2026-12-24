@@ -22,6 +22,7 @@ namespace unitoffice::personaleventsbuilder::core::presentation::table {
             std::span<const grid::GridRegion<const table::TableColumnLayoutDesc*>> columns = {}
         );
 
+        void RecalculateRows(std::size_t count);
         grid::GridArea Bounds() const;
 
     private:

@@ -2,8 +2,7 @@
 #include <UnitOffice/PersonalEventsBuilder.Core/Presentation/Grid/GridCompositor.h>
 #include <UnitOffice/PersonalEventsBuilder.Core/EventBuilder.h>
 
-#include "../../Sources/PersonalEventsBuilder.Core/Presentation/Workspace/Builders/TableBuilder.p.h"
-#include "../../Sources/PersonalEventsBuilder.Core/Presentation/Workspace/Builders/FormBuilder.p.h"
+#include "../../Sources/PersonalEventsBuilder.Core/Presentation/Table/TableLayoutDesc.p.h"
 #include "../../Sources/PersonalEventsBuilder.Core/Presentation/Grid/GridLayout.p.h"
 
 #include <string_view>
@@ -32,6 +31,10 @@ namespace tests {
         }
     };
 }
+
+static_assert(tests::Element::sizing == grid::GridSizing::Fixed);
+static_assert(grid::concepts::IsDynamicGridElement<const peb::presentation::table::TableLayoutDesc&>);
+static_assert(!grid::concepts::IsDynamicGridElement<grid::GridSize>);
 
 namespace unitoffice::personaleventsbuilder::core::presentation::style {
     template<>
@@ -214,43 +217,98 @@ namespace tests {
         }
     }
 
-    void CheckFormBuilder() {
+    void CheckFormLayout() {
         static constexpr form::FormFieldLayoutDesc field{ .regionId = RegionId_t::FieldName };
-        static constexpr grid::GridComposition<form::FormFieldLayoutDesc, 1> row{
+        static constexpr grid::GridRegionComposition<form::FormFieldLayoutDesc, 1> row{
             .regions = { grid::GridRegion<const form::FormFieldLayoutDesc*>{ .bounds = { 0, 0, 4, 2 }, .content = &field } },
         };
-        constexpr workspace::FormLayoutSchema schema{
-            grid::GridArea{ 0, 0, 4, 2 },
-            grid::GridCompositor::st_Compose(
-                grid::GridCompositor::st_Primary(GroupId_t::Form, row),
-                grid::GridCompositor::st_Below(GroupId_t::FormEventPlace, row, row[field])
-            )
-        };
+        constexpr auto composition = grid::GridCompositor::st_Compose(
+            grid::GridCompositor::st_Primary(GroupId_t::Form, row),
+            grid::GridCompositor::st_Below(GroupId_t::FormEventPlace, row, row[field])
+        );
         constexpr std::array groups{ GroupId_t::Form };
-        auto layout = workspace::FormBuilder::st_CreateLayout(schema, groups);
-        assert(layout.entries.size() == 1 && layout.contentBounds == schema.formBounds);
-        workspace::FormBuilder::st_AppendAnchoredGroup(schema, layout, GroupId_t::FormEventPlace);
-        assert(layout.Find({ GroupId_t::FormEventPlace, RegionId_t::FieldName }));
+        auto layout = workspace::GroupLayout::st_Create(composition, groups);
+        assert(layout.GetLayoutData().entries.size() == 1 && layout.GetLayoutData().contentBounds == row[field]);
+        const auto first = layout.AppendGroup(GroupId_t::FormEventPlace);
+        const auto second = layout.AppendGroup(GroupId_t::FormEventPlace);
+        layout.Arrange();
+        const workspace::RegionKey key{ second, RegionId_t::FieldName };
+        auto& value = layout.GetContent<workspace::FieldContent>(key);
+        value.SetValue(L"Saved");
+        layout.SetVisible(second, false);
+        assert(!layout.GetGroup(second).isVisible);
+        layout.Arrange();
+        assert(!layout.GetLayoutData().Find(key));
+        layout.SetVisible(second, true);
+        layout.SetEnabled(second, false);
+        layout.RemoveGroup(first);
+        layout.Arrange();
+        assert(!layout.GetLayoutData().Find(key)->presentation.isEnabled);
+        assert(layout.GetLayoutData().Find(key)->bounds.y == 2);
+        assert(layout.GetContent<workspace::FieldContent>(key).GetValue() == L"Saved");
+        assert(&layout.GetContent<workspace::FieldContent>(key) == &value);
+        layout.RemoveGroup(second);
+        const auto third = layout.AppendGroup(GroupId_t::FormEventPlace);
+        assert(third.occurrence > second.occurrence);
+        layout.SetVisible({ GroupId_t::Form }, false);
+        layout.Arrange();
+        assert(layout.GetLayoutData().entries.empty());
+        layout.SetVisible({ GroupId_t::Form }, true);
+        layout.Arrange();
+        assert(layout.GetLayoutData().entries.size() == 2);
     }
 
-    void CheckTableBuilder() {
+    void CheckMixedLayout() {
         using Table_t = unitoffice::excel::core::Table<std::wstring>;
-        const auto data = std::make_shared<const Table_t>(Table_t::st_FromRows({ L"Code" }, { { L"001" } }));
-        const peb::presentation::table::TableColumnLayoutDesc code{ .source = { .name = L"Code" } };
-        const std::array columns{
+        static constexpr peb::presentation::table::TableColumnLayoutDesc code{ .source = { .name = L"Code" } };
+        static constexpr std::array columns{
             grid::GridRegion<const peb::presentation::table::TableColumnLayoutDesc*>{
                 .bounds = { 3, 0, 7, 1 },
                 .content = &code,
             },
         };
-        const workspace::RegionKey regionKey{ GroupId_t::Form, RegionId_t::FieldName, 2 };
-        const workspace::TableLayoutSchema schema{ regionKey, columns };
-        const auto layout = workspace::TableBuilder::st_CreateLayout(schema, data);
-        const auto* region = layout.Find(regionKey);
-        assert(region && layout.entries.size() == 1);
-        const auto& content = std::get<workspace::TableContent>(region->content);
-        assert(content.data == data);
-        assert((region->bounds.Horizontal() == grid::GridRange{ 3, 7 }));
+        static constexpr peb::presentation::table::TableLayoutDesc table{
+            .regionId = RegionId_t::CandidatesTable,
+            .columns = columns,
+        };
+        static constexpr form::FormFieldLayoutDesc field{ .regionId = RegionId_t::FieldName };
+        constexpr grid::GridRegionComposition<form::FormFieldLayoutDesc, 1> row{
+            .regions = { grid::GridRegion<const form::FormFieldLayoutDesc*>{ .bounds = { 0, 0, 4, 2 }, .content = &field } },
+        };
+        constexpr auto composition = grid::GridCompositor::st_Compose(
+            grid::GridCompositor::st_Primary(GroupId_t::Candidates, table),
+            grid::GridCompositor::st_Below(GroupId_t::Form, row),
+            grid::GridCompositor::st_Right(GroupId_t::FormEventPlace, table)
+        );
+        constexpr std::array groups{ GroupId_t::Candidates, GroupId_t::Form, GroupId_t::FormEventPlace };
+        auto layout = workspace::GroupLayout::st_Create(composition, groups);
+        const workspace::RegionKey tableKey{ { GroupId_t::Candidates }, RegionId_t::CandidatesTable };
+        const workspace::RegionKey fieldKey{ { GroupId_t::Form }, RegionId_t::FieldName };
+        auto& editor = layout.GetContent<workspace::FieldContent>(fieldKey);
+        editor.SetValue(L"Saved");
+        auto& content = layout.GetContent<workspace::TableContent>(tableKey);
+        assert(content.data->RowCount() == 0);
+        const auto original = layout.GetLayoutData();
+        for (std::size_t count : { 3, 1, 0 }) {
+            content.SetData(std::make_shared<const Table_t>(Table_t::st_FromRows(
+                { L"Code" },
+                std::vector<Table_t::Row_t>(count, { L"001" })
+            )));
+            layout.Arrange();
+            const auto& data = layout.GetLayoutData();
+            assert(data.entries.size() == 3);
+            assert((data.Find(tableKey)->bounds.Horizontal() == grid::GridRange{ 3, 7 }));
+            assert(data.Find(fieldKey)->bounds.y == 5 + 6 * count);
+            assert(data.Find({ { GroupId_t::FormEventPlace }, RegionId_t::CandidatesTable })->bounds.height == 5);
+            assert(&layout.GetContent<workspace::FieldContent>(fieldKey) == &editor && editor.GetValue() == L"Saved");
+            assert(std::get<workspace::TableContent>(original.Find(tableKey)->content).data->RowCount() == 0);
+        }
+        try {
+            content.SetData(std::make_shared<const Table_t>(Table_t::st_FromRows({ L"A", L"B" }, {})));
+            assert(false);
+        } catch (const std::invalid_argument&) {
+            assert(content.data->ColumnCount() == 1);
+        }
     }
 
     void CheckTableStyles() {
@@ -264,7 +322,7 @@ namespace tests {
     }
 
     workspace::FieldContent& GetField(const workspace::GridLayout_t& layout, GroupId_t groupId, RegionId_t regionId) {
-        const auto* region = layout.Find({ groupId, regionId });
+        const auto* region = layout.Find({ { groupId }, regionId });
         assert(region);
         return *std::get<std::shared_ptr<workspace::FieldContent>>(region->content);
     }
@@ -289,7 +347,7 @@ namespace tests {
     );
     static_assert(composition.Primary().key == 0);
     static_assert(!composition.Primary().direction);
-    static_assert(std::get<1>(composition.groups).gridComposition[secondElement].y == 3);
+    static_assert(std::get<1>(composition.groups).gridRegionComposition[secondElement].y == 3);
     static_assert(std::get<2>(composition.groups).anchor->x == 1);
     static_assert(std::get<2>(composition.groups).direction == peb::enums::GridDirection::Above);
 }
@@ -298,8 +356,8 @@ int main() {
     tests::CheckComposition();
     tests::CheckGeometry();
     tests::CheckPlacement();
-    tests::CheckFormBuilder();
-    tests::CheckTableBuilder();
+    tests::CheckFormLayout();
+    tests::CheckMixedLayout();
     tests::CheckTableStyles();
 
     // Повторная запись не меняет поле, а запись нового значения запрещена в режиме чтения.
@@ -328,14 +386,14 @@ int main() {
         eventBuilder.SelectMode(mode.id);
         assert(eventBuilder.SelectedMode().id == mode.id);
         const auto& layout = eventBuilder.GetWorkspaceLayout().formLayout;
-        const auto* rankRegion = layout.Find({ GroupId_t::Form, RegionId_t::FieldRank });
-        const auto* nameRegion = layout.Find({ GroupId_t::Form, RegionId_t::FieldName });
+        const auto* rankRegion = layout.Find({ { GroupId_t::Form }, RegionId_t::FieldRank });
+        const auto* nameRegion = layout.Find({ { GroupId_t::Form }, RegionId_t::FieldName });
         assert(rankRegion && nameRegion);
         assert(nameRegion->bounds.x == rankRegion->bounds.x + rankRegion->bounds.width);
 
         // Кнопка добавления документа должна стоять над полем типа документа.
-        const auto* document = layout.Find({ GroupId_t::Form, RegionId_t::FieldDocumentType });
-        const auto* button = layout.Find({ GroupId_t::FormBtnDocument, RegionId_t::FieldBtnAddDocument });
+        const auto* document = layout.Find({ { GroupId_t::Form }, RegionId_t::FieldDocumentType });
+        const auto* button = layout.Find({ { GroupId_t::FormBtnDocument }, RegionId_t::FieldBtnAddDocument });
         assert(document && button);
         assert(std::get<workspace::ButtonContent>(button->content).id == RegionId_t::FieldBtnAddDocument);
         assert(button->bounds.width == 1 && button->bounds.height == 1);
@@ -345,7 +403,7 @@ int main() {
         // Число дополнительных строк определяется всеми вхождениями группы в режиме.
         const auto documents = std::ranges::count(mode.formGroups, GroupId_t::FormExDocument);
         const auto rows = std::ranges::count_if(layout.entries, [](const auto& entry) {
-            return entry.key && entry.key->groupId == GroupId_t::FormExDocument && entry.key->id == RegionId_t::FieldDocumentType;
+            return entry.key && entry.key->groupKey.groupId == GroupId_t::FormExDocument && entry.key->regionId == RegionId_t::FieldDocumentType;
         });
         assert(rows == documents);
         for (const auto groupId : mode.formGroups) {
@@ -353,7 +411,7 @@ int main() {
                 assert(tests::GetField(layout, groupId, RegionId_t::FieldEventPlace).GetPlacement() == peb::enums::Placement::Left);
             }
             assert(std::ranges::any_of(layout.entries, [groupId](const auto& entry) {
-                return entry.key && entry.key->groupId == groupId;
+                return entry.key && entry.key->groupKey.groupId == groupId;
             }));
         }
     }
@@ -361,6 +419,15 @@ int main() {
     // При добавлении документа уже введённые значения остаются в форме.
     eventBuilder.SelectMode(peb::modes::arrival::st_FromTreatment);
     const auto& firstForm = eventBuilder.GetWorkspaceLayout().formLayout;
+    using Table_t = unitoffice::excel::core::Table<std::wstring>;
+    const auto& empty = eventBuilder.GetWorkspaceLayout().candidatesTableLayout;
+    assert(empty.entries.front().region.bounds.height == 5);
+    std::vector<Table_t::Row_t> rows(5, Table_t::Row_t(4));
+    rows.front()[1] = L"Кандидат 1";
+    eventBuilder.UpdateCandidates(std::make_shared<const Table_t>(Table_t::st_FromRows(
+        { L"Rank", L"Name", L"TaxId", L"Position" },
+        std::move(rows)
+    )));
     const auto& firstCandidates = eventBuilder.GetWorkspaceLayout().candidatesTableLayout;
     assert(firstCandidates.entries.size() == 1);
     const auto& region = firstCandidates.entries.front().region;
@@ -369,7 +436,7 @@ int main() {
     assert(table.data->RowAt(0)[1] == L"Кандидат 1");
     const auto& columns = table.geometry.columns;
     const auto fieldRange = [&](RegionId_t regionId) {
-        return firstForm.Find({ GroupId_t::Form, regionId })->bounds.Horizontal();
+        return firstForm.Find({ { GroupId_t::Form }, regionId })->bounds.Horizontal();
     };
     assert(columns.size() == 4);
     assert(columns[0] == fieldRange(RegionId_t::FieldRank));
@@ -379,7 +446,8 @@ int main() {
         fieldRange(RegionId_t::FieldPositionCode),
         fieldRange(RegionId_t::FieldPositionTitle)
     ));
-    assert(table.data->ColumnAt(3).Metadata() == L"Tr_Field_position_title");
+    assert(table.captions.at(3) == L"Tr_Field_position_title");
+    assert(table.data->ColumnAt(3).Metadata() == L"Position");
     assert((table.geometry.rows == std::vector<grid::GridRange>{ { 5, 6 }, { 11, 6 }, { 17, 6 }, { 23, 6 }, { 29, 6 } }));
     assert(region.bounds.x == columns.front().offset && region.bounds.width == columns.back().End() - columns.front().offset);
     assert(region.bounds.height == 35);
@@ -406,7 +474,7 @@ int main() {
     }
     const auto* firstTable = firstCandidates.entries.data();
     const auto first = firstForm;
-    assert(first.Find({ GroupId_t::FormArrivalDate, RegionId_t::FieldArrivalDate }));
+    assert(first.Find({ { GroupId_t::FormArrivalDate }, RegionId_t::FieldArrivalDate }));
     assert(tests::GetField(first, GroupId_t::FormArrivalDate, RegionId_t::FieldArrivalDate).GetPlacement() == peb::enums::Placement::Right);
     auto& nameField = tests::GetField(first, GroupId_t::Form, RegionId_t::FieldName);
     assert(nameField.GetPlacement() == peb::enums::Placement::Primary);
@@ -429,28 +497,47 @@ int main() {
     eventBuilder.AddDocument();
     assert(expanded.entries.size() == first.entries.size() + 6);
     for (const auto id : { RegionId_t::FieldDocumentType, RegionId_t::FieldDocumentNumber, RegionId_t::FieldDocumentDate }) {
-        const auto* previous = expanded.Find({ GroupId_t::FormExDocument, id, 0 });
-        const auto* next = expanded.Find({ GroupId_t::FormExDocument, id, 1 });
+        const auto* previous = expanded.Find({ { GroupId_t::FormExDocument, 0 }, id });
+        const auto* next = expanded.Find({ { GroupId_t::FormExDocument, 1 }, id });
         assert(previous && next);
         assert(next->bounds.Horizontal() == previous->bounds.Horizontal());
         assert(next->bounds.y == previous->bounds.Vertical().End());
         assert(std::get<std::shared_ptr<workspace::FieldContent>>(next->content)->GetValue().empty());
     }
 
-    // Переключение меняет состав полей и сохраняет независимые значения.
+    // В основной строке и расширении совпадают идентификаторы полей документа.
+    tests::GetField(expanded, GroupId_t::Form, RegionId_t::FieldDocumentNumber).SetValue(L"001");
+    tests::GetField(expanded, GroupId_t::FormArrivalDate, RegionId_t::FieldArrivalDate).SetValue(L"10.05");
     eventBuilder.SelectMode(peb::modes::departure::st_ToAnnualLeave);
     const auto& departure = eventBuilder.GetWorkspaceLayout().formLayout;
-    assert(&departure != &firstForm);
-    assert(&eventBuilder.GetWorkspaceLayout().candidatesTableLayout != &firstCandidates);
-    assert(!departure.Find({ GroupId_t::FormArrivalDate, RegionId_t::FieldArrivalDate }));
-    assert(departure.Find({ GroupId_t::FormDepartureDate, RegionId_t::FieldDepartureDate }));
-    assert(tests::GetField(departure, GroupId_t::Form, RegionId_t::FieldName).GetValue().empty());
+    assert(eventBuilder.GetWorkspaceLayout().candidatesTableLayout.entries.front().region.bounds.height == 5);
+    assert(!departure.Find({ { GroupId_t::FormArrivalDate }, RegionId_t::FieldArrivalDate }));
+    assert(departure.Find({ { GroupId_t::FormDepartureDate }, RegionId_t::FieldDepartureDate }));
+    assert(tests::GetField(departure, GroupId_t::Form, RegionId_t::FieldName).GetValue() == L"First");
+    assert(tests::GetField(departure, GroupId_t::Form, RegionId_t::FieldDocumentNumber).GetValue() == L"001");
+    tests::GetField(departure, GroupId_t::FormEventPlace, RegionId_t::FieldEventPlace).SetValue(L"Kyiv");
+    tests::GetField(departure, GroupId_t::Form, RegionId_t::FieldName).SetValue(L"");
+
+    // Возвращаемся без добавленных строк. Очищенное имя остаётся пустым.
     eventBuilder.SelectMode(peb::modes::arrival::st_FromTreatment);
-    assert(&eventBuilder.GetWorkspaceLayout().formLayout == &firstForm);
-    assert(&eventBuilder.GetWorkspaceLayout().candidatesTableLayout == &firstCandidates);
-    assert(eventBuilder.GetWorkspaceLayout().candidatesTableLayout.entries.data() == firstTable);
-    assert(tests::GetField(eventBuilder.GetWorkspaceLayout().formLayout, GroupId_t::Form, RegionId_t::FieldName).GetValue() == L"First");
-    assert(tests::GetField(eventBuilder.GetWorkspaceLayout().formLayout, GroupId_t::FormExDocument, RegionId_t::FieldDocumentNumber).GetValue() == L"002");
+    const auto& restored = eventBuilder.GetWorkspaceLayout().formLayout;
+    assert(restored.entries.size() == first.entries.size());
+    assert(!restored.Find({ { GroupId_t::FormExDocument }, RegionId_t::FieldDocumentNumber }));
+    assert(tests::GetField(restored, GroupId_t::Form, RegionId_t::FieldName).GetValue().empty());
+    assert(tests::GetField(restored, GroupId_t::FormArrivalDate, RegionId_t::FieldArrivalDate).GetValue() == L"10.05");
+    assert(eventBuilder.GetWorkspaceLayout().candidatesTableLayout.entries.front().region.bounds.height == 5);
+
+    // Предусмотренная режимом строка каждый раз создаётся пустой.
+    for (int visit = 0; visit < 2; ++visit) {
+        eventBuilder.SelectMode(peb::modes::departure::st_ToMedicalLeave);
+        const auto& medical = eventBuilder.GetWorkspaceLayout().formLayout;
+        assert(tests::GetField(medical, GroupId_t::FormEventPlace, RegionId_t::FieldEventPlace).GetValue() == L"Kyiv");
+        assert(tests::GetField(medical, GroupId_t::Form, RegionId_t::FieldDocumentNumber).GetValue() == L"001");
+        auto& extra = tests::GetField(medical, GroupId_t::FormExDocument, RegionId_t::FieldDocumentNumber);
+        assert(extra.GetValue().empty());
+        extra.SetValue(L"003");
+        eventBuilder.SelectMode(peb::modes::arrival::st_FromTreatment);
+    }
     try {
         eventBuilder.SelectMode({ L"missing" });
         assert(false);

@@ -10,6 +10,7 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation {
             winrt::Windows::Foundation::IInspectable content,
             WinRt::GridPresentationParams gridPresentationParams = {
                 .ShowBackgroundGridLines = true,
+                .IsEnabled = true,
             }
         )
             : gridArea{ gridArea }

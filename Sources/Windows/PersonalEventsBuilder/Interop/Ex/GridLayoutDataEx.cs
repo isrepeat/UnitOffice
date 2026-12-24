@@ -13,7 +13,7 @@ namespace PersonalEventsBuilder.Interop.Ex {
                 regions[index] = new UDK.WinUI.Grid.GridRegion(
                     nt_region.Bounds.ex_ToWinUI(),
                     nt_region.Content,
-                    new UDK.WinUI.Grid.GridPresentationParams(nt_region.Presentation.ShowBackgroundGridLines)
+                    new UDK.WinUI.Grid.GridPresentationParams(nt_region.Presentation.ShowBackgroundGridLines, nt_region.Presentation.IsEnabled)
                 );
             }
             return new UDK.WinUI.Grid.GridLayoutData<WinRt.RegionKey>(
