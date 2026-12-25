@@ -1,11 +1,13 @@
 #pragma once
 #include "../../Framework/Grid/Composition/GridComposition.h"
 #include "../../Framework/Grid/Composition/VisitItems.h"
+#include "../../Framework/Grid/Elements/GridPresentationParams.h"
+#include "../../Framework/Grid/Elements/GridElement.h"
 #include "../../Framework/Grid/Groups/GridGroupComposition.h"
 
+#include "RegionCreationContext.h"
 #include "GridLayoutTypes.h"
 
-#include <type_traits>
 #include <functional>
 #include <stdexcept>
 #include <optional>
@@ -16,24 +18,37 @@
 #include <span>
 #include <map>
 
-namespace unitoffice::personaleventsbuilder::core::presentation::form {
-    struct FormButtonLayoutDesc;
-}
-
-namespace unitoffice::personaleventsbuilder::core::presentation::table {
-    template<typename TLayout>
-    struct TableLayoutDesc;
-}
-
 namespace unitoffice::personaleventsbuilder::core::presentation::layout {
     class GroupLayout {
     public:
+        //
+        // Api
+        //
+        GroupKey AppendGroup(enums::GroupId groupId);
+        void RemoveGroup(GroupKey groupKey);
+        void SetVisible(GroupKey groupKey, bool value);
+        void SetEnabled(GroupKey groupKey, bool value);
+        framework::grid::elements::GridPresentationParams& GetPresentation(RegionKey regionKey);
+        const framework::grid::elements::GridPresentationParams& GetPresentation(RegionKey regionKey) const;
+        void Arrange();
+        const GroupInstance_t& GetGroup(GroupKey groupKey) const;
+
+        const GridLayout_t& GetLayoutData() const noexcept {
+            return this->gridLayoutData;
+        }
+
+        template<class TContent>
+        TContent& GetContent(RegionKey regionKey) {
+            return this->FindRegion(regionKey).content.Get<TContent>();
+        }
+
         // Декларации элементов, на которые ссылается композиция, живут дольше раскладки.
         template<class TGroups>
         static GroupLayout st_Create(const TGroups& composition, std::span<const enums::GroupId> groupIds, const GridLayout_t& source = {}) {
             if (groupIds.empty() || groupIds.front() != composition.Primary().key) {
                 throw std::invalid_argument("Expected primary grid group");
             }
+
             // Сохраняем только геометрию источника на момент создания раскладки.
             std::vector<std::pair<RegionKey, framework::grid::geometry::GridArea>> areas;
             for (const auto& entry : source.entries) {
@@ -42,24 +57,21 @@ namespace unitoffice::personaleventsbuilder::core::presentation::layout {
                 }
             }
 
+            // Создаём группы по декларациям выбранного режима.
             GroupLayout layout;
             layout.contentBounds = composition.contentBounds;
             layout.createGroupFn = [composition, areas = std::move(areas)](GroupKey groupKey) {
-                const auto findAreaFn = [&](enums::GroupId id, const auto& element, std::size_t occurrence) -> std::optional<framework::grid::geometry::GridArea> {
-                    const RegionKey key{ { id, occurrence }, element.regionId };
-                    for (const auto& [candidate, area] : areas) {
-                        if (candidate == key) {
-                            return area;
-                        }
-                    }
-                    return std::nullopt;
-                };
-
                 GroupInstance_t instance{ .groupKey = groupKey };
                 composition.Visit(groupKey.groupId, [&](const auto& group) {
                     instance.direction = group.direction;
                     instance.anchor = group.anchor;
-                    GroupLayout::st_CreateRegions(instance, framework::grid::composition::ResolveItem(group.composition, findAreaFn), findAreaFn);
+                    const RegionCreationContext regionCreationContext{
+                        groupKey,
+                        GroupLayout::st_Placement(group.direction),
+                        areas
+                    };
+                    const auto resolved = framework::grid::composition::ResolveItem(group.composition, regionCreationContext);
+                    GroupLayout::st_CreateRegions(instance, resolved, regionCreationContext);
                 });
                 return instance;
             };
@@ -70,45 +82,26 @@ namespace unitoffice::personaleventsbuilder::core::presentation::layout {
             return layout;
         }
 
-        GroupKey AppendGroup(enums::GroupId groupId);
-        void RemoveGroup(GroupKey groupKey);
-        void SetVisible(GroupKey groupKey, bool value);
-        void SetEnabled(GroupKey groupKey, bool value);
-        void Arrange();
-        const GroupInstance_t& GetGroup(GroupKey groupKey) const;
-
-        const GridLayout_t& GetLayoutData() const noexcept {
-            return this->gridLayoutData;
-        }
-
-        template<class TContent>
-        TContent& GetContent(RegionKey regionKey) {
-            auto& group = *this->FindGroup(regionKey.groupKey);
-            for (auto& entry : group.regions) {
-                if (entry.key == regionKey) {
-                    if constexpr (std::is_same_v<TContent, content::FieldContent>) {
-                        return *std::get<std::shared_ptr<content::FieldContent>>(entry.region.content);
-                    } else {
-                        return std::get<TContent>(entry.region.content);
-                    }
-                }
-            }
-            throw std::out_of_range("Unknown region");
-        }
-
     private:
         GroupLayout() = default;
+        GridLayout_t::Region_t& FindRegion(RegionKey regionKey) const;
         const std::unique_ptr<GroupInstance_t>& FindGroup(GroupKey groupKey) const;
 
         template<framework::grid::composition::concepts::IsGridComposition TLayout>
-        static void st_CreateRegions(GroupInstance_t& instance, const TLayout& layout, const auto& findAreaFn) {
+        static void st_CreateRegions(GroupInstance_t& instance, const TLayout& layout, const RegionCreationContext& regionCreationContext) {
             // Состояние содержимого создаём один раз, независимо от повторных размещений.
-            layout.VisitElements([&](const auto& element) {
-                if constexpr (requires { element.CreateContent(findAreaFn); }) {
-                    instance.regions.push_back(GroupLayout::st_CreateEntry(instance, element, findAreaFn));
-                } else {
-                    instance.regions.push_back(GroupLayout::st_CreateEntry(instance, element));
+            layout.VisitPlacements([&](const auto& element, const auto& presentation) {
+                auto value = element.CreateContent(regionCreationContext);
+                if constexpr (framework::grid::elements::concepts::IsDynamicGridElement<decltype(element)>) {
+                    static_assert(content::concepts::IsMeasurableContent<decltype(value)>);
                 }
+                instance.regions.push_back({
+                    .region = {
+                        .content = content::RegionContent{ std::move(value) },
+                        .presentation = presentation,
+                    },
+                    .key = RegionKey{ regionCreationContext.groupKey, element.regionId },
+                });
             });
 
             // На каждом проходе измеряем динамические элементы по новому снимку.
@@ -125,35 +118,23 @@ namespace unitoffice::personaleventsbuilder::core::presentation::layout {
                 std::size_t index = 0;
                 layout.VisitElements([&](const auto& element) {
                     auto& entry = entries.at(index++);
-                    if (entry.region.bounds.width || !std::holds_alternative<content::TableContent>(entry.region.content)) {
-                        entry.region.bounds = geometry.GetArea(element);
+                    if constexpr (framework::grid::elements::concepts::IsDynamicGridElement<decltype(element)>) {
+                        if (!entry.region.bounds.width || !entry.region.bounds.height) {
+                            return;
+                        }
                     }
+                    entry.region.bounds = geometry.GetArea(element);
                 });
             };
         }
 
-        static GridLayout_t::Entry_t st_CreateEntry(const GroupInstance_t& groupInstance, const form::FormFieldLayoutDesc& field);
-        static GridLayout_t::Entry_t st_CreateEntry(const GroupInstance_t& groupInstance, const form::FormButtonLayoutDesc& button);
+        static enums::Placement st_Placement(std::optional<framework::grid::enums::GridDirection> direction);
 
-        template<typename TLayout>
-        static GridLayout_t::Entry_t st_CreateEntry(
-            const GroupInstance_t& groupInstance,
-            const table::TableLayoutDesc<TLayout>& desc,
-            const auto& findAreaFn
-        ) {
-            return {
-                .region = {
-                    .content = desc.CreateContent(findAreaFn),
-                    .presentation = { .showBackgroundGridLines = false },
-                },
-                .key = RegionKey{ groupInstance.groupKey, desc.regionId },
-            };
-        }
-
-        std::function<GroupInstance_t(GroupKey)> createGroupFn;
-        std::map<enums::GroupId, std::uint64_t> mapGroupIdToNextOccurrence;
-        std::vector<std::unique_ptr<GroupInstance_t>> groups;
-        framework::grid::geometry::GridArea contentBounds;
+    private:
         GridLayout_t gridLayoutData;
+        framework::grid::geometry::GridArea contentBounds;
+        std::function<GroupInstance_t(GroupKey)> createGroupFn;
+        std::vector<std::unique_ptr<GroupInstance_t>> groups;
+        std::map<enums::GroupId, std::uint64_t> mapGroupIdToNextOccurrence;
     };
 }

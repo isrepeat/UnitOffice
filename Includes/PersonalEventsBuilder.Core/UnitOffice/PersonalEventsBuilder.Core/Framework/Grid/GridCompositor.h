@@ -114,12 +114,24 @@ namespace unitoffice::personaleventsbuilder::core::framework::grid {
             return composition::GridMatrix<TColumns, TRows, TCells...>{ columns, rows, { cells... } };
         }
 
+        template<typename TElement>
+        static constexpr auto st_Cell(auto& column, auto& row, elements::GridBinding<TElement> binding) {
+            if (binding.width || binding.height || binding.horizontal || binding.vertical) {
+                throw std::invalid_argument("Grid cell size is defined by its tracks");
+            }
+            return composition::GridCell<const TElement*>{ &column, &row, binding.element, binding.presentation };
+        }
+
         static constexpr auto st_Cell(auto& column, auto& row, auto&& content) {
             if constexpr (composition::concepts::IsGridComposition<decltype(content)>) {
                 return composition::GridCell<std::remove_cvref_t<decltype(content)>>{ &column, &row, content };
             } else {
                 static_assert(std::is_lvalue_reference_v<decltype(content)>);
-                return composition::GridCell<decltype(&content)>{ &column, &row, &content };
+                if constexpr (elements::concepts::IsDerivedFromGridElement<decltype(content)>) {
+                    return composition::GridCell<decltype(&content)>{ &column, &row, &content, content.GetPresentation() };
+                } else {
+                    return composition::GridCell<decltype(&content)>{ &column, &row, &content };
+                }
             }
         }
 

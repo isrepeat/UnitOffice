@@ -7,7 +7,6 @@
 #include "../GridRegion.p.h"
 
 #include <utility>
-#include <variant>
 #include <memory>
 #include <vector>
 
@@ -45,13 +44,6 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation::interop {
         Windows::Foundation::IInspectable BoxRegionContent(core::presentation::content::TableContent&& tableContent) {
             return winrt::make<TableContent>(std::move(tableContent));
         }
-
-        template<typename... TData>
-        Windows::Foundation::IInspectable BoxRegionContent(std::variant<TData...>&& data) {
-            return std::visit([](auto&& value) {
-                return details::BoxRegionContent(std::move(value));
-            }, std::move(data));
-        }
     } // namespace details
 
     WinRt::IGridLayoutData ToWinRt(core::presentation::layout::GridLayout_t gridLayoutData) {
@@ -64,7 +56,9 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation::interop {
                 .ShowBackgroundGridLines = region.presentation.showBackgroundGridLines,
                 .IsEnabled = region.presentation.isEnabled,
             };
-            auto data = details::BoxRegionContent(std::move(region.content));
+            auto data = std::move(region.content).Visit([](auto&& value) {
+                return details::BoxRegionContent(std::move(value));
+            });
             keys.push_back(key ? Windows::Foundation::IReference<WinRt::RegionKey>(details::ToWinRtKey(*key)) : nullptr);
             regions.push_back(winrt::make<GridRegion>(
                 gridArea,

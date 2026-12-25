@@ -52,11 +52,33 @@ static constexpr auto composition = framework::grid::GridCompositor::st_Compose(
 
 Внутри второй группы область D равна `{ 3, 0, 5, 2 }`. При размещении под B она переходит в `{ 3, 3, 5, 2 }`. Для вертикального диапазона есть симметричная запись `d.Width(2).AlignVerticallyTo(primary.GetVerticalRange(b))`.
 
+## Параметры отображения региона
+
+`GridElement::GetPresentation()` вызывает необязательный метод экземпляра `crtp_DefaultPresentation() const`. При его отсутствии используются стандартные значения `GridPresentationParams{}`. У полей и таблиц фоновая сетка по умолчанию скрыта, у кнопок видна.
+
+```cpp
+static constexpr auto primary = Grid_t::st_HorizontalStack(
+    rank.Size(3, 3),
+    name.Size(5, 3).Presentation({
+        .showBackgroundGridLines = false,
+        .isEnabled = false,
+    })
+);
+```
+
+`.Presentation(...)` заменяет весь набор параметров для одного размещения. Пропущенные члены получают значения из `GridPresentationParams{}`. Для динамического элемента можно вызвать `candidates.Presentation(...)` без указания размеров. `VisitPlacements` передаёт декларацию и параметры размещения, а `VisitElements` передаёт только декларацию.
+
+Во время выполнения измените `formLayout.GetPresentation(nameKey).isEnabled` и вызовите `formLayout.Arrange()`. Группа и регион должны быть включены одновременно. Отключение группы сохраняет индивидуальные настройки, а при пересоздании группы они снова берутся из композиции.
+
 ## Композиция формы и таблицы
 
 `EventBuilder` выбирает режим и переносит значения полей. `Workspace` владеет двумя экземплярами `GroupLayout` и использует композиции формы и таблицы кандидатов. Модули `Layout` и `Content` работают независимо от `Workspace`.
 
 `GroupLayout::st_Create` принимает композицию `GridGroupComposition` и список групп режима. Декларации должны жить всё время существования `GroupLayout`. `GroupInstance_t` задаёт типы ключа и записи для универсального `GridGroupInstance<TGroupKey, TEntry>`. Каждый экземпляр хранит локальные регионы и их содержимое. `AppendGroup`, `RemoveGroup`, `SetVisible` и `SetEnabled` изменяют состояние групп. Основную группу нельзя удалить. Её скрытие скрывает всю раскладку.
+
+При создании группы `GroupLayout` вызывает у каждого элемента `CreateContent(context)`. Декларация задаёт `regionId` и параметры отображения `presentation`. [RegionCreationContext](../../Includes/PersonalEventsBuilder.Core/UnitOffice/PersonalEventsBuilder.Core/Presentation/Layout/RegionCreationContext.h) содержит ключ группы, её положение и доступ к границам регионов исходной раскладки. Ссылки на контекст нельзя сохранять после создания региона.
+
+[RegionContent](../../Includes/PersonalEventsBuilder.Core/UnitOffice/PersonalEventsBuilder.Core/Presentation/Content/RegionContent.h) предоставляет доступ через `Get<T>()`. При копировании раскладки поле остаётся общим с исходной группой, а таблица сохраняет собственный снимок. Для поля и кнопки `Measure()` возвращает `std::nullopt`, их размеры задаёт композиция. Для `GridSizing::Dynamic` компилятор проверяет, что содержимое предоставляет `Bounds() const` с результатом `GridArea`. При размещении регион с нулевой шириной или высотой пропускается.
 
 После изменений вызовите `Arrange()`. Он заново размещает видимые группы в `GridLayout_t`, сохраняя экземпляры полей. Таблица занимает один регион в своей группе. `TableLayoutDesc` описывает колонки без данных. При фиксированных колонках `TableContent::SetData` собирает отдельную таблицу в порядке декларации. Колонки с `source.name` или `source.index` читаются из выборки, остальные получают пустые ячейки. Динамические колонки создаются заново по метаданным результата. При следующем `Arrange()` новая высота учитывается при размещении соседних групп.
 

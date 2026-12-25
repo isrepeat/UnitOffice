@@ -1,8 +1,10 @@
 #pragma once
 #include "UnitOffice/PersonalEventsBuilder.Core/Presentation/Content/TableContent.h"
+#include "UnitOffice/PersonalEventsBuilder.Core/Presentation/Layout/RegionCreationContext.h"
 #include "UnitOffice/PersonalEventsBuilder.Core/Presentation/Table/TableColumnLayoutDesc.h"
 #include "UnitOffice/PersonalEventsBuilder.Core/Presentation/Table/TableRowLayoutDesc.h"
 #include "UnitOffice/PersonalEventsBuilder.Core/Presentation/Table/TableData.h"
+#include "UnitOffice/PersonalEventsBuilder.Core/Framework/Grid/Elements/GridPresentationParams.h"
 #include "UnitOffice/PersonalEventsBuilder.Core/Framework/Grid/GridCompositor.h"
 #include "UnitOffice/PersonalEventsBuilder.Core/Enums/RegionId.h"
 
@@ -21,13 +23,19 @@ namespace unitoffice::personaleventsbuilder::core::presentation::table {
         enums::RegionId regionId;
         TLayout layout;
 
+        constexpr framework::grid::elements::GridPresentationParams crtp_DefaultPresentation() const {
+            return {
+                .showBackgroundGridLines = false,
+            };
+        }
+
         constexpr TableLayoutDesc(enums::RegionId regionId, TLayout layout)
             : regionId{ regionId }
             , layout{ layout } {
         }
 
-        content::TableContent CreateContent(const auto& findAreaFn) const {
-            const auto resolved = this->layout.Resolve(findAreaFn);
+        content::TableContent CreateContent(const layout::RegionCreationContext& regionCreationContext) const {
+            const auto resolved = this->layout.Resolve(regionCreationContext);
             return TableLayoutDesc<decltype(resolved)>{ this->regionId, resolved }.CreateContent();
         }
 

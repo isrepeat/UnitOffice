@@ -1,6 +1,5 @@
 #include "UnitOffice/PersonalEventsBuilder.Core/Presentation/Layout/GroupLayout.h"
 
-#include "../Form/FormButtonLayoutDesc.p.h"
 #include "../../Framework/Grid/Layout/GridLayout.p.h"
 
 #include <algorithm>
@@ -8,66 +7,28 @@
 
 namespace unitoffice::personaleventsbuilder::core::presentation::layout {
     namespace details {
-        enums::Placement Placement(std::optional<framework::grid::enums::GridDirection> direction) {
-            if (!direction) {
-                return enums::Placement::Primary;
-            }
-            switch (*direction) {
-                case framework::grid::enums::GridDirection::Left: return enums::Placement::Left;
-                case framework::grid::enums::GridDirection::Right: return enums::Placement::Right;
-                case framework::grid::enums::GridDirection::Above: return enums::Placement::Above;
-                case framework::grid::enums::GridDirection::Below: return enums::Placement::Below;
-                default: throw std::invalid_argument("Unknown grid direction");
-            }
-        }
-
         // Только копия для отображения получает абсолютные координаты.
         auto Entries(const GroupInstance_t& groupInstance) {
             auto entries = groupInstance.regions;
             for (auto& entry : entries) {
-                if (const auto* table = std::get_if<content::TableContent>(&entry.region.content)) {
-                    entry.region.bounds = table->Bounds();
+                if (const auto bounds = entry.region.content.Measure()) {
+                    entry.region.bounds = *bounds;
                 }
-                entry.region.presentation.isEnabled = groupInstance.isEnabled;
+                entry.region.presentation.isEnabled = groupInstance.isEnabled && entry.region.presentation.isEnabled;
             }
             groupInstance.arrange(entries);
             std::erase_if(entries, [](const auto& entry) {
-                return entry.region.bounds.width == 0 && std::holds_alternative<content::TableContent>(entry.region.content);
+                return !entry.region.bounds.width || !entry.region.bounds.height;
             });
             return entries;
         }
     } // namespace details
 
-    GridLayout_t::Entry_t GroupLayout::st_CreateEntry(const GroupInstance_t& groupInstance, const form::FormFieldLayoutDesc& field) {
-        return {
-            .region = {
-                .content = std::make_shared<content::FieldContent>(field, details::Placement(groupInstance.direction)),
-                .presentation = { .showBackgroundGridLines = false },
-            },
-            .key = RegionKey{ groupInstance.groupKey, field.regionId },
-        };
-    }
-
-    GridLayout_t::Entry_t GroupLayout::st_CreateEntry(const GroupInstance_t& groupInstance, const form::FormButtonLayoutDesc& button) {
-        return {
-            .region = {
-                .content = content::ButtonContent{ button.regionId },
-            },
-            .key = RegionKey{ groupInstance.groupKey, button.regionId },
-        };
-    }
-
+    //
+    // Api
+    //
     const GroupInstance_t& GroupLayout::GetGroup(GroupKey groupKey) const {
         return *this->FindGroup(groupKey);
-    }
-
-    const std::unique_ptr<GroupInstance_t>& GroupLayout::FindGroup(GroupKey groupKey) const {
-        for (const auto& group : this->groups) {
-            if (group->groupKey == groupKey) {
-                return group;
-            }
-        }
-        throw std::out_of_range("Unknown group instance");
     }
 
     GroupKey GroupLayout::AppendGroup(enums::GroupId groupId) {
@@ -98,6 +59,14 @@ namespace unitoffice::personaleventsbuilder::core::presentation::layout {
 
     void GroupLayout::SetEnabled(GroupKey groupKey, bool value) {
         this->FindGroup(groupKey)->isEnabled = value;
+    }
+
+    framework::grid::elements::GridPresentationParams& GroupLayout::GetPresentation(RegionKey regionKey) {
+        return this->FindRegion(regionKey).presentation;
+    }
+
+    const framework::grid::elements::GridPresentationParams& GroupLayout::GetPresentation(RegionKey regionKey) const {
+        return this->FindRegion(regionKey).presentation;
     }
 
     void GroupLayout::Arrange() {
@@ -155,5 +124,40 @@ namespace unitoffice::personaleventsbuilder::core::presentation::layout {
             }
         }
         this->gridLayoutData = std::move(result);
+    }
+
+    //
+    // Internal
+    //
+    GridLayout_t::Region_t& GroupLayout::FindRegion(RegionKey regionKey) const {
+        auto& group = *this->FindGroup(regionKey.groupKey);
+        for (auto& entry : group.regions) {
+            if (entry.key == regionKey) {
+                return entry.region;
+            }
+        }
+        throw std::out_of_range("Unknown region");
+    }
+
+    const std::unique_ptr<GroupInstance_t>& GroupLayout::FindGroup(GroupKey groupKey) const {
+        for (const auto& group : this->groups) {
+            if (group->groupKey == groupKey) {
+                return group;
+            }
+        }
+        throw std::out_of_range("Unknown group instance");
+    }
+
+    enums::Placement GroupLayout::st_Placement(std::optional<framework::grid::enums::GridDirection> direction) {
+        if (!direction) {
+            return enums::Placement::Primary;
+        }
+        switch (*direction) {
+            case framework::grid::enums::GridDirection::Left: return enums::Placement::Left;
+            case framework::grid::enums::GridDirection::Right: return enums::Placement::Right;
+            case framework::grid::enums::GridDirection::Above: return enums::Placement::Above;
+            case framework::grid::enums::GridDirection::Below: return enums::Placement::Below;
+            default: throw std::invalid_argument("Unknown grid direction");
+        }
     }
 }

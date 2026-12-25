@@ -56,8 +56,8 @@ namespace unitoffice::personaleventsbuilder::core {
             if (!entry.key || !st_ShouldPreserveValue(entry.key->groupKey.groupId)) {
                 continue;
             }
-            if (const auto* field = std::get_if<std::shared_ptr<presentation::content::FieldContent>>(&entry.region.content)) {
-                this->mapRegionIdToValue.insert_or_assign(entry.key->regionId, (*field)->GetValue());
+            if (const auto* field = entry.region.content.FindShared<presentation::content::FieldContent>()) {
+                this->mapRegionIdToValue.insert_or_assign(entry.key->regionId, field->GetValue());
             }
         }
     }
@@ -71,8 +71,8 @@ namespace unitoffice::personaleventsbuilder::core {
             if (value == this->mapRegionIdToValue.end()) {
                 continue;
             }
-            if (const auto* field = std::get_if<std::shared_ptr<presentation::content::FieldContent>>(&entry.region.content)) {
-                (*field)->SetValue(value->second);
+            if (auto* field = entry.region.content.FindShared<presentation::content::FieldContent>()) {
+                field->SetValue(value->second);
             }
         }
     }

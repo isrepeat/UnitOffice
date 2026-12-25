@@ -1,10 +1,18 @@
 #pragma once
+#include "GridPresentationParams.h"
 #include "GridBinding.h"
 
 #include <type_traits>
 #include <concepts>
 
 namespace unitoffice::personaleventsbuilder::core::framework::grid::elements {
+    namespace concepts {
+        template<typename T>
+        concept HasDefaultPresentation = requires(const T& element) {
+            { element.crtp_DefaultPresentation() } -> std::same_as<GridPresentationParams>;
+        };
+    } // namespace concepts
+
     enum class GridSizing {
         Fixed,
         Dynamic
@@ -13,6 +21,22 @@ namespace unitoffice::personaleventsbuilder::core::framework::grid::elements {
     template<typename TDerived, GridSizing Sizing = GridSizing::Fixed>
     struct GridElement {
         static constexpr GridSizing sizing = Sizing;
+
+        constexpr GridPresentationParams GetPresentation() const {
+            if constexpr (concepts::HasDefaultPresentation<TDerived>) {
+                return static_cast<const TDerived*>(this)->crtp_DefaultPresentation();
+            }
+            return {};
+        }
+
+        constexpr GridBinding<TDerived> Presentation(GridPresentationParams gridPresentationParams) const & {
+            return {
+                .element = static_cast<const TDerived*>(this),
+                .presentation = gridPresentationParams,
+            };
+        }
+
+        GridBinding<TDerived> Presentation(GridPresentationParams) const && = delete;
 
         constexpr GridBinding<TDerived> Size(int width, int height) const & {
             return GridBinding<TDerived>{ static_cast<const TDerived*>(this) }.Width(width).Height(height);

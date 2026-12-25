@@ -13,6 +13,7 @@ namespace unitoffice::personaleventsbuilder::core::framework::grid::composition 
             { composition.Create() } -> std::same_as<geometry::GridGeometry>;
             { composition.Arrange(inputs) } -> std::same_as<geometry::GridGeometry>;
             { composition.Arrange(inputs, geometry::GridGeometry::MissingMeasurement) } -> std::same_as<geometry::GridGeometry>;
+            { composition.VisitPlacements([](const auto&, const auto&) {}) } -> std::same_as<void>;
             { composition.VisitElements([](const auto&) {}) } -> std::same_as<void>;
         };
     }

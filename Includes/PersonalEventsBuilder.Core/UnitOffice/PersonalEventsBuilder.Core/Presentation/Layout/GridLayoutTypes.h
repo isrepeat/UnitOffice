@@ -7,6 +7,6 @@
 #include "GroupKey.h"
 
 namespace unitoffice::personaleventsbuilder::core::presentation::layout {
-    using GridLayout_t = framework::grid::layout::GridLayoutData<content::RegionContent_t, RegionKey>;
+    using GridLayout_t = framework::grid::layout::GridLayoutData<content::RegionContent, RegionKey>;
     using GroupInstance_t = framework::grid::groups::GridGroupInstance<GroupKey, GridLayout_t::Entry_t>;
 }

@@ -48,6 +48,10 @@ namespace tests {
         };
     } // namespace concepts
 
+    static_assert(content::concepts::IsMeasurableContent<content::TableContent>);
+    static_assert(!content::concepts::IsMeasurableContent<content::FieldContent>);
+    static_assert(!content::concepts::IsMeasurableContent<content::ButtonContent>);
+
     static_assert(concepts::IsRowArgument<framework::grid::elements::GridBinding<Element>>);
     static_assert(!concepts::IsRowArgument<const framework::grid::geometry::GridSize&>);
     static_assert(!concepts::IsRowArgument<framework::grid::elements::GridBinding<framework::grid::geometry::GridSize>>);
@@ -357,7 +361,7 @@ namespace tests {
         static constexpr form::FormFieldLayoutDesc field{ .regionId = RegionId_t::FieldName };
         constexpr auto row = framework::grid::GridCompositor::st_HorizontalStack(field.Size(4, 2));
         constexpr auto composition = framework::grid::GridCompositor::st_Compose(
-            framework::grid::GridCompositor::st_Primary(GroupId_t::Candidates, table),
+            framework::grid::GridCompositor::st_Primary(GroupId_t::Candidates, table.Presentation({ .isEnabled = false })),
             framework::grid::GridCompositor::st_Below(GroupId_t::Form, row),
             framework::grid::GridCompositor::st_Right(GroupId_t::FormEventPlace, table)
         );
@@ -370,6 +374,12 @@ namespace tests {
         auto& content = layout.GetContent<content::TableContent>(tableKey);
         assert(content.GetData()->RowCount() == 0);
         const auto original = layout.GetLayoutData();
+        const auto& fieldRegion = original.Find(fieldKey)->content;
+        assert(!fieldRegion.Measure());
+        assert(&fieldRegion.Get<content::FieldContent>() == &editor);
+        assert(original.Find(tableKey)->content.Measure() == content.Bounds());
+        assert(!original.Find(tableKey)->presentation.isEnabled);
+        assert(!table.GetPresentation().showBackgroundGridLines);
         for (std::size_t count : { 3, 1, 0 }) {
             content.SetData(std::make_shared<const Table_t>(Table_t::st_FromRows(
                 { L"Code" },
@@ -382,7 +392,7 @@ namespace tests {
             assert(data.Find(fieldKey)->bounds.y == 5 + 6 * count);
             assert(data.Find({ { GroupId_t::FormEventPlace }, RegionId_t::CandidatesTable })->bounds.height == 5);
             assert(&layout.GetContent<content::FieldContent>(fieldKey) == &editor && editor.GetValue() == L"Saved");
-            assert(std::get<content::TableContent>(original.Find(tableKey)->content).GetData()->RowCount() == 0);
+            assert(original.Find(tableKey)->content.Get<content::TableContent>().GetData()->RowCount() == 0);
         }
         try {
             content.SetData(std::make_shared<const Table_t>(Table_t::st_FromRows({ L"A", L"B" }, {})));
@@ -390,6 +400,56 @@ namespace tests {
         } catch (const std::invalid_argument&) {
             assert(content.GetData()->ColumnCount() == 1);
         }
+    }
+
+    void CheckPresentation() {
+        using Grid_t = framework::grid::GridCompositor;
+        static constexpr form::FormFieldLayoutDesc name{ .regionId = RegionId_t::FieldName };
+        static constexpr form::FormFieldLayoutDesc rank{ .regionId = RegionId_t::FieldRank };
+        static constexpr Element column{ 1 }, row{ 2 };
+        static_assert(column.GetPresentation().showBackgroundGridLines);
+        static_assert(!rank.GetPresentation().showBackgroundGridLines);
+        static constexpr auto disabled = name.Size(3, 2).Presentation({
+            .showBackgroundGridLines = true,
+            .isEnabled = false,
+        });
+        static_assert(!disabled.presentation.isEnabled);
+
+        // Индивидуальные параметры сохраняются во вложенной композиции.
+        static constexpr auto primary = Grid_t::st_HorizontalStack(rank.Size(3, 2), Grid_t::st_VerticalStack(disabled));
+        static constexpr auto groups = Grid_t::st_Compose(Grid_t::st_Primary(GroupId_t::Form, primary));
+        constexpr std::array ids{ GroupId_t::Form };
+        auto formLayout = layout::GroupLayout::st_Create(groups, ids);
+        const layout::RegionKey nameKey{ { GroupId_t::Form }, RegionId_t::FieldName };
+        const layout::RegionKey rankKey{ { GroupId_t::Form }, RegionId_t::FieldRank };
+        const auto& snapshot = formLayout.GetLayoutData();
+        assert(snapshot.Find(nameKey)->presentation.showBackgroundGridLines);
+        assert(!snapshot.Find(nameKey)->presentation.isEnabled);
+        assert(!snapshot.Find(rankKey)->presentation.showBackgroundGridLines);
+
+        // Группа временно отключает все регионы, сохраняя их собственные параметры.
+        formLayout.SetEnabled(nameKey.groupKey, false);
+        formLayout.Arrange();
+        assert(!snapshot.Find(rankKey)->presentation.isEnabled);
+        assert(std::as_const(formLayout).GetPresentation(rankKey).isEnabled);
+        formLayout.SetEnabled(nameKey.groupKey, true);
+        formLayout.Arrange();
+        assert(snapshot.Find(rankKey)->presentation.isEnabled);
+        assert(!snapshot.Find(nameKey)->presentation.isEnabled);
+        formLayout.GetPresentation(nameKey).isEnabled = true;
+        formLayout.Arrange();
+        assert(snapshot.Find(nameKey)->presentation.isEnabled);
+
+        // Параметры ячейки не меняют размеры её строки и колонки.
+        static constexpr auto matrix = Grid_t::st_Grid(
+            Grid_t::st_Columns(column.Width(3)),
+            Grid_t::st_Rows(row.Height(2)),
+            Grid_t::st_Cell(column, row, name.Presentation({ .isEnabled = false }))
+        );
+        static_assert(matrix.GetArea(column, row).width == 3);
+        matrix.VisitPlacements([](const auto& element, const auto& presentation) {
+            assert(&element == &name && !presentation.isEnabled);
+        });
     }
 
     void CheckNestedGrid() {
@@ -516,7 +576,7 @@ namespace tests {
     content::FieldContent& GetField(const layout::GridLayout_t& layout, GroupId_t groupId, RegionId_t regionId) {
         const auto* region = layout.Find({ { groupId }, regionId });
         assert(region);
-        return *std::get<std::shared_ptr<content::FieldContent>>(region->content);
+        return *region->content.FindShared<content::FieldContent>();
     }
 }
 
@@ -538,7 +598,7 @@ namespace tests {
         static constexpr Element target{ 9 };
         constexpr auto range = composition.GetHorizontalRange(secondElement);
         constexpr auto stack = framework::grid::GridCompositor::st_HorizontalStack(
-            target.Height(2).AlignHorizontallyTo(range.Optional())
+            target.Height(2).Presentation({ .isEnabled = false }).AlignHorizontallyTo(range.Optional())
         );
         const auto missing = [](int, const Element&, std::size_t) -> std::optional<framework::grid::geometry::GridArea> {
             return std::nullopt;
@@ -550,6 +610,9 @@ namespace tests {
             assert(&element == &secondElement || (&element == &firstElement && occurrence == 2));
             return std::optional{ framework::grid::geometry::GridArea{ 4, 5, 6, 7 } };
         };
+        stack.Resolve(lookup).VisitPlacements([](const auto&, const auto& presentation) {
+            assert(!presentation.isEnabled);
+        });
         assert((stack.Resolve(lookup).GetArea(target) == framework::grid::geometry::GridArea{ 4, 0, 6, 2 }));
         assert((composition.GetVerticalRange(1, firstElement, 2).Resolve(lookup) == framework::grid::geometry::GridRange{ 5, 7 }));
 
@@ -587,6 +650,7 @@ int main() {
     tests::CheckFormLayout();
     tests::CheckDeclaredColumns();
     tests::CheckMixedLayout();
+    tests::CheckPresentation();
     tests::CheckNestedGrid();
     tests::CheckTableDimensions();
 
@@ -632,7 +696,7 @@ int main() {
         // В каждом режиме колонкам результата соответствуют поля основной строки.
         const auto& candidates = eventBuilder.GetWorkspace().GetLayoutData().candidatesTableLayout;
         const auto& candidateRegion = candidates.entries.at(0).region;
-        const auto& candidateTable = std::get<content::TableContent>(candidateRegion.content);
+        const auto& candidateTable = candidateRegion.content.Get<content::TableContent>();
         assert(candidateTable.GetData()->RowCount() == expectedRows);
 #if defined(PEB_CANDIDATE_SAMPLE)
         assert(candidateTable.GetData()->RowAt(0)[unitoffice::excel::core::Column{ .name = L"taxId" }] == L"TEST-001");
@@ -656,7 +720,8 @@ int main() {
         const auto* document = layout.Find({ { GroupId_t::Form }, RegionId_t::FieldDocumentType });
         const auto* button = layout.Find({ { GroupId_t::FormBtnDocument }, RegionId_t::FieldBtnAddDocument });
         assert(document && button);
-        assert(std::get<content::ButtonContent>(button->content).id == RegionId_t::FieldBtnAddDocument);
+        assert(!button->content.Measure());
+        assert(button->content.Get<content::ButtonContent>().id == RegionId_t::FieldBtnAddDocument);
         assert(button->bounds.width == 1 && button->bounds.height == 1);
         assert(button->bounds.x == document->bounds.x);
         assert(button->bounds.y + button->bounds.height == document->bounds.y);
@@ -695,7 +760,7 @@ int main() {
     const auto& firstCandidates = workspace.GetLayoutData().candidatesTableLayout;
     assert(firstCandidates.entries.size() == 1);
     const auto& region = firstCandidates.entries.front().region;
-    const auto& table = std::get<content::TableContent>(region.content);
+    const auto& table = region.content.Get<content::TableContent>();
     assert(table.GetData()->ColumnCount() == 14 && table.GetData()->RowCount() == 5);
     assert(table.GetData()->RowAt(0)[1] == L"Кандидат 1");
     const auto& columns = table.GetGeometry().columns;
@@ -778,7 +843,7 @@ int main() {
         assert(previous && next);
         assert(next->bounds.HorizontalRange() == previous->bounds.HorizontalRange());
         assert(next->bounds.y == previous->bounds.VerticalRange().End());
-        assert(std::get<std::shared_ptr<content::FieldContent>>(next->content)->GetValue().empty());
+        assert(next->content.FindShared<content::FieldContent>()->GetValue().empty());
     }
 
     // В основной строке и расширении совпадают идентификаторы полей документа.

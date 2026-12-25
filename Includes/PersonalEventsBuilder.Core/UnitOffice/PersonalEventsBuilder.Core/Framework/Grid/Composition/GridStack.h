@@ -87,14 +87,20 @@ namespace unitoffice::personaleventsbuilder::core::framework::grid::composition 
         }
 
         constexpr void VisitElements(auto&& visitor) const {
+            this->VisitPlacements([&](const auto& element, const auto&) {
+                visitor(element);
+            });
+        }
+
+        constexpr void VisitPlacements(auto&& visitor) const {
             composition::VisitItems(
                 this->items,
                 {},
                 [&](const auto& item) {
                     if constexpr (concepts::IsGridComposition<decltype(item)>) {
-                        item.VisitElements(visitor);
+                        item.VisitPlacements(visitor);
                     } else {
-                        visitor(*item.element);
+                        visitor(*item.element, item.presentation);
                     }
                 }
             );

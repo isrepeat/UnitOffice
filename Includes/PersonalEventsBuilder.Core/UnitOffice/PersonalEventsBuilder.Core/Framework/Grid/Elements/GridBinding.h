@@ -1,6 +1,7 @@
 #pragma once
 #include "../Geometry/GridArea.h"
 
+#include "GridPresentationParams.h"
 #include "GridRangeReference.h"
 
 #include <stdexcept>
@@ -11,11 +12,12 @@ namespace unitoffice::personaleventsbuilder::core::framework::grid::elements {
     // Привязка хранит адрес исходной декларации и параметры одного размещения.
     template<typename TElement, typename THorizontal = geometry::GridRange, typename TVertical = geometry::GridRange>
     struct GridBinding {
-        const TElement* element;
+        const TElement* element{};
         std::optional<int> width;
         std::optional<int> height;
         std::optional<THorizontal> horizontal;
         std::optional<TVertical> vertical;
+        GridPresentationParams presentation = this->element ? this->element->GetPresentation() : GridPresentationParams{};
 
         static constexpr bool deferred = !std::same_as<THorizontal, geometry::GridRange> || !std::same_as<TVertical, geometry::GridRange>;
 
@@ -35,7 +37,7 @@ namespace unitoffice::personaleventsbuilder::core::framework::grid::elements {
             if ((this->horizontal && !x) || (this->vertical && !y)) {
                 return std::nullopt;
             }
-            return GridBinding<TElement>{ this->element, this->width, this->height, x, y };
+            return GridBinding<TElement>{ this->element, this->width, this->height, x, y, this->presentation };
         }
 
         constexpr geometry::GridRange Range(bool horizontalAxis, int offset) const requires (!deferred) {
@@ -46,6 +48,12 @@ namespace unitoffice::personaleventsbuilder::core::framework::grid::elements {
             }
             const auto result = range ? *range : geometry::GridRange{ offset, *size };
             result.Validate();
+            return result;
+        }
+
+        constexpr GridBinding Presentation(GridPresentationParams gridPresentationParams) const {
+            auto result = *this;
+            result.presentation = gridPresentationParams;
             return result;
         }
 
@@ -73,7 +81,7 @@ namespace unitoffice::personaleventsbuilder::core::framework::grid::elements {
                 throw std::invalid_argument("Grid axis already specified");
             }
             return GridBinding<TElement, decltype(reference), TVertical>{
-                this->element, this->width, this->height, reference, this->vertical
+                this->element, this->width, this->height, reference, this->vertical, this->presentation
             };
         }
 
@@ -97,7 +105,7 @@ namespace unitoffice::personaleventsbuilder::core::framework::grid::elements {
                 throw std::invalid_argument("Grid axis already specified");
             }
             return GridBinding<TElement, THorizontal, decltype(reference)>{
-                this->element, this->width, this->height, this->horizontal, reference
+                this->element, this->width, this->height, this->horizontal, reference, this->presentation
             };
         }
 
