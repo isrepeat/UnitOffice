@@ -4,16 +4,16 @@
 
 ## Логическая геометрия в Core
 
-[GridCompositor](../../Includes/PersonalEventsBuilder.Core/UnitOffice/PersonalEventsBuilder.Core/Presentation/Framework/Grid/GridCompositor.h) вычисляет границы в делениях сетки. Операции доступны при компиляции и во время выполнения. Для размещения нужны только координаты и размеры. `GridLayout` проверяет уникальность ключей и обрабатывает коллизии. Ключи формирует вызывающий код.
+[GridCompositor](../../Includes/PersonalEventsBuilder.Core/UnitOffice/PersonalEventsBuilder.Core/Framework/Grid/GridCompositor.h) вычисляет границы в делениях сетки. Операции доступны при компиляции и во время выполнения. Для размещения нужны только координаты и размеры. `GridLayout` проверяет уникальность ключей и обрабатывает коллизии. Ключи формирует вызывающий код.
 
-`GridArea::Horizontal()` и `Vertical()` возвращают диапазоны `GridRange{ offset, size }`. Начало входит в диапазон, конец исключён. Координаты могут быть отрицательными. Для размещения требуются положительные размеры и представимые типом `int` границы. При накоплении объединения `GridArea{}` обозначает пустую область.
+`GridArea::HorizontalRange()` и `VerticalRange()` возвращают диапазоны `GridRange{ offset, size }`. Начало входит в диапазон, конец исключён. Координаты могут быть отрицательными. Для размещения требуются положительные размеры и представимые типом `int` границы. При накоплении объединения `GridArea{}` обозначает пустую область.
 
 ```cpp
-constexpr framework::grid::GridArea code{ 6, 0, 1, 3 };
+constexpr framework::grid::geometry::GridArea code{ 6, 0, 1, 3 };
 constexpr auto title = framework::grid::GridCompositor::st_Right(code, { 4, 3 });
-constexpr auto horizontal = framework::grid::GridCompositor::st_Span(code.Horizontal(), title.Horizontal());
+constexpr auto horizontal = framework::grid::GridCompositor::st_Span(code.HorizontalRange(), title.HorizontalRange());
 constexpr auto area = framework::grid::GridCompositor::st_FromRanges(horizontal, { 4, 2 });
-static_assert(area == framework::grid::GridArea{ 6, 4, 5, 2 });
+static_assert(area == framework::grid::geometry::GridArea{ 6, 4, 5, 2 });
 ```
 
 `st_Span` берёт начало первого диапазона и конец последнего, включая промежуток. Обе границы последнего диапазона должны идти не раньше соответствующих границ первого. Для объединения прямоугольников в произвольном порядке служит `st_Union`. Соседние области с общей границей не пересекаются.
@@ -28,34 +28,27 @@ static_assert(area == framework::grid::GridArea{ 6, 4, 5, 2 });
 
 ## Размеры элементов в Core
 
-[StyleResolver](../../Includes/PersonalEventsBuilder.Core/UnitOffice/PersonalEventsBuilder.Core/Presentation/Framework/Style/StyleResolver.h) получает стиль из специализации `StyleTraits<T>`. Обязательный `defaults` задаёт размеры в делениях сетки. Для отдельных элементов можно добавить `rules` и функцию `Key`. Каждое совпадение заменяет только указанные свойства. При компиляции проверяется, что заданные размеры положительны.
-
-Пример для нового типа элемента в пространстве имён `presentation::framework::style`
+[GridElement](../../Includes/PersonalEventsBuilder.Core/UnitOffice/PersonalEventsBuilder.Core/Framework/Grid/Elements/GridElement.h) создаёт привязку `GridBinding<T>` для одного размещения. Она хранит адрес элемента. На каждой оси укажите либо положительный размер, либо диапазон с началом и размером. Методы возвращают новую привязку, поэтому один элемент можно использовать в разных композициях с разными размерами.
 
 ```cpp
-struct Item : framework::grid::GridElement<Item> {
-    int id;
-};
+struct Rectangle : framework::grid::elements::GridElement<Rectangle> {};
 
-template<>
-struct StyleTraits<Item> {
-    static constexpr Style defaults{ .width = 1, .height = 3 };
-    static constexpr StyleRule<Item> rules[] = {
-        { Item{ .id = 7 }, { .width = 4 } },
-    };
-
-    static constexpr int Key(const Item& item) {
-        return item.id;
-    }
-};
-
-constexpr auto style = StyleResolver::st_Resolve(Item{ .id = 7 });
-static_assert(style.width == 4 && style.height == 3);
+static constexpr Rectangle a{}, b{}, c{}, d{};
+static constexpr auto primary = framework::grid::GridCompositor::st_HorizontalStack(
+    a.Size(3, 2),
+    b.Size(5, 3),
+    c.Size(4, 3)
+);
+static constexpr auto secondary = framework::grid::GridCompositor::st_HorizontalStack(
+    d.Height(2).AlignHorizontallyTo(primary.GetHorizontalRange(b))
+);
+static constexpr auto composition = framework::grid::GridCompositor::st_Compose(
+    framework::grid::GridCompositor::st_Primary(0, primary),
+    framework::grid::GridCompositor::st_Below(1, secondary, primary.GetArea(b))
+);
 ```
 
-[StyleTraitsSpecializations.p.h](../../Sources/PersonalEventsBuilder.Core/Traits/StyleTraitsSpecializations.p.h) задаёт размеры полей, кнопок, колонок, строк и заголовка. Дескрипторы наследуют `framework::grid::GridElement<TDerived>`. Концепт `framework::grid::concepts::IsDerivedFromGridElement` проверяет этот контракт. В [Personnel.p.h](../../Sources/PersonalEventsBuilder.Core/Definitions/Personnel.p.h) раздел `Source::Columns` описывает источник данных, `Fields` — поля формы, `Columns` — отображаемые колонки с ключами локализации.
-
-[Composition.p.h](../../Sources/PersonalEventsBuilder.Core/Presentation/Workspace/Composition/Composition.p.h) подключает специализации и формирует `Composition::tableStyle`. В `TableLayoutDesc.style` передаются готовый стиль заголовка и функции получения стиля строки и колонки. `TableGeometry::st_Create(data, tableStyle, columns)` использует готовые диапазоны колонок из композиции. Если `columns` опущены, ширина определяется по именам колонок результата через `tableStyle.column`. Для последующих вызовов `RecalculateRows` геометрия сохраняет функцию `tableStyle.row`.
+Внутри второй группы область D равна `{ 3, 0, 5, 2 }`. При размещении под B она переходит в `{ 3, 3, 5, 2 }`. Для вертикального диапазона есть симметричная запись `d.Width(2).AlignVerticallyTo(primary.GetVerticalRange(b))`.
 
 ## Композиция формы и таблицы
 
@@ -63,29 +56,68 @@ static_assert(style.width == 4 && style.height == 3);
 
 `GroupLayout::st_Create` принимает композицию `GridGroupComposition` и список групп режима. Декларации должны жить всё время существования `GroupLayout`. `GroupInstance_t` задаёт типы ключа и записи для универсального `GridGroupInstance<TGroupKey, TEntry>`. Каждый экземпляр хранит локальные регионы и их содержимое. `AppendGroup`, `RemoveGroup`, `SetVisible` и `SetEnabled` изменяют состояние групп. Основную группу нельзя удалить. Её скрытие скрывает всю раскладку.
 
-После изменений вызовите `Arrange()`. Он заново размещает видимые группы в `GridLayout_t`, сохраняя экземпляры полей. Таблица занимает один регион в своей группе. `TableLayoutDesc` описывает колонки без данных. `TableContent::SetData` принимает таблицу с тем же числом и порядком колонок. При следующем `Arrange()` новая высота учитывается при размещении соседних групп.
+После изменений вызовите `Arrange()`. Он заново размещает видимые группы в `GridLayout_t`, сохраняя экземпляры полей. Таблица занимает один регион в своей группе. `TableLayoutDesc` описывает колонки без данных. При фиксированных колонках `TableContent::SetData` ожидает прежний порядок и проверяет их количество. Динамические колонки создаются заново по метаданным результата. При следующем `Arrange()` новая высота учитывается при размещении соседних групп.
 
-[FormComposition](../../Sources/PersonalEventsBuilder.Core/Presentation/Workspace/Composition/FormComposition.p.h) использует `GridCompositor::st_Row` для строк полей. Метод `st_Column` размещает элементы сверху вниз. Оба принимают однотипные декларации с шириной и высотой либо объекты `GridSize`. Результат `GridRegionComposition` хранит массив `regions` и находит границы элемента по адресу декларации. Декларации должны жить дольше композиции. Повтор одной декларации внутри последовательности и поиск отсутствующего элемента приводят к ошибке.
+[FormComposition](../../Sources/PersonalEventsBuilder.Core/Presentation/Workspace/Composition/FormComposition.p.h) использует `GridCompositor::st_HorizontalStack` для строк полей. Метод `st_VerticalStack` размещает элементы сверху вниз. Оба принимают привязки, вложенные стеки, сетки и повторения. Оба возвращают `GridStack`. Стек и двумерная сетка `GridMatrix` реализуют контракт `concepts::IsGridComposition`. `VisitElements` перечисляет элементы, `Create` создаёт снимок `GridGeometry`, а `Arrange` рассчитывает его с учётом входных данных и измерения динамического содержимого. Стек находит область по адресу декларации через `GetArea`. Методы `GetHorizontalRange` и `GetVerticalRange` возвращают диапазон одного элемента. Для двух элементов используйте `GetHorizontalSpan` или `GetVerticalSpan`. Декларации должны жить дольше композиции. Повтор одной декларации внутри последовательности и поиск отсутствующего элемента приводят к ошибке.
 
-`GridCompositor::st_Compose` объединяет группы с ключами одного типа. Первой идёт единственная группа `st_Primary`. Методы `st_Left`, `st_Right`, `st_Above` и `st_Below` принимают одиночный элемент, строку или колонку. Каждая группа сохраняет свой тип содержимого и размещается целиком. Якорем может служить область поля основной строки, например `primary[definitions::Event::Fields::documentType]`. Без якоря боковые группы продолжают ряд, верхние и нижние привязываются к границам основной группы.
+`GridCompositor::st_Compose` объединяет группы с ключами одного типа. Первой идёт единственная группа `st_Primary`. Методы `st_Left`, `st_Right`, `st_Above` и `st_Below` принимают привязку, динамический элемент, строку или колонку. Каждая группа сохраняет свой тип содержимого и размещается целиком. Якорем может служить область поля основной строки, например `primary.GetArea(definitions::Event::Fields::documentType)`. Без якоря боковые группы продолжают ряд, верхние и нижние привязываются к границам основной группы.
 
 `EventModeCatalog` добавляет основную группу и кнопку документа в начало `formGroups` каждого режима. Остальные группы следуют в порядке режима. В `candidatesTableGroups` по умолчанию входит группа `Candidates`. При повторном вхождении ключа `GroupLayout` создаёт новый экземпляр и ищет свободное место в направлении размещения. Так начальные строки документов и строки, добавленные кнопкой, получают одинаковую геометрию и независимые значения.
 
 [CandidatesTableComposition](../../Sources/PersonalEventsBuilder.Core/Presentation/Workspace/Composition/CandidatesTableComposition.p.h) закрепляет колонку за диапазоном одного или нескольких полей. Например, для должности используется весь диапазон от начала кода до конца названия.
 
 ```cpp
-static constexpr auto columns = framework::grid::GridCompositor::st_Row(
-    framework::grid::GridCompositor::st_Align(
-        definitions::Personnel::Columns::position,
-        framework::grid::GridCompositor::st_Span(
-            FormComposition::primary[definitions::Personnel::Fields::positionCode].Horizontal(),
-            FormComposition::primary[definitions::Personnel::Fields::positionTitle].Horizontal()
+static constexpr auto columns = framework::grid::GridCompositor::st_Columns(
+    definitions::Personnel::Columns::position.AlignHorizontallyTo(
+        FormComposition::primary.GetHorizontalSpan(
+            definitions::Personnel::Fields::positionCode,
+            definitions::Personnel::Fields::positionTitle
         )
     )
 );
 ```
 
-Привязка `st_Align` задаёт положение и размер по оси композиции. По другой оси действует стиль. Первый свободный элемент начинается с нуля, каждый следующий свободный элемент размещается сразу после предыдущего. Привязки могут оставлять промежутки. Нарушение порядка или пересечение вызывает ошибку при вычислении `constexpr`. Для таблицы без композиции `TableGeometry::st_Create(table)` подбирает ширины по логическим именам колонок результата.
+Первый свободный элемент начинается с нуля, каждый следующий свободный элемент размещается сразу после предыдущего. Привязки могут оставлять промежутки. Нарушение порядка или пересечение вызывает ошибку при вычислении `constexpr`.
+
+## Вложенные композиции и повторения
+
+Стек вычисляет границы дочерних блоков и переносит каждый блок целиком. По поперечной оси сохраняется положение, заданное привязками. Вложенная композиция хранится по значению, исходные элементы должны жить дольше всех обращений к их геометрии.
+
+```cpp
+using Grid_t = framework::grid::GridCompositor;
+static constexpr framework::grid::composition::items::GridItemsSource items{ 0 };
+static constexpr auto block = Grid_t::st_VerticalStack(
+    a.Size(3, 1),
+    Grid_t::st_Items(items, Grid_t::st_HorizontalStack(b.Size(1, 2), c.Size(2, 2)))
+);
+const auto geometry = block.Create(items.Count(3));
+```
+
+`GridItemsSource` обозначает источник элементов, `GridItemsData` передаёт количество или ключи при расчёте. `GridItems` хранит шаблон элемента и его переопределения. Для фиксированного количества используйте `st_Items(3, item)`. Вызов `Create` возвращает отдельный снимок. Порядок дочерних блоков в `children` совпадает с порядком размещения. Для повторённого элемента выбирайте конкретный блок перед вызовом `GetArea`. Прямой поиск по всей композиции отклоняет неоднозначные совпадения. В PEB ключ региона уникален внутри группы. Для нескольких редактируемых экземпляров одной группы используйте `AppendGroup`.
+
+## Двумерная сетка
+
+`st_Grid` принимает две оси и необязательные ячейки `st_Cell(column, row, content)`. Колонке задают ширину или горизонтальный диапазон, строке — высоту или вертикальный диапазон. Простой элемент занимает всю ячейку. Вложенный блок располагается от её начала и должен помещаться в её границах.
+
+```cpp
+using Data_t = table::TableData;
+static constexpr table::TableColumnLayoutDesc column{};
+static constexpr table::TableRowLayoutDesc header{}, row{};
+static constexpr auto grid = Grid_t::st_Grid(
+    Grid_t::st_Columns(
+        Grid_t::st_Items(Data_t::columns, column.Width(2))
+            .ForKey(L"fullName", column.Width(4))
+    ),
+    Grid_t::st_Rows(
+        header.Height(5),
+        Grid_t::st_Items(Data_t::rows, row.Height(6)).At(0, row.Height(8))
+    )
+);
+```
+
+Вне таблицы передайте источники в `grid.Create(Data_t::columns.Keys(names), Data_t::rows.Count(count))`. Массив `names` содержит представления строк `std::wstring_view`. Каждому источнику нужен уникальный идентификатор. `At` отсчитывает позиции от нуля внутри повторения. При нескольких совпадениях действует последнее правило.
+
+`TableLayoutDesc` связывает сетку с данными Excel. `TableContent::SetData` передаёт имена колонок и число строк, затем заменяет снимок после проверки размеров. Заголовок занимает первую строку. `GridGeometry::GetArea(columnIndex, rowIndex)` находит пересечение по двум индексам без выделения памяти под все ячейки. Внешняя раскладка пропускает таблицу без колонок. В WinRT заголовок передаётся отдельно через `HeaderHeight`.
 
 ## Контракт раскладки
 

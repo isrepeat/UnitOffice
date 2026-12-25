@@ -12,10 +12,10 @@
 
 namespace winrt::PersonalEventsBuilder::WinRt::implementation {
     struct TableGeometry : winrt::implements<TableGeometry, WinRt::ITableGeometry> {
-        explicit TableGeometry(::unitoffice::personaleventsbuilder::core::presentation::table::TableGeometry tableGeometry)
-            : columns{ st_ToRanges(tableGeometry.columns) }
-            , rows{ st_ToRanges(tableGeometry.rows) }
-            , headerHeight{ tableGeometry.headerHeight } {
+        explicit TableGeometry(::unitoffice::personaleventsbuilder::core::framework::grid::geometry::GridGeometry gridGeometry)
+            : columns{ st_ToRanges(gridGeometry.columns) }
+            , rows{ st_ToRanges(std::span{ gridGeometry.rows }.subspan(1)) }
+            , headerHeight{ gridGeometry.rows.at(0).size } {
         }
 
         auto Columns() const {
@@ -33,7 +33,7 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation {
     private:
         using Ranges_t = Windows::Foundation::Collections::IVectorView<WinRt::GridRange>;
 
-        static Ranges_t st_ToRanges(std::span<const ::unitoffice::personaleventsbuilder::core::presentation::framework::grid::GridRange> ranges) {
+        static Ranges_t st_ToRanges(std::span<const ::unitoffice::personaleventsbuilder::core::framework::grid::geometry::GridRange> ranges) {
             std::vector<WinRt::GridRange> values;
             values.reserve(ranges.size());
             for (const auto& range : ranges) {

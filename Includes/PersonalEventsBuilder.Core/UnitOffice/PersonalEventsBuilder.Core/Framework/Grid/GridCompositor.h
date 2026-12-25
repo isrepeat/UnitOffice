@@ -1,4 +1,5 @@
 #pragma once
+#include "Composition/Items/GridItems.h"
 #include "Composition/GridMatrix.h"
 #include "Composition/GridStack.h"
 #include "Elements/GridElement.h"

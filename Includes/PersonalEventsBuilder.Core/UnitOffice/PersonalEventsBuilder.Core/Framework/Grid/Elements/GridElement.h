@@ -70,5 +70,5 @@ namespace unitoffice::personaleventsbuilder::core::framework::grid::elements {
 
         template<typename TElement>
         concept IsDynamicGridElement = IsDerivedFromGridElement<TElement> && std::remove_cvref_t<TElement>::sizing == GridSizing::Dynamic;
-    }
+    } // namespace concepts
 }

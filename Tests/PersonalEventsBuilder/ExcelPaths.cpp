@@ -17,7 +17,7 @@ namespace view {
     namespace concepts {
         template<class TPath>
         concept CanReferenceView = requires(TPath path) { path / Self{}; };
-    }
+    } // namespace concepts
 }
 
 // Ссылка на само временное представление стала бы висячей.

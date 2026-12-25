@@ -2,40 +2,44 @@
 #include "../../Table/TableLayoutDesc.p.h"
 
 #include "FormComposition.p.h"
-#include "Composition.p.h"
 
 namespace unitoffice::personaleventsbuilder::core::presentation::workspace::composition {
     struct CandidatesTableComposition {
-        static constexpr auto columns = framework::grid::GridCompositor::st_Row(
-            framework::grid::GridCompositor::st_Align(
-                definitions::Personnel::Columns::rank,
-                FormComposition::primary[definitions::Personnel::Fields::rank].Horizontal()
+        using Grid_t = framework::grid::GridCompositor;
+
+        static constexpr table::TableRowLayoutDesc header{};
+        static constexpr table::TableRowLayoutDesc row{};
+
+        static constexpr auto columns = Grid_t::st_Columns(
+            definitions::Personnel::Columns::rank.AlignHorizontallyTo(
+                FormComposition::primary.GetHorizontalRange(definitions::Personnel::Fields::rank)
             ),
-            framework::grid::GridCompositor::st_Align(
-                definitions::Personnel::Columns::fullName,
-                FormComposition::primary[definitions::Personnel::Fields::name].Horizontal()
+            definitions::Personnel::Columns::fullName.AlignHorizontallyTo(
+                FormComposition::primary.GetHorizontalRange(definitions::Personnel::Fields::name)
             ),
-            framework::grid::GridCompositor::st_Align(
-                definitions::Personnel::Columns::taxId,
-                FormComposition::primary[definitions::Personnel::Fields::taxId].Horizontal()
+            definitions::Personnel::Columns::taxId.AlignHorizontallyTo(
+                FormComposition::primary.GetHorizontalRange(definitions::Personnel::Fields::taxId)
             ),
-            framework::grid::GridCompositor::st_Align(
-                definitions::Personnel::Columns::position,
-                framework::grid::GridCompositor::st_Span(
-                    FormComposition::primary[definitions::Personnel::Fields::positionCode].Horizontal(),
-                    FormComposition::primary[definitions::Personnel::Fields::positionTitle].Horizontal()
+            definitions::Personnel::Columns::position.AlignHorizontallyTo(
+                FormComposition::primary.GetHorizontalSpan(
+                    definitions::Personnel::Fields::positionCode,
+                    definitions::Personnel::Fields::positionTitle
                 )
             )
         );
 
+        static constexpr auto rows = Grid_t::st_Rows(
+            header.Height(5),
+            Grid_t::st_Items(table::TableData::rows, row.Height(6))
+        );
+
         static constexpr table::TableLayoutDesc candidates{
-            .regionId = enums::RegionId::CandidatesTable,
-            .columns = columns.regions,
-            .style = Composition::tableStyle,
+            enums::RegionId::CandidatesTable,
+            Grid_t::st_Grid(columns, rows),
         };
 
-        static constexpr auto composition = framework::grid::GridCompositor::st_Compose(
-            framework::grid::GridCompositor::st_Primary(enums::GroupId::Candidates, candidates)
+        static constexpr auto composition = Grid_t::st_Compose(
+            Grid_t::st_Primary(enums::GroupId::Candidates, candidates)
         );
     };
 }

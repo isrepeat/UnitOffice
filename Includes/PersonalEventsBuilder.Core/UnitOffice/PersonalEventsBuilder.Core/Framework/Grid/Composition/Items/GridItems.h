@@ -63,15 +63,4 @@ namespace unitoffice::personaleventsbuilder::core::framework::grid::composition:
             };
         }
     };
-
-    namespace details {
-        template<typename TItem, typename TVisitor>
-        constexpr void Expand(const TItem& item, std::span<const GridItemsData> inputs, TVisitor&& visitor) {
-            if constexpr (requires { item.Visit(inputs, visitor); }) {
-                item.Visit(inputs, visitor);
-            } else {
-                visitor(item);
-            }
-        }
-    }
 }

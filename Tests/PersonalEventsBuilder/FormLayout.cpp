@@ -1,10 +1,9 @@
-#include <UnitOffice/PersonalEventsBuilder.Core/Presentation/Framework/Style/StyleResolver.h>
-#include <UnitOffice/PersonalEventsBuilder.Core/Presentation/Framework/Grid/GridCompositor.h>
+#include <UnitOffice/PersonalEventsBuilder.Core/Framework/Grid/GridCompositor.h>
 #include <UnitOffice/PersonalEventsBuilder.Core/EventBuilder.h>
 
-#include "../../Sources/PersonalEventsBuilder.Core/Presentation/Workspace/Composition/Composition.p.h"
-#include "../../Sources/PersonalEventsBuilder.Core/Presentation/Framework/Grid/GridLayout.p.h"
+#include "../../Sources/PersonalEventsBuilder.Core/Presentation/Workspace/Composition/CandidatesTableComposition.p.h"
 #include "../../Sources/PersonalEventsBuilder.Core/Presentation/Table/TableLayoutDesc.p.h"
+#include "../../Sources/PersonalEventsBuilder.Core/Framework/Grid/Layout/GridLayout.p.h"
 
 #include <string_view>
 #include <algorithm>
@@ -19,53 +18,39 @@
 
 namespace peb = unitoffice::personaleventsbuilder::core;
 namespace form = peb::presentation::form;
-namespace framework = peb::presentation::framework;
+namespace framework = peb::framework;
 namespace content = peb::presentation::content;
 namespace layout = peb::presentation::layout;
-using peb::presentation::workspace::composition::Composition;
+namespace composition = peb::presentation::workspace::composition;
 using RegionId_t = peb::enums::RegionId;
 using GroupId_t = peb::enums::GroupId;
 
 namespace tests {
-    struct Element : framework::grid::GridElement<Element> {
+    struct Element : framework::grid::elements::GridElement<Element> {
         int id;
 
-        constexpr Element(int id) : id{ id } {
+        constexpr Element(int id)
+            : id{ id } {
         }
     };
 }
 
-static_assert(tests::Element::sizing == framework::grid::GridSizing::Fixed);
-static_assert(framework::grid::concepts::IsDynamicGridElement<const peb::presentation::table::TableLayoutDesc&>);
-static_assert(!framework::grid::concepts::IsDynamicGridElement<framework::grid::GridSize>);
-
-namespace unitoffice::personaleventsbuilder::core::presentation::framework::style {
-    template<>
-    struct StyleTraits<tests::Element> {
-        static constexpr Style defaults{ .width = 1, .height = 3 };
-        static constexpr StyleRule<tests::Element> rules[] = {
-            { { 7 }, { .width = 4 } },
-        };
-
-        static constexpr int Key(const tests::Element& element) {
-            return element.id;
-        }
-    };
-}
+static_assert(tests::Element::sizing == framework::grid::elements::GridSizing::Fixed);
+static_assert(framework::grid::elements::concepts::IsDynamicGridElement<decltype(composition::CandidatesTableComposition::candidates)&>);
+static_assert(!framework::grid::elements::concepts::IsDynamicGridElement<framework::grid::geometry::GridSize>);
 
 namespace tests {
-    constexpr auto custom = peb::presentation::framework::style::StyleResolver::st_Resolve(Element{ 7 });
-    static_assert(custom.width == 4 && custom.height == 3);
-    static_assert(peb::presentation::framework::style::StyleResolver::st_Resolve(Element{ 8 }).width == 1);
-
     namespace concepts {
         template<typename TElement>
         concept IsRowArgument = requires(TElement&& element) {
-            framework::grid::GridCompositor::st_Row(std::forward<TElement>(element));
+            framework::grid::GridCompositor::st_HorizontalStack(std::forward<TElement>(element));
         };
-    }
+    } // namespace concepts
 
-    static_assert(concepts::IsRowArgument<const Element&>);
+    static_assert(concepts::IsRowArgument<framework::grid::elements::GridBinding<Element>>);
+    static_assert(!concepts::IsRowArgument<const framework::grid::geometry::GridSize&>);
+    static_assert(!concepts::IsRowArgument<framework::grid::elements::GridBinding<framework::grid::geometry::GridSize>>);
+    static_assert(!concepts::IsRowArgument<const Element&>);
     static_assert(!concepts::IsRowArgument<Element>);
     static_assert(!concepts::IsRowArgument<const int&>);
     static_assert(!concepts::IsRowArgument<const unitoffice::excel::core::Column&>);
@@ -75,43 +60,57 @@ namespace tests {
         static constexpr Element first{ 7 };
         static constexpr Element second{ 8 };
         static constexpr Element third{ 7 };
-        constexpr auto row = framework::grid::GridCompositor::st_Row(first, second, third);
-        constexpr auto column = framework::grid::GridCompositor::st_Column(first, second, third);
-        static_assert(row[first] == framework::grid::GridArea{ 0, 0, 4, 3 });
-        static_assert(row[third] == framework::grid::GridArea{ 5, 0, 4, 3 });
-        static_assert(column[second] == framework::grid::GridArea{ 0, 3, 1, 3 });
-        static_assert(column[third] == framework::grid::GridArea{ 0, 6, 4, 3 });
+        constexpr auto row = framework::grid::GridCompositor::st_HorizontalStack(first.Size(4, 3), second.Size(1, 3), third.Size(4, 3));
+        constexpr auto column = framework::grid::GridCompositor::st_VerticalStack(first.Size(4, 3), second.Size(1, 3), third.Size(4, 3));
+        static_assert(row.GetArea(first) == framework::grid::geometry::GridArea{ 0, 0, 4, 3 });
+        static_assert(row.GetArea(third) == framework::grid::geometry::GridArea{ 5, 0, 4, 3 });
+        static_assert(column.GetArea(second) == framework::grid::geometry::GridArea{ 0, 3, 1, 3 });
+        static_assert(column.GetArea(third) == framework::grid::geometry::GridArea{ 0, 6, 4, 3 });
 
         // Привязки сохраняют промежутки, свободные элементы следуют за ближайшим правым краем.
-        constexpr auto aligned = framework::grid::GridCompositor::st_Row(
-            framework::grid::GridCompositor::st_Align(first, { -2, 2 }),
-            second,
-            framework::grid::GridCompositor::st_Align(third, { 3, 2 })
+        constexpr auto aligned = framework::grid::GridCompositor::st_HorizontalStack(
+            first.Height(3).AlignHorizontallyTo({ -2, 2 }),
+            second.Size(1, 3),
+            third.Height(3).AlignHorizontallyTo({ 3, 2 })
         );
-        static_assert(aligned[first] == framework::grid::GridArea{ -2, 0, 2, 3 });
-        static_assert(aligned[second] == framework::grid::GridArea{ 0, 0, 1, 3 });
-        static_assert(aligned[third] == framework::grid::GridArea{ 3, 0, 2, 3 });
-        constexpr auto vertical = framework::grid::GridCompositor::st_Column(
-            first,
-            framework::grid::GridCompositor::st_Align(second, { 4, 2 })
+        static_assert(aligned.GetArea(first) == framework::grid::geometry::GridArea{ -2, 0, 2, 3 });
+        static_assert(aligned.GetArea(second) == framework::grid::geometry::GridArea{ 0, 0, 1, 3 });
+        static_assert(aligned.GetArea(third) == framework::grid::geometry::GridArea{ 3, 0, 2, 3 });
+        constexpr auto vertical = framework::grid::GridCompositor::st_VerticalStack(
+            first.Size(4, 3),
+            second.Width(1).AlignVerticallyTo({ 4, 2 })
         );
-        static_assert(vertical[second] == framework::grid::GridArea{ 0, 4, 1, 2 });
+        static_assert(aligned.GetHorizontalSpan(first, third) == framework::grid::geometry::GridRange{ -2, 7 });
+        static_assert(vertical.GetVerticalSpan(first, second) == framework::grid::geometry::GridRange{ 0, 6 });
+        static_assert(vertical.GetVerticalRange(second) == framework::grid::geometry::GridRange{ 4, 2 });
+        static_assert(vertical.GetArea(second) == framework::grid::geometry::GridArea{ 0, 4, 1, 2 });
         try {
-            framework::grid::GridCompositor::st_Row(first, framework::grid::GridCompositor::st_Align(second, { 3, 2 }));
+            framework::grid::GridCompositor::st_HorizontalStack(first.Size(4, 3), second.Height(3).AlignHorizontallyTo({ 3, 2 }));
             assert(false);
         } catch (const std::invalid_argument&) {
         }
 
-        // Явные размеры можно компоновать без специализации стилей.
-        static constexpr framework::grid::GridSize small{ 2, 1 };
-        static constexpr framework::grid::GridSize large{ 4, 5 };
-        constexpr auto sizes = framework::grid::GridCompositor::st_Column(small, large);
-        static_assert(sizes[large] == framework::grid::GridArea{ 0, 1, 4, 5 });
+        // Для каждой оси требуется ровно один размер или диапазон.
+        try {
+            framework::grid::GridCompositor::st_HorizontalStack(first.Height(2));
+            assert(false);
+        } catch (const std::invalid_argument&) {
+        }
+        try {
+            first.Size(2, 3).AlignHorizontallyTo({ 1, 2 });
+            assert(false);
+        } catch (const std::invalid_argument&) {
+        }
+        try {
+            framework::grid::GridCompositor::st_HorizontalStack(first.Size(0, 3));
+            assert(false);
+        } catch (const std::invalid_argument&) {
+        }
 
         // Два объявления с одним ключом неоднозначны, даже если содержимое разное.
         try {
             framework::grid::GridCompositor::st_Compose(
-                framework::grid::GridCompositor::st_Primary(1, first),
+                framework::grid::GridCompositor::st_Primary(1, first.Size(4, 3)),
                 framework::grid::GridCompositor::st_Right(1, column)
             );
             assert(false);
@@ -119,22 +118,22 @@ namespace tests {
         }
 
         try {
-            row[Element{ 7 }];
+            row.GetArea(Element{ 7 });
             assert(false);
         } catch (const std::invalid_argument&) {
         }
         try {
-            framework::grid::GridCompositor::st_Row(first, second, first);
+            framework::grid::GridCompositor::st_HorizontalStack(first.Size(4, 3), second.Size(1, 3), first.Size(1, 1));
             assert(false);
         } catch (const std::invalid_argument&) {
         }
     }
 
     void CheckGeometry() {
-        using framework::grid::GridArea;
-        using framework::grid::GridCompositor;
-        using framework::grid::GridRange;
-        using framework::enums::GridAlignment;
+        using GridArea = framework::grid::geometry::GridArea;
+        using GridCompositor = framework::grid::GridCompositor;
+        using GridRange = framework::grid::geometry::GridRange;
+        using GridAlignment = framework::grid::enums::GridAlignment;
 
         // Координаты могут быть отрицательными. Соприкасающиеся границы не пересекаются.
         constexpr GridArea anchor{ -3, -2, 6, 4 };
@@ -152,14 +151,14 @@ namespace tests {
         // Один диапазон переносит и положение, и размер. Два включают промежуток.
         constexpr GridArea code{ 6, 0, 1, 3 };
         constexpr GridArea title{ 8, 0, 4, 3 };
-        constexpr auto span = GridCompositor::st_Span(code.Horizontal(), title.Horizontal());
+        constexpr auto span = GridCompositor::st_Span(code.HorizontalRange(), title.HorizontalRange());
         static_assert(span == GridRange{ 6, 6 });
         static_assert(GridCompositor::st_Span(span, span) == span);
-        static_assert(GridCompositor::st_FromRanges(span, anchor.Vertical()) == GridArea{ 6, -2, 6, 4 });
+        static_assert(GridCompositor::st_FromRanges(span, anchor.VerticalRange()) == GridArea{ 6, -2, 6, 4 });
 
         // Некорректные диапазоны и переполнение должны отклоняться до изменения раскладки.
         try {
-            GridCompositor::st_Span(title.Horizontal(), code.Horizontal());
+            GridCompositor::st_Span(title.HorizontalRange(), code.HorizontalRange());
             assert(false);
         } catch (const std::invalid_argument&) {
         }
@@ -180,11 +179,51 @@ namespace tests {
         }
     }
 
+    void CheckRectangles() {
+        using Compositor_t = framework::grid::GridCompositor;
+        using Layout_t = framework::grid::layout::GridLayoutData<int, int>;
+        using Entry_t = Layout_t::Entry_t;
+        static constexpr Element a{ 1 }, b{ 2 }, c{ 3 }, d{ 4 };
+        constexpr auto primary = Compositor_t::st_HorizontalStack(
+            a.Size(3, 2),
+            b.Size(5, 3),
+            c.Size(4, 3)
+        );
+        constexpr auto secondary = Compositor_t::st_HorizontalStack(
+            d.Height(2).AlignHorizontallyTo(primary.GetHorizontalRange(b))
+        );
+        constexpr auto groups = Compositor_t::st_Compose(
+            Compositor_t::st_Primary(0, primary),
+            Compositor_t::st_Below(1, secondary, primary.GetArea(b))
+        );
+        static_assert(secondary.GetArea(d) == framework::grid::geometry::GridArea{ 3, 0, 5, 2 });
+        static_assert(Compositor_t::st_HorizontalStack(b.Size(7, 1)).GetArea(b).width == 7);
+        static_assert(Compositor_t::st_HorizontalStack(d.Height(2).AlignHorizontallyTo(primary.GetArea(b))).GetArea(d) == secondary.GetArea(d));
+        static_assert(framework::grid::composition::concepts::IsGridComposition<decltype(primary)>);
+        static_assert(!framework::grid::composition::concepts::IsGridComposition<decltype(groups)>);
+        static_assert(primary.GetArea(b).width == 5);
+
+        // После переноса группы смещение B должно учитываться один раз.
+        Layout_t data;
+        framework::grid::layout::GridLayout layout{ data };
+        const auto& stack = groups.Primary().composition;
+        const auto geometry = stack.Create();
+        stack.VisitElements([&](const auto& element) {
+            layout.Add(Entry_t{ .region = { .bounds = geometry.GetArea(element) }, .key = element.id });
+        });
+        const auto& below = std::get<1>(groups.groups);
+        const auto placed = layout.Add(
+            Entry_t{ .region = { .bounds = below.composition.GetArea(d) }, .key = d.id },
+            framework::grid::layout::GridPlacement{ *below.anchor, *below.direction }
+        );
+        assert((placed == framework::grid::geometry::GridArea{ 3, 3, 5, 2 }));
+    }
+
     void CheckPlacement() {
-        using Layout_t = framework::grid::GridLayoutData<int, int>;
+        using Layout_t = framework::grid::layout::GridLayoutData<int, int>;
         using Entry_t = Layout_t::Entry_t;
         Layout_t data;
-        framework::grid::GridLayout layout{ data };
+        framework::grid::layout::GridLayout layout{ data };
         const auto anchor = layout.Add(Entry_t{ .region = { .bounds = { -2, 1, 3, 1 } }, .key = 1 });
         assert(layout.Bounds(1) == anchor);
         assert(!layout.IsFree(anchor));
@@ -194,8 +233,8 @@ namespace tests {
             Entry_t{ .region = { .bounds = { 5, 0, 1, 1 } }, .key = 2 },
             Entry_t{ .region = { .bounds = { 7, 0, 1, 1 } }, .key = 3 },
         };
-        const auto placed = layout.Add(entries, framework::grid::GridPlacement{ anchor, framework::enums::GridDirection::Below });
-        assert((placed == framework::grid::GridArea{ -2, 2, 3, 1 }));
+        const auto placed = layout.Add(entries, framework::grid::layout::GridPlacement{ anchor, framework::grid::enums::GridDirection::Below });
+        assert((placed == framework::grid::geometry::GridArea{ -2, 2, 3, 1 }));
         assert(layout.IsFree({ -1, 2, 1, 1 }));
         layout.Add(Entry_t{ .region = { .bounds = { -1, 2, 1, 1 } } });
 
@@ -222,16 +261,14 @@ namespace tests {
 
     void CheckFormLayout() {
         static constexpr form::FormFieldLayoutDesc field{ .regionId = RegionId_t::FieldName };
-        static constexpr framework::grid::GridRegionComposition<form::FormFieldLayoutDesc, 1> row{
-            .regions = { framework::grid::GridRegion<const form::FormFieldLayoutDesc*>{ .bounds = { 0, 0, 4, 2 }, .content = &field } },
-        };
+        static constexpr auto row = framework::grid::GridCompositor::st_HorizontalStack(field.Size(4, 2));
         constexpr auto composition = framework::grid::GridCompositor::st_Compose(
             framework::grid::GridCompositor::st_Primary(GroupId_t::Form, row),
-            framework::grid::GridCompositor::st_Below(GroupId_t::FormEventPlace, row, row[field])
+            framework::grid::GridCompositor::st_Below(GroupId_t::FormEventPlace, row, row.GetArea(field))
         );
         constexpr std::array groups{ GroupId_t::Form };
         auto layout = layout::GroupLayout::st_Create(composition, groups);
-        assert(layout.GetLayoutData().entries.size() == 1 && layout.GetLayoutData().contentBounds == row[field]);
+        assert(layout.GetLayoutData().entries.size() == 1 && layout.GetLayoutData().contentBounds == row.GetArea(field));
         const auto first = layout.AppendGroup(GroupId_t::FormEventPlace);
         const auto second = layout.AppendGroup(GroupId_t::FormEventPlace);
         layout.Arrange();
@@ -264,21 +301,17 @@ namespace tests {
     void CheckMixedLayout() {
         using Table_t = unitoffice::excel::core::Table<std::wstring>;
         static constexpr peb::presentation::table::TableColumnLayoutDesc code{ .source = { .name = L"Code" } };
-        static constexpr std::array columns{
-            framework::grid::GridRegion<const peb::presentation::table::TableColumnLayoutDesc*>{
-                .bounds = { 3, 0, 7, 1 },
-                .content = &code,
-            },
-        };
+        using Grid_t = framework::grid::GridCompositor;
+        static constexpr auto grid = Grid_t::st_Grid(
+            Grid_t::st_Columns(code.AlignHorizontallyTo({ 3, 7 })),
+            composition::CandidatesTableComposition::rows
+        );
         static constexpr peb::presentation::table::TableLayoutDesc table{
-            .regionId = RegionId_t::CandidatesTable,
-            .columns = columns,
-            .style = Composition::tableStyle,
+            RegionId_t::CandidatesTable,
+            grid,
         };
         static constexpr form::FormFieldLayoutDesc field{ .regionId = RegionId_t::FieldName };
-        constexpr framework::grid::GridRegionComposition<form::FormFieldLayoutDesc, 1> row{
-            .regions = { framework::grid::GridRegion<const form::FormFieldLayoutDesc*>{ .bounds = { 0, 0, 4, 2 }, .content = &field } },
-        };
+        constexpr auto row = framework::grid::GridCompositor::st_HorizontalStack(field.Size(4, 2));
         constexpr auto composition = framework::grid::GridCompositor::st_Compose(
             framework::grid::GridCompositor::st_Primary(GroupId_t::Candidates, table),
             framework::grid::GridCompositor::st_Below(GroupId_t::Form, row),
@@ -301,7 +334,7 @@ namespace tests {
             layout.Arrange();
             const auto& data = layout.GetLayoutData();
             assert(data.entries.size() == 3);
-            assert((data.Find(tableKey)->bounds.Horizontal() == framework::grid::GridRange{ 3, 7 }));
+            assert((data.Find(tableKey)->bounds.HorizontalRange() == framework::grid::geometry::GridRange{ 3, 7 }));
             assert(data.Find(fieldKey)->bounds.y == 5 + 6 * count);
             assert(data.Find({ { GroupId_t::FormEventPlace }, RegionId_t::CandidatesTable })->bounds.height == 5);
             assert(&layout.GetContent<content::FieldContent>(fieldKey) == &editor && editor.GetValue() == L"Saved");
@@ -315,31 +348,125 @@ namespace tests {
         }
     }
 
-    void CheckTableStyles() {
-        const auto table = unitoffice::excel::core::Table<std::wstring>::st_FromRows(
-            { L"position", L"unknown", L"rank", L"fullName", L"taxId" },
-            {}
+    void CheckNestedGrid() {
+        using Grid_t = framework::grid::GridCompositor;
+        using Area_t = framework::grid::geometry::GridArea;
+        static constexpr Element a{ 1 }, b{ 2 }, c{ 3 }, d{ 4 };
+        static constexpr Element left{ 5 }, right{ 6 }, top{ 7 }, bottom{ 8 };
+        static constexpr auto nested = Grid_t::st_HorizontalStack(
+            a.Size(3, 5),
+            Grid_t::st_VerticalStack(b.Size(5, 2), c.Size(5, 3)),
+            d.Size(4, 5)
         );
-        const auto geometry = peb::presentation::table::TableGeometry::st_Create(table, Composition::tableStyle);
-        assert((geometry.columns == std::vector<framework::grid::GridRange>{ { 0, 4 }, { 4, 2 }, { 6, 2 }, { 8, 4 }, { 12, 2 } }));
-        assert(geometry.rows.empty() && geometry.headerHeight == 5);
+        static_assert(framework::grid::composition::concepts::IsGridComposition<decltype(nested)>);
+        static_assert(nested.GetArea(c) == Area_t{ 3, 2, 5, 3 });
+        static_assert(nested.Create().Bounds() == Area_t{ 0, 0, 12, 5 });
 
-        // При повторном расчёте используется правило конкретной таблицы.
-        constexpr peb::presentation::table::TableStyle customStyle{
-            .header = { .height = 3 },
-            .row = [](const unitoffice::excel::core::Row& row) {
-                return framework::style::Style{ .height = row.index == 0 ? 7 : 2 };
-            },
-            .column = [](const peb::presentation::table::TableColumnLayoutDesc&) {
-                return framework::style::Style{ .width = 9 };
-            },
+        // В ячейке допустимы как элемент, так и самостоятельная композиция.
+        static constexpr auto matrix = Grid_t::st_Grid(
+            Grid_t::st_Columns(left.Width(3), right.Width(12)),
+            Grid_t::st_Rows(top.Height(2), bottom.Height(5)),
+            Grid_t::st_Cell(left, top, a),
+            Grid_t::st_Cell(right, bottom, nested)
+        );
+        static_assert(framework::grid::composition::concepts::IsGridComposition<decltype(matrix)>);
+        static_assert(matrix.GetArea(right, bottom) == Area_t{ 3, 2, 12, 5 });
+        const auto cells = matrix.Create();
+        assert((cells.children.at(0).Bounds() == Area_t{ 0, 0, 3, 2 }));
+        assert((cells.GetArea(c) == Area_t{ 6, 4, 5, 3 }));
+
+        // Два содержимых в одном пересечении недопустимы.
+        try {
+            Grid_t::st_Grid(
+                Grid_t::st_Columns(left.Width(3)),
+                Grid_t::st_Rows(top.Height(2)),
+                Grid_t::st_Cell(left, top, a),
+                Grid_t::st_Cell(left, top, b)
+            ).Create();
+            assert(false);
+        } catch (const std::invalid_argument&) {
+        }
+
+        // Высота повторяющегося блока влияет на позицию следующего элемента.
+        static constexpr framework::grid::composition::items::GridItemsSource items{ 17 };
+        static constexpr auto list = Grid_t::st_VerticalStack(
+            Grid_t::st_Items(2, a.Size(1, 2)),
+            Grid_t::st_Items(items, nested),
+            matrix
+        );
+        assert((list.Create(items.Count(0)).Bounds() == Area_t{ 0, 0, 15, 11 }));
+        const auto many = list.Create(items.Count(3));
+        assert((many.children.back().GetArea(1, 1) == Area_t{ 3, 21, 12, 5 }));
+        assert(many.children.size() == 6);
+        try {
+            list.Create();
+            assert(false);
+        } catch (const std::invalid_argument&) {
+        }
+    }
+
+    void CheckTableDimensions() {
+        using Grid_t = framework::grid::GridCompositor;
+        using Data_t = peb::presentation::table::TableData;
+        using Table_t = content::TableContent::Table_t;
+        static constexpr peb::presentation::table::TableColumnLayoutDesc column{};
+        static constexpr peb::presentation::table::TableRowLayoutDesc header{}, row{};
+        static constexpr auto grid = Grid_t::st_Grid(
+            Grid_t::st_Columns(
+                Grid_t::st_Items(Data_t::columns, column.Width(2))
+                    .ForKey(L"fullName", column.Width(4))
+                    .ForKey(L"position", column.Width(4))
+            ),
+            Grid_t::st_Rows(
+                header.Height(3),
+                Grid_t::st_Items(Data_t::rows, row.Height(2)).At(0, row.Height(7))
+            )
+        );
+        static constexpr peb::presentation::table::TableLayoutDesc desc{
+            RegionId_t::CandidatesTable,
+            grid,
         };
-        auto custom = peb::presentation::table::TableGeometry::st_Create(table, customStyle);
-        assert(custom.columns.front().size == 9);
-        custom.RecalculateRows(3);
-        assert((custom.rows == std::vector<framework::grid::GridRange>{ { 3, 7 }, { 10, 2 }, { 12, 2 } }));
-        custom.RecalculateRows(1);
-        assert((custom.rows == std::vector<framework::grid::GridRange>{ { 3, 7 } }));
+        static constexpr form::FormFieldLayoutDesc field{ .regionId = RegionId_t::FieldName };
+        static constexpr auto nested = Grid_t::st_VerticalStack(desc, field.Size(3, 1));
+        constexpr auto composition = Grid_t::st_Compose(Grid_t::st_Primary(GroupId_t::Candidates, nested));
+        constexpr std::array groups{ GroupId_t::Candidates };
+        auto layout = layout::GroupLayout::st_Create(composition, groups);
+        const layout::RegionKey fieldKey{ { GroupId_t::Candidates }, RegionId_t::FieldName };
+        auto& editor = layout.GetContent<content::FieldContent>(fieldKey);
+        editor.SetValue(L"Saved");
+        assert(layout.GetLayoutData().Find(fieldKey)->bounds.y == 0);
+        auto& table = layout.GetContent<content::TableContent>({ { GroupId_t::Candidates }, RegionId_t::CandidatesTable });
+        assert(table.geometry.columns.empty() && table.geometry.rows.size() == 1);
+        table.SetData(std::make_shared<const Table_t>(Table_t::st_FromRows(
+            { L"position", L"unknown", L"rank", L"fullName", L"taxId" },
+            std::vector<Table_t::Row_t>(3, Table_t::Row_t(5))
+        )));
+        const auto& geometry = table.geometry;
+        assert((geometry.columns == std::vector<framework::grid::geometry::GridRange>{ { 0, 4 }, { 4, 2 }, { 6, 2 }, { 8, 4 }, { 12, 2 } }));
+        assert((geometry.rows == std::vector<framework::grid::geometry::GridRange>{ { 0, 3 }, { 3, 7 }, { 10, 2 }, { 12, 2 } }));
+        layout.Arrange();
+        assert(layout.GetLayoutData().Find(fieldKey)->bounds.y == 14);
+        assert(geometry.children.empty());
+        assert(table.captions.at(3) == L"fullName");
+        table.SetData(std::make_shared<const Table_t>(Table_t::st_FromRows({ L"rank", L"position" }, { { L"A", L"B" } })));
+        assert((geometry.columns == std::vector<framework::grid::geometry::GridRange>{ { 0, 2 }, { 2, 4 } }));
+        assert((geometry.rows == std::vector<framework::grid::geometry::GridRange>{ { 0, 3 }, { 3, 7 } }));
+        layout.Arrange();
+        assert(layout.GetLayoutData().Find(fieldKey)->bounds.y == 10);
+        assert(editor.GetValue() == L"Saved");
+        assert((geometry.GetArea(1, 1) == framework::grid::geometry::GridArea{ 2, 3, 4, 7 }));
+
+        // После очистки таблица освобождает место, но её экземпляр остаётся доступным.
+        table.SetData(std::make_shared<const Table_t>(Table_t::st_FromRows({}, {})));
+        layout.Arrange();
+        assert(layout.GetLayoutData().entries.size() == 1);
+        assert(layout.GetLayoutData().Find(fieldKey)->bounds.y == 0);
+        assert(table.captions.empty());
+        try {
+            grid.Create(Data_t::columns.Count(2), Data_t::rows.Count(1));
+            assert(false);
+        } catch (const std::invalid_argument&) {
+        }
     }
 
     content::FieldContent& GetField(const layout::GridLayout_t& layout, GroupId_t groupId, RegionId_t regionId) {
@@ -357,29 +484,28 @@ namespace tests {
     static constexpr Element secondElement{
         8,
     };
-    static constexpr framework::grid::GridSize buttonSize{
-        2,
-        1,
-    };
+    static constexpr form::FormFieldLayoutDesc button{};
     static constexpr auto composition = framework::grid::GridCompositor::st_Compose(
-        framework::grid::GridCompositor::st_Primary(0, firstElement),
-        framework::grid::GridCompositor::st_Right(1, framework::grid::GridCompositor::st_Column(firstElement, secondElement)),
-        framework::grid::GridCompositor::st_Above(2, buttonSize, framework::grid::GridArea{ 1, 0, 2, 3 })
+        framework::grid::GridCompositor::st_Primary(0, firstElement.Size(4, 3)),
+        framework::grid::GridCompositor::st_Right(1, framework::grid::GridCompositor::st_VerticalStack(firstElement.Size(4, 3), secondElement.Size(1, 3))),
+        framework::grid::GridCompositor::st_Above(2, button.Size(2, 1), framework::grid::geometry::GridArea{ 1, 0, 2, 3 })
     );
     static_assert(composition.Primary().key == 0);
     static_assert(!composition.Primary().direction);
-    static_assert(std::get<1>(composition.groups).gridRegionComposition[secondElement].y == 3);
+    static_assert(std::get<1>(composition.groups).composition.GetArea(secondElement).y == 3);
     static_assert(std::get<2>(composition.groups).anchor->x == 1);
-    static_assert(std::get<2>(composition.groups).direction == framework::enums::GridDirection::Above);
+    static_assert(std::get<2>(composition.groups).direction == framework::grid::enums::GridDirection::Above);
 }
 
 int main() {
     tests::CheckComposition();
     tests::CheckGeometry();
+    tests::CheckRectangles();
     tests::CheckPlacement();
     tests::CheckFormLayout();
     tests::CheckMixedLayout();
-    tests::CheckTableStyles();
+    tests::CheckNestedGrid();
+    tests::CheckTableDimensions();
 
     // Повторная запись не меняет поле, а запись нового значения запрещена в режиме чтения.
     constexpr form::FormFieldLayoutDesc fieldDesc{
@@ -460,7 +586,7 @@ int main() {
     assert(table.data->RowAt(0)[1] == L"Кандидат 1");
     const auto& columns = table.geometry.columns;
     const auto fieldRange = [&](RegionId_t regionId) {
-        return firstForm.Find({ { GroupId_t::Form }, regionId })->bounds.Horizontal();
+        return firstForm.Find({ { GroupId_t::Form }, regionId })->bounds.HorizontalRange();
     };
     assert(columns.size() == 4);
     assert(columns[0] == fieldRange(RegionId_t::FieldRank));
@@ -472,15 +598,15 @@ int main() {
     ));
     assert(table.captions.at(3) == L"Tr_Field_position_title");
     assert(table.data->ColumnAt(3).Metadata() == L"Position");
-    assert((table.geometry.rows == std::vector<framework::grid::GridRange>{ { 5, 6 }, { 11, 6 }, { 17, 6 }, { 23, 6 }, { 29, 6 } }));
+    assert((table.geometry.rows == std::vector<framework::grid::geometry::GridRange>{ { 0, 5 }, { 5, 6 }, { 11, 6 }, { 17, 6 }, { 23, 6 }, { 29, 6 } }));
     assert(region.bounds.x == columns.front().offset && region.bounds.width == columns.back().End() - columns.front().offset);
     assert(region.bounds.height == 35);
 
     auto shifted = table;
     shifted.geometry.columns = { { -3, 1 }, { 0, 1 }, { 1, 1 }, { 2, 2 } };
     shifted.geometry.rows.back().offset += 2;
-    assert((shifted.geometry.Bounds() == framework::grid::GridArea{ -3, 0, 7, 37 }));
-    assert((shifted.Bounds() == framework::grid::GridArea{ -3, 0, 7, 37 }));
+    assert((shifted.geometry.Bounds() == framework::grid::geometry::GridArea{ -3, 0, 7, 37 }));
+    assert((shifted.Bounds() == framework::grid::geometry::GridArea{ -3, 0, 7, 37 }));
     shifted.geometry.columns[1].offset = -3;
     try {
         shifted.geometry.Bounds();
@@ -494,7 +620,7 @@ int main() {
         invalid.Bounds();
         assert(false);
     } catch (const std::invalid_argument&) {
-        assert(table.geometry.rows.size() == 5);
+        assert(table.geometry.rows.size() == 6);
     }
     const auto* firstTable = firstCandidates.entries.data();
     const auto first = firstForm;
@@ -524,8 +650,8 @@ int main() {
         const auto* previous = expanded.Find({ { GroupId_t::FormExDocument, 0 }, id });
         const auto* next = expanded.Find({ { GroupId_t::FormExDocument, 1 }, id });
         assert(previous && next);
-        assert(next->bounds.Horizontal() == previous->bounds.Horizontal());
-        assert(next->bounds.y == previous->bounds.Vertical().End());
+        assert(next->bounds.HorizontalRange() == previous->bounds.HorizontalRange());
+        assert(next->bounds.y == previous->bounds.VerticalRange().End());
         assert(std::get<std::shared_ptr<content::FieldContent>>(next->content)->GetValue().empty());
     }
 

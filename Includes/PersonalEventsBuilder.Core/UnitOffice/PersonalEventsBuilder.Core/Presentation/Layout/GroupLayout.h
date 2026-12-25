@@ -1,5 +1,6 @@
 #pragma once
-#include "../Framework/Grid/GridGroupComposition.h"
+#include "../../Framework/Grid/Composition/GridComposition.h"
+#include "../../Framework/Grid/Groups/GridGroupComposition.h"
 
 #include "GridLayoutTypes.h"
 
@@ -17,6 +18,7 @@ namespace unitoffice::personaleventsbuilder::core::presentation::form {
 }
 
 namespace unitoffice::personaleventsbuilder::core::presentation::table {
+    template<typename TLayout>
     struct TableLayoutDesc;
 }
 
@@ -36,9 +38,7 @@ namespace unitoffice::personaleventsbuilder::core::presentation::layout {
                 composition.Visit(groupKey.groupId, [&](const auto& group) {
                     instance.direction = group.direction;
                     instance.anchor = group.anchor;
-                    for (const auto& region : group.gridRegionComposition.regions) {
-                        instance.regions.push_back(st_CreateEntry(instance, region));
-                    }
+                    GroupLayout::st_CreateRegions(instance, group.composition);
                 });
                 return instance;
             };
@@ -78,14 +78,56 @@ namespace unitoffice::personaleventsbuilder::core::presentation::layout {
     private:
         GroupLayout() = default;
         const std::unique_ptr<GroupInstance_t>& FindGroup(GroupKey groupKey) const;
-        static GridLayout_t::Entry_t st_CreateEntry(const GroupInstance_t& groupInstance, const framework::grid::GridRegion<const form::FormFieldLayoutDesc*>& field);
-        static GridLayout_t::Entry_t st_CreateEntry(const GroupInstance_t& groupInstance, const framework::grid::GridRegion<const form::FormButtonLayoutDesc*>& button);
-        static GridLayout_t::Entry_t st_CreateEntry(const GroupInstance_t& groupInstance, const framework::grid::GridRegion<const table::TableLayoutDesc*>& tableRegion);
+
+        template<framework::grid::composition::concepts::IsGridComposition TLayout>
+        static void st_CreateRegions(GroupInstance_t& instance, const TLayout& layout) {
+            // Состояние содержимого создаём один раз, независимо от повторных размещений.
+            layout.VisitElements([&](const auto& element) {
+                instance.regions.push_back(GroupLayout::st_CreateEntry(instance, element));
+            });
+
+            // На каждом проходе измеряем динамические элементы по новому снимку.
+            instance.arrange = [layout](auto& entries) {
+                const auto measure = [&](const auto& element) {
+                    for (const auto& entry : entries) {
+                        if (entry.key->regionId == element.regionId) {
+                            return entry.region.bounds;
+                        }
+                    }
+                    throw std::invalid_argument("Missing grid content");
+                };
+                const auto geometry = layout.Arrange({}, measure);
+                std::size_t index = 0;
+                layout.VisitElements([&](const auto& element) {
+                    auto& entry = entries.at(index++);
+                    if (entry.region.bounds.width || !std::holds_alternative<content::TableContent>(entry.region.content)) {
+                        entry.region.bounds = geometry.GetArea(element);
+                    }
+                });
+            };
+        }
+
+        static GridLayout_t::Entry_t st_CreateEntry(const GroupInstance_t& groupInstance, const form::FormFieldLayoutDesc& field);
+        static GridLayout_t::Entry_t st_CreateEntry(const GroupInstance_t& groupInstance, const form::FormButtonLayoutDesc& button);
+
+        template<typename TLayout>
+        static GridLayout_t::Entry_t st_CreateEntry(
+            const GroupInstance_t& groupInstance,
+            const table::TableLayoutDesc<TLayout>& desc
+        ) {
+            return {
+                .region = {
+                    .content = desc.CreateContent(),
+                    .presentation = { .showBackgroundGridLines = false },
+                },
+                .key = RegionKey{ groupInstance.groupKey, desc.regionId },
+            };
+        }
 
         std::function<GroupInstance_t(GroupKey)> createGroupFn;
         std::map<enums::GroupId, std::uint64_t> mapGroupIdToNextOccurrence;
         std::vector<std::unique_ptr<GroupInstance_t>> groups;
-        framework::grid::GridArea contentBounds;
+        framework::grid::geometry::GridArea contentBounds;
         GridLayout_t gridLayoutData;
     };
 }

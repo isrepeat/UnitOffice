@@ -3,72 +3,88 @@
 #include "../../../Definitions/Personnel.p.h"
 #include "../../../Definitions/Event.p.h"
 
-#include "UnitOffice/PersonalEventsBuilder.Core/Presentation/Framework/Grid/GridCompositor.h"
+#include "UnitOffice/PersonalEventsBuilder.Core/Framework/Grid/GridCompositor.h"
 #include "UnitOffice/PersonalEventsBuilder.Core/Enums/GroupId.h"
 
-#include "Composition.p.h"
-
-#include <cstddef>
+#include <algorithm>
+#include <vector>
 #include <tuple>
 
 namespace unitoffice::personaleventsbuilder::core::presentation::workspace::composition {
     struct FormComposition {
-        static constexpr framework::grid::GridArea formBounds{
+        static constexpr int fieldHeight = 3;
+        static constexpr framework::grid::geometry::GridArea formBounds{
             .x = -3,
             .y = 0,
             .width = 18,
-            .height = framework::style::StyleTraits<form::FormFieldLayoutDesc>::defaults.height.value(),
+            .height = fieldHeight,
         };
 
-        static constexpr auto primary = framework::grid::GridCompositor::st_Row(
-            definitions::Personnel::Fields::rank,
-            definitions::Personnel::Fields::name,
-            definitions::Personnel::Fields::taxId,
-            definitions::Personnel::Fields::positionCode,
-            definitions::Personnel::Fields::positionTitle,
-            definitions::Personnel::Fields::reportRank,
-            definitions::Personnel::Fields::reportName,
-            definitions::Personnel::Fields::reportPositionCode,
-            definitions::Personnel::Fields::incomingNumber,
-            definitions::Personnel::Fields::incomingDate,
-            definitions::Event::Fields::documentType,
-            definitions::Event::Fields::documentNumber,
-            definitions::Event::Fields::documentDate
+        static constexpr auto primary = framework::grid::GridCompositor::st_HorizontalStack(
+            definitions::Personnel::Fields::rank.Size(1, fieldHeight),
+            definitions::Personnel::Fields::name.Size(1, fieldHeight),
+            definitions::Personnel::Fields::taxId.Size(1, fieldHeight),
+            definitions::Personnel::Fields::positionCode.Size(1, fieldHeight),
+            definitions::Personnel::Fields::positionTitle.Size(1, fieldHeight),
+            definitions::Personnel::Fields::reportRank.Size(1, fieldHeight),
+            definitions::Personnel::Fields::reportName.Size(1, fieldHeight),
+            definitions::Personnel::Fields::reportPositionCode.Size(1, fieldHeight),
+            definitions::Personnel::Fields::incomingNumber.Size(1, fieldHeight),
+            definitions::Personnel::Fields::incomingDate.Size(1, fieldHeight),
+            definitions::Event::Fields::documentType.Size(1, fieldHeight),
+            definitions::Event::Fields::documentNumber.Size(1, fieldHeight),
+            definitions::Event::Fields::documentDate.Size(1, fieldHeight)
         );
 
-        static constexpr auto documentAnchor = primary[definitions::Event::Fields::documentType];
+        static constexpr auto documentAnchor = primary.GetArea(definitions::Event::Fields::documentType);
         static constexpr form::FormButtonLayoutDesc addDocument{
             .regionId = enums::RegionId::FieldBtnAddDocument,
         };
 
-        static constexpr auto document = framework::grid::GridCompositor::st_Row(
-            definitions::Event::Fields::documentType,
-            definitions::Event::Fields::documentNumber,
-            definitions::Event::Fields::documentDate
+        static constexpr auto button = framework::grid::GridCompositor::st_HorizontalStack(
+            addDocument.Size(1, 1)
+        );
+
+        static constexpr auto document = framework::grid::GridCompositor::st_HorizontalStack(
+            definitions::Event::Fields::documentType.Size(1, fieldHeight),
+            definitions::Event::Fields::documentNumber.Size(1, fieldHeight),
+            definitions::Event::Fields::documentDate.Size(1, fieldHeight)
         );
 
         static constexpr auto composition = framework::grid::GridCompositor::st_Compose(
             formBounds,
             framework::grid::GridCompositor::st_Primary(enums::GroupId::Form, primary),
-            framework::grid::GridCompositor::st_Left(enums::GroupId::FormEventPlace, definitions::Event::Fields::eventPlace),
-            framework::grid::GridCompositor::st_Right(enums::GroupId::FormArrivalDate, definitions::Event::Fields::arrivalDate),
-            framework::grid::GridCompositor::st_Right(enums::GroupId::FormDepartureDate, definitions::Event::Fields::departureDate),
-            framework::grid::GridCompositor::st_Right(enums::GroupId::FormDepartureTerm, definitions::Event::Fields::departureTerm),
-            framework::grid::GridCompositor::st_Right(enums::GroupId::FormStatusChangeDate, definitions::Event::Fields::statusChangeDate),
-            framework::grid::GridCompositor::st_Above(enums::GroupId::FormBtnDocument, addDocument, documentAnchor),
+            framework::grid::GridCompositor::st_Left(
+                enums::GroupId::FormEventPlace,
+                definitions::Event::Fields::eventPlace.Size(1, fieldHeight)
+            ),
+            framework::grid::GridCompositor::st_Right(
+                enums::GroupId::FormArrivalDate,
+                definitions::Event::Fields::arrivalDate.Size(1, fieldHeight)
+            ),
+            framework::grid::GridCompositor::st_Right(
+                enums::GroupId::FormDepartureDate,
+                definitions::Event::Fields::departureDate.Size(1, fieldHeight)
+            ),
+            framework::grid::GridCompositor::st_Right(
+                enums::GroupId::FormDepartureTerm,
+                definitions::Event::Fields::departureTerm.Size(1, fieldHeight)
+            ),
+            framework::grid::GridCompositor::st_Right(
+                enums::GroupId::FormStatusChangeDate,
+                definitions::Event::Fields::statusChangeDate.Size(1, fieldHeight)
+            ),
+            framework::grid::GridCompositor::st_Above(enums::GroupId::FormBtnDocument, button, documentAnchor),
             framework::grid::GridCompositor::st_Below(enums::GroupId::FormExDocument, document, documentAnchor)
         );
 
         static constexpr bool HasUniqueRegionIds(const auto& group) {
-            const auto& regions = group.gridRegionComposition.regions;
-            for (std::size_t i = 0; i < regions.size(); ++i) {
-                for (std::size_t j = 0; j < i; ++j) {
-                    if (regions[i].content->regionId == regions[j].content->regionId) {
-                        return false;
-                    }
-                }
-            }
-            return true;
+            std::vector<enums::RegionId> ids;
+            group.composition.VisitElements([&](const auto& element) {
+                ids.push_back(element.regionId);
+            });
+            std::ranges::sort(ids);
+            return std::ranges::adjacent_find(ids) == ids.end();
         }
     };
 

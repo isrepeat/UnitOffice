@@ -25,7 +25,7 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation::interop {
             };
         }
 
-        WinRt::GridArea ToWinRt(const core::presentation::framework::grid::GridArea& gridArea) {
+        WinRt::GridArea ToWinRt(const core::framework::grid::geometry::GridArea& gridArea) {
             return {
                 .X = gridArea.x,
                 .Y = gridArea.y,

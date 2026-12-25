@@ -2,8 +2,8 @@
 #include "../Elements/GridBinding.h"
 #include "../Elements/GridElement.h"
 
-#include "Items/GridItems.h"
 #include "GridComposition.h"
+#include "VisitItems.h"
 
 #include <type_traits>
 #include <stdexcept>
@@ -29,7 +29,7 @@ namespace unitoffice::personaleventsbuilder::core::framework::grid::composition 
             requires elements::concepts::IsDerivedFromGridElement<decltype(*item.element)>;
             item.Range(true, 0);
         };
-    }
+    } // namespace concepts
 
     template<bool Horizontal, typename... TItems>
     struct GridStack {
@@ -79,16 +79,17 @@ namespace unitoffice::personaleventsbuilder::core::framework::grid::composition 
         }
 
         constexpr void VisitElements(auto&& visitor) const {
-            const auto visit = [&](const auto& item) {
-                if constexpr (concepts::IsGridComposition<decltype(item)>) {
-                    item.VisitElements(visitor);
-                } else {
-                    visitor(*item.element);
+            composition::VisitItems(
+                this->items,
+                {},
+                [&](const auto& item) {
+                    if constexpr (concepts::IsGridComposition<decltype(item)>) {
+                        item.VisitElements(visitor);
+                    } else {
+                        visitor(*item.element);
+                    }
                 }
-            };
-            std::apply([&](const auto&... item) {
-                (items::details::Expand(item, {}, visit), ...);
-            }, this->items);
+            );
         }
 
         constexpr geometry::GridGeometry Arrange(std::span<const items::GridItemsData> inputs) const {
@@ -108,45 +109,46 @@ namespace unitoffice::personaleventsbuilder::core::framework::grid::composition 
         constexpr void VisitChildren(std::span<const items::GridItemsData> inputs, const auto& measure, auto&& visitor) const {
             bool first = true;
             int cursor = 0;
-            const auto append = [&](const auto& item) {
-                geometry::GridGeometry child;
-                if constexpr (concepts::IsGridComposition<decltype(item)>) {
-                    // Вложенный блок переносится целиком, поперечная координата сохраняется.
-                    child = item.Arrange(inputs, measure);
-                    const auto bounds = child.Bounds();
-                    if (!bounds.width || !bounds.height) {
-                        return;
+            composition::VisitItems(
+                this->items,
+                inputs,
+                [&](const auto& item) {
+                    geometry::GridGeometry child;
+                    if constexpr (concepts::IsGridComposition<decltype(item)>) {
+                        // Вложенный блок переносится целиком, поперечная координата сохраняется.
+                        child = item.Arrange(inputs, measure);
+                        const auto bounds = child.Bounds();
+                        if (!bounds.width || !bounds.height) {
+                            return;
+                        }
+                        child.MoveTo(Horizontal ? cursor : bounds.x, Horizontal ? bounds.y : cursor);
+                    } else if constexpr (elements::concepts::IsDynamicGridElement<decltype(*item.element)>) {
+                        child.element = item.element;
+                        child.area = measure(*item.element);
+                        if (!child.area.width || !child.area.height) {
+                            return;
+                        }
+                        if (!first) {
+                            child.MoveTo(Horizontal ? cursor : child.area.x, Horizontal ? child.area.y : cursor);
+                        }
+                    } else {
+                        const auto x = item.Range(true, Horizontal ? cursor : 0);
+                        const auto y = item.Range(false, Horizontal ? 0 : cursor);
+                        child.element = item.element;
+                        child.area = { x.offset, y.offset, x.size, y.size };
                     }
-                    child.MoveTo(Horizontal ? cursor : bounds.x, Horizontal ? bounds.y : cursor);
-                } else if constexpr (elements::concepts::IsDynamicGridElement<decltype(*item.element)>) {
-                    child.element = item.element;
-                    child.area = measure(*item.element);
-                    if (!child.area.width || !child.area.height) {
-                        return;
-                    }
-                    if (!first) {
-                        child.MoveTo(Horizontal ? cursor : child.area.x, Horizontal ? child.area.y : cursor);
-                    }
-                } else {
-                    const auto x = item.Range(true, Horizontal ? cursor : 0);
-                    const auto y = item.Range(false, Horizontal ? 0 : cursor);
-                    child.element = item.element;
-                    child.area = { x.offset, y.offset, x.size, y.size };
-                }
 
-                // Явная привязка может оставить зазор между соседями.
-                const auto bounds = child.Bounds();
-                const auto axis = Horizontal ? bounds.HorizontalRange() : bounds.VerticalRange();
-                if (!first && axis.offset < cursor) {
-                    throw std::invalid_argument("Overlapping stack items");
+                    // Явная привязка может оставить зазор между соседями.
+                    const auto bounds = child.Bounds();
+                    const auto axis = Horizontal ? bounds.HorizontalRange() : bounds.VerticalRange();
+                    if (!first && axis.offset < cursor) {
+                        throw std::invalid_argument("Overlapping stack items");
+                    }
+                    cursor = static_cast<int>(axis.End());
+                    first = false;
+                    visitor(std::move(child));
                 }
-                cursor = static_cast<int>(axis.End());
-                first = false;
-                visitor(std::move(child));
-            };
-            std::apply([&](const auto&... item) {
-                (items::details::Expand(item, inputs, append), ...);
-            }, this->items);
+            );
         }
     };
 }
