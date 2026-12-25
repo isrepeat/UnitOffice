@@ -7,11 +7,11 @@
 #include <cstddef>
 #include <utility>
 #include <variant>
-#include <array>
+#include <tuple>
 #include <span>
 
 namespace unitoffice::personaleventsbuilder::core::framework::grid::composition::items {
-    template<typename TItem, std::size_t N = 0>
+    template<typename TItem, typename... TOverrides>
     struct GridItems {
         using Selector_t = std::variant<std::size_t, std::wstring_view>;
         using Override_t = std::pair<Selector_t, TItem>;
@@ -19,17 +19,17 @@ namespace unitoffice::personaleventsbuilder::core::framework::grid::composition:
         std::optional<GridItemsSource> itemsSource;
         std::size_t itemCount;
         TItem itemTemplate;
-        std::array<Override_t, N> templateOverrides{};
+        std::tuple<TOverrides...> templateOverrides{};
 
         constexpr auto At(std::size_t index, TItem replacement) const {
-            return this->Append(index, replacement, std::make_index_sequence<N>{});
+            return this->Append(index, replacement);
         }
 
         constexpr auto ForKey(std::wstring_view key, TItem replacement) const {
             if (!this->itemsSource) {
                 throw std::invalid_argument("Keyed items require a data source");
             }
-            return this->Append(key, replacement, std::make_index_sequence<N>{});
+            return this->Append(key, replacement);
         }
 
         template<typename TVisitor>
@@ -37,7 +37,8 @@ namespace unitoffice::personaleventsbuilder::core::framework::grid::composition:
             const auto input = this->itemsSource ? GridItemsData::Find(inputs, this->itemsSource->id) : GridItemsData{ 0, this->itemCount };
             for (std::size_t index = 0; index < input.count; ++index) {
                 const auto* selected = &this->itemTemplate;
-                for (const auto& [selector, replacement] : this->templateOverrides) {
+                const auto select = [&](const Override_t& entry) {
+                    const auto& [selector, replacement] = entry;
                     if (const auto* position = std::get_if<std::size_t>(&selector)) {
                         if (*position == index) {
                             selected = &replacement;
@@ -47,19 +48,19 @@ namespace unitoffice::personaleventsbuilder::core::framework::grid::composition:
                     } else if (std::get<std::wstring_view>(selector) == input.keys[index]) {
                         selected = &replacement;
                     }
-                }
+                };
+                std::apply([&](const auto&... entries) { (select(entries), ...); }, this->templateOverrides);
                 visitor(*selected);
             }
         }
 
     private:
-        template<std::size_t... I>
-        constexpr auto Append(Selector_t selector, TItem replacement, std::index_sequence<I...>) const {
-            return GridItems<TItem, N + 1>{
+        constexpr auto Append(Selector_t selector, TItem replacement) const {
+            return GridItems<TItem, TOverrides..., Override_t>{
                 this->itemsSource,
                 this->itemCount,
                 this->itemTemplate,
-                { this->templateOverrides[I]..., Override_t{ selector, replacement } },
+                std::tuple_cat(this->templateOverrides, std::make_tuple(Override_t{ selector, replacement })),
             };
         }
     };
