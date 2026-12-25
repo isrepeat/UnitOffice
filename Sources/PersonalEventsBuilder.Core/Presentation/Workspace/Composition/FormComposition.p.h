@@ -2,10 +2,11 @@
 #include "../../Form/FormButtonLayoutDesc.p.h"
 #include "../../../Definitions/Personnel.p.h"
 #include "../../../Definitions/Event.p.h"
-#include "../../../Traits/StyleTraitsSpecializations.p.h"
 
 #include "UnitOffice/PersonalEventsBuilder.Core/Presentation/Framework/Grid/GridCompositor.h"
 #include "UnitOffice/PersonalEventsBuilder.Core/Enums/GroupId.h"
+
+#include "Composition.p.h"
 
 #include <cstddef>
 #include <tuple>

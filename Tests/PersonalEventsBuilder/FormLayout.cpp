@@ -2,6 +2,7 @@
 #include <UnitOffice/PersonalEventsBuilder.Core/Presentation/Framework/Grid/GridCompositor.h>
 #include <UnitOffice/PersonalEventsBuilder.Core/EventBuilder.h>
 
+#include "../../Sources/PersonalEventsBuilder.Core/Presentation/Workspace/Composition/Composition.p.h"
 #include "../../Sources/PersonalEventsBuilder.Core/Presentation/Framework/Grid/GridLayout.p.h"
 #include "../../Sources/PersonalEventsBuilder.Core/Presentation/Table/TableLayoutDesc.p.h"
 
@@ -21,6 +22,7 @@ namespace form = peb::presentation::form;
 namespace framework = peb::presentation::framework;
 namespace content = peb::presentation::content;
 namespace layout = peb::presentation::layout;
+using peb::presentation::workspace::composition::Composition;
 using RegionId_t = peb::enums::RegionId;
 using GroupId_t = peb::enums::GroupId;
 
@@ -271,6 +273,7 @@ namespace tests {
         static constexpr peb::presentation::table::TableLayoutDesc table{
             .regionId = RegionId_t::CandidatesTable,
             .columns = columns,
+            .style = Composition::tableStyle,
         };
         static constexpr form::FormFieldLayoutDesc field{ .regionId = RegionId_t::FieldName };
         constexpr framework::grid::GridRegionComposition<form::FormFieldLayoutDesc, 1> row{
@@ -317,9 +320,26 @@ namespace tests {
             { L"position", L"unknown", L"rank", L"fullName", L"taxId" },
             {}
         );
-        const auto geometry = peb::presentation::table::TableGeometry::st_Create(table);
+        const auto geometry = peb::presentation::table::TableGeometry::st_Create(table, Composition::tableStyle);
         assert((geometry.columns == std::vector<framework::grid::GridRange>{ { 0, 4 }, { 4, 2 }, { 6, 2 }, { 8, 4 }, { 12, 2 } }));
         assert(geometry.rows.empty() && geometry.headerHeight == 5);
+
+        // При повторном расчёте используется правило конкретной таблицы.
+        constexpr peb::presentation::table::TableStyle customStyle{
+            .header = { .height = 3 },
+            .row = [](const unitoffice::excel::core::Row& row) {
+                return framework::style::Style{ .height = row.index == 0 ? 7 : 2 };
+            },
+            .column = [](const peb::presentation::table::TableColumnLayoutDesc&) {
+                return framework::style::Style{ .width = 9 };
+            },
+        };
+        auto custom = peb::presentation::table::TableGeometry::st_Create(table, customStyle);
+        assert(custom.columns.front().size == 9);
+        custom.RecalculateRows(3);
+        assert((custom.rows == std::vector<framework::grid::GridRange>{ { 3, 7 }, { 10, 2 }, { 12, 2 } }));
+        custom.RecalculateRows(1);
+        assert((custom.rows == std::vector<framework::grid::GridRange>{ { 3, 7 } }));
     }
 
     content::FieldContent& GetField(const layout::GridLayout_t& layout, GroupId_t groupId, RegionId_t regionId) {

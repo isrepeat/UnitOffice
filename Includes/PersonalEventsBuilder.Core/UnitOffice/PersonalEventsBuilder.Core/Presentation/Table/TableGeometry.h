@@ -5,6 +5,7 @@
 #include "../Framework/Grid/GridArea.h"
 
 #include "TableColumnLayoutDesc.h"
+#include "TableStyle.h"
 
 #include <string>
 #include <vector>
@@ -19,6 +20,7 @@ namespace unitoffice::personaleventsbuilder::core::presentation::table {
 
         static TableGeometry st_Create(
             const excel::core::Table<std::wstring>& data,
+            const TableStyle& tableStyle,
             std::span<const framework::grid::GridRegion<const table::TableColumnLayoutDesc*>> columns = {}
         );
 
@@ -26,6 +28,8 @@ namespace unitoffice::personaleventsbuilder::core::presentation::table {
         framework::grid::GridArea Bounds() const;
 
     private:
+        decltype(TableStyle::row) resolveRowStyle{};
+
         static int st_Extent(std::span<const framework::grid::GridRange> ranges, int origin);
     };
 }

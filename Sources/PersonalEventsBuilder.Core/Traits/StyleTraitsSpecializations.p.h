@@ -1,16 +1,13 @@
 #pragma once
 #include <UnitOffice/Excel.Core/Row.h>
 
+#include "UnitOffice/PersonalEventsBuilder.Core/Presentation/Framework/Style/StyleTraits.h"
+#include "UnitOffice/PersonalEventsBuilder.Core/Presentation/Table/TableStyle.h"
+
 #include "../Presentation/Form/FormButtonLayoutDesc.p.h"
 #include "../Definitions/Personnel.p.h"
 
-#include "UnitOffice/PersonalEventsBuilder.Core/Presentation/Framework/Style/StyleTraits.h"
-
 #include <string_view>
-
-namespace unitoffice::personaleventsbuilder::core::presentation::table {
-    struct TableHeader {};
-}
 
 namespace unitoffice::personaleventsbuilder::core::presentation::framework::style {
     template<>

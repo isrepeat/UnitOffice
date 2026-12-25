@@ -70,7 +70,7 @@ namespace unitoffice::personaleventsbuilder::core::presentation::layout {
         const auto data = std::make_shared<const Table_t>(Table_t::st_FromRows(headers, {}));
         return {
             .region = {
-                .content = content::TableContent{ data, table::TableGeometry::st_Create(*data, desc.columns), std::move(headers) },
+                .content = content::TableContent{ data, table::TableGeometry::st_Create(*data, desc.style, desc.columns), std::move(headers) },
                 .presentation = { .showBackgroundGridLines = false },
             },
             .key = RegionKey{ groupInstance.groupKey, desc.regionId },

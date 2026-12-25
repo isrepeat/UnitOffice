@@ -55,6 +55,8 @@ static_assert(style.width == 4 && style.height == 3);
 
 [StyleTraitsSpecializations.p.h](../../Sources/PersonalEventsBuilder.Core/Traits/StyleTraitsSpecializations.p.h) задаёт размеры полей, кнопок, колонок, строк и заголовка. Дескрипторы наследуют `framework::grid::GridElement<TDerived>`. Концепт `framework::grid::concepts::IsDerivedFromGridElement` проверяет этот контракт. В [Personnel.p.h](../../Sources/PersonalEventsBuilder.Core/Definitions/Personnel.p.h) раздел `Source::Columns` описывает источник данных, `Fields` — поля формы, `Columns` — отображаемые колонки с ключами локализации.
 
+[Composition.p.h](../../Sources/PersonalEventsBuilder.Core/Presentation/Workspace/Composition/Composition.p.h) подключает специализации и формирует `Composition::tableStyle`. В `TableLayoutDesc.style` передаются готовый стиль заголовка и функции получения стиля строки и колонки. `TableGeometry::st_Create(data, tableStyle, columns)` использует готовые диапазоны колонок из композиции. Если `columns` опущены, ширина определяется по именам колонок результата через `tableStyle.column`. Для последующих вызовов `RecalculateRows` геометрия сохраняет функцию `tableStyle.row`.
+
 ## Композиция формы и таблицы
 
 `EventBuilder` выбирает режим и переносит значения полей. `Workspace` владеет двумя экземплярами `GroupLayout` и использует композиции формы и таблицы кандидатов. Модули `Layout` и `Content` работают независимо от `Workspace`.

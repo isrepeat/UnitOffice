@@ -1,7 +1,5 @@
 #include "UnitOffice/PersonalEventsBuilder.Core/Presentation/Table/TableGeometry.h"
 
-#include "../../Traits/StyleTraitsSpecializations.p.h"
-
 #include "UnitOffice/PersonalEventsBuilder.Core/Presentation/Framework/Grid/GridCompositor.h"
 
 #include <stdexcept>
@@ -12,13 +10,18 @@
 namespace unitoffice::personaleventsbuilder::core::presentation::table {
     TableGeometry TableGeometry::st_Create(
         const excel::core::Table<std::wstring>& data,
+        const TableStyle& tableStyle,
         std::span<const framework::grid::GridRegion<const table::TableColumnLayoutDesc*>> columns
     ) {
         if (!columns.empty() && columns.size() != data.ColumnCount()) {
             throw std::invalid_argument("Column count does not match composition");
         }
+        if (!tableStyle.row || (columns.empty() && !tableStyle.column) || tableStyle.header.height.value_or(0) <= 0) {
+            throw std::invalid_argument("Invalid table style");
+        }
         TableGeometry geometry;
-        geometry.headerHeight = framework::style::StyleResolver::st_Resolve(table::TableHeader{}).height.value();
+        geometry.headerHeight = *tableStyle.header.height;
+        geometry.resolveRowStyle = tableStyle.row;
 
         // Для таблицы без декларации размещаем колонки последовательно по именам результата.
         geometry.columns.reserve(data.ColumnCount());
@@ -29,7 +32,8 @@ namespace unitoffice::personaleventsbuilder::core::presentation::table {
             }
             const table::TableColumnLayoutDesc column{ .source = { .name = data.ColumnAt(index).Metadata() } };
             const int x = index ? static_cast<int>(geometry.columns.back().End()) : 0;
-            geometry.columns.push_back(framework::grid::GridCompositor::st_At({ x, 0 }, { column.GetStyle().width.value(), 1 }).Horizontal());
+            const int width = tableStyle.column(column).width.value();
+            geometry.columns.push_back(framework::grid::GridCompositor::st_At({ x, 0 }, { width, 1 }).Horizontal());
         }
 
         geometry.RecalculateRows(data.RowCount());
@@ -37,13 +41,16 @@ namespace unitoffice::personaleventsbuilder::core::presentation::table {
     }
 
     void TableGeometry::RecalculateRows(std::size_t count) {
+        if (!this->resolveRowStyle) {
+            throw std::logic_error("Missing table row style");
+        }
         std::vector<framework::grid::GridRange> ranges;
         // Номер строки данных не учитывает заголовок, её смещение учитывает.
         ranges.reserve(count);
         int y = this->headerHeight;
         for (std::size_t index = 0; index < count; ++index) {
             const auto row = excel::core::Rows::At(index);
-            const int height = framework::style::StyleResolver::st_Resolve(row).height.value();
+            const int height = this->resolveRowStyle(row).height.value();
             const auto range = framework::grid::GridCompositor::st_At({ 0, y }, { 1, height }).Vertical();
             ranges.push_back(range);
             y = static_cast<int>(range.End());
