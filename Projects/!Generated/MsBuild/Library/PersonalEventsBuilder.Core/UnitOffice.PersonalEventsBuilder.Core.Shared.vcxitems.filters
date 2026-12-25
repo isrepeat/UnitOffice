@@ -119,6 +119,9 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Framework\Grid\Elements\GridBinding.h">
       <Filter>Framework\Grid\Elements</Filter>
     </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Framework\Grid\Elements\GridRangeReference.h">
+      <Filter>Framework\Grid\Elements</Filter>
+    </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Framework\Grid\Composition\GridCell.h">
       <Filter>Framework\Grid\Composition</Filter>
     </ClInclude>
@@ -227,6 +230,9 @@
     </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Configuration\ConfigurationSchema.p.h">
       <Filter>Configuration</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Data\CandidateSample.p.h">
+      <Filter>Data</Filter>
     </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Data\Personal.p.h">
       <Filter>Data</Filter>

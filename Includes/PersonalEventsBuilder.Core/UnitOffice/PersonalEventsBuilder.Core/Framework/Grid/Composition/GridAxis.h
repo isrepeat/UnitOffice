@@ -14,6 +14,14 @@ namespace unitoffice::personaleventsbuilder::core::framework::grid::composition 
         static constexpr bool horizontal = Horizontal;
         std::tuple<TItems...> items;
 
+        constexpr auto Resolve(const auto& findAreaFn) const {
+            return std::apply([&](const auto&... item) {
+                return GridAxis<Horizontal, decltype(ResolveItem(item, findAreaFn))...>{
+                    { ResolveItem(item, findAreaFn)... }
+                };
+            }, this->items);
+        }
+
         template<typename TVisitor>
         constexpr void VisitTracks(std::span<const items::GridItemsData> inputs, TVisitor&& visitor) const {
             bool first = true;

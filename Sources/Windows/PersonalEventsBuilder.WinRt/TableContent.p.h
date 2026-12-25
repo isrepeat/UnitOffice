@@ -12,7 +12,7 @@
 
 namespace winrt::PersonalEventsBuilder::WinRt::implementation {
     struct TableGeometry : winrt::implements<TableGeometry, WinRt::ITableGeometry> {
-        explicit TableGeometry(::unitoffice::personaleventsbuilder::core::framework::grid::geometry::GridGeometry gridGeometry)
+        explicit TableGeometry(const ::unitoffice::personaleventsbuilder::core::framework::grid::geometry::GridGeometry& gridGeometry)
             : columns{ st_ToRanges(gridGeometry.columns) }
             , rows{ st_ToRanges(std::span{ gridGeometry.rows }.subspan(1)) }
             , headerHeight{ gridGeometry.rows.at(0).size } {
@@ -48,9 +48,9 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation {
     };
 
     struct TableContent : winrt::implements<TableContent, WinRt::ITableContent> {
-        explicit TableContent(::unitoffice::personaleventsbuilder::core::presentation::content::TableContent tableContent)
-            : tableImpl{ winrt::make<Table>(std::move(tableContent.data), std::move(tableContent.captions)) }
-            , tableGeometryImpl{ winrt::make<TableGeometry>(std::move(tableContent.geometry)) } {
+        explicit TableContent(const ::unitoffice::personaleventsbuilder::core::presentation::content::TableContent& tableContent)
+            : tableImpl{ winrt::make<Table>(tableContent.GetData(), tableContent.GetCaptions()) }
+            , tableGeometryImpl{ winrt::make<TableGeometry>(tableContent.GetGeometry()) } {
         }
 
         WinRt::ITable Data() const {

@@ -14,9 +14,11 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
     public:
         explicit Workspace(const EventModeDefinition& eventModeDefinition);
 
+        //
+        // Api
+        //
         void AddDocument();
         void UpdateCandidates(std::shared_ptr<const excel::core::Table<std::wstring>> data);
-
         WorkspaceLayoutData GetLayoutData() const &;
         WorkspaceLayoutData GetLayoutData() const && = delete;
 

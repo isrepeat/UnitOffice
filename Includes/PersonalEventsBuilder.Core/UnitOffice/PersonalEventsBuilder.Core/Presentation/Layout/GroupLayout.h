@@ -1,5 +1,6 @@
 #pragma once
 #include "../../Framework/Grid/Composition/GridComposition.h"
+#include "../../Framework/Grid/Composition/VisitItems.h"
 #include "../../Framework/Grid/Groups/GridGroupComposition.h"
 
 #include "GridLayoutTypes.h"
@@ -7,6 +8,8 @@
 #include <type_traits>
 #include <functional>
 #include <stdexcept>
+#include <optional>
+#include <cstddef>
 #include <utility>
 #include <memory>
 #include <vector>
@@ -27,18 +30,36 @@ namespace unitoffice::personaleventsbuilder::core::presentation::layout {
     public:
         // Декларации элементов, на которые ссылается композиция, живут дольше раскладки.
         template<class TGroups>
-        static GroupLayout st_Create(const TGroups& composition, std::span<const enums::GroupId> groupIds) {
+        static GroupLayout st_Create(const TGroups& composition, std::span<const enums::GroupId> groupIds, const GridLayout_t& source = {}) {
             if (groupIds.empty() || groupIds.front() != composition.Primary().key) {
                 throw std::invalid_argument("Expected primary grid group");
             }
+            // Сохраняем только геометрию источника на момент создания раскладки.
+            std::vector<std::pair<RegionKey, framework::grid::geometry::GridArea>> areas;
+            for (const auto& entry : source.entries) {
+                if (entry.key) {
+                    areas.emplace_back(*entry.key, entry.region.bounds);
+                }
+            }
+
             GroupLayout layout;
             layout.contentBounds = composition.contentBounds;
-            layout.createGroupFn = [composition](GroupKey groupKey) {
+            layout.createGroupFn = [composition, areas = std::move(areas)](GroupKey groupKey) {
+                const auto findAreaFn = [&](enums::GroupId id, const auto& element, std::size_t occurrence) -> std::optional<framework::grid::geometry::GridArea> {
+                    const RegionKey key{ { id, occurrence }, element.regionId };
+                    for (const auto& [candidate, area] : areas) {
+                        if (candidate == key) {
+                            return area;
+                        }
+                    }
+                    return std::nullopt;
+                };
+
                 GroupInstance_t instance{ .groupKey = groupKey };
                 composition.Visit(groupKey.groupId, [&](const auto& group) {
                     instance.direction = group.direction;
                     instance.anchor = group.anchor;
-                    GroupLayout::st_CreateRegions(instance, group.composition);
+                    GroupLayout::st_CreateRegions(instance, framework::grid::composition::ResolveItem(group.composition, findAreaFn), findAreaFn);
                 });
                 return instance;
             };
@@ -80,10 +101,14 @@ namespace unitoffice::personaleventsbuilder::core::presentation::layout {
         const std::unique_ptr<GroupInstance_t>& FindGroup(GroupKey groupKey) const;
 
         template<framework::grid::composition::concepts::IsGridComposition TLayout>
-        static void st_CreateRegions(GroupInstance_t& instance, const TLayout& layout) {
+        static void st_CreateRegions(GroupInstance_t& instance, const TLayout& layout, const auto& findAreaFn) {
             // Состояние содержимого создаём один раз, независимо от повторных размещений.
             layout.VisitElements([&](const auto& element) {
-                instance.regions.push_back(GroupLayout::st_CreateEntry(instance, element));
+                if constexpr (requires { element.CreateContent(findAreaFn); }) {
+                    instance.regions.push_back(GroupLayout::st_CreateEntry(instance, element, findAreaFn));
+                } else {
+                    instance.regions.push_back(GroupLayout::st_CreateEntry(instance, element));
+                }
             });
 
             // На каждом проходе измеряем динамические элементы по новому снимку.
@@ -113,11 +138,12 @@ namespace unitoffice::personaleventsbuilder::core::presentation::layout {
         template<typename TLayout>
         static GridLayout_t::Entry_t st_CreateEntry(
             const GroupInstance_t& groupInstance,
-            const table::TableLayoutDesc<TLayout>& desc
+            const table::TableLayoutDesc<TLayout>& desc,
+            const auto& findAreaFn
         ) {
             return {
                 .region = {
-                    .content = desc.CreateContent(),
+                    .content = desc.CreateContent(findAreaFn),
                     .presentation = { .showBackgroundGridLines = false },
                 },
                 .key = RegionKey{ groupInstance.groupKey, desc.regionId },

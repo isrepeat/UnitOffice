@@ -7,30 +7,83 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace::comp
     struct CandidatesTableComposition {
         using Grid_t = framework::grid::GridCompositor;
 
+        static constexpr table::TableColumnLayoutDesc eventPlace{ .source = { .alias = L"eventPlace" }, .caption = L"" };
+        static constexpr table::TableColumnLayoutDesc positionCode{ .source = { .alias = L"positionCode" }, .caption = L"" };
+        static constexpr table::TableColumnLayoutDesc reportRank{ .source = { .alias = L"reportRank" }, .caption = L"" };
+        static constexpr table::TableColumnLayoutDesc reportName{ .source = { .alias = L"reportName" }, .caption = L"" };
+        static constexpr table::TableColumnLayoutDesc reportPositionCode{ .source = { .alias = L"reportPositionCode" }, .caption = L"" };
+        static constexpr table::TableColumnLayoutDesc incomingNumber{ .source = { .alias = L"incomingNumber" }, .caption = L"" };
+        static constexpr table::TableColumnLayoutDesc incomingDate{ .source = { .alias = L"incomingDate" }, .caption = L"" };
+        static constexpr table::TableColumnLayoutDesc documentType{ .source = { .alias = L"documentType" }, .caption = L"" };
+        static constexpr table::TableColumnLayoutDesc documentNumber{ .source = { .alias = L"documentNumber" }, .caption = L"" };
+        static constexpr table::TableColumnLayoutDesc documentDate{ .source = { .alias = L"documentDate" }, .caption = L"" };
+        static constexpr table::TableColumnLayoutDesc arrivalDate{ .source = { .alias = L"arrivalDate" }, .caption = L"" };
+        static constexpr table::TableColumnLayoutDesc departureDate{ .source = { .alias = L"departureDate" }, .caption = L"" };
+        static constexpr table::TableColumnLayoutDesc statusChangeDate{ .source = { .alias = L"statusChangeDate" }, .caption = L"" };
+        static constexpr table::TableColumnLayoutDesc departureTerm{ .source = { .alias = L"departureTerm" }, .caption = L"" };
+
         static constexpr table::TableRowLayoutDesc header{};
         static constexpr table::TableRowLayoutDesc row{};
-
-        static constexpr auto columns = Grid_t::st_Columns(
-            definitions::Personnel::Columns::rank.AlignHorizontallyTo(
-                FormComposition::primary.GetHorizontalRange(definitions::Personnel::Fields::rank)
-            ),
-            definitions::Personnel::Columns::fullName.AlignHorizontallyTo(
-                FormComposition::primary.GetHorizontalRange(definitions::Personnel::Fields::name)
-            ),
-            definitions::Personnel::Columns::taxId.AlignHorizontallyTo(
-                FormComposition::primary.GetHorizontalRange(definitions::Personnel::Fields::taxId)
-            ),
-            definitions::Personnel::Columns::position.AlignHorizontallyTo(
-                FormComposition::primary.GetHorizontalSpan(
-                    definitions::Personnel::Fields::positionCode,
-                    definitions::Personnel::Fields::positionTitle
-                )
-            )
-        );
-
         static constexpr auto rows = Grid_t::st_Rows(
             header.Height(5),
             Grid_t::st_Items(table::TableData::rows, row.Height(6))
+        );
+
+        static constexpr auto columns = Grid_t::st_Columns(
+            eventPlace.AlignHorizontallyTo(
+                FormComposition::composition.GetHorizontalRange(definitions::Event::Fields::eventPlace).Optional()
+            ),
+            definitions::Personnel::Columns::rank.AlignHorizontallyTo(
+                FormComposition::composition.GetHorizontalRange(definitions::Personnel::Fields::rank)
+            ),
+            definitions::Personnel::Columns::fullName.AlignHorizontallyTo(
+                FormComposition::composition.GetHorizontalRange(definitions::Personnel::Fields::name)
+            ),
+            definitions::Personnel::Columns::taxId.AlignHorizontallyTo(
+                FormComposition::composition.GetHorizontalRange(definitions::Personnel::Fields::taxId)
+            ),
+            positionCode.AlignHorizontallyTo(
+                FormComposition::composition.GetHorizontalRange(definitions::Personnel::Fields::positionCode)
+            ),
+            definitions::Personnel::Columns::position.AlignHorizontallyTo(
+                FormComposition::composition.GetHorizontalRange(definitions::Personnel::Fields::positionTitle)
+            ),
+            reportRank.AlignHorizontallyTo(
+                FormComposition::composition.GetHorizontalRange(definitions::Personnel::Fields::reportRank)
+            ),
+            reportName.AlignHorizontallyTo(
+                FormComposition::composition.GetHorizontalRange(definitions::Personnel::Fields::reportName)
+            ),
+            reportPositionCode.AlignHorizontallyTo(
+                FormComposition::composition.GetHorizontalRange(definitions::Personnel::Fields::reportPositionCode)
+            ),
+            incomingNumber.AlignHorizontallyTo(
+                FormComposition::composition.GetHorizontalRange(definitions::Personnel::Fields::incomingNumber)
+            ),
+            incomingDate.AlignHorizontallyTo(
+                FormComposition::composition.GetHorizontalRange(definitions::Personnel::Fields::incomingDate)
+            ),
+            documentType.AlignHorizontallyTo(
+                FormComposition::composition.GetHorizontalRange(enums::GroupId::Form, definitions::Event::Fields::documentType)
+            ),
+            documentNumber.AlignHorizontallyTo(
+                FormComposition::composition.GetHorizontalRange(enums::GroupId::Form, definitions::Event::Fields::documentNumber)
+            ),
+            documentDate.AlignHorizontallyTo(
+                FormComposition::composition.GetHorizontalRange(enums::GroupId::Form, definitions::Event::Fields::documentDate)
+            ),
+            arrivalDate.AlignHorizontallyTo(
+                FormComposition::composition.GetHorizontalRange(definitions::Event::Fields::arrivalDate).Optional()
+            ),
+            departureDate.AlignHorizontallyTo(
+                FormComposition::composition.GetHorizontalRange(definitions::Event::Fields::departureDate).Optional()
+            ),
+            statusChangeDate.AlignHorizontallyTo(
+                FormComposition::composition.GetHorizontalRange(definitions::Event::Fields::statusChangeDate).Optional()
+            ),
+            departureTerm.AlignHorizontallyTo(
+                FormComposition::composition.GetHorizontalRange(definitions::Event::Fields::departureTerm).Optional()
+            )
         );
 
         static constexpr table::TableLayoutDesc candidates{

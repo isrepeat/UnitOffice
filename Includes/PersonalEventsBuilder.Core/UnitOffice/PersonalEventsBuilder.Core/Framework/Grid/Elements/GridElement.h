@@ -32,6 +32,14 @@ namespace unitoffice::personaleventsbuilder::core::framework::grid::elements {
 
         GridBinding<TDerived> Height(int value) const && = delete;
 
+        template<typename TKey, typename TSource>
+        constexpr auto AlignHorizontallyTo(GridRangeReference<true, TKey, TSource> reference) const & {
+            return GridBinding<TDerived>{ static_cast<const TDerived*>(this) }.AlignHorizontallyTo(reference);
+        }
+
+        template<typename TKey, typename TSource>
+        auto AlignHorizontallyTo(GridRangeReference<true, TKey, TSource>) const && = delete;
+
         template<std::same_as<geometry::GridArea> TArea>
         constexpr GridBinding<TDerived> AlignHorizontallyTo(TArea area) const & {
             return this->AlignHorizontallyTo(area.HorizontalRange());
@@ -45,6 +53,14 @@ namespace unitoffice::personaleventsbuilder::core::framework::grid::elements {
         }
 
         GridBinding<TDerived> AlignHorizontallyTo(geometry::GridRange gridRange) const && = delete;
+
+        template<typename TKey, typename TSource>
+        constexpr auto AlignVerticallyTo(GridRangeReference<false, TKey, TSource> reference) const & {
+            return GridBinding<TDerived>{ static_cast<const TDerived*>(this) }.AlignVerticallyTo(reference);
+        }
+
+        template<typename TKey, typename TSource>
+        auto AlignVerticallyTo(GridRangeReference<false, TKey, TSource>) const && = delete;
 
         template<std::same_as<geometry::GridArea> TArea>
         constexpr GridBinding<TDerived> AlignVerticallyTo(TArea area) const & {

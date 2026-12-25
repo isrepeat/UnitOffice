@@ -1,21 +1,44 @@
 #pragma once
 #include "../Geometry/GridArea.h"
 
+#include "GridRangeReference.h"
+
 #include <stdexcept>
 #include <concepts>
 #include <optional>
 
 namespace unitoffice::personaleventsbuilder::core::framework::grid::elements {
     // Привязка хранит адрес исходной декларации и параметры одного размещения.
-    template<typename TElement>
+    template<typename TElement, typename THorizontal = geometry::GridRange, typename TVertical = geometry::GridRange>
     struct GridBinding {
         const TElement* element;
         std::optional<int> width;
         std::optional<int> height;
-        std::optional<geometry::GridRange> horizontal;
-        std::optional<geometry::GridRange> vertical;
+        std::optional<THorizontal> horizontal;
+        std::optional<TVertical> vertical;
 
-        constexpr geometry::GridRange Range(bool horizontalAxis, int offset) const {
+        static constexpr bool deferred = !std::same_as<THorizontal, geometry::GridRange> || !std::same_as<TVertical, geometry::GridRange>;
+
+        constexpr std::optional<GridBinding<TElement>> Resolve(const auto& findAreaFn) const requires deferred {
+            const auto resolve = [&]<typename TRange>(const std::optional<TRange>& range) {
+                if constexpr (std::same_as<TRange, geometry::GridRange>) {
+                    if (range) {
+                        range->Validate();
+                    }
+                    return range;
+                } else {
+                    return range.value().Resolve(findAreaFn);
+                }
+            };
+            const auto x = resolve(this->horizontal);
+            const auto y = resolve(this->vertical);
+            if ((this->horizontal && !x) || (this->vertical && !y)) {
+                return std::nullopt;
+            }
+            return GridBinding<TElement>{ this->element, this->width, this->height, x, y };
+        }
+
+        constexpr geometry::GridRange Range(bool horizontalAxis, int offset) const requires (!deferred) {
             const auto& range = horizontalAxis ? this->horizontal : this->vertical;
             const auto& size = horizontalAxis ? this->width : this->height;
             if (!this->element || range.has_value() == size.has_value()) {
@@ -44,6 +67,16 @@ namespace unitoffice::personaleventsbuilder::core::framework::grid::elements {
             return result;
         }
 
+        template<typename TKey, typename TSource>
+        constexpr auto AlignHorizontallyTo(GridRangeReference<true, TKey, TSource> reference) const {
+            if (this->width || this->horizontal) {
+                throw std::invalid_argument("Grid axis already specified");
+            }
+            return GridBinding<TElement, decltype(reference), TVertical>{
+                this->element, this->width, this->height, reference, this->vertical
+            };
+        }
+
         template<std::same_as<geometry::GridArea> TArea>
         constexpr GridBinding AlignHorizontallyTo(TArea area) const {
             return this->AlignHorizontallyTo(area.HorizontalRange());
@@ -56,6 +89,16 @@ namespace unitoffice::personaleventsbuilder::core::framework::grid::elements {
             auto result = *this;
             result.horizontal = gridRange;
             return result;
+        }
+
+        template<typename TKey, typename TSource>
+        constexpr auto AlignVerticallyTo(GridRangeReference<false, TKey, TSource> reference) const {
+            if (this->height || this->vertical) {
+                throw std::invalid_argument("Grid axis already specified");
+            }
+            return GridBinding<TElement, THorizontal, decltype(reference)>{
+                this->element, this->width, this->height, this->horizontal, reference
+            };
         }
 
         template<std::same_as<geometry::GridArea> TArea>

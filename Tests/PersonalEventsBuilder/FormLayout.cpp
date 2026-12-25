@@ -8,6 +8,7 @@
 #include <string_view>
 #include <algorithm>
 #include <stdexcept>
+#include <optional>
 #include <cassert>
 #include <utility>
 #include <limits>
@@ -298,6 +299,49 @@ namespace tests {
         assert(layout.GetLayoutData().entries.size() == 2);
     }
 
+    void CheckDeclaredColumns() {
+        using Grid_t = framework::grid::GridCompositor;
+        using Column_t = peb::presentation::table::TableColumnLayoutDesc;
+        using Table_t = content::TableContent::Table_t;
+        static constexpr Column_t extra{};
+        static constexpr Column_t comment{ .source = { .alias = L"Column1" }, .caption = L"Comment" };
+        static constexpr Column_t indexed{ .source = { .alias = L"Copy", .index = 1 } };
+        static constexpr auto grid = Grid_t::st_Grid(
+            Grid_t::st_Columns(extra.Width(1), comment.Width(2), indexed.Width(3), extra.Width(1)),
+            composition::CandidatesTableComposition::rows
+        );
+        static constexpr peb::presentation::table::TableLayoutDesc desc{ RegionId_t::CandidatesTable, grid };
+        auto table = desc.CreateContent();
+        assert(table.GetData()->ColumnCount() == 4 && table.GetData()->RowCount() == 0);
+        assert(table.GetData()->ColumnAt(0).Metadata() == L"Column2");
+        assert(table.GetData()->ColumnAt(3).Metadata() == L"Column3");
+        assert(table.GetCaptions().at(1) == L"Comment");
+        const auto source = std::make_shared<const Table_t>(Table_t::st_FromRows(
+            { L"Column1", L"B" },
+            { { L"Original", L"Value" } }
+        ));
+        table.SetData(source);
+        assert(table.GetData()->RowAt(0)[1].empty());
+        assert(table.GetData()->RowAt(0)[2] == L"Value");
+        static_assert(std::is_same_v<decltype(table.GetData()->RowAt(0)[0]), const std::wstring&>);
+        static_assert(std::is_same_v<decltype(*table.GetData()->ColumnAt(0).begin()), const std::wstring&>);
+        {
+            auto updated = *table.GetData();
+            const unitoffice::excel::core::Column column{ .name = L"Column1" };
+            const unitoffice::excel::core::Row row{ 0 };
+            updated[row][column] = L"Edited";
+            assert(&updated[column][row] == &updated.RowAt(0)[1]);
+            auto found = updated.FindColumn([](const auto& name) { return name == L"Column1"; });
+            assert(found && &*found->begin() == &updated.ColumnAt(1)[0]);
+            std::span<std::wstring> cells = updated.RowAt(0);
+            cells[3] = L"Another";
+            assert(updated.ColumnAt(3)[0] == L"Another");
+            assert(updated.RowAt(0)[1] == L"Edited");
+        }
+        assert(source->RowAt(0)[0] == L"Original");
+        assert(table.GetData()->RowAt(0)[1].empty());
+    }
+
     void CheckMixedLayout() {
         using Table_t = unitoffice::excel::core::Table<std::wstring>;
         static constexpr peb::presentation::table::TableColumnLayoutDesc code{ .source = { .name = L"Code" } };
@@ -324,7 +368,7 @@ namespace tests {
         auto& editor = layout.GetContent<content::FieldContent>(fieldKey);
         editor.SetValue(L"Saved");
         auto& content = layout.GetContent<content::TableContent>(tableKey);
-        assert(content.data->RowCount() == 0);
+        assert(content.GetData()->RowCount() == 0);
         const auto original = layout.GetLayoutData();
         for (std::size_t count : { 3, 1, 0 }) {
             content.SetData(std::make_shared<const Table_t>(Table_t::st_FromRows(
@@ -338,13 +382,13 @@ namespace tests {
             assert(data.Find(fieldKey)->bounds.y == 5 + 6 * count);
             assert(data.Find({ { GroupId_t::FormEventPlace }, RegionId_t::CandidatesTable })->bounds.height == 5);
             assert(&layout.GetContent<content::FieldContent>(fieldKey) == &editor && editor.GetValue() == L"Saved");
-            assert(std::get<content::TableContent>(original.Find(tableKey)->content).data->RowCount() == 0);
+            assert(std::get<content::TableContent>(original.Find(tableKey)->content).GetData()->RowCount() == 0);
         }
         try {
             content.SetData(std::make_shared<const Table_t>(Table_t::st_FromRows({ L"A", L"B" }, {})));
             assert(false);
         } catch (const std::invalid_argument&) {
-            assert(content.data->ColumnCount() == 1);
+            assert(content.GetData()->ColumnCount() == 1);
         }
     }
 
@@ -436,18 +480,18 @@ namespace tests {
         editor.SetValue(L"Saved");
         assert(layout.GetLayoutData().Find(fieldKey)->bounds.y == 0);
         auto& table = layout.GetContent<content::TableContent>({ { GroupId_t::Candidates }, RegionId_t::CandidatesTable });
-        assert(table.geometry.columns.empty() && table.geometry.rows.size() == 1);
+        assert(table.GetGeometry().columns.empty() && table.GetGeometry().rows.size() == 1);
         table.SetData(std::make_shared<const Table_t>(Table_t::st_FromRows(
             { L"position", L"unknown", L"rank", L"fullName", L"taxId" },
             std::vector<Table_t::Row_t>(3, Table_t::Row_t(5))
         )));
-        const auto& geometry = table.geometry;
+        const auto& geometry = table.GetGeometry();
         assert((geometry.columns == std::vector<framework::grid::geometry::GridRange>{ { 0, 4 }, { 4, 2 }, { 6, 2 }, { 8, 4 }, { 12, 2 } }));
         assert((geometry.rows == std::vector<framework::grid::geometry::GridRange>{ { 0, 3 }, { 3, 7 }, { 10, 2 }, { 12, 2 } }));
         layout.Arrange();
         assert(layout.GetLayoutData().Find(fieldKey)->bounds.y == 14);
         assert(geometry.children.empty());
-        assert(table.captions.at(3) == L"fullName");
+        assert(table.GetCaptions().at(3) == L"fullName");
         table.SetData(std::make_shared<const Table_t>(Table_t::st_FromRows({ L"rank", L"position" }, { { L"A", L"B" } })));
         assert((geometry.columns == std::vector<framework::grid::geometry::GridRange>{ { 0, 2 }, { 2, 4 } }));
         assert((geometry.rows == std::vector<framework::grid::geometry::GridRange>{ { 0, 3 }, { 3, 7 } }));
@@ -461,7 +505,7 @@ namespace tests {
         layout.Arrange();
         assert(layout.GetLayoutData().entries.size() == 1);
         assert(layout.GetLayoutData().Find(fieldKey)->bounds.y == 0);
-        assert(table.captions.empty());
+        assert(table.GetCaptions().empty());
         try {
             grid.Create(Data_t::columns.Count(2), Data_t::rows.Count(1));
             assert(false);
@@ -490,6 +534,43 @@ namespace tests {
         framework::grid::GridCompositor::st_Right(1, framework::grid::GridCompositor::st_VerticalStack(firstElement.Size(4, 3), secondElement.Size(1, 3))),
         framework::grid::GridCompositor::st_Above(2, button.Size(2, 1), framework::grid::geometry::GridArea{ 1, 0, 2, 3 })
     );
+    void CheckRangeReferences() {
+        static constexpr Element target{ 9 };
+        constexpr auto range = composition.GetHorizontalRange(secondElement);
+        constexpr auto stack = framework::grid::GridCompositor::st_HorizontalStack(
+            target.Height(2).AlignHorizontallyTo(range.Optional())
+        );
+        const auto missing = [](int, const Element&, std::size_t) -> std::optional<framework::grid::geometry::GridArea> {
+            return std::nullopt;
+        };
+        assert(stack.Resolve(missing).Create().children.empty());
+
+        const auto lookup = [](int key, const Element& element, std::size_t occurrence) {
+            assert(key == 1);
+            assert(&element == &secondElement || (&element == &firstElement && occurrence == 2));
+            return std::optional{ framework::grid::geometry::GridArea{ 4, 5, 6, 7 } };
+        };
+        assert((stack.Resolve(lookup).GetArea(target) == framework::grid::geometry::GridArea{ 4, 0, 6, 2 }));
+        assert((composition.GetVerticalRange(1, firstElement, 2).Resolve(lookup) == framework::grid::geometry::GridRange{ 5, 7 }));
+
+        // Необязательность допускает только отсутствие экземпляра.
+        const auto expectInvalid = [](const auto& action) {
+            try {
+                action();
+                assert(false);
+            } catch (const std::invalid_argument&) {
+            }
+        };
+        expectInvalid([&] { range.Resolve(missing); });
+        expectInvalid([&] { composition.GetHorizontalRange(firstElement).Optional(); });
+        expectInvalid([&] { composition.GetHorizontalRange(target).Optional(); });
+        expectInvalid([&] {
+            stack.Resolve([](int, const Element&, std::size_t) {
+                return std::optional{ framework::grid::geometry::GridArea{ 0, 0, 0, 1 } };
+            });
+        });
+    }
+
     static_assert(composition.Primary().key == 0);
     static_assert(!composition.Primary().direction);
     static_assert(std::get<1>(composition.groups).composition.GetArea(secondElement).y == 3);
@@ -498,11 +579,13 @@ namespace tests {
 }
 
 int main() {
+    tests::CheckRangeReferences();
     tests::CheckComposition();
     tests::CheckGeometry();
     tests::CheckRectangles();
     tests::CheckPlacement();
     tests::CheckFormLayout();
+    tests::CheckDeclaredColumns();
     tests::CheckMixedLayout();
     tests::CheckNestedGrid();
     tests::CheckTableDimensions();
@@ -523,7 +606,14 @@ int main() {
         assert(readOnlyField.GetValue().empty());
     }
 
+#if defined(PEB_CANDIDATE_SAMPLE)
+    constexpr std::size_t expectedRows = 3;
+#else
+    constexpr std::size_t expectedRows = 0;
+#endif
+    constexpr int expectedHeight = 5 + 6 * expectedRows;
     peb::EventBuilder eventBuilder;
+    assert(eventBuilder.GetWorkspace().GetLayoutData().candidatesTableLayout.entries.front().region.bounds.height == expectedHeight);
     assert(eventBuilder.SelectedMode().id == peb::Modes::StatusChange::st_TreatmentToMedicalLeave);
     assert(!eventBuilder.Catalog().Modes().empty());
 
@@ -538,6 +628,29 @@ int main() {
         const auto* nameRegion = layout.Find({ { GroupId_t::Form }, RegionId_t::FieldName });
         assert(rankRegion && nameRegion);
         assert(nameRegion->bounds.x == rankRegion->bounds.x + rankRegion->bounds.width);
+
+        // В каждом режиме колонкам результата соответствуют поля основной строки.
+        const auto& candidates = eventBuilder.GetWorkspace().GetLayoutData().candidatesTableLayout;
+        const auto& candidateRegion = candidates.entries.at(0).region;
+        const auto& candidateTable = std::get<content::TableContent>(candidateRegion.content);
+        assert(candidateTable.GetData()->RowCount() == expectedRows);
+#if defined(PEB_CANDIDATE_SAMPLE)
+        assert(candidateTable.GetData()->RowAt(0)[unitoffice::excel::core::Column{ .name = L"taxId" }] == L"TEST-001");
+#endif
+        auto formRow = rankRegion->bounds;
+        std::size_t fieldCount = 0;
+        for (const auto& entry : layout.entries) {
+            if (entry.region.bounds.y != rankRegion->bounds.y) {
+                continue;
+            }
+            const auto range = entry.region.bounds.HorizontalRange();
+            formRow = framework::grid::GridCompositor::st_Union(formRow, entry.region.bounds);
+            assert(std::ranges::count(candidateTable.GetGeometry().columns, range) == 1);
+            ++fieldCount;
+        }
+        assert(candidateTable.GetData()->ColumnCount() == fieldCount);
+        assert(candidateTable.GetGeometry().columns.size() == fieldCount);
+        assert(candidateRegion.bounds.HorizontalRange() == formRow.HorizontalRange());
 
         // Кнопка добавления документа должна стоять над полем типа документа.
         const auto* document = layout.Find({ { GroupId_t::Form }, RegionId_t::FieldDocumentType });
@@ -570,57 +683,70 @@ int main() {
     const auto& firstForm = workspace.GetLayoutData().formLayout;
     assert(&std::as_const(eventBuilder).GetWorkspace().GetLayoutData().formLayout == &firstForm);
     using Table_t = unitoffice::excel::core::Table<std::wstring>;
-    const auto& empty = workspace.GetLayoutData().candidatesTableLayout;
-    assert(empty.entries.front().region.bounds.height == 5);
+    const auto& initialCandidates = workspace.GetLayoutData().candidatesTableLayout;
+    assert(initialCandidates.entries.front().region.bounds.height == expectedHeight);
     std::vector<Table_t::Row_t> rows(5, Table_t::Row_t(4));
-    rows.front()[1] = L"Кандидат 1";
-    workspace.UpdateCandidates(std::make_shared<const Table_t>(Table_t::st_FromRows(
-        { L"Rank", L"Name", L"TaxId", L"Position" },
+    rows.front() = { L"Commander", L"Кандидат 1", L"123", L"Captain" };
+    const auto source = std::make_shared<const Table_t>(Table_t::st_FromRows(
+        { L"position", L"fullName", L"taxId", L"rank" },
         std::move(rows)
-    )));
+    ));
+    workspace.UpdateCandidates(source);
     const auto& firstCandidates = workspace.GetLayoutData().candidatesTableLayout;
     assert(firstCandidates.entries.size() == 1);
     const auto& region = firstCandidates.entries.front().region;
     const auto& table = std::get<content::TableContent>(region.content);
-    assert(table.data->ColumnCount() == 4 && table.data->RowCount() == 5);
-    assert(table.data->RowAt(0)[1] == L"Кандидат 1");
-    const auto& columns = table.geometry.columns;
+    assert(table.GetData()->ColumnCount() == 14 && table.GetData()->RowCount() == 5);
+    assert(table.GetData()->RowAt(0)[1] == L"Кандидат 1");
+    const auto& columns = table.GetGeometry().columns;
     const auto fieldRange = [&](RegionId_t regionId) {
         return firstForm.Find({ { GroupId_t::Form }, regionId })->bounds.HorizontalRange();
     };
-    assert(columns.size() == 4);
+    assert(columns.size() == 14);
     assert(columns[0] == fieldRange(RegionId_t::FieldRank));
     assert(columns[1] == fieldRange(RegionId_t::FieldName));
     assert(columns[2] == fieldRange(RegionId_t::FieldTaxId));
-    assert(columns[3] == framework::grid::GridCompositor::st_Span(
-        fieldRange(RegionId_t::FieldPositionCode),
-        fieldRange(RegionId_t::FieldPositionTitle)
-    ));
-    assert(table.captions.at(3) == L"Tr_Field_position_title");
-    assert(table.data->ColumnAt(3).Metadata() == L"Position");
-    assert((table.geometry.rows == std::vector<framework::grid::geometry::GridRange>{ { 0, 5 }, { 5, 6 }, { 11, 6 }, { 17, 6 }, { 23, 6 }, { 29, 6 } }));
-    assert(region.bounds.x == columns.front().offset && region.bounds.width == columns.back().End() - columns.front().offset);
+    assert(columns[3] == fieldRange(RegionId_t::FieldPositionCode));
+    assert(columns[4] == fieldRange(RegionId_t::FieldPositionTitle));
+    assert(table.GetCaptions().at(4) == L"Tr_Field_position_title");
+    assert(table.GetData()->ColumnAt(4).Metadata() == L"position");
+    assert(table.GetData()->RowAt(0)[0] == L"Captain");
+    assert(table.GetData()->RowAt(0)[3].empty());
+    assert(table.GetData()->RowAt(0)[4] == L"Commander");
+    assert((table.GetGeometry().rows == std::vector<framework::grid::geometry::GridRange>{ { 0, 5 }, { 5, 6 }, { 11, 6 }, { 17, 6 }, { 23, 6 }, { 29, 6 } }));
+    assert(region.bounds.x == 0 && region.bounds.width == 14);
     assert(region.bounds.height == 35);
 
-    auto shifted = table;
-    shifted.geometry.columns = { { -3, 1 }, { 0, 1 }, { 1, 1 }, { 2, 2 } };
-    shifted.geometry.rows.back().offset += 2;
-    assert((shifted.geometry.Bounds() == framework::grid::geometry::GridArea{ -3, 0, 7, 37 }));
-    assert((shifted.Bounds() == framework::grid::geometry::GridArea{ -3, 0, 7, 37 }));
-    shifted.geometry.columns[1].offset = -3;
+    // Проверяем геометрию со смещением через обычное создание содержимого.
+    content::TableContent shifted{ [&](auto& data, auto& captions) {
+        const bool updating = data != nullptr;
+        data = table.GetData();
+        captions = table.GetCaptions();
+        auto geometry = table.GetGeometry();
+        geometry.columns[0].offset = -3;
+        geometry.rows.back().offset += 2;
+        if (updating) {
+            geometry.rows.pop_back();
+        }
+        return geometry;
+    } };
+    assert((shifted.Bounds() == framework::grid::geometry::GridArea{ -3, 0, 17, 37 }));
+    auto overlapping = shifted.GetGeometry();
+    overlapping.columns[1].offset = -3;
     try {
-        shifted.geometry.Bounds();
+        overlapping.Bounds();
         assert(false);
     } catch (const std::invalid_argument&) {
     }
-    auto invalid = table;
-    assert(invalid.data == table.data);
-    invalid.geometry.rows.pop_back();
+
+    // Ошибка обновления должна оставить прежний снимок доступным.
     try {
-        invalid.Bounds();
+        shifted.SetData(source);
         assert(false);
     } catch (const std::invalid_argument&) {
-        assert(table.geometry.rows.size() == 6);
+        assert(shifted.GetData() == table.GetData());
+        assert(shifted.GetGeometry().rows.size() == 6);
+        assert(shifted.GetCaptions() == table.GetCaptions());
     }
     const auto* firstTable = firstCandidates.entries.data();
     const auto first = firstForm;
@@ -660,7 +786,7 @@ int main() {
     tests::GetField(expanded, GroupId_t::FormArrivalDate, RegionId_t::FieldArrivalDate).SetValue(L"10.05");
     eventBuilder.SelectMode(peb::Modes::Departure::st_ToAnnualLeave);
     const auto& departure = eventBuilder.GetWorkspace().GetLayoutData().formLayout;
-    assert(eventBuilder.GetWorkspace().GetLayoutData().candidatesTableLayout.entries.front().region.bounds.height == 5);
+    assert(eventBuilder.GetWorkspace().GetLayoutData().candidatesTableLayout.entries.front().region.bounds.height == expectedHeight);
     assert(!departure.Find({ { GroupId_t::FormArrivalDate }, RegionId_t::FieldArrivalDate }));
     assert(departure.Find({ { GroupId_t::FormDepartureDate }, RegionId_t::FieldDepartureDate }));
     assert(tests::GetField(departure, GroupId_t::Form, RegionId_t::FieldName).GetValue() == L"First");
@@ -675,7 +801,7 @@ int main() {
     assert(!restored.Find({ { GroupId_t::FormExDocument }, RegionId_t::FieldDocumentNumber }));
     assert(tests::GetField(restored, GroupId_t::Form, RegionId_t::FieldName).GetValue().empty());
     assert(tests::GetField(restored, GroupId_t::FormArrivalDate, RegionId_t::FieldArrivalDate).GetValue() == L"10.05");
-    assert(eventBuilder.GetWorkspace().GetLayoutData().candidatesTableLayout.entries.front().region.bounds.height == 5);
+    assert(eventBuilder.GetWorkspace().GetLayoutData().candidatesTableLayout.entries.front().region.bounds.height == expectedHeight);
 
     // Предусмотренная режимом строка каждый раз создаётся пустой.
     for (int visit = 0; visit < 2; ++visit) {

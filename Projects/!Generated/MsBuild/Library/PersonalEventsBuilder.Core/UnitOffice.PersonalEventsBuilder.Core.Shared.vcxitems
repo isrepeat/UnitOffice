@@ -86,6 +86,9 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Framework\Grid\Elements\GridBinding.h">
       <__UniversalDevKitFilter>Framework\Grid\Elements</__UniversalDevKitFilter>
     </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Framework\Grid\Elements\GridRangeReference.h">
+      <__UniversalDevKitFilter>Framework\Grid\Elements</__UniversalDevKitFilter>
+    </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Framework\Grid\Composition\GridCell.h">
       <__UniversalDevKitFilter>Framework\Grid\Composition</__UniversalDevKitFilter>
     </ClInclude>
@@ -193,6 +196,9 @@
     </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Configuration\ConfigurationSchema.p.h">
       <__UniversalDevKitFilter>Configuration</__UniversalDevKitFilter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Data\CandidateSample.p.h">
+      <__UniversalDevKitFilter>Data</__UniversalDevKitFilter>
     </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Data\Personal.p.h">
       <__UniversalDevKitFilter>Data</__UniversalDevKitFilter>

@@ -27,13 +27,21 @@ namespace unitoffice::personaleventsbuilder::core::framework::grid::composition 
             item.Visit(std::span<const items::GridItemsData>{}, [](const auto&) {});
         } || requires(const T& item) {
             requires elements::concepts::IsDerivedFromGridElement<decltype(*item.element)>;
-            item.Range(true, 0);
+            requires requires { item.Range(true, 0); } || std::remove_cvref_t<decltype(item)>::deferred;
         };
     } // namespace concepts
 
     template<bool Horizontal, typename... TItems>
     struct GridStack {
         std::tuple<TItems...> items;
+
+        constexpr auto Resolve(const auto& findAreaFn) const {
+            return std::apply([&](const auto&... item) {
+                return GridStack<Horizontal, decltype(ResolveItem(item, findAreaFn))...>{
+                    { ResolveItem(item, findAreaFn)... }
+                };
+            }, this->items);
+        }
 
         constexpr explicit GridStack(std::tuple<TItems...> items)
             : items{ std::move(items) } {

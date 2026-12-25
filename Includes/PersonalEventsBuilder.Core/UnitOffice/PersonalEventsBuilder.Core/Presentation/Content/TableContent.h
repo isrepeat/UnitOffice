@@ -11,46 +11,68 @@
 #include <vector>
 
 namespace unitoffice::personaleventsbuilder::core::presentation::content {
-    struct TableContent {
+    class TableContent final {
+    public:
         using Table_t = excel::core::Table<std::wstring>;
-        using Geometry_t = framework::grid::geometry::GridGeometry;
+        using Data_t = std::shared_ptr<const Table_t>;
+        using ArrangeFn_t = std::function<framework::grid::geometry::GridGeometry(Data_t&, std::vector<std::wstring>&)>;
 
-        std::shared_ptr<const Table_t> data;
-        Geometry_t geometry;
-        std::vector<std::wstring> captions;
-
-        using Arrange_t = std::function<Geometry_t(const Table_t&, std::vector<std::wstring>&)>;
-
-        TableContent(Table_t table, Arrange_t arrange)
-            : arrange{ std::move(arrange) } {
-            this->SetData(std::make_shared<const Table_t>(std::move(table)));
+        explicit TableContent(ArrangeFn_t arrangeFn)
+            : arrangeFn{ std::move(arrangeFn) } {
+            this->Publish({});
         }
 
-        void SetData(std::shared_ptr<const Table_t> value) {
-            if (!value) {
+        //
+        // Api
+        //
+        const Data_t& GetData() const noexcept {
+            return this->data;
+        }
+
+        const framework::grid::geometry::GridGeometry& GetGeometry() const noexcept {
+            return this->gridGeometry;
+        }
+
+        const std::vector<std::wstring>& GetCaptions() const noexcept {
+            return this->captions;
+        }
+
+        void SetData(Data_t data) {
+            if (!data) {
                 throw std::invalid_argument("Missing table data");
             }
-
-            // Публикуем только согласованный снимок данных, заголовков и геометрии.
-            std::vector<std::wstring> headers;
-            auto next = this->arrange(*value, headers);
-            if (next.columns.size() != value->ColumnCount() || next.rows.size() != value->RowCount() + 1) {
-                throw std::invalid_argument("Table data does not match grid");
-            }
-            this->geometry = std::move(next);
-            this->captions = std::move(headers);
-            this->data = std::move(value);
+            this->Publish(std::move(data));
         }
 
         framework::grid::geometry::GridArea Bounds() const {
-            if (!this->data || this->geometry.columns.size() != this->data->ColumnCount() ||
-                this->geometry.rows.size() != this->data->RowCount() + 1) {
+            if (!this->data || this->gridGeometry.columns.size() != this->data->ColumnCount() ||
+                this->gridGeometry.rows.size() != this->data->RowCount() + 1) {
                 throw std::invalid_argument("Table data does not match geometry");
             }
-            return this->geometry.Bounds();
+            return this->gridGeometry.Bounds();
         }
 
     private:
-        Arrange_t arrange;
+        void Publish(Data_t data) {
+            // Проверяем согласованность нового снимка до замены текущего.
+            std::vector<std::wstring> captions;
+            auto gridGeometry = this->arrangeFn(data, captions);
+            if (!data || captions.size() != data->ColumnCount() ||
+                gridGeometry.columns.size() != data->ColumnCount() || gridGeometry.rows.size() != data->RowCount() + 1) {
+                throw std::invalid_argument("Table data does not match grid");
+            }
+
+            // Обновляем данные, заголовки и геометрию вместе.
+            this->data = std::move(data);
+            this->captions = std::move(captions);
+            this->gridGeometry = std::move(gridGeometry);
+        }
+
+    private:
+        ArrangeFn_t arrangeFn;
+
+        Data_t data;
+        std::vector<std::wstring> captions;
+        framework::grid::geometry::GridGeometry gridGeometry;
     };
 }

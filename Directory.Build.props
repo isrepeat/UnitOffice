@@ -1,4 +1,12 @@
 <Project>
+  <PropertyGroup Condition="'$(Configuration)' == 'Debug' and '$(EnableCandidateSample)' == ''">
+    <EnableCandidateSample>true</EnableCandidateSample>
+  </PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(EnableCandidateSample)' == 'true' and $(MSBuildProjectName.StartsWith('UnitOffice.PersonalEventsBuilder.Core.'))">
+    <ClCompile>
+      <PreprocessorDefinitions>PEB_CANDIDATE_SAMPLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+  </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(MSBuildProjectExtension)' == '.vcxproj'">
     <ClCompile>
       <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>

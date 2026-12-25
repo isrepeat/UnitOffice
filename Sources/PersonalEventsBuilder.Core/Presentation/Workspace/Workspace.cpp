@@ -6,11 +6,22 @@
 #include <utility>
 
 namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
+    namespace {
+        constexpr layout::RegionKey candidatesKey{ { enums::GroupId::Candidates }, enums::RegionId::CandidatesTable };
+    } // namespace
+
     Workspace::Workspace(const EventModeDefinition& eventModeDefinition)
         : formLayout{ layout::GroupLayout::st_Create(composition::FormComposition::composition, eventModeDefinition.formGroups) }
-        , candidatesTableLayout{ layout::GroupLayout::st_Create(composition::CandidatesTableComposition::composition, eventModeDefinition.candidatesTableGroups) } {
+        , candidatesTableLayout{ layout::GroupLayout::st_Create(
+            composition::CandidatesTableComposition::composition,
+            eventModeDefinition.candidatesTableGroups,
+            this->formLayout.GetLayoutData()
+        ) } {
     }
 
+    //
+    // Api
+    //
     void Workspace::AddDocument() {
         const auto key = this->formLayout.AppendGroup(enums::GroupId::FormExDocument);
         try {
@@ -22,8 +33,7 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
     }
 
     void Workspace::UpdateCandidates(std::shared_ptr<const excel::core::Table<std::wstring>> data) {
-        const layout::RegionKey key{ { enums::GroupId::Candidates }, enums::RegionId::CandidatesTable };
-        auto& table = this->candidatesTableLayout.GetContent<content::TableContent>(key);
+        auto& table = this->candidatesTableLayout.GetContent<content::TableContent>(candidatesKey);
         table.SetData(std::move(data));
         this->candidatesTableLayout.Arrange();
     }

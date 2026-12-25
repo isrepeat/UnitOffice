@@ -18,6 +18,14 @@ namespace unitoffice::personaleventsbuilder::core::framework::grid::composition 
         TRows rows;
         std::tuple<TCells...> cells;
 
+        constexpr auto Resolve(const auto& findAreaFn) const {
+            auto resolvedColumns = this->columns.Resolve(findAreaFn);
+            auto resolvedRows = this->rows.Resolve(findAreaFn);
+            return GridMatrix<decltype(resolvedColumns), decltype(resolvedRows), TCells...>{
+                std::move(resolvedColumns), std::move(resolvedRows), this->cells
+            };
+        }
+
         constexpr void VisitElements(auto&& visitor) const {
             const auto visit = [&](const auto& cell) {
                 if constexpr (concepts::IsGridComposition<decltype(cell.content)>) {

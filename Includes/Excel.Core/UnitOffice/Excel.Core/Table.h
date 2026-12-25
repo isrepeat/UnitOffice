@@ -21,8 +21,10 @@ namespace unitoffice::excel::core {
     public:
         using Row_t = std::vector<std::wstring>;
 
-        template<enums::Direction TDirection>
+        template<enums::Direction TDirection, bool Mutable = false>
         class SliceView {
+            using Table_t = std::conditional_t<Mutable, Table, const Table>;
+            using Cell_t = std::conditional_t<Mutable, std::wstring, const std::wstring>;
             static constexpr bool horizontal = TDirection == enums::Direction::Horizontal;
         public:
             class Iterator {
@@ -30,8 +32,8 @@ namespace unitoffice::excel::core {
                 using iterator_category = std::forward_iterator_tag;
                 using difference_type = std::ptrdiff_t;
                 using value_type = std::wstring;
-                using reference = const std::wstring&;
-                using pointer = const std::wstring*;
+                using reference = Cell_t&;
+                using pointer = Cell_t*;
 
                 Iterator() = default;
 
@@ -62,7 +64,7 @@ namespace unitoffice::excel::core {
             private:
                 friend class SliceView;
 
-                Iterator(const Table* table, std::size_t offset, std::size_t stride, std::size_t position) noexcept
+                Iterator(Table_t* table, std::size_t offset, std::size_t stride, std::size_t position) noexcept
                     : table{ table }
                     , offset{ offset }
                     , stride{ stride }
@@ -70,7 +72,7 @@ namespace unitoffice::excel::core {
                 }
 
             private:
-                const Table* table = nullptr;
+                Table_t* table = nullptr;
                 std::size_t offset = 0;
                 std::size_t stride = 0;
                 std::size_t position = 0;
@@ -87,19 +89,24 @@ namespace unitoffice::excel::core {
                 return horizontal ? this->table->ColumnCount() : this->table->RowCount();
             }
 
-            const std::wstring& operator[](std::size_t position) const {
+            Cell_t& operator[](std::size_t position) const {
                 if (position >= this->Size()) {
                     throw std::out_of_range("Table slice index is out of range");
                 }
                 return *this->At(position);
             }
 
-            const std::wstring& operator[](Column column) const requires (horizontal && std::is_same_v<TColumnMetadata, std::wstring>) {
+            Cell_t& operator[](Column column) const requires (horizontal && std::is_same_v<TColumnMetadata, std::wstring>) {
                 return (*this)[this->table->IndexOf(column)];
             }
 
-            const std::wstring& operator[](Row row) const requires (!horizontal) {
+            Cell_t& operator[](Row row) const requires (!horizontal) {
                 return (*this)[row.index];
+            }
+
+            operator std::span<std::wstring>() const noexcept requires (horizontal && Mutable) {
+                const auto width = this->Size();
+                return std::span<std::wstring>{ this->table->cells }.subspan(this->index * width, width);
             }
 
             operator std::span<const std::wstring>() const noexcept requires horizontal {
@@ -118,9 +125,12 @@ namespace unitoffice::excel::core {
         private:
             friend class Table;
 
-            SliceView(const Table* table, std::size_t index) noexcept
+            SliceView(Table_t* table, std::size_t index)
                 : table{ table }
                 , index{ index } {
+                if (index >= (horizontal ? table->RowCount() : table->ColumnCount())) {
+                    throw std::out_of_range("Table slice is out of range");
+                }
             }
 
             Iterator At(std::size_t position) const noexcept {
@@ -129,10 +139,12 @@ namespace unitoffice::excel::core {
             }
 
         private:
-            const Table* table;
+            Table_t* table;
             std::size_t index;
         };
 
+        using MutableRowView_t = SliceView<enums::Direction::Horizontal, true>;
+        using MutableColumnView_t = SliceView<enums::Direction::Vertical, true>;
         using RowView_t = SliceView<enums::Direction::Horizontal>;
         using ColumnView_t = SliceView<enums::Direction::Vertical>;
 
@@ -155,10 +167,27 @@ namespace unitoffice::excel::core {
             return this->ColumnAt(column);
         }
 
+        MutableRowView_t operator[](Row row) & {
+            return this->RowAt(row.index);
+        }
+
+        MutableColumnView_t operator[](Column column) & requires std::is_same_v<TColumnMetadata, std::wstring> {
+            return this->ColumnAt(column);
+        }
+
+        MutableRowView_t RowAt(std::size_t row) & {
+            return MutableRowView_t{ this, row };
+        }
+
+        MutableColumnView_t ColumnAt(Column column) & requires std::is_same_v<TColumnMetadata, std::wstring> {
+            return this->ColumnAt(this->IndexOf(column));
+        }
+
+        MutableColumnView_t ColumnAt(std::size_t column) & {
+            return MutableColumnView_t{ this, column };
+        }
+
         RowView_t RowAt(std::size_t row) const & {
-            if (row >= this->rowCount) {
-                throw std::out_of_range("Table row index is out of range");
-            }
             return RowView_t{ this, row };
         }
 
@@ -167,20 +196,17 @@ namespace unitoffice::excel::core {
         }
 
         ColumnView_t ColumnAt(std::size_t column) const & {
-            if (column >= this->ColumnCount()) {
-                throw std::out_of_range("Table column index is out of range");
-            }
             return ColumnView_t{ this, column };
         }
 
         template<class TPredicateFn>
+        std::optional<MutableColumnView_t> FindColumn(TPredicateFn&& predicateFn) & {
+            return Table::st_FindColumn(*this, std::forward<TPredicateFn>(predicateFn));
+        }
+
+        template<class TPredicateFn>
         std::optional<ColumnView_t> FindColumn(TPredicateFn&& predicateFn) const & {
-            for (std::size_t i = 0; i < this->ColumnCount(); ++i) {
-                if (std::invoke(predicateFn, this->columns[i])) {
-                    return ColumnView_t{ this, i };
-                }
-            }
-            return std::nullopt;
+            return Table::st_FindColumn(*this, std::forward<TPredicateFn>(predicateFn));
         }
 
         RowView_t operator[](Row row) const && = delete;
@@ -228,6 +254,16 @@ namespace unitoffice::excel::core {
                     this->cells.push_back(std::move(cell));
                 }
             }
+        }
+
+        template<class TTable, class TPredicateFn>
+        static auto st_FindColumn(TTable& table, TPredicateFn&& predicateFn) -> std::optional<decltype(table.ColumnAt(0))> {
+            for (std::size_t i = 0; i < table.ColumnCount(); ++i) {
+                if (std::invoke(predicateFn, std::as_const(table.columns[i]))) {
+                    return table.ColumnAt(i);
+                }
+            }
+            return std::nullopt;
         }
 
         std::size_t IndexOf(Column column) const {

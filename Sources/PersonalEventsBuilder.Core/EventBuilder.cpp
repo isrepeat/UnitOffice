@@ -1,5 +1,9 @@
 #include "UnitOffice/PersonalEventsBuilder.Core/EventBuilder.h"
 
+#if defined(PEB_CANDIDATE_SAMPLE)
+#include "Data/CandidateSample.p.h"
+#endif
+
 #include <algorithm>
 #include <utility>
 
@@ -35,6 +39,10 @@ namespace unitoffice::personaleventsbuilder::core {
         // Подготавливаем обе раскладки до замены текущих.
         presentation::workspace::Workspace nextWorkspace{ mode };
         this->RestoreFormValues(nextWorkspace);
+
+#if defined(PEB_CANDIDATE_SAMPLE)
+        nextWorkspace.UpdateCandidates(data::CandidateSample::st_GetData());
+#endif
 
         this->workspace = std::move(nextWorkspace);
         this->selectedMode = mode.id;
