@@ -20,6 +20,11 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation {
 
         explicit FieldContent(std::shared_ptr<Field_t> field)
             : field{ std::move(field) } {
+            this->subscription = this->field->SubscribeValueChanged([weak = this->get_weak()] {
+                if (auto self = weak.get()) {
+                    self->propertyChanged(*self, Microsoft::UI::Xaml::Data::PropertyChangedEventArgs{ L"Value" });
+                }
+            });
         }
 
         WinRt::FormFieldDesc FormFieldDesc() const {
@@ -44,7 +49,7 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation {
             } catch (const std::logic_error&) {
                 throw winrt::hresult_illegal_method_call();
             }
-            this->propertyChanged(*this, Microsoft::UI::Xaml::Data::PropertyChangedEventArgs{ L"Value" });
+            this->field->NotifyValueChanged();
         }
 
         winrt::event_token PropertyChanged(Handler_t const& handler) {
@@ -58,5 +63,6 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation {
     private:
         std::shared_ptr<Field_t> field;
         winrt::event<Handler_t> propertyChanged;
+        Field_t::Subscription_t subscription;
     };
 }

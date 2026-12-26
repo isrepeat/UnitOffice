@@ -12,6 +12,7 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation {
         Windows::Foundation::IAsyncOperation<bool> SearchCandidatesAsync(WinRt::enums::RegionId searchField, winrt::hstring text);
         WinRt::IGridLayoutData GetCandidateLayout();
         WinRt::IWorkspaceLayout GetWorkspaceLayout();
+        void ApplyCandidate(uint32_t index);
         WinRt::IGridLayoutData AddDocument();
         WinRt::EventModeDefinition SelectedMode();
         winrt::com_array<WinRt::EventModeDefinition> GetModes();

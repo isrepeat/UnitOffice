@@ -10,6 +10,7 @@ namespace PersonalEventsBuilder.WinRt {
         Windows.Foundation.IAsyncOperation<Boolean> SearchCandidatesAsync(PersonalEventsBuilder.WinRt.enums.RegionId searchField, String text);
         IGridLayoutData GetCandidateLayout();
         IWorkspaceLayout GetWorkspaceLayout();
+        void ApplyCandidate(UInt32 index);
         IGridLayoutData AddDocument();
         EventModeDefinition SelectedMode { get; };
         EventModeDefinition[] GetModes();

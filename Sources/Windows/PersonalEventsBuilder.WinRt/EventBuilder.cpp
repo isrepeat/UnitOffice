@@ -44,6 +44,10 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation {
         return winrt::make<WorkspaceLayout>(this->eventBuilder.GetWorkspace().GetLayoutData());
     }
 
+    void EventBuilder::ApplyCandidate(uint32_t index) {
+        this->eventBuilder.GetWorkspace().ApplyCandidate(index);
+    }
+
     WinRt::IGridLayoutData EventBuilder::AddDocument() {
         this->eventBuilder.GetWorkspace().AddDocument();
         return interop::ToWinRt(this->eventBuilder.GetWorkspace().GetLayoutData().formLayout);

@@ -30,6 +30,7 @@ namespace PersonalEventsBuilder.Pages.ViewModels {
         public XamlUICommand OnAddDocumentCommand { get; }
         public XamlUICommand OnLoadSourcesCommand { get; }
         public XamlUICommand OnConfirmFieldCommand { get; }
+        public XamlUICommand OnApplyCandidateCommand { get; }
 
         public WorkspacePageViewModel() {
             var operations = States.AppData.st_AppSessionState.Operations;
@@ -43,17 +44,20 @@ namespace PersonalEventsBuilder.Pages.ViewModels {
             this.OnAddDocumentCommand = new XamlUICommand();
             this.OnLoadSourcesCommand = new XamlUICommand { Label = Localization.UiStrings.st_Get("Tr_LoadButton") };
             this.OnConfirmFieldCommand = new XamlUICommand();
+            this.OnApplyCandidateCommand = new XamlUICommand();
 
             this.OnSelectModeCommand.ExecuteRequested += this.OnSelectMode;
             this.OnAddDocumentCommand.ExecuteRequested += this.OnAddDocument;
             this.OnLoadSourcesCommand.ExecuteRequested += this.OnLoadSources;
             this.OnConfirmFieldCommand.ExecuteRequested += this.OnConfirmField;
+            this.OnApplyCandidateCommand.ExecuteRequested += this.OnApplyCandidate;
         }
 
         //
         // UDK.IDisposableBase
         //
         void UDK.IDisposableBase.DisposeCore() {
+            this.OnApplyCandidateCommand.ExecuteRequested -= this.OnApplyCandidate;
             this.OnConfirmFieldCommand.ExecuteRequested -= this.OnConfirmField;
             this.OnLoadSourcesCommand.ExecuteRequested -= this.OnLoadSources;
             this.OnAddDocumentCommand.ExecuteRequested -= this.OnAddDocument;
@@ -128,6 +132,12 @@ namespace PersonalEventsBuilder.Pages.ViewModels {
                 if (request == this.revision) {
                     this.SetStatus(Localization.UiStrings.st_Get("Tr_SearchFailed"));
                 }
+            }
+        }
+
+        private void OnApplyCandidate(XamlUICommand sender, ExecuteRequestedEventArgs args) {
+            if (!this.CandidatesOperationState.IsBusy && args.Parameter is int index && index >= 0) {
+                this.nt_eventBuilder.ApplyCandidate((uint)index);
             }
         }
 

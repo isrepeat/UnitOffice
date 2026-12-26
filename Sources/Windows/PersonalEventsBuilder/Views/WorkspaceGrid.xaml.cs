@@ -144,6 +144,10 @@ namespace PersonalEventsBuilder.Views {
         private void OnDoubleTapped(object sender, DoubleTappedRoutedEventArgs args) {
             var source = args.OriginalSource as DependencyObject;
             while (source != null && source != this) {
+                if (source is GridTableParts.Controls.GridTableCell cell) {
+                    args.Handled = this.HandleKey(cell, VirtualKey.Enter);
+                    return;
+                }
                 if (source is EventFormParts.Controls.FormField formField) {
                     if (formField.BeginEditing(this.formFieldEditor, FocusState.Pointer)) {
                         args.Handled = true;

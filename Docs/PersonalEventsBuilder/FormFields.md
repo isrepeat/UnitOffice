@@ -14,6 +14,12 @@
 
 На время поиска `OperationPresenter` блокирует таблицу. Кнопка с часами в заголовке окна открывает историю операций за сеанс.
 
+## Применение кандидата
+
+Enter в ячейке таблицы или двойной щелчок по ней применяет строку. Во время поиска команда заблокирована. Для военнослужащего заполняются ФИО, звание, РНОКПП, код и название должности. Для рапортующего заполняются ФИО, звание и код должности. Значения другой группы сохраняются.
+
+`Workspace` хранит исходные строки вместе с идентификатором поля, запустившего поиск. `Workspace::ApplyCandidate` выбирает и выполняет одну из двух схем из `Personnel::Transfers`. Схемы `ApplyCandidate` и `ApplyReportingCandidate` связывают колонки исходной строки с полями через [DataTransfer](../DataTransfer.Core.md). Порядок видимых колонок и их подписи на перенос не влияют. После обновления всех доступных для записи полей уведомления получают только те поля, у которых изменилось значение.
+
 ## Асинхронные операции
 
 В Core `EventBuilder` задаёт тип операции, фоновую работу и применение результата. [OperationManager](../../Includes/PersonalEventsBuilder.Core/UnitOffice/PersonalEventsBuilder.Core/Udk/Operations/OperationManager.h) ведёт активные операции. [OperationRunner](../../Sources/Windows/PersonalEventsBuilder.WinRt/Udk/Operations/OperationRunner.p.h) выполняет работу в фоне, возвращается в поток владельца и пропускает применение отменённого результата.
@@ -30,7 +36,7 @@ WinRT передаёт числовой `OperationTypeId`. [Адаптер PEB](
 
 ```cmd
 cl /EHsc /std:c++20 /utf-8 /MDd /I Includes\PersonalEventsBuilder.Core /I Includes\Excel.Core ^
-  /I Includes\DataTransfer.Core /I Includes\Reflaction.Core ^
+  /I Includes\DataTransfer.Core /I Includes\Reflaction.Core /I "%USERPROFILE%\.nuget\packages\universaldevkit.helpers\0.1.2\include" ^
   /Fo!artifacts\FormLayoutTest.obj /Fe!artifacts\FormLayoutTest.exe Tests\PersonalEventsBuilder\FormLayout.cpp ^
   !artifacts\projects\x64\msbuild\UnitOffice.PersonalEventsBuilder.Core.Static\Debug\bin\UnitOffice.PersonalEventsBuilder.Core.Static.lib ^
   !artifacts\projects\x64\msbuild\UnitOffice.Excel.Core.Static\Debug\bin\UnitOffice.Excel.Core.Static.lib !artifacts\projects\x64\msbuild\UnitOffice.Xml.Core.Static\Debug\bin\UnitOffice.Xml.Core.Static.lib ole32.lib oleaut32.lib uuid.lib xmllite.lib

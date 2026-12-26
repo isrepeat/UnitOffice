@@ -6,6 +6,7 @@
 
 #include "WorkspaceLayoutData.h"
 
+#include <cstddef>
 #include <memory>
 #include <string>
 
@@ -17,6 +18,7 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
         //
         // Api
         //
+        void ApplyCandidate(std::size_t index);
         void AddDocument();
         void UpdateCandidates(std::shared_ptr<const excel::core::Table<std::wstring>> data, enums::RegionId searchField);
         WorkspaceLayoutData GetLayoutData() const &;
@@ -25,5 +27,7 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
     private:
         layout::GroupLayout formLayout;
         layout::GroupLayout candidatesTableLayout;
+        std::shared_ptr<const excel::core::Table<std::wstring>> candidates;
+        enums::RegionId searchField{};
     };
 }

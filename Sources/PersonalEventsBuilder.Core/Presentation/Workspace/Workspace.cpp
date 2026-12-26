@@ -1,14 +1,34 @@
 #include "UnitOffice/PersonalEventsBuilder.Core/Presentation/Workspace/Workspace.h"
 
+#include <UnitOffice/DataTransfer.Core/Transfer.h>
+
+#include "../../Definitions/Personnel.p.h"
+
 #include "Composition/CandidatesTableComposition.p.h"
 #include "Composition/FormComposition.p.h"
 
+#include <stdexcept>
 #include <utility>
+#include <vector>
 
 namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
     namespace {
         constexpr layout::RegionKey candidatesKey{ { enums::GroupId::Candidates }, enums::RegionId::CandidatesTable };
     } // namespace
+
+    namespace details {
+        datatransfer::core::Transfer CreateCandidateTransfer(enums::RegionId searchField, std::size_t index) {
+            using Personnel_t = definitions::Personnel;
+            switch (searchField) {
+            case Personnel_t::Fields::name.regionId:
+                return datatransfer::core::Transfer{ Personnel_t::Transfers::ApplyCandidate(index) };
+            case Personnel_t::Fields::reportName.regionId:
+                return datatransfer::core::Transfer{ Personnel_t::Transfers::ApplyReportingCandidate(index) };
+            default:
+                throw std::invalid_argument("Unknown candidate search field");
+            }
+        }
+    } // namespace details
 
     Workspace::Workspace(const EventModeDefinition& eventModeDefinition)
         : formLayout{ layout::GroupLayout::st_Create(composition::FormComposition::composition, eventModeDefinition.formGroups) }
@@ -34,8 +54,40 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
 
     void Workspace::UpdateCandidates(std::shared_ptr<const excel::core::Table<std::wstring>> data, enums::RegionId searchField) {
         auto& table = this->candidatesTableLayout.GetContent<content::TableContent>(candidatesKey);
-        table.SetData(std::move(data), searchField);
+        table.SetData(data, searchField);
+        this->candidates = std::move(data);
+        this->searchField = searchField;
         this->candidatesTableLayout.Arrange();
+    }
+
+    void Workspace::ApplyCandidate(std::size_t index) {
+        // Читаем исходную строку до изменения формы.
+        if (!this->candidates || index >= this->candidates->RowCount()) {
+            throw std::out_of_range("Invalid candidate index");
+        }
+        definitions::Personnel::Values_t mapRegionIdToValue;
+        auto transfer = details::CreateCandidateTransfer(this->searchField, index);
+        transfer.Bind(definitions::Personnel::Entities::tbPersonnel, *this->candidates);
+        transfer.Bind(definitions::Personnel::Entities::formValues, mapRegionIdToValue);
+        transfer.Execute();
+
+        // Применяем значения только к доступным полям текущей формы.
+        std::vector<content::FieldContent*> changed;
+        for (const auto& entry : this->formLayout.GetLayoutData().entries) {
+            auto* field = entry.region.content.FindShared<content::FieldContent>();
+            if (!field || field->GetDesc().isReadOnly) {
+                continue;
+            }
+            const auto value = mapRegionIdToValue.find(field->GetDesc().regionId);
+            if (value != mapRegionIdToValue.end() && field->SetValue(value->second)) {
+                changed.push_back(field);
+            }
+        }
+
+        // При первом уведомлении все поля уже согласованы.
+        for (auto* field : changed) {
+            field->NotifyValueChanged();
+        }
     }
 
     WorkspaceLayoutData Workspace::GetLayoutData() const & {

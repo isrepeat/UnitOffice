@@ -9,6 +9,7 @@
 #include "UnitOffice/PersonalEventsBuilder.Core/Presentation/Table/TableColumnLayoutDesc.h"
 #include "UnitOffice/PersonalEventsBuilder.Core/Presentation/Form/FormFieldLayoutDesc.h"
 
+#include <unordered_map>
 #include <cstddef>
 #include <string>
 
@@ -78,12 +79,35 @@ namespace unitoffice::personaleventsbuilder::core::definitions {
             }
         };
 
+        using Values_t = std::unordered_map<enums::RegionId, std::wstring>;
+
         struct Entities {
+            static constexpr dt::TransferEntityDesc<Values_t> formValues{};
             static constexpr dt::TransferEntityDesc<excel::core::Table<std::wstring>> tbPersonnel{};
             static constexpr dt::TransferEntityDesc<data::Personal> objAuthor{};
         };
 
         struct Transfers {
+            static constexpr auto ApplyCandidate(std::size_t index) {
+                const auto row = Entities::tbPersonnel / Source::Rows::At(index);
+                return dt::TransferDesc{
+                    row / Source::Columns::fullName >> Entities::formValues / Fields::name.regionId,
+                    row / Source::Columns::rank >> Entities::formValues / Fields::rank.regionId,
+                    row / Source::Columns::taxId >> Entities::formValues / Fields::taxId.regionId,
+                    row / Source::Columns::positionCode >> Entities::formValues / Fields::positionCode.regionId,
+                    row / Source::Columns::position >> Entities::formValues / Fields::positionTitle.regionId,
+                };
+            }
+
+            static constexpr auto ApplyReportingCandidate(std::size_t index) {
+                const auto row = Entities::tbPersonnel / Source::Rows::At(index);
+                return dt::TransferDesc{
+                    row / Source::Columns::fullName >> Entities::formValues / Fields::reportName.regionId,
+                    row / Source::Columns::rank >> Entities::formValues / Fields::reportRank.regionId,
+                    row / Source::Columns::positionCode >> Entities::formValues / Fields::reportPositionCode.regionId,
+                };
+            }
+
             static constexpr auto LoadAuthor(std::size_t index) {
                 const auto row = Entities::tbPersonnel / Source::Rows::At(index);
                 return dt::TransferDesc{

@@ -66,8 +66,8 @@
                                         CanCollapse="False">
                             <views:WorkspaceGrid x:Name="EventForm"
                                                  Composition="{x:Bind EventGrids}"
-                                                 GridLayoutData="{Binding FormLayoutData}"
                                                  CompositionOrder="0"
+                                                 GridLayoutData="{Binding FormLayoutData}"
                                                  OnAddDocumentCommand="{Binding OnAddDocumentCommand}"
                                                  OnConfirmFieldCommand="{Binding OnConfirmFieldCommand}">
                                 <views:WorkspaceGrid.RowAxis>
@@ -86,8 +86,9 @@
                                 <controls:OperationPresenter.Child>
                                     <views:WorkspaceGrid VerticalAlignment="Top"
                                                          Composition="{x:Bind EventGrids}"
-                                                         GridLayoutData="{Binding CandidateLayoutData}"
                                                          CompositionOrder="1"
+                                                         GridLayoutData="{Binding CandidateLayoutData}"
+                                                         OnAcceptRowCommand="{Binding OnApplyCandidateCommand}"
                                                          OnAddDocumentCommand="{Binding OnAddDocumentCommand}">
                                         <views:WorkspaceGrid.RowAxis>
                                             <udkGrid:GridAxis Step="8" />

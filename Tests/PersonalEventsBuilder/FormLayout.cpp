@@ -772,12 +772,21 @@ int main(int argc, char** argv) {
     assert(initialCandidates.entries.front().region.bounds.height == expectedHeight);
     std::vector<Table_t::Row_t> rows(5, Table_t::Row_t(5));
     rows.front() = { L"Commander", L"Кандидат 1", L"123", L"Captain", L"101" };
+    rows[1] = { L"Officer", L"Кандидат 2", L"456", L"Major", L"102" };
     const auto source = std::make_shared<const Table_t>(Table_t::st_FromRows(
         { L"position", L"fullName", L"taxId", L"rank", L"positionCode" },
         std::move(rows)
     ));
     // У рапортующего берём только звание, ФИО и код должности.
     workspace.UpdateCandidates(source, RegionId_t::FieldReportName);
+    const auto getValue = [&](RegionId_t regionId) {
+        return tests::GetField(firstForm, GroupId_t::Form, regionId).GetValue();
+    };
+    workspace.ApplyCandidate(1);
+    assert(getValue(RegionId_t::FieldReportName) == L"Кандидат 2");
+    assert(getValue(RegionId_t::FieldReportRank) == L"Major");
+    assert(getValue(RegionId_t::FieldReportPositionCode) == L"102");
+    assert(getValue(RegionId_t::FieldName).empty());
     const auto& report = workspace.GetLayoutData().candidatesTableLayout.entries.front().region.content.Get<content::TableContent>();
     const auto reportData = report.GetData();
     const auto reportRow = reportData->RowAt(0);
@@ -791,6 +800,31 @@ int main(int argc, char** argv) {
 
     // Повторный поиск по основному полю очищает колонки рапортующего.
     workspace.UpdateCandidates(source, RegionId_t::FieldName);
+    {
+        int notifications = 0;
+        auto& nameField = tests::GetField(firstForm, GroupId_t::Form, RegionId_t::FieldName);
+        auto subscription = nameField.SubscribeValueChanged([&] {
+            ++notifications;
+            assert(getValue(RegionId_t::FieldRank) == L"Captain");
+            assert(getValue(RegionId_t::FieldTaxId) == L"123");
+            assert(getValue(RegionId_t::FieldPositionTitle) == L"Commander");
+            assert(getValue(RegionId_t::FieldPositionCode) == L"101");
+        });
+        workspace.ApplyCandidate(0);
+        workspace.ApplyCandidate(0);
+        assert(notifications == 1);
+        subscription.reset();
+        nameField.NotifyValueChanged();
+        assert(notifications == 1);
+        assert(getValue(RegionId_t::FieldName) == L"Кандидат 1");
+        assert(getValue(RegionId_t::FieldReportName) == L"Кандидат 2");
+        try {
+            workspace.ApplyCandidate(source->RowCount());
+            assert(false);
+        } catch (const std::out_of_range&) {
+            assert(getValue(RegionId_t::FieldName) == L"Кандидат 1");
+        }
+    }
     const auto& firstCandidates = workspace.GetLayoutData().candidatesTableLayout;
     assert(firstCandidates.entries.size() == 1);
     const auto& region = firstCandidates.entries.front().region;

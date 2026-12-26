@@ -1,14 +1,20 @@
 #pragma once
+#include <UniversalDevKit/Helpers/Event/Signal.h>
+
 #include "../Form/FormFieldLayoutDesc.h"
 #include "../../Enums/Placement.h"
 
 #include <string_view>
 #include <stdexcept>
+#include <memory>
 #include <string>
 
 namespace unitoffice::personaleventsbuilder::core::presentation::content {
     class FieldContent final {
     public:
+        using ValueChanged_t = universaldevkit::helpers::event::Signal<void()>;
+        using Subscription_t = std::shared_ptr<universaldevkit::helpers::event::ISubscriptionToken>;
+
         FieldContent(const form::FormFieldLayoutDesc& formFieldLayoutDesc, enums::Placement placement)
             : formFieldLayoutDesc{ formFieldLayoutDesc }
             , placement{ placement } {
@@ -29,6 +35,14 @@ namespace unitoffice::personaleventsbuilder::core::presentation::content {
             return this->value;
         }
 
+        [[nodiscard]] Subscription_t SubscribeValueChanged(const ValueChanged_t::HandlerFunc_t& handlerFunc) {
+            return this->valueChanged.Subscribe(handlerFunc);
+        }
+
+        void NotifyValueChanged() {
+            this->valueChanged.Invoke();
+        }
+
         bool SetValue(std::wstring_view newValue) {
             if (this->GetValue() == newValue) {
                 return false;
@@ -44,5 +58,6 @@ namespace unitoffice::personaleventsbuilder::core::presentation::content {
         form::FormFieldLayoutDesc formFieldLayoutDesc;
         enums::Placement placement;
         std::wstring value;
+        ValueChanged_t valueChanged;
     };
 }
