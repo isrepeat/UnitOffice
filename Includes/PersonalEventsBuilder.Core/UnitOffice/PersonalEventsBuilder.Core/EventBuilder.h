@@ -2,7 +2,7 @@
 #include "Presentation/Workspace/Workspace.h"
 #include "Definitions/EventModes.h"
 #include "Modes/EventModeCatalog.h"
-#include "Udk/Operation.h"
+#include "Udk/Operations/Operation.h"
 
 #include <optional>
 #include <memory>
@@ -25,8 +25,8 @@ namespace unitoffice::personaleventsbuilder::core {
         presentation::workspace::Workspace& GetWorkspace() &;
         const presentation::workspace::Workspace& GetWorkspace() const &;
         const presentation::workspace::Workspace& GetWorkspace() const && = delete;
-        udk::Operation<PersonnelTable_t> BeginSourceLoad(udk::OperationManager& operationManager);
-        udk::Operation<PersonnelTable_t> BeginSearch(udk::OperationManager& operationManager, enums::RegionId searchField, std::wstring text);
+        udk::operations::Operation<PersonnelTable_t> BeginSourceLoad(udk::operations::OperationManager& operationManager);
+        udk::operations::Operation<PersonnelTable_t> BeginSearch(udk::operations::OperationManager& operationManager, enums::RegionId searchField, std::wstring text);
         void SelectMode(const EventModeId& eventModeId);
 
     private:

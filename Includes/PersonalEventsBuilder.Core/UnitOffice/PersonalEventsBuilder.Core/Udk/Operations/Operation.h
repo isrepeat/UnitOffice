@@ -4,7 +4,7 @@
 #include <functional>
 #include <stop_token>
 
-namespace unitoffice::personaleventsbuilder::core::udk {
+namespace unitoffice::personaleventsbuilder::core::udk::operations {
     template<class TResult>
     struct Operation {
         OperationManager::Scope operationScope;

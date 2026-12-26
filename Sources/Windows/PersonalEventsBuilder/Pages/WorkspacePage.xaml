@@ -6,7 +6,7 @@
       xmlns:udkLayout="using:UDK.WinUI.Layout"
       xmlns:udkGridControls="using:UDK.WinUI.Grid.Controls"
       xmlns:udkLayoutControls="using:UDK.WinUI.Layout.Controls"
-      xmlns:udkOperationsControls="using:UDK.WinUI.Operations.Controls"
+      xmlns:controls="using:PersonalEventsBuilder.Controls"
       Style="{StaticResource WorkspacePageStyle}">
     <Grid>
         <udkLayoutControls:WorkspaceHost x:Name="Workspace"
@@ -81,9 +81,9 @@
                                         Style="{StaticResource ZonePanelStyle}"
                                         Size="Auto"
                                         Title="Кандидати">
-                            <udkOperationsControls:OperationPresenter MinHeight="144"
+                            <controls:OperationPresenter MinHeight="144"
                                                                       OperationState="{Binding CandidatesOperationState}">
-                                <udkOperationsControls:OperationPresenter.Child>
+                                <controls:OperationPresenter.Child>
                                     <views:WorkspaceGrid VerticalAlignment="Top"
                                                          Composition="{x:Bind EventGrids}"
                                                          GridLayoutData="{Binding CandidateLayoutData}"
@@ -93,8 +93,8 @@
                                             <udkGrid:GridAxis Step="8" />
                                         </views:WorkspaceGrid.RowAxis>
                                     </views:WorkspaceGrid>
-                                </udkOperationsControls:OperationPresenter.Child>
-                            </udkOperationsControls:OperationPresenter>
+                                </controls:OperationPresenter.Child>
+                            </controls:OperationPresenter>
                         </udkLayout:Zone>
                     </udkLayout:Zone>
                 </udkLayout:Zone>

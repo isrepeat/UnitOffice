@@ -5,7 +5,7 @@ import "OperationManager.idl";
 
 namespace PersonalEventsBuilder.WinRt {
     runtimeclass EventBuilder {
-        EventBuilder(OperationManager operationManager);
+        EventBuilder(PersonalEventsBuilder.WinRt.Udk.Operations.OperationManager operationManager);
         Windows.Foundation.IAsyncOperation<Boolean> LoadSourcesAsync();
         Windows.Foundation.IAsyncOperation<Boolean> SearchCandidatesAsync(PersonalEventsBuilder.WinRt.enums.RegionId searchField, String text);
         IGridLayoutData GetCandidateLayout();

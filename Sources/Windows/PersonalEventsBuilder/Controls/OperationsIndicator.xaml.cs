@@ -1,12 +1,16 @@
 using System;
-
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 
+
 namespace PersonalEventsBuilder.Controls {
     public sealed partial class OperationsIndicator : UserControl, UDK.IDisposableBase {
-        private States.Operations Operations => States.AppData.st_AppSessionState.Operations;
-        private States.OperationState GlobalOperationState => this.Operations.GlobalOperationState;
+        public UDK.WinUI.Operations.OperationRegistry Registry {
+            get => (UDK.WinUI.Operations.OperationRegistry)this.GetValue(RegistryProperty);
+            set => this.SetValue(RegistryProperty, value);
+        }
+        public static readonly DependencyProperty RegistryProperty = DependencyProperty.Register(
+            nameof(Registry), typeof(UDK.WinUI.Operations.OperationRegistry), typeof(OperationsIndicator), new PropertyMetadata(null));
 
         private readonly DispatcherTimer elapsedTimer;
 
@@ -28,19 +32,19 @@ namespace PersonalEventsBuilder.Controls {
         }
 
         private void OnTick(object? sender, object args) {
-            foreach (var activeOperation in this.GlobalOperationState.ActiveOperations) {
+            foreach (var activeOperation in this.Registry.GlobalState.ActiveOperations) {
                 activeOperation.UpdateElapsed();
             }
         }
 
         private void OnCancel(object sender, RoutedEventArgs args) {
-            if (sender is Button { DataContext: States.ActiveOperation { CanCancel: true } activeOperation }) {
-                this.Operations.nt_OperationManager.CancelOperation(activeOperation.Id);
+            if (sender is Button { DataContext: UDK.WinUI.Operations.ActiveOperation { CanCancel: true } activeOperation }) {
+                this.Registry.Cancel(activeOperation.Id);
             }
         }
 
         private void OnCancelAll(object sender, RoutedEventArgs args) {
-            this.Operations.CancelAll();
+            this.Registry.CancelAll();
         }
     }
 }

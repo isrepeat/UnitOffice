@@ -14,6 +14,14 @@
 
 На время поиска `OperationPresenter` блокирует таблицу. Кнопка с часами в заголовке окна открывает историю операций за сеанс.
 
+## Асинхронные операции
+
+В Core `EventBuilder` задаёт тип операции, фоновую работу и применение результата. [OperationManager](../../Includes/PersonalEventsBuilder.Core/UnitOffice/PersonalEventsBuilder.Core/Udk/Operations/OperationManager.h) ведёт активные операции. [OperationRunner](../../Sources/Windows/PersonalEventsBuilder.WinRt/Udk/Operations/OperationRunner.p.h) выполняет работу в фоне, возвращается в поток владельца и пропускает применение отменённого результата.
+
+WinRT передаёт числовой `OperationTypeId`. [Адаптер PEB](../../Sources/Windows/PersonalEventsBuilder/States/Operations.cs) сопоставляет его с локализованным названием и передаёт каждый снимок в [OperationRegistry](../../Sources/Windows/PersonalEventsBuilder/UDK/WinUI/Operations/OperationRegistry.cs). Уведомления о завершении приходят по одному. Реестр определяет завершённую операцию по исчезнувшему идентификатору, поэтому объединять несколько событий `Changed` в одно нельзя.
+
+Для нового типа операции добавьте идентификатор в `OperationTypeMembers.h` и название в адаптере PEB и ресурсах. Для блокировки конкретной области получите состояние через `operations.GetState(WinRt.enums.OperationType.SearchCandidates)` и привяжите его к `OperationPresenter.OperationState`. Приложение определяет внешний вид блокировки и истории в `Controls/OperationPresenter.xaml` и `Controls/OperationsIndicator.xaml`. Индикатор в заголовке окна получает весь реестр и показывает последние 20 завершённых операций.
+
 ## Проверка
 
 [Тест формы](../../Tests/PersonalEventsBuilder/FormLayout.cpp) проверяет расположение полей во всех режимах, добавление документа и сохранение значений, геометрию таблицы и проверку числа строк.

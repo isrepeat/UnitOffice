@@ -21,7 +21,7 @@
   </Target>
   <ItemDefinitionGroup Condition="'$(MSBuildProjectExtension)' == '.vcxproj'">
     <Midl>
-      <AdditionalIncludeDirectories>$(MSBuildThisFileDirectory)IDLs;$(MSBuildThisFileDirectory)IDLs\Enums;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(MSBuildThisFileDirectory)IDLs;$(MSBuildThisFileDirectory)IDLs\Enums;$(MSBuildThisFileDirectory)IDLs\Udk\Operations;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </Midl>
   </ItemDefinitionGroup>
 </Project>

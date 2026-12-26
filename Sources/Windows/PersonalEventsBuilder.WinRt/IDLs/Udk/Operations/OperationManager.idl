@@ -1,9 +1,7 @@
-import "OperationType.idl";
-
-namespace PersonalEventsBuilder.WinRt {
+namespace PersonalEventsBuilder.WinRt.Udk.Operations {
     struct OperationInfo {
         UInt64 Id;
-        PersonalEventsBuilder.WinRt.enums.OperationType OperationType;
+        Int32 OperationTypeId;
         String Detail;
         Boolean Cancellable;
         Boolean CancellationRequested;

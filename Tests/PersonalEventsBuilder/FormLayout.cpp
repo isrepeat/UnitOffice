@@ -644,7 +644,7 @@ namespace tests {
 int main(int argc, char** argv) {
     if (argc == 2 && std::string_view{ argv[1] } == "--personnel") {
         peb::EventBuilder builder;
-        peb::udk::OperationManager manager{ [] {} };
+        peb::udk::operations::OperationManager manager{ [] {} };
         {
             auto load = builder.BeginSourceLoad(manager);
             auto table = load.execute(load.operationScope.StopToken());

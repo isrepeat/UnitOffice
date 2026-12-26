@@ -11,7 +11,7 @@
 #include <vector>
 #include <map>
 
-namespace unitoffice::personaleventsbuilder::core::udk {
+namespace unitoffice::personaleventsbuilder::core::udk::operations {
     // Реестр и области живут в потоке владельца. Рабочие потоки получают только stop_token.
     class OperationManager {
         struct Entry {

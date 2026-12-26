@@ -30,7 +30,7 @@ namespace unitoffice::personaleventsbuilder::core {
         return this->workspace.value();
     }
 
-    udk::Operation<EventBuilder::PersonnelTable_t> EventBuilder::BeginSourceLoad(udk::OperationManager& operationManager) {
+    udk::operations::Operation<EventBuilder::PersonnelTable_t> EventBuilder::BeginSourceLoad(udk::operations::OperationManager& operationManager) {
         return {
             operationManager.BeginOperation({ .operationTypeId = static_cast<int>(enums::OperationType::LoadSources), .cancellable = true }),
             data::PersonnelSource::st_Load,
@@ -40,8 +40,8 @@ namespace unitoffice::personaleventsbuilder::core {
         };
     }
 
-    udk::Operation<EventBuilder::PersonnelTable_t> EventBuilder::BeginSearch(
-        udk::OperationManager& operationManager,
+    udk::operations::Operation<EventBuilder::PersonnelTable_t> EventBuilder::BeginSearch(
+        udk::operations::OperationManager& operationManager,
         enums::RegionId searchField,
         std::wstring text
     ) {

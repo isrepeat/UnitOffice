@@ -9,6 +9,7 @@ using Microsoft.Windows.AppLifecycle;
 
 namespace PersonalEventsBuilder.Controls {
     public sealed partial class WindowTitleBar : UserControl, UDK.IDisposableBase {
+        private UDK.WinUI.Operations.OperationRegistry OperationRegistry => States.AppData.st_AppSessionState.Operations.Registry;
         private static Pages.PageManager st_PageManager => States.AppData.st_AppSessionState.PageManager;
 
         internal event Action? CloseRequested;

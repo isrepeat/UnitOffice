@@ -62,12 +62,12 @@
     <Page Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Pages\WorkspacePage.xaml" Link="Pages\WorkspacePage.xaml" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Pages\WorkspacePage.xaml.cs" Link="Pages\WorkspacePage.xaml.cs" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Pages\WorkspacePageParts\WorkspaceNavigation.cs" Link="Pages\WorkspacePageParts\WorkspaceNavigation.cs" />
-    <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\States\ActiveOperation.cs" Link="States\ActiveOperation.cs" />
-    <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\States\CompletedOperation.cs" Link="States\CompletedOperation.cs" />
+    <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Operations\ActiveOperation.cs" Link="UDK\WinUI\Operations\ActiveOperation.cs" />
+    <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Operations\CompletedOperation.cs" Link="UDK\WinUI\Operations\CompletedOperation.cs" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\States\AppData.cs" Link="States\AppData.cs" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\States\AppSessionState.cs" Link="States\AppSessionState.cs" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\States\Operations.cs" Link="States\Operations.cs" />
-    <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\States\OperationState.cs" Link="States\OperationState.cs" />
+    <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Operations\OperationState.cs" Link="UDK\WinUI\Operations\OperationState.cs" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\States\WorkspaceContentMode.cs" Link="States\WorkspaceContentMode.cs" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\IDisposableBase.cs" Link="UDK\IDisposableBase.cs" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Animations\FrameAnimator.cs" Link="UDK\WinUI\Animations\FrameAnimator.cs" />
@@ -118,9 +118,12 @@
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Navigation\KeyboardShortcut.cs" Link="UDK\WinUI\Navigation\KeyboardShortcut.cs" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Navigation\KeyRepeatDispatcher.cs" Link="UDK\WinUI\Navigation\KeyRepeatDispatcher.cs" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Navigation\NavigationAnchorManager.cs" Link="UDK\WinUI\Navigation\NavigationAnchorManager.cs" />
-    <Page Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Operations\Controls\OperationPresenter.xaml" Link="UDK\WinUI\Operations\Controls\OperationPresenter.xaml" />
-    <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Operations\Controls\OperationPresenter.xaml.cs" Link="UDK\WinUI\Operations\Controls\OperationPresenter.xaml.cs" />
+    <Page Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Controls\OperationPresenter.xaml" Link="Controls\OperationPresenter.xaml" />
+    <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Controls\OperationPresenter.xaml.cs" Link="Controls\OperationPresenter.xaml.cs" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Operations\IOperationState.cs" Link="UDK\WinUI\Operations\IOperationState.cs" />
+    <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Operations\OperationInfo.cs" Link="UDK\WinUI\Operations\OperationInfo.cs" />
+    <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Operations\OperationLabels.cs" Link="UDK\WinUI\Operations\OperationLabels.cs" />
+    <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Operations\OperationRegistry.cs" Link="UDK\WinUI\Operations\OperationRegistry.cs" />
     <Page Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Views\CommandPanel.xaml" Link="Views\CommandPanel.xaml" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Views\CommandPanel.xaml.cs" Link="Views\CommandPanel.xaml.cs" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Views\CommandPanelParts\CommandSurface.cs" Link="Views\CommandPanelParts\CommandSurface.cs" />

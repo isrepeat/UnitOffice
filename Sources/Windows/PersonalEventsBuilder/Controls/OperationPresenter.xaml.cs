@@ -3,14 +3,15 @@ using Windows.Foundation;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 
-namespace UDK.WinUI.Operations.Controls {
+
+namespace PersonalEventsBuilder.Controls {
     public sealed partial class OperationPresenter : UserControl, UDK.IDisposableBase {
-        public IOperationState? OperationState {
-            get => (IOperationState?)this.GetValue(OperationStateProperty);
+        public UDK.WinUI.Operations.IOperationState? OperationState {
+            get => (UDK.WinUI.Operations.IOperationState?)this.GetValue(OperationStateProperty);
             set => this.SetValue(OperationStateProperty, value);
         }
         public static readonly DependencyProperty OperationStateProperty = DependencyProperty.Register(
-            nameof(OperationState), typeof(IOperationState), typeof(OperationPresenter), new PropertyMetadata(null));
+            nameof(OperationState), typeof(UDK.WinUI.Operations.IOperationState), typeof(OperationPresenter), new PropertyMetadata(null));
 
         public FrameworkElement? Child {
             get => (FrameworkElement?)this.GetValue(ChildProperty);

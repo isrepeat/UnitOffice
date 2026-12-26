@@ -2,7 +2,7 @@ using System;
 using System.Diagnostics;
 using System.ComponentModel;
 
-namespace PersonalEventsBuilder.States {
+namespace UDK.WinUI.Operations {
     public sealed class ActiveOperation : INotifyPropertyChanged {
         //
         // INotifyPropertyChanged
@@ -20,21 +20,17 @@ namespace PersonalEventsBuilder.States {
         public double Percent => 100 * this.Progress.GetValueOrDefault();
         public string PercentText => this.Progress?.ToString("P0") ?? string.Empty;
         public double? Progress { get; }
-        public WinRt.enums.OperationType nt_OperationType { get; }
+        public int TypeId { get; }
 
-        public ActiveOperation(WinRt.OperationInfo nt_operationInfo, ActiveOperation? previousOperation) {
+        internal ActiveOperation(OperationInfo operationInfo, ActiveOperation? previousOperation, OperationLabels labels) {
             this.StartedAt = previousOperation?.StartedAt ?? Stopwatch.GetTimestamp();
-            this.Id = nt_operationInfo.Id;
-            this.nt_OperationType = nt_operationInfo.OperationType;
-            this.Title = Localization.UiStrings.st_Get(this.nt_OperationType switch {
-                WinRt.enums.OperationType.SearchCandidates => "Tr_SearchCandidates",
-                WinRt.enums.OperationType.LoadSources => "Tr_LoadSources",
-                _ => "Tr_OperationsTitle",
-            });
-            this.IsCancellationRequested = nt_operationInfo.CancellationRequested;
-            this.CanCancel = nt_operationInfo.Cancellable && !nt_operationInfo.CancellationRequested;
-            this.Detail = nt_operationInfo.CancellationRequested ? Localization.UiStrings.st_Get("Tr_Cancelling") : nt_operationInfo.Detail;
-            this.Progress = nt_operationInfo.Progress >= 0 ? nt_operationInfo.Progress : null;
+            this.Id = operationInfo.Id;
+            this.TypeId = operationInfo.TypeId;
+            this.Title = operationInfo.Title;
+            this.IsCancellationRequested = operationInfo.CancellationRequested;
+            this.CanCancel = operationInfo.Cancellable && !operationInfo.CancellationRequested;
+            this.Detail = operationInfo.CancellationRequested ? labels.Cancelling : operationInfo.Detail;
+            this.Progress = operationInfo.Progress;
         }
 
         //

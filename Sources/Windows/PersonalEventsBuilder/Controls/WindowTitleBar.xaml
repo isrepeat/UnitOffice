@@ -43,7 +43,8 @@
             </MenuBar>
         </TitleBar.Content>
         <TitleBar.RightHeader>
-            <controls:OperationsIndicator Width="72" />
+            <controls:OperationsIndicator Width="72"
+                                            Registry="{x:Bind OperationRegistry}" />
         </TitleBar.RightHeader>
     </TitleBar>
 </UserControl>

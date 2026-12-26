@@ -3,8 +3,10 @@ using System.Linq;
 using System.ComponentModel;
 using System.Collections.Generic;
 
-namespace PersonalEventsBuilder.States {
-    public sealed class OperationState : UDK.WinUI.Operations.IOperationState {
+namespace UDK.WinUI.Operations {
+    public sealed class OperationState : IOperationState {
+        private readonly OperationLabels labels;
+
         //
         // IOperationState
         //
@@ -18,12 +20,12 @@ namespace PersonalEventsBuilder.States {
         public string Description {
             get {
                 if (this.IsCancellationRequested) {
-                    return Localization.UiStrings.st_Get("Tr_Cancelling");
+                    return this.labels.Cancelling;
                 }
                 if (this.ActiveCount == 1) {
                     return this.ActiveOperations[0].Title;
                 }
-                return Localization.UiStrings.st_Get("Tr_OperationsTitle");
+                return this.labels.Active;
             }
         }
 
@@ -39,7 +41,8 @@ namespace PersonalEventsBuilder.States {
         });
         public IReadOnlyList<ActiveOperation> ActiveOperations { get; private set; }
 
-        public OperationState() {
+        internal OperationState(OperationLabels labels) {
+            this.labels = labels;
             this.ActiveOperations = Array.Empty<ActiveOperation>();
         }
 

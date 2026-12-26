@@ -2,7 +2,7 @@
 #include <cstdint>
 #include <string>
 
-namespace unitoffice::personaleventsbuilder::core::udk {
+namespace unitoffice::personaleventsbuilder::core::udk::operations {
     struct OperationInfo {
         std::uint64_t id{};
         std::int32_t operationTypeId{};

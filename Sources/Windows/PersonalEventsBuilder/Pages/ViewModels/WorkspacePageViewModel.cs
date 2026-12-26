@@ -1,7 +1,8 @@
 using System;
-using System.Threading.Tasks;
 using System.ComponentModel;
+using System.Threading.Tasks;
 using Microsoft.UI.Xaml.Input;
+
 using static PersonalEventsBuilder.Interop.Ex.GridLayoutDataEx;
 
 using ModeLayouts = (UDK.WinUI.Grid.GridLayoutData<PersonalEventsBuilder.WinRt.RegionKey> Form, UDK.WinUI.Grid.GridLayoutData<PersonalEventsBuilder.WinRt.RegionKey> Candidates);
@@ -15,8 +16,8 @@ namespace PersonalEventsBuilder.Pages.ViewModels {
 
         public string SourceStatus { get; private set; }
         public string SelectedModeId => this.nt_eventBuilder.SelectedMode.Id;
-        public States.OperationState CandidatesOperationState { get; }
-        public States.OperationState LoadSourcesOperationState { get; }
+        public UDK.WinUI.Operations.OperationState CandidatesOperationState { get; }
+        public UDK.WinUI.Operations.OperationState LoadSourcesOperationState { get; }
         public UDK.WinUI.Grid.GridLayoutData<WinRt.RegionKey> FormLayoutData { get; private set; }
         public UDK.WinUI.Grid.GridLayoutData<WinRt.RegionKey> CandidateLayoutData { get; private set; }
 
@@ -33,8 +34,8 @@ namespace PersonalEventsBuilder.Pages.ViewModels {
         public WorkspacePageViewModel() {
             var operations = States.AppData.st_AppSessionState.Operations;
             this.nt_eventBuilder = new WinRt.EventBuilder(operations.nt_OperationManager);
-            this.CandidatesOperationState = operations.GetOperationState(WinRt.enums.OperationType.SearchCandidates);
-            this.LoadSourcesOperationState = operations.GetOperationState(WinRt.enums.OperationType.LoadSources);
+            this.CandidatesOperationState = operations.GetState(WinRt.enums.OperationType.SearchCandidates);
+            this.LoadSourcesOperationState = operations.GetState(WinRt.enums.OperationType.LoadSources);
             this.SourceStatus = Localization.UiStrings.st_Get("Tr_SourcesMissing");
             (this.FormLayoutData, this.CandidateLayoutData) = this.GetModeLayouts();
 
@@ -59,7 +60,7 @@ namespace PersonalEventsBuilder.Pages.ViewModels {
             this.OnSelectModeCommand.ExecuteRequested -= this.OnSelectMode;
 
             this.CancelSearch();
-            this.CancelOperations(this.LoadSourcesOperationState);
+            States.AppData.st_AppSessionState.Operations.Registry.Cancel(this.LoadSourcesOperationState);
         }
 
         //
@@ -76,17 +77,9 @@ namespace PersonalEventsBuilder.Pages.ViewModels {
             await this.SearchAsync(nt_fieldContent.FormFieldDesc.Id, nt_fieldContent.Value);
         }
 
-        private void CancelOperations(States.OperationState operationState) {
-            foreach (var operation in operationState.ActiveOperations) {
-                if (operation.CanCancel) {
-                    States.AppData.st_AppSessionState.Operations.nt_OperationManager.CancelOperation(operation.Id);
-                }
-            }
-        }
-
         private void CancelSearch() {
             ++this.revision;
-            this.CancelOperations(this.CandidatesOperationState);
+            States.AppData.st_AppSessionState.Operations.Registry.Cancel(this.CandidatesOperationState);
         }
 
         private void SetStatus(string status) {

@@ -1,14 +1,14 @@
 #pragma once
 #include <winrt/Windows.Foundation.h>
 
-#include <UnitOffice/PersonalEventsBuilder.Core/Udk/Operation.h>
+#include <UnitOffice/PersonalEventsBuilder.Core/Udk/Operations/Operation.h>
 
 #include <functional>
 #include <exception>
 #include <optional>
 #include <utility>
 
-namespace unitoffice::personaleventsbuilder::core::udk {
+namespace unitoffice::personaleventsbuilder::core::udk::operations {
     struct OperationRunner {
         template<class TResult>
         static winrt::Windows::Foundation::IAsyncOperation<bool> RunAsync(

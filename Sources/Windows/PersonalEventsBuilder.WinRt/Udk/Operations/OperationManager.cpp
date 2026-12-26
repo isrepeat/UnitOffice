@@ -2,23 +2,23 @@
 
 #include <winrt/Windows.Foundation.h>
 
-#include "OperationManager.g.cpp"
+#include "Udk.Operations.OperationManager.g.cpp"
 
-namespace winrt::PersonalEventsBuilder::WinRt::implementation {
+namespace winrt::PersonalEventsBuilder::WinRt::Udk::Operations::implementation {
     OperationManager::OperationManager()
         : operationManager{ [this] {
             this->changed(*this, nullptr);
         } } {
     }
 
-    winrt::com_array<WinRt::OperationInfo> OperationManager::GetActiveOperations() const {
+    winrt::com_array<Operations::OperationInfo> OperationManager::GetActiveOperations() const {
         const auto activeOperationInfos = this->operationManager.GetActiveOperations();
-        winrt::com_array<WinRt::OperationInfo> operationInfos(activeOperationInfos.size());
+        winrt::com_array<Operations::OperationInfo> operationInfos(activeOperationInfos.size());
         for (std::size_t index = 0; index < activeOperationInfos.size(); ++index) {
             const auto& operationInfo = activeOperationInfos[index];
             operationInfos[index] = {
                 .Id = operationInfo.id,
-                .OperationType = static_cast<WinRt::enums::OperationType>(operationInfo.operationTypeId),
+                .OperationTypeId = operationInfo.operationTypeId,
                 .Detail = winrt::hstring{ operationInfo.detail },
                 .Cancellable = operationInfo.cancellable,
                 .CancellationRequested = operationInfo.cancellationRequested,

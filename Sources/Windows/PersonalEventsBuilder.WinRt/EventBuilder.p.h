@@ -7,7 +7,7 @@
 
 namespace winrt::PersonalEventsBuilder::WinRt::implementation {
     struct EventBuilder : EventBuilderT<EventBuilder> {
-        explicit EventBuilder(WinRt::OperationManager const& operationManager);
+        explicit EventBuilder(WinRt::Udk::Operations::OperationManager const& operationManager);
         Windows::Foundation::IAsyncOperation<bool> LoadSourcesAsync();
         Windows::Foundation::IAsyncOperation<bool> SearchCandidatesAsync(WinRt::enums::RegionId searchField, winrt::hstring text);
         WinRt::IGridLayoutData GetCandidateLayout();
@@ -22,7 +22,7 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation {
         static bool st_InitializeLogging(winrt::hstring const& filePath);
 
     private:
-        WinRt::OperationManager operationManager;
+        WinRt::Udk::Operations::OperationManager operationManager;
         ::unitoffice::personaleventsbuilder::core::EventBuilder eventBuilder;
     };
 }

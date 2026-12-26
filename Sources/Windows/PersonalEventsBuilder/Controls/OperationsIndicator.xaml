@@ -1,7 +1,7 @@
 <UserControl x:Class="PersonalEventsBuilder.Controls.OperationsIndicator"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:states="using:PersonalEventsBuilder.States">
+             xmlns:states="using:UDK.WinUI.Operations">
     <Button x:Uid="Tr_OperationsButton"
             Margin="0,0,8,0"
             Padding="10,4"
@@ -10,14 +10,14 @@
                     Spacing="8">
             <FontIcon FontSize="16"
                       Glyph="&#xE81C;"
-                      Visibility="{x:Bind GlobalOperationState.IsAvailable, Mode=OneWay}" />
+                      Visibility="{x:Bind Registry.GlobalState.IsAvailable, Mode=OneWay}" />
             <ProgressRing Width="16"
-                          Visibility="{x:Bind GlobalOperationState.IsBusy, Mode=OneWay}"
+                          Visibility="{x:Bind Registry.GlobalState.IsBusy, Mode=OneWay}"
                           Height="16"
-                          Foreground="{StaticResource WorkspaceAccentBrush}"
-                          IsActive="{x:Bind GlobalOperationState.IsBusy, Mode=OneWay}" />
-            <TextBlock Visibility="{x:Bind GlobalOperationState.IsBusy, Mode=OneWay}"
-                       Text="{x:Bind GlobalOperationState.ActiveCount, Mode=OneWay}" />
+                          Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                          IsActive="{x:Bind Registry.GlobalState.IsBusy, Mode=OneWay}" />
+            <TextBlock Visibility="{x:Bind Registry.GlobalState.IsBusy, Mode=OneWay}"
+                       Text="{x:Bind Registry.GlobalState.ActiveCount, Mode=OneWay}" />
         </StackPanel>
         <Button.Flyout>
             <Flyout x:Name="OperationsFlyout"
@@ -29,7 +29,7 @@
                     <ScrollViewer MaxHeight="340"
                                   HorizontalScrollMode="Disabled">
                         <StackPanel Spacing="8">
-                            <ItemsControl ItemsSource="{x:Bind GlobalOperationState.ActiveOperations, Mode=OneWay}">
+                            <ItemsControl ItemsSource="{x:Bind Registry.GlobalState.ActiveOperations, Mode=OneWay}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate x:DataType="states:ActiveOperation">
                                         <Grid Padding="0,4,4,12"
@@ -70,7 +70,7 @@
                             </ItemsControl>
                             <TextBlock x:Uid="Tr_OperationHistory"
                                        Style="{StaticResource BodyStrongTextBlockStyle}" />
-                            <ItemsControl ItemsSource="{x:Bind Operations.CompletedOperations}">
+                            <ItemsControl ItemsSource="{x:Bind Registry.History, Mode=OneWay}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate x:DataType="states:CompletedOperation">
                                         <Grid Padding="0,6"
@@ -93,9 +93,9 @@
                     </ScrollViewer>
                     <Button x:Uid="Tr_CancelAllOperations"
                             HorizontalAlignment="Right"
-                            Visibility="{x:Bind GlobalOperationState.IsBusy, Mode=OneWay}"
+                            Visibility="{x:Bind Registry.GlobalState.IsBusy, Mode=OneWay}"
                             Click="OnCancelAll"
-                            IsEnabled="{x:Bind GlobalOperationState.CanCancel, Mode=OneWay}" />
+                            IsEnabled="{x:Bind Registry.GlobalState.CanCancel, Mode=OneWay}" />
                 </StackPanel>
             </Flyout>
         </Button.Flyout>
