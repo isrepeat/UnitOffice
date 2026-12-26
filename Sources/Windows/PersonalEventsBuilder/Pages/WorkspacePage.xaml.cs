@@ -4,12 +4,8 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Navigation;
 
 namespace PersonalEventsBuilder.Pages {
-    public sealed partial class WorkspacePage :
-        Page,
-        IPageKeyHandler,
-        UDK.IDisposableBase {
+    public sealed partial class WorkspacePage : Page, IPageKeyHandler, UDK.IDisposableBase {
         public UDK.WinUI.Grid.GridComposition EventGrids { get; }
-
         public ViewModels.WorkspacePageViewModel WorkspacePageViewModel { get; }
 
         private readonly WorkspacePageParts.WorkspaceNavigation workspaceNavigation;
@@ -69,6 +65,7 @@ namespace PersonalEventsBuilder.Pages {
 
         private void OnInitialLoad(object sender, RoutedEventArgs args) {
             this.Loaded -= this.OnInitialLoad;
+            this.WorkspacePageViewModel.OnLoadSourcesCommand.Execute(null);
             this.Commands.FocusMode(this.WorkspacePageViewModel.SelectedModeId);
         }
     }

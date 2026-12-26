@@ -20,7 +20,7 @@ constexpr auto name = author / &model::Person::fullName;
 
 ## Справочники
 
-[Схема личного состава](../../Sources/PersonalEventsBuilder.Core/Definitions/Personnel.p.h) описывает колонки ШПО. [CandidateSource](../../Sources/PersonalEventsBuilder.Core/Candidates/CandidateSource.p.h) читает найденные строки через `IndexedProjection`. [DeclensionLookup](../../Sources/PersonalEventsBuilder.Core/DataSources/DeclensionLookup.p.h) добавляет формы ФИО по ИПН, звания по именительному падежу и должности по коду. Подробнее см. [поиск кандидатов](FormFields.md#поиск-кандидатов).
+[Схема личного состава](../../Sources/PersonalEventsBuilder.Core/Definitions/Personnel.p.h) описывает колонки ШПО. [PersonnelSource](../../Sources/PersonalEventsBuilder.Core/Data/PersonnelSource.p.h) читает данные листа ОС и отбирает строки по ФИО. Подробнее см. [поиск кандидатов](FormFields.md#поиск-кандидатов).
 
 ## Предпросмотр
 

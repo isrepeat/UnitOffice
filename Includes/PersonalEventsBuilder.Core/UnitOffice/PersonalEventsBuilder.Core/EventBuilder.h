@@ -2,8 +2,10 @@
 #include "Presentation/Workspace/Workspace.h"
 #include "Definitions/EventModes.h"
 #include "Modes/EventModeCatalog.h"
+#include "Udk/Operation.h"
 
 #include <optional>
+#include <memory>
 #include <string>
 #include <array>
 #include <map>
@@ -11,6 +13,8 @@
 namespace unitoffice::personaleventsbuilder::core {
     class EventBuilder {
     public:
+        using PersonnelTable_t = std::shared_ptr<const excel::core::Table<std::wstring>>;
+
         EventBuilder();
 
         //
@@ -21,6 +25,8 @@ namespace unitoffice::personaleventsbuilder::core {
         presentation::workspace::Workspace& GetWorkspace() &;
         const presentation::workspace::Workspace& GetWorkspace() const &;
         const presentation::workspace::Workspace& GetWorkspace() const && = delete;
+        udk::Operation<PersonnelTable_t> BeginSourceLoad(udk::OperationManager& operationManager);
+        udk::Operation<PersonnelTable_t> BeginSearch(udk::OperationManager& operationManager, enums::RegionId searchField, std::wstring text);
         void SelectMode(const EventModeId& eventModeId);
 
     private:
@@ -37,6 +43,7 @@ namespace unitoffice::personaleventsbuilder::core {
         void RestoreFormValues(presentation::workspace::Workspace& workspace) const;
         static bool st_ShouldPreserveValue(enums::GroupId groupId);
 
+        PersonnelTable_t personnel;
         EventModeId selectedMode;
         EventModeCatalog eventModeCatalog;
         std::map<enums::RegionId, std::wstring> mapRegionIdToValue;

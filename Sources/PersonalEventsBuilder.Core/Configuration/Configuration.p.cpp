@@ -12,11 +12,11 @@ namespace unitoffice::personaleventsbuilder::core::configuration {
         constexpr std::string_view defaultXml = R"xml(
             <Configuration>
                 <Excel>
-                    <Workbook id="main" path="Data\Personnel.xlsx">
-                        <Sheet id="personnel" name="Personnel$">
-                            <Column alias="fullName" name="ПІБ"/>
-                            <Column alias="rank" name="Звання"/>
-                            <Column alias="taxId" name="РНОКПП"/>
+                    <Workbook id="main" path="C:\WORK\Windows\Projects\ExcelPrototype\PROJECTS_EXCEL\workbook\Dependencies\ШПО.xlsx">
+                        <Sheet id="personnel" name="ОС$">
+                            <Column alias="fullName" name="Прізвище, ім’я, по батькові"/>
+                            <Column alias="rank" name="Військове звання фактично"/>
+                            <Column alias="taxId" name="ІПН"/>
                         </Sheet>
                         <Sheet id="positions" name="Positions$">
                             <Column alias="code" name="Код"/>

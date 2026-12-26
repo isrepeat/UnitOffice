@@ -47,14 +47,18 @@ namespace unitoffice::personaleventsbuilder::core::presentation::table {
                 columns.push_back(column);
             });
             if (!columns.empty()) {
-                return content::TableContent{ [grid = this->layout, columns](content::TableContent::Data_t& data, std::vector<std::wstring>& captions) {
-                    data = TableLayoutDesc::st_CreateTable(data.get(), columns, captions);
+                return content::TableContent{ [grid = this->layout, columns](
+                    content::TableContent::Data_t& data,
+                    std::vector<std::wstring>& captions,
+                    std::optional<enums::RegionId> searchField
+                ) {
+                    data = TableLayoutDesc::st_CreateTable(data.get(), columns, captions, searchField);
                     return grid.Create(TableData::columns.Count(0), TableData::rows.Count(data->RowCount()));
                 } };
             }
 
             // Для таблицы с динамической осью состав и порядок задаёт сам результат запроса.
-            return content::TableContent{ [grid = this->layout](content::TableContent::Data_t& data, std::vector<std::wstring>& captions) {
+            return content::TableContent{ [grid = this->layout](content::TableContent::Data_t& data, std::vector<std::wstring>& captions, auto) {
                 if (!data) {
                     data = std::make_shared<const Table_t>(Table_t::st_FromRows({}, {}));
                 }
@@ -76,7 +80,8 @@ namespace unitoffice::personaleventsbuilder::core::presentation::table {
         static content::TableContent::Data_t st_CreateTable(
             const Table_t* source,
             const std::vector<TableColumnLayoutDesc>& columns,
-            std::vector<std::wstring>& captions
+            std::vector<std::wstring>& captions,
+            std::optional<enums::RegionId> searchField
         ) {
             // Сначала резервируем все явные имена, включая объявленные после безымянных колонок.
             std::set<std::wstring> reserved;
@@ -84,9 +89,9 @@ namespace unitoffice::personaleventsbuilder::core::presentation::table {
             std::vector<std::optional<Table_t::ColumnView_t>> values;
             for (const auto& column : columns) {
                 const auto& input = column.source;
-                auto& name = names.emplace_back(input.ResultName());
+                auto& name = names.emplace_back(column.resultName ? std::wstring_view{ column.resultName } : input.ResultName());
                 auto& view = values.emplace_back();
-                if (source && (input.index || !input.name.empty())) {
+                if (source && (!column.searchField || column.searchField == searchField) && (input.index || !input.name.empty())) {
                     try {
                         view = source->ColumnAt(input);
                     } catch (const std::out_of_range&) {

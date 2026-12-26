@@ -6,12 +6,40 @@
 
 #include "Interop/GridLayoutInterop.p.h"
 #include "Interop/EventModeInterop.p.h"
+#include "Udk/OperationRunner.p.h"
+#include "OperationManager.p.h"
 #include "WorkspaceLayout.p.h"
 #include "EventBuilder.g.cpp"
 
+#include <utility>
 #include <vector>
 
 namespace winrt::PersonalEventsBuilder::WinRt::implementation {
+    EventBuilder::EventBuilder(WinRt::OperationManager const& operationManager)
+        : operationManager{ operationManager ? operationManager : throw winrt::hresult_invalid_argument() } {
+    }
+
+    Windows::Foundation::IAsyncOperation<bool> EventBuilder::LoadSourcesAsync() {
+        auto lifetime = this->get_strong();
+        auto& manager = winrt::get_self<implementation::OperationManager>(this->operationManager)->operationManager;
+        co_return co_await ::unitoffice::personaleventsbuilder::core::udk::OperationRunner::RunAsync(this->eventBuilder.BeginSourceLoad(manager));
+    }
+
+    Windows::Foundation::IAsyncOperation<bool> EventBuilder::SearchCandidatesAsync(WinRt::enums::RegionId searchField, winrt::hstring text) {
+        auto lifetime = this->get_strong();
+        auto& manager = winrt::get_self<implementation::OperationManager>(this->operationManager)->operationManager;
+        auto operation = this->eventBuilder.BeginSearch(
+            manager,
+            static_cast<::unitoffice::personaleventsbuilder::core::enums::RegionId>(searchField),
+            std::wstring{ text }
+        );
+        co_return co_await ::unitoffice::personaleventsbuilder::core::udk::OperationRunner::RunAsync(std::move(operation));
+    }
+
+    WinRt::IGridLayoutData EventBuilder::GetCandidateLayout() {
+        return interop::ToWinRt(this->eventBuilder.GetWorkspace().GetLayoutData().candidatesTableLayout);
+    }
+
     WinRt::IWorkspaceLayout EventBuilder::GetWorkspaceLayout() {
         return winrt::make<WorkspaceLayout>(this->eventBuilder.GetWorkspace().GetLayoutData());
     }

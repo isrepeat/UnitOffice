@@ -455,15 +455,10 @@ const auto firstNameCell = result.GetArea(1, 1);
 
 ### Как таблица кандидатов совпадает с полями формы
 
-В [CandidatesTableComposition.p.h](../../Sources/PersonalEventsBuilder.Core/Presentation/Workspace/Composition/CandidatesTableComposition.p.h) фиксированные колонки используют границы полей основной строки формы. Ниже показаны первые пять колонок основной группы. Четыре получают значения из выборки. Между ИНН и названием должности объявлена дополнительная колонка для кода.
+В [CandidatesTableComposition.p.h](../../Sources/PersonalEventsBuilder.Core/Presentation/Workspace/Composition/CandidatesTableComposition.p.h) фиксированные колонки используют границы полей основной строки формы. Ниже показаны первые пять колонок основной группы. Все пять получают значения из ШПО. Код и название должности занимают отдельные колонки.
 
 ```cpp
 using Fields_t = definitions::Personnel::Fields;
-
-static constexpr table::TableColumnLayoutDesc positionCode{
-    .source = { .alias = L"positionCode" },
-    .caption = L"",
-};
 
 static constexpr auto candidateColumns = Grid_t::st_Columns(
     Columns_t::rank.AlignHorizontallyTo(
@@ -475,7 +470,7 @@ static constexpr auto candidateColumns = Grid_t::st_Columns(
     Columns_t::taxId.AlignHorizontallyTo(
         Form_t::primary.GetHorizontalRange(Fields_t::taxId)
     ),
-    positionCode.AlignHorizontallyTo(
+    Columns_t::positionCode.AlignHorizontallyTo(
         Form_t::primary.GetHorizontalRange(Fields_t::positionCode)
     ),
     Columns_t::position.AlignHorizontallyTo(
@@ -505,7 +500,7 @@ static constexpr auto candidateGroups = Grid_t::st_Compose(
 └────────┴────────┴────────┴────────┴────────┘
 Таблица кандидатов
 ┌────────┬────────┬────────┬────────┬────────┐
-│ Звание │  ФИО   │  ИНН   │        │Посада  │
+│ Звание │  ФИО   │  ИНН   │  Код   │Посада  │
 ├────────┼────────┼────────┼────────┼────────┤
 │        │        │        │        │        │
 └────────┴────────┴────────┴────────┴────────┘
@@ -517,7 +512,7 @@ static constexpr auto candidateGroups = Grid_t::st_Compose(
 |---|---|---|
 | `{ .name = L"ПІБ", .alias = L"fullName" }` | Значения из колонки запроса `fullName` | `fullName` |
 | `{ .index = 1 }` | Значения второй колонки | Имя из метаданных источника после загрузки |
-| `{ .alias = L"positionCode" }` | Пустые строки | `positionCode` |
+| `{ .alias = L"incomingDate" }` | Пустые строки | `incomingDate` |
 | `{}` | Пустые строки | Первое свободное имя `Column1`, `Column2` и далее |
 
 Индекс отсчитывается с нуля. При наличии имени и псевдонима поиск в результате запроса использует `ResultName()`. Явные имена резервируются до автоматической нумерации. Пропуск диапазона в геометрии сам по себе колонку не создаёт.
@@ -550,14 +545,14 @@ static constexpr auto columns = Grid_t::st_Columns(
 
 ```text
                             Left   Primary                     Right
-Убытие на лечение                | 1 2 3 · 4 · · · · · · · · | ·
-Прибытие из ежегодного отпуска · | 1 2 3 · 4 · · · · · · · · | ·
-С лечения в лечебный отпуск    · | 1 2 3 · 4 · · · · · · · · | · ·
+Убытие на лечение                | 1 2 3 4 5 · · · · · · · · | ·
+Прибытие из ежегодного отпуска · | 1 2 3 4 5 · · · · · · · · | ·
+С лечения в лечебный отпуск    · | 1 2 3 4 5 · · · · · · · · | · ·
 ```
 
 ### Обновление отображаемой таблицы
 
-`Workspace::UpdateCandidates` принимает готовую выборку в Core и заменяет данные таблицы целиком. WinUI получает раскладку `nt_workspace.Candidates` через WinRT. В Debug при запуске и смене режима `EventBuilder::SelectMode` загружает три строки из [CandidateSample.p.h](../../Sources/PersonalEventsBuilder.Core/Data/CandidateSample.p.h). Для отключения передайте MSBuild `/p:EnableCandidateSample=false`. В остальных конфигурациях выборка по умолчанию отключена и до загрузки данных видны только заголовки. При отдельной компиляции теста FormLayout через cl добавляйте `/DPEB_CANDIDATE_SAMPLE`, если Core собран с тестовой выборкой.
+`Workspace::UpdateCandidates` принимает готовую выборку в Core и заменяет данные таблицы целиком. WinUI получает раскладку `nt_workspace.Candidates` через WinRT. [Поиск по ШПО](FormFields.md#поиск-кандидатов) использует поле, в котором подтверждён ввод. Для `ПІБ` заполняются звание, ФИО, ИПН, код и название должности. Для `Рапорт.ПІБ` заполняются только `reportRank`, `reportName` и `reportPositionCode`. В декларации колонки `searchField` выбирает поле поиска, а `resultName` позволяет использовать одну исходную колонку ШПО под разными именами. При смене поля остальные ячейки результата остаются пустыми.
 
 У формы и таблицы отдельные раскладки в `Workspace`. Их связывают общие координаты. При поступлении данных `TableContent::SetData` обновляет внутреннюю геометрию. Следующий `Arrange()` учитывает новую высоту региона при размещении соседних групп.
 

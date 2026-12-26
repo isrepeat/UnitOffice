@@ -1,8 +1,7 @@
 #include "UnitOffice/PersonalEventsBuilder.Core/EventBuilder.h"
 
-#if defined(PEB_CANDIDATE_SAMPLE)
-#include "Data/CandidateSample.p.h"
-#endif
+#include "Enums/OperationType.p.h"
+#include "Data/PersonnelSource.p.h"
 
 #include <algorithm>
 #include <utility>
@@ -31,6 +30,38 @@ namespace unitoffice::personaleventsbuilder::core {
         return this->workspace.value();
     }
 
+    udk::Operation<EventBuilder::PersonnelTable_t> EventBuilder::BeginSourceLoad(udk::OperationManager& operationManager) {
+        return {
+            operationManager.BeginOperation({ .operationTypeId = static_cast<int>(enums::OperationType::LoadSources), .cancellable = true }),
+            data::PersonnelSource::st_Load,
+            [this](PersonnelTable_t table) {
+                this->personnel = std::move(table);
+            },
+        };
+    }
+
+    udk::Operation<EventBuilder::PersonnelTable_t> EventBuilder::BeginSearch(
+        udk::OperationManager& operationManager,
+        enums::RegionId searchField,
+        std::wstring text
+    ) {
+        if (searchField != enums::RegionId::FieldName && searchField != enums::RegionId::FieldReportName) {
+            throw std::invalid_argument("Unknown candidate search field");
+        }
+        if (!this->personnel) {
+            throw std::logic_error("Personnel source is not loaded");
+        }
+        return {
+            operationManager.BeginOperation({ .operationTypeId = static_cast<int>(enums::OperationType::SearchCandidates), .cancellable = true }),
+            [table = this->personnel, text = std::move(text)](std::stop_token stopToken) {
+                return data::PersonnelSource::st_Find(*table, text, stopToken);
+            },
+            [this, searchField](PersonnelTable_t table) {
+                this->GetWorkspace().UpdateCandidates(std::move(table), searchField);
+            },
+        };
+    }
+
     void EventBuilder::SelectMode(const EventModeId& eventModeId) {
         // Сохраняем только поля текущей формы. Значения отсутствующих полей остаются в словаре.
         const auto& mode = this->eventModeCatalog.Find(eventModeId);
@@ -39,10 +70,6 @@ namespace unitoffice::personaleventsbuilder::core {
         // Подготавливаем обе раскладки до замены текущих.
         presentation::workspace::Workspace nextWorkspace{ mode };
         this->RestoreFormValues(nextWorkspace);
-
-#if defined(PEB_CANDIDATE_SAMPLE)
-        nextWorkspace.UpdateCandidates(data::CandidateSample::st_GetData());
-#endif
 
         this->workspace = std::move(nextWorkspace);
         this->selectedMode = mode.id;

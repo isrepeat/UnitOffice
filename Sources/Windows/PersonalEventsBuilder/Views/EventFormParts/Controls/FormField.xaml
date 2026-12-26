@@ -1,21 +1,41 @@
 <UserControl x:Class="PersonalEventsBuilder.Views.EventFormParts.Controls.FormField"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             IsTabStop="False"
              UseSystemFocusVisuals="False"
+             IsTabStop="False"
              AutomationProperties.Name="{x:Bind Caption, Mode=OneWay}">
     <Grid DataContext="{x:Bind}"
           Margin="2,1"
           Background="{Binding FieldBrush}"
           RowDefinitions="Auto,*">
+        <VisualStateManager.VisualStateGroups>
+            <VisualStateGroup x:Name="FieldStates">
+                <VisualState x:Name="RegularField" />
+                <VisualState x:Name="CandidateSearchField">
+                    <VisualState.Setters>
+                        <Setter Value="{StaticResource CandidateSearchFieldBrush}"
+                                Target="ValueArea.Background" />
+                        <Setter Value="{StaticResource CandidateSearchHeaderBrush}"
+                                Target="Header.Background" />
+                        <Setter Value="{StaticResource CandidateSearchCaptionBrush}"
+                                Target="HeaderText.Foreground" />
+                        <Setter Value="SemiBold"
+                                Target="HeaderText.FontWeight" />
+                        <Setter Value="Visible"
+                                Target="SearchIcon.Visibility" />
+                    </VisualState.Setters>
+                </VisualState>
+            </VisualStateGroup>
+        </VisualStateManager.VisualStateGroups>
         <Border x:Name="Header"
                 Height="40"
                 Padding="2,0"
                 Background="{StaticResource FormFieldHeaderBrush}"
                 BorderBrush="{StaticResource GridLineBrush}"
                 BorderThickness="1,1,1,0">
-            <Grid HorizontalAlignment="Center"
-                  VerticalAlignment="Center">
+            <Grid VerticalAlignment="Center"
+                  HorizontalAlignment="Center"
+                  ColumnDefinitions="*,Auto">
                 <TextBlock x:Name="HeaderText"
                            VerticalAlignment="Center"
                            FontSize="11"
@@ -25,16 +45,26 @@
                            TextAlignment="Center"
                            LineStackingStrategy="BlockLineHeight"
                            Text="{Binding Caption}" />
+                <FontIcon x:Name="SearchIcon"
+                          Grid.Column="1"
+                          Margin="6,0,0,0"
+                          VerticalAlignment="Center"
+                          FontSize="13"
+                          Foreground="{StaticResource CandidateSearchIconBrush}"
+                          Glyph="&#xE721;"
+                          Visibility="Collapsed"
+                          IsHitTestVisible="False"
+                          AutomationProperties.AccessibilityView="Raw" />
             </Grid>
         </Border>
         <TextBlock x:Name="ReadOnlyText"
-                   MaxLines="3"
-                   TextTrimming="CharacterEllipsis"
                    Grid.Row="1"
                    VerticalAlignment="Center"
                    Style="{StaticResource WorkspaceValueTextStyle}"
-                   Visibility="Collapsed"
-                   Text="{Binding Value}" />
+                   MaxLines="3"
+                   TextTrimming="CharacterEllipsis"
+                   Text="{Binding Value}"
+                   Visibility="Collapsed" />
         <Grid x:Name="ValueArea"
               Grid.Row="1">
             <Border x:Name="Display"
@@ -42,10 +72,10 @@
                     BorderBrush="{StaticResource GridLineBrush}"
                     BorderThickness="1">
                 <TextBlock VerticalAlignment="Center"
-                           MaxLines="3"
-                           TextTrimming="CharacterEllipsis"
-                           Foreground="{StaticResource SectionTabTextBrush}"
                            Style="{StaticResource WorkspaceValueTextStyle}"
+                           MaxLines="3"
+                           Foreground="{StaticResource SectionTabTextBrush}"
+                           TextTrimming="CharacterEllipsis"
                            Text="{Binding Value}" />
             </Border>
         </Grid>

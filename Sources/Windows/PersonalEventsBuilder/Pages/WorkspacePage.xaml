@@ -6,11 +6,12 @@
       xmlns:udkLayout="using:UDK.WinUI.Layout"
       xmlns:udkGridControls="using:UDK.WinUI.Grid.Controls"
       xmlns:udkLayoutControls="using:UDK.WinUI.Layout.Controls"
+      xmlns:udkOperationsControls="using:UDK.WinUI.Operations.Controls"
       Style="{StaticResource WorkspacePageStyle}">
     <Grid>
         <udkLayoutControls:WorkspaceHost x:Name="Workspace"
-                                         IsTabStop="True"
-                                         UseSystemFocusVisuals="False">
+                                         UseSystemFocusVisuals="False"
+                                         IsTabStop="True">
             <udkLayoutControls:WorkspaceHost.Resources>
                 <x:Double x:Key="MainSplitterThickness">5</x:Double>
                 <x:Double x:Key="MainSplitterHitTestSize">18</x:Double>
@@ -33,7 +34,18 @@
                                             HitTestSize="{StaticResource MainSplitterHitTestSize}" />
                         <udkLayout:Zone Style="{StaticResource ZonePanelStyle}"
                                         Size="9*">
-                            <Grid />
+                            <StackPanel Margin="6"
+                                        Spacing="6">
+                                <TextBlock x:Uid="Tr_NewEventLabel"
+                                           HorizontalAlignment="Center" />
+                                <Button Padding="4,6"
+                                        HorizontalAlignment="Stretch"
+                                        Command="{Binding OnLoadSourcesCommand}"
+                                        IsEnabled="{Binding LoadSourcesOperationState.IsAvailable}" />
+                                <TextBlock Style="{StaticResource CaptionTextBlockStyle}"
+                                           TextWrapping="Wrap"
+                                           Text="{Binding SourceStatus}" />
+                            </StackPanel>
                         </udkLayout:Zone>
                         <udkLayout:Splitter Thickness="{StaticResource MainSplitterThickness}"
                                             HitTestSize="{StaticResource MainSplitterHitTestSize}" />
@@ -53,10 +65,11 @@
                                         Title="Форма події"
                                         CanCollapse="False">
                             <views:WorkspaceGrid x:Name="EventForm"
-                                             Composition="{x:Bind EventGrids}"
-                                             GridLayoutData="{Binding FormLayoutData}"
-                                             CompositionOrder="0"
-                                             OnAddDocumentCommand="{Binding OnAddDocumentCommand}">
+                                                 Composition="{x:Bind EventGrids}"
+                                                 GridLayoutData="{Binding FormLayoutData}"
+                                                 CompositionOrder="0"
+                                                 OnAddDocumentCommand="{Binding OnAddDocumentCommand}"
+                                                 OnConfirmFieldCommand="{Binding OnConfirmFieldCommand}">
                                 <views:WorkspaceGrid.RowAxis>
                                     <udkGrid:GridAxis Step="30" />
                                 </views:WorkspaceGrid.RowAxis>
@@ -68,17 +81,20 @@
                                         Style="{StaticResource ZonePanelStyle}"
                                         Size="Auto"
                                         Title="Кандидати">
-                            <Grid MinHeight="144">
-                                <views:WorkspaceGrid VerticalAlignment="Top"
-                                                 Composition="{x:Bind EventGrids}"
-                                                 GridLayoutData="{Binding CandidateLayoutData}"
-                                                 CompositionOrder="1"
-                                                 OnAddDocumentCommand="{Binding OnAddDocumentCommand}">
-                                    <views:WorkspaceGrid.RowAxis>
-                                        <udkGrid:GridAxis Step="8" />
-                                    </views:WorkspaceGrid.RowAxis>
-                                </views:WorkspaceGrid>
-                            </Grid>
+                            <udkOperationsControls:OperationPresenter MinHeight="144"
+                                                                      OperationState="{Binding CandidatesOperationState}">
+                                <udkOperationsControls:OperationPresenter.Child>
+                                    <views:WorkspaceGrid VerticalAlignment="Top"
+                                                         Composition="{x:Bind EventGrids}"
+                                                         GridLayoutData="{Binding CandidateLayoutData}"
+                                                         CompositionOrder="1"
+                                                         OnAddDocumentCommand="{Binding OnAddDocumentCommand}">
+                                        <views:WorkspaceGrid.RowAxis>
+                                            <udkGrid:GridAxis Step="8" />
+                                        </views:WorkspaceGrid.RowAxis>
+                                    </views:WorkspaceGrid>
+                                </udkOperationsControls:OperationPresenter.Child>
+                            </udkOperationsControls:OperationPresenter>
                         </udkLayout:Zone>
                     </udkLayout:Zone>
                 </udkLayout:Zone>

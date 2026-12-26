@@ -18,7 +18,7 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
         // Api
         //
         void AddDocument();
-        void UpdateCandidates(std::shared_ptr<const excel::core::Table<std::wstring>> data);
+        void UpdateCandidates(std::shared_ptr<const excel::core::Table<std::wstring>> data, enums::RegionId searchField);
         WorkspaceLayoutData GetLayoutData() const &;
         WorkspaceLayoutData GetLayoutData() const && = delete;
 

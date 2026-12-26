@@ -26,6 +26,7 @@ namespace unitoffice::personaleventsbuilder::core::definitions {
                 static constexpr excel::core::Column fullName{ .name = L"ПІБ", .alias = L"fullName" };
                 static constexpr excel::core::Column rank{ .name = L"Звання", .alias = L"rank" };
                 static constexpr excel::core::Column taxId{ .name = L"РНОКПП", .alias = L"taxId" };
+                static constexpr excel::core::Column positionCode{ .name = L"Код посади", .alias = L"positionCode" };
                 static constexpr excel::core::Column position{ .name = L"Посада", .alias = L"position" };
             };
 
@@ -40,13 +41,16 @@ namespace unitoffice::personaleventsbuilder::core::definitions {
                             {0:name} AS {0:alias},
                             {1:name} AS {1:alias},
                             {2:name} AS {2:alias},
-                            {3:name} AS {3:alias}
-                        FROM {4:name}
+                            {3:name} AS {3:alias},
+                            {4:name} AS {4:alias}
+                        FROM {5:name}
+                        ORDER BY {0:name}, {2:name}
                     )",
                     Columns::fullName,
                     Columns::rank,
                     Columns::taxId,
                     Columns::position,
+                    Columns::positionCode,
                     sheet,
                 };
 
@@ -98,6 +102,7 @@ namespace unitoffice::personaleventsbuilder::core::definitions {
             static constexpr form::FormFieldLayoutDesc name{
                 .regionId = enums::RegionId::FieldName,
                 .caption = L"Tr_Field_person_fullName",
+                .triggersCandidateSearch = true,
             };
             static constexpr form::FormFieldLayoutDesc taxId{
                 .regionId = enums::RegionId::FieldTaxId,
@@ -118,6 +123,7 @@ namespace unitoffice::personaleventsbuilder::core::definitions {
             static constexpr form::FormFieldLayoutDesc reportName{
                 .regionId = enums::RegionId::FieldReportName,
                 .caption = L"Tr_Field_report_fullName",
+                .triggersCandidateSearch = true,
             };
             static constexpr form::FormFieldLayoutDesc reportPositionCode{
                 .regionId = enums::RegionId::FieldReportPositionCode,
@@ -134,21 +140,48 @@ namespace unitoffice::personaleventsbuilder::core::definitions {
         };
 
         struct Columns {
+            static constexpr presentation::table::TableColumnLayoutDesc reportRank{
+                .source = Source::Columns::rank,
+                .caption = Fields::reportRank.caption,
+                .searchField = Fields::reportName.regionId,
+                .resultName = L"reportRank",
+            };
+            static constexpr presentation::table::TableColumnLayoutDesc reportName{
+                .source = Source::Columns::fullName,
+                .caption = Fields::reportName.caption,
+                .searchField = Fields::reportName.regionId,
+                .resultName = L"reportName",
+            };
+            static constexpr presentation::table::TableColumnLayoutDesc reportPositionCode{
+                .source = Source::Columns::positionCode,
+                .caption = Fields::reportPositionCode.caption,
+                .searchField = Fields::reportName.regionId,
+                .resultName = L"reportPositionCode",
+            };
             static constexpr presentation::table::TableColumnLayoutDesc rank{
                 .source = Source::Columns::rank,
                 .caption = Fields::rank.caption,
+                .searchField = Fields::name.regionId,
             };
             static constexpr presentation::table::TableColumnLayoutDesc fullName{
                 .source = Source::Columns::fullName,
                 .caption = Fields::name.caption,
+                .searchField = Fields::name.regionId,
             };
             static constexpr presentation::table::TableColumnLayoutDesc taxId{
                 .source = Source::Columns::taxId,
                 .caption = Fields::taxId.caption,
+                .searchField = Fields::name.regionId,
+            };
+            static constexpr presentation::table::TableColumnLayoutDesc positionCode{
+                .source = Source::Columns::positionCode,
+                .caption = Fields::positionCode.caption,
+                .searchField = Fields::name.regionId,
             };
             static constexpr presentation::table::TableColumnLayoutDesc position{
                 .source = Source::Columns::position,
                 .caption = Fields::positionTitle.caption,
+                .searchField = Fields::name.regionId,
             };
         };
     };

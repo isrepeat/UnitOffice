@@ -45,8 +45,10 @@ namespace tests {
     void CheckSources() {
         const auto config = Configuration_t::LoadDefault();
         const auto source = Source_t::Resolve(config, Source_t::Queries::load);
-        assert(source.path == LR"(Data\Personnel.xlsx)" && source.id == L"personnel");
-        assert(source.sql == Source_t::Queries::load.BuildSql());
+        assert(source.path.ends_with(L"ШПО.xlsx") && source.id == L"personnel");
+        assert(source.sql.find(L"FROM [ОС$]") != std::wstring::npos);
+        assert(source.sql.find(L"[Прізвище, ім’я, по батькові] AS [fullName]") != std::wstring::npos);
+        assert(source.sql.find(L"[Код посади] AS [positionCode]") != std::wstring::npos);
         assert(config.GetWorkbook(L"main").GetSheet(L"positions").columns.size() == 2);
 
         constexpr auto text = R"xml(

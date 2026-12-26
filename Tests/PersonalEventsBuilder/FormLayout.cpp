@@ -641,7 +641,35 @@ namespace tests {
     static_assert(std::get<2>(composition.groups).direction == framework::grid::enums::GridDirection::Above);
 }
 
-int main() {
+int main(int argc, char** argv) {
+    if (argc == 2 && std::string_view{ argv[1] } == "--personnel") {
+        peb::EventBuilder builder;
+        peb::udk::OperationManager manager{ [] {} };
+        {
+            auto load = builder.BeginSourceLoad(manager);
+            auto table = load.execute(load.operationScope.StopToken());
+            assert(table && table->RowCount() > 0 && table->ColumnCount() == 5);
+            load.apply(std::move(table));
+        }
+        {
+            auto search = builder.BeginSearch(manager, RegionId_t::FieldName, L"  бОнД ");
+            auto results = search.execute(search.operationScope.StopToken());
+            assert(results && results->RowCount() > 0 && results->RowCount() <= 50);
+            const auto count = results->RowCount();
+            search.apply(std::move(results));
+            const auto& layout = builder.GetWorkspace().GetLayoutData().candidatesTableLayout;
+            assert(layout.entries.front().region.content.Get<content::TableContent>().GetData()->RowCount() == count);
+        }
+        {
+            auto clear = builder.BeginSearch(manager, RegionId_t::FieldName, L"Б");
+            assert(clear.execute(clear.operationScope.StopToken())->RowCount() == 0);
+            manager.CancelOperation(clear.operationScope.Id());
+            assert(clear.operationScope.StopToken().stop_requested());
+        }
+        assert(manager.GetActiveOperations().empty());
+        return 0;
+    }
+
     tests::CheckRangeReferences();
     tests::CheckComposition();
     tests::CheckGeometry();
@@ -670,12 +698,7 @@ int main() {
         assert(readOnlyField.GetValue().empty());
     }
 
-#if defined(PEB_CANDIDATE_SAMPLE)
-    constexpr std::size_t expectedRows = 3;
-#else
-    constexpr std::size_t expectedRows = 0;
-#endif
-    constexpr int expectedHeight = 5 + 6 * expectedRows;
+    constexpr int expectedHeight = 5;
     peb::EventBuilder eventBuilder;
     assert(eventBuilder.GetWorkspace().GetLayoutData().candidatesTableLayout.entries.front().region.bounds.height == expectedHeight);
     assert(eventBuilder.SelectedMode().id == peb::Modes::StatusChange::st_TreatmentToMedicalLeave);
@@ -697,10 +720,7 @@ int main() {
         const auto& candidates = eventBuilder.GetWorkspace().GetLayoutData().candidatesTableLayout;
         const auto& candidateRegion = candidates.entries.at(0).region;
         const auto& candidateTable = candidateRegion.content.Get<content::TableContent>();
-        assert(candidateTable.GetData()->RowCount() == expectedRows);
-#if defined(PEB_CANDIDATE_SAMPLE)
-        assert(candidateTable.GetData()->RowAt(0)[unitoffice::excel::core::Column{ .name = L"taxId" }] == L"TEST-001");
-#endif
+        assert(candidateTable.GetData()->RowCount() == 0);
         auto formRow = rankRegion->bounds;
         std::size_t fieldCount = 0;
         for (const auto& entry : layout.entries) {
@@ -750,13 +770,27 @@ int main() {
     using Table_t = unitoffice::excel::core::Table<std::wstring>;
     const auto& initialCandidates = workspace.GetLayoutData().candidatesTableLayout;
     assert(initialCandidates.entries.front().region.bounds.height == expectedHeight);
-    std::vector<Table_t::Row_t> rows(5, Table_t::Row_t(4));
-    rows.front() = { L"Commander", L"Кандидат 1", L"123", L"Captain" };
+    std::vector<Table_t::Row_t> rows(5, Table_t::Row_t(5));
+    rows.front() = { L"Commander", L"Кандидат 1", L"123", L"Captain", L"101" };
     const auto source = std::make_shared<const Table_t>(Table_t::st_FromRows(
-        { L"position", L"fullName", L"taxId", L"rank" },
+        { L"position", L"fullName", L"taxId", L"rank", L"positionCode" },
         std::move(rows)
     ));
-    workspace.UpdateCandidates(source);
+    // У рапортующего берём только звание, ФИО и код должности.
+    workspace.UpdateCandidates(source, RegionId_t::FieldReportName);
+    const auto& report = workspace.GetLayoutData().candidatesTableLayout.entries.front().region.content.Get<content::TableContent>();
+    const auto reportData = report.GetData();
+    const auto reportRow = reportData->RowAt(0);
+    for (std::size_t i = 0; i < reportData->ColumnCount(); ++i) {
+        if (i < 5 || i > 7) {
+            assert(reportRow[i].empty());
+        }
+    }
+    assert(reportRow[5] == L"Captain" && reportRow[6] == L"Кандидат 1" && reportRow[7] == L"101");
+    assert(reportData->ColumnAt(6).Metadata() == L"reportName");
+
+    // Повторный поиск по основному полю очищает колонки рапортующего.
+    workspace.UpdateCandidates(source, RegionId_t::FieldName);
     const auto& firstCandidates = workspace.GetLayoutData().candidatesTableLayout;
     assert(firstCandidates.entries.size() == 1);
     const auto& region = firstCandidates.entries.front().region;
@@ -776,14 +810,16 @@ int main() {
     assert(table.GetCaptions().at(4) == L"Tr_Field_position_title");
     assert(table.GetData()->ColumnAt(4).Metadata() == L"position");
     assert(table.GetData()->RowAt(0)[0] == L"Captain");
-    assert(table.GetData()->RowAt(0)[3].empty());
+    assert(table.GetData()->RowAt(0)[3] == L"101");
     assert(table.GetData()->RowAt(0)[4] == L"Commander");
+    assert(table.GetData()->RowAt(0)[5].empty() && table.GetData()->RowAt(0)[6].empty() && table.GetData()->RowAt(0)[7].empty());
+    assert(reportRow[6] == L"Кандидат 1");
     assert((table.GetGeometry().rows == std::vector<framework::grid::geometry::GridRange>{ { 0, 5 }, { 5, 6 }, { 11, 6 }, { 17, 6 }, { 23, 6 }, { 29, 6 } }));
     assert(region.bounds.x == 0 && region.bounds.width == 14);
     assert(region.bounds.height == 35);
 
     // Проверяем геометрию со смещением через обычное создание содержимого.
-    content::TableContent shifted{ [&](auto& data, auto& captions) {
+    content::TableContent shifted{ [&](auto& data, auto& captions, auto) {
         const bool updating = data != nullptr;
         data = table.GetData();
         captions = table.GetCaptions();

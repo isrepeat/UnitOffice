@@ -1,3 +1,4 @@
+using System.Windows.Input;
 using Windows.UI.Core;
 using Windows.System;
 using Microsoft.UI.Xaml;
@@ -51,10 +52,22 @@ namespace PersonalEventsBuilder.Views.EventFormParts.Controls {
             }
         }
 
-        internal UDK.WinUI.Grid.GridArea NavigationBounds { get; set; }
+        private bool triggersCandidateSearch;
+        public bool TriggersCandidateSearch {
+            get => this.triggersCandidateSearch;
+            set {
+                this.triggersCandidateSearch = value;
+                VisualStateManager.GoToState(this, value ? "CandidateSearchField" : "RegularField", false);
+            }
+        }
+
+        public object? ConfirmParameter { get; set; }
+        public UDK.WinUI.Grid.GridArea NavigationBounds { get; set; }
 
         private Control? returnFocus;
         private FormFieldEditor? activeEditor;
+
+        public ICommand? OnConfirmFieldCommand { get; set; }
 
         public FormField() {
             this.InitializeComponent();
@@ -76,15 +89,15 @@ namespace PersonalEventsBuilder.Views.EventFormParts.Controls {
         }
 
         //
-        // Internal
+        // Api
         //
-        internal void ConfirmInput() {
+        public void ConfirmInput() {
             if (this.activeEditor is { } editor) {
                 this.FinishInput(editor.Text, restoreFocus: false);
             }
         }
 
-        internal bool HandleKey(FormFieldEditor formFieldEditor, VirtualKey key) {
+        public bool HandleKey(FormFieldEditor formFieldEditor, VirtualKey key) {
             if (this.IsReadOnly) {
                 return false;
             }
@@ -105,22 +118,27 @@ namespace PersonalEventsBuilder.Views.EventFormParts.Controls {
                         this.FinishInput(this.activeEditor.Text);
                     }
                     return true;
+                case VirtualKey.Enter when this.TriggersCandidateSearch:
+                    return this.ConfirmField();
                 default:
                     return false;
             }
         }
 
-        internal bool HandleCharacter(FormFieldEditor formFieldEditor, char character) {
+        public bool HandleCharacter(FormFieldEditor formFieldEditor, char character) {
             return !char.IsControl(character) && this.OpenEditor(formFieldEditor, character.ToString(), FocusState.Keyboard, quickInput: true);
         }
 
-        internal bool BeginEditing(FormFieldEditor formFieldEditor, FocusState focusState) {
+        public bool BeginEditing(FormFieldEditor formFieldEditor, FocusState focusState) {
             if (this.activeEditor != null) {
                 return this.activeEditor.TryEditText();
             }
             return this.OpenEditor(formFieldEditor, this.Value, focusState, quickInput: false);
         }
 
+        //
+        // Internal
+        //
         private bool OpenEditor(FormFieldEditor formFieldEditor, string text, FocusState focusState, bool quickInput) {
             if (this.IsReadOnly || !this.IsLoaded || formFieldEditor.Parent != null) {
                 return false;
@@ -159,7 +177,7 @@ namespace PersonalEventsBuilder.Views.EventFormParts.Controls {
 
         private void OnEditorLostFocus(object sender, RoutedEventArgs args) {
             if (this.activeEditor is { } editor && ReferenceEquals(sender, editor)) {
-                this.FinishInput(editor.IsQuickInput ? editor.Text : null, restoreFocus: false);
+                this.FinishInput(editor.IsQuickInput || this.TriggersCandidateSearch ? editor.Text : null, restoreFocus: false);
             }
         }
 
@@ -170,10 +188,19 @@ namespace PersonalEventsBuilder.Views.EventFormParts.Controls {
                 if (confirmedText != this.Value) {
                     this.Value = confirmedText;
                 }
+                this.ConfirmField();
             }
             if (restoreFocus) {
                 target?.Focus(FocusState.Keyboard);
             }
+        }
+
+        private bool ConfirmField() {
+            if (!this.TriggersCandidateSearch || this.OnConfirmFieldCommand is not { } command || !command.CanExecute(this.ConfirmParameter)) {
+                return false;
+            }
+            command.Execute(this.ConfirmParameter);
+            return true;
         }
 
         private void CloseEditor() {
@@ -182,10 +209,10 @@ namespace PersonalEventsBuilder.Views.EventFormParts.Controls {
             }
             this.returnFocus = null;
             this.activeEditor = null;
-            this.Unloaded -= this.OnFieldUnloaded;
-            this.DataContextChanged -= this.OnFieldDataContextChanged;
-            editor.PreviewKeyDown -= this.OnEditorPreviewKeyDown;
             editor.LostFocus -= this.OnEditorLostFocus;
+            editor.PreviewKeyDown -= this.OnEditorPreviewKeyDown;
+            this.DataContextChanged -= this.OnFieldDataContextChanged;
+            this.Unloaded -= this.OnFieldUnloaded;
             this.ValueArea.Children.Remove(editor);
             editor.Text = string.Empty;
             AutomationProperties.SetName(editor, string.Empty);

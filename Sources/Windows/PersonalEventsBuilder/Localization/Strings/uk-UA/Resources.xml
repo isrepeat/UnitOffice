@@ -127,6 +127,14 @@
   <string id="Tr_OperationFailed">Помилка</string>
   <string id="Tr_OperationHistory.Text">Історія за сеанс</string>
   <string id="Tr_Cancelling">Скасування…</string>
+  <string id="Tr_LoadSources">Завантаження джерел</string>
+  <string id="Tr_LoadButton">Завантажити джерела</string>
+  <string id="Tr_RefreshButton">Оновити джерела</string>
+  <string id="Tr_SourcesMissing">Для пошуку завантажте джерела</string>
+  <string id="Tr_SourcesLoading">Завантаження…</string>
+  <string id="Tr_SourceLoadError">Помилка завантаження</string>
+  <string id="Tr_SearchCandidates">Пошук кандидатів</string>
+  <string id="Tr_SearchFailed">Помилка пошуку</string>
   <string id="Tr_OperationsTitle">Активні операції</string>
   <string id="Tr_OperationsHeader.Text">Операції</string>
   <string id="Tr_OperationsButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name">Операції</string>

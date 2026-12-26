@@ -32,9 +32,9 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
         }
     }
 
-    void Workspace::UpdateCandidates(std::shared_ptr<const excel::core::Table<std::wstring>> data) {
+    void Workspace::UpdateCandidates(std::shared_ptr<const excel::core::Table<std::wstring>> data, enums::RegionId searchField) {
         auto& table = this->candidatesTableLayout.GetContent<content::TableContent>(candidatesKey);
-        table.SetData(std::move(data));
+        table.SetData(std::move(data), searchField);
         this->candidatesTableLayout.Arrange();
     }
 

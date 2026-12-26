@@ -8,10 +8,6 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace::comp
         using Grid_t = framework::grid::GridCompositor;
 
         static constexpr table::TableColumnLayoutDesc eventPlace{ .source = { .alias = L"eventPlace" }, .caption = L"" };
-        static constexpr table::TableColumnLayoutDesc positionCode{ .source = { .alias = L"positionCode" }, .caption = L"" };
-        static constexpr table::TableColumnLayoutDesc reportRank{ .source = { .alias = L"reportRank" }, .caption = L"" };
-        static constexpr table::TableColumnLayoutDesc reportName{ .source = { .alias = L"reportName" }, .caption = L"" };
-        static constexpr table::TableColumnLayoutDesc reportPositionCode{ .source = { .alias = L"reportPositionCode" }, .caption = L"" };
         static constexpr table::TableColumnLayoutDesc incomingNumber{ .source = { .alias = L"incomingNumber" }, .caption = L"" };
         static constexpr table::TableColumnLayoutDesc incomingDate{ .source = { .alias = L"incomingDate" }, .caption = L"" };
         static constexpr table::TableColumnLayoutDesc documentType{ .source = { .alias = L"documentType" }, .caption = L"" };
@@ -42,19 +38,19 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace::comp
             definitions::Personnel::Columns::taxId.AlignHorizontallyTo(
                 FormComposition::composition.GetHorizontalRange(definitions::Personnel::Fields::taxId)
             ),
-            positionCode.AlignHorizontallyTo(
+            definitions::Personnel::Columns::positionCode.AlignHorizontallyTo(
                 FormComposition::composition.GetHorizontalRange(definitions::Personnel::Fields::positionCode)
             ),
             definitions::Personnel::Columns::position.AlignHorizontallyTo(
                 FormComposition::composition.GetHorizontalRange(definitions::Personnel::Fields::positionTitle)
             ),
-            reportRank.AlignHorizontallyTo(
+            definitions::Personnel::Columns::reportRank.AlignHorizontallyTo(
                 FormComposition::composition.GetHorizontalRange(definitions::Personnel::Fields::reportRank)
             ),
-            reportName.AlignHorizontallyTo(
+            definitions::Personnel::Columns::reportName.AlignHorizontallyTo(
                 FormComposition::composition.GetHorizontalRange(definitions::Personnel::Fields::reportName)
             ),
-            reportPositionCode.AlignHorizontallyTo(
+            definitions::Personnel::Columns::reportPositionCode.AlignHorizontallyTo(
                 FormComposition::composition.GetHorizontalRange(definitions::Personnel::Fields::reportPositionCode)
             ),
             incomingNumber.AlignHorizontallyTo(

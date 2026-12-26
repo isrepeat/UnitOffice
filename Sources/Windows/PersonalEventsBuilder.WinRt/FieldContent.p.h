@@ -24,9 +24,11 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation {
 
         WinRt::FormFieldDesc FormFieldDesc() const {
             return {
+                .Id = static_cast<WinRt::enums::RegionId>(this->field->GetDesc().regionId),
                 .Caption = winrt::hstring{ this->field->GetDesc().caption },
                 .Placement = static_cast<WinRt::enums::Placement>(this->field->GetPlacement()),
                 .IsReadOnly = this->field->GetDesc().isReadOnly,
+                .TriggersCandidateSearch = this->field->GetDesc().triggersCandidateSearch,
             };
         }
 

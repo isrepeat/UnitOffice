@@ -2,9 +2,11 @@
 #include <UnitOffice/Excel.Core/Table.h>
 
 #include "../../Framework/Grid/Geometry/GridGeometry.h"
+#include "../../Enums/RegionId.h"
 
 #include <functional>
 #include <stdexcept>
+#include <optional>
 #include <utility>
 #include <memory>
 #include <string>
@@ -15,11 +17,11 @@ namespace unitoffice::personaleventsbuilder::core::presentation::content {
     public:
         using Table_t = excel::core::Table<std::wstring>;
         using Data_t = std::shared_ptr<const Table_t>;
-        using ArrangeFn_t = std::function<framework::grid::geometry::GridGeometry(Data_t&, std::vector<std::wstring>&)>;
+        using ArrangeFn_t = std::function<framework::grid::geometry::GridGeometry(Data_t&, std::vector<std::wstring>&, std::optional<enums::RegionId>)>;
 
         explicit TableContent(ArrangeFn_t arrangeFn)
             : arrangeFn{ std::move(arrangeFn) } {
-            this->Publish({});
+            this->Publish({}, std::nullopt);
         }
 
         //
@@ -37,11 +39,11 @@ namespace unitoffice::personaleventsbuilder::core::presentation::content {
             return this->captions;
         }
 
-        void SetData(Data_t data) {
+        void SetData(Data_t data, std::optional<enums::RegionId> searchField = std::nullopt) {
             if (!data) {
                 throw std::invalid_argument("Missing table data");
             }
-            this->Publish(std::move(data));
+            this->Publish(std::move(data), searchField);
         }
 
         framework::grid::geometry::GridArea Bounds() const {
@@ -53,10 +55,10 @@ namespace unitoffice::personaleventsbuilder::core::presentation::content {
         }
 
     private:
-        void Publish(Data_t data) {
+        void Publish(Data_t data, std::optional<enums::RegionId> searchField) {
             // Проверяем согласованность нового снимка до замены текущего.
             std::vector<std::wstring> captions;
-            auto gridGeometry = this->arrangeFn(data, captions);
+            auto gridGeometry = this->arrangeFn(data, captions, searchField);
             if (!data || captions.size() != data->ColumnCount() ||
                 gridGeometry.columns.size() != data->ColumnCount() || gridGeometry.rows.size() != data->RowCount() + 1) {
                 throw std::invalid_argument("Table data does not match grid");

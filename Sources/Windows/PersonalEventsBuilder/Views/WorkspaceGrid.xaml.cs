@@ -1,6 +1,5 @@
 using System.Windows.Input;
 using System.Collections.Generic;
-
 using Windows.System;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Input;
@@ -9,8 +8,8 @@ using Microsoft.UI.Xaml.Media;
 namespace PersonalEventsBuilder.Views {
     public sealed partial class WorkspaceGrid :
         UDK.WinUI.Grid.Controls.GridSectionBase,
-        UDK.WinUI.Grid.Navigation.INavigationSurface,
-        UDK.WinUI.Grid.Navigation.INavigationAnchorProvider<WinRt.RegionKey> {
+        UDK.WinUI.Grid.Navigation.INavigationAnchorProvider<WinRt.RegionKey>,
+        UDK.WinUI.Grid.Navigation.INavigationSurface {
         public UDK.WinUI.Grid.GridLayoutData? GridLayoutData {
             get => (UDK.WinUI.Grid.GridLayoutData?)this.GetValue(GridLayoutDataProperty);
             set => this.SetValue(GridLayoutDataProperty, value);
@@ -22,14 +21,8 @@ namespace PersonalEventsBuilder.Views {
             new PropertyMetadata(null)
         );
 
-        private readonly EventFormParts.Controls.FormFieldEditor formFieldEditor = new EventFormParts.Controls.FormFieldEditor();
-
-        public ICommand? OnAddDocumentCommand {
-            get => (ICommand?)this.GetValue(OnAddDocumentCommandProperty);
-            set => this.SetValue(OnAddDocumentCommandProperty, value);
-        }
-        public static readonly DependencyProperty OnAddDocumentCommandProperty = DependencyProperty.Register(
-            nameof(OnAddDocumentCommand), typeof(ICommand), typeof(WorkspaceGrid), new PropertyMetadata(null));
+        private readonly DoubleTappedEventHandler doubleTappedEventHandler;
+        private readonly EventFormParts.Controls.FormFieldEditor formFieldEditor;
 
         public ICommand? OnAcceptRowCommand {
             get => (ICommand?)this.GetValue(OnAcceptRowCommandProperty);
@@ -42,9 +35,26 @@ namespace PersonalEventsBuilder.Views {
             new PropertyMetadata(null)
         );
 
+        public ICommand? OnAddDocumentCommand {
+            get => (ICommand?)this.GetValue(OnAddDocumentCommandProperty);
+            set => this.SetValue(OnAddDocumentCommandProperty, value);
+        }
+        public static readonly DependencyProperty OnAddDocumentCommandProperty = DependencyProperty.Register(
+            nameof(OnAddDocumentCommand), typeof(ICommand), typeof(WorkspaceGrid), new PropertyMetadata(null));
+
+        public ICommand? OnConfirmFieldCommand {
+            get => (ICommand?)this.GetValue(OnConfirmFieldCommandProperty);
+            set => this.SetValue(OnConfirmFieldCommandProperty, value);
+        }
+        public static readonly DependencyProperty OnConfirmFieldCommandProperty = DependencyProperty.Register(
+            nameof(OnConfirmFieldCommand), typeof(ICommand), typeof(WorkspaceGrid), new PropertyMetadata(null));
+
         public WorkspaceGrid() {
+            this.formFieldEditor = new EventFormParts.Controls.FormFieldEditor();
+            this.doubleTappedEventHandler = new DoubleTappedEventHandler(this.OnDoubleTapped);
             this.InitializeComponent();
-            this.AddHandler(UIElement.DoubleTappedEvent, new DoubleTappedEventHandler(this.OnDoubleTapped), true);
+            this.Loaded += this.OnLoaded;
+            this.Unloaded += this.OnUnloaded;
         }
 
         //
@@ -111,6 +121,14 @@ namespace PersonalEventsBuilder.Views {
         //
         // Internal
         //
+        private void OnLoaded(object sender, RoutedEventArgs args) {
+            this.AddHandler(UIElement.DoubleTappedEvent, this.doubleTappedEventHandler, true);
+        }
+
+        private void OnUnloaded(object sender, RoutedEventArgs args) {
+            this.RemoveHandler(UIElement.DoubleTappedEvent, this.doubleTappedEventHandler);
+        }
+
         private void ConfirmInput() {
             // При переходе по якорю сохраняем также текст редактора, открытого через F2.
             var element = this.formFieldEditor.Parent;

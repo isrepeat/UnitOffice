@@ -1,9 +1,14 @@
+import "RegionId.idl";
 import "EventModeDefinition.idl";
 import "IWorkspaceLayout.idl";
+import "OperationManager.idl";
 
 namespace PersonalEventsBuilder.WinRt {
     runtimeclass EventBuilder {
-        EventBuilder();
+        EventBuilder(OperationManager operationManager);
+        Windows.Foundation.IAsyncOperation<Boolean> LoadSourcesAsync();
+        Windows.Foundation.IAsyncOperation<Boolean> SearchCandidatesAsync(PersonalEventsBuilder.WinRt.enums.RegionId searchField, String text);
+        IGridLayoutData GetCandidateLayout();
         IWorkspaceLayout GetWorkspaceLayout();
         IGridLayoutData AddDocument();
         EventModeDefinition SelectedMode { get; };

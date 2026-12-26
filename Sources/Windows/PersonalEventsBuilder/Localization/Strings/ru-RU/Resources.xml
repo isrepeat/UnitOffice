@@ -127,6 +127,14 @@
   <string id="Tr_OperationFailed">Ошибка</string>
   <string id="Tr_OperationHistory.Text">История за сеанс</string>
   <string id="Tr_Cancelling">Отмена…</string>
+  <string id="Tr_LoadSources">Загрузка источников</string>
+  <string id="Tr_LoadButton">Загрузить источники</string>
+  <string id="Tr_RefreshButton">Обновить источники</string>
+  <string id="Tr_SourcesMissing">Для поиска загрузите источники</string>
+  <string id="Tr_SourcesLoading">Загрузка…</string>
+  <string id="Tr_SourceLoadError">Ошибка загрузки</string>
+  <string id="Tr_SearchCandidates">Поиск кандидатов</string>
+  <string id="Tr_SearchFailed">Ошибка поиска</string>
   <string id="Tr_OperationsTitle">Активные операции</string>
   <string id="Tr_OperationsHeader.Text">Операции</string>
   <string id="Tr_OperationsButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name">Операции</string>

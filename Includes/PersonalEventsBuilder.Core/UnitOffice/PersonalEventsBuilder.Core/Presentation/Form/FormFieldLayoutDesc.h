@@ -18,6 +18,7 @@ namespace unitoffice::personaleventsbuilder::core::presentation::form {
         enums::RegionId regionId;
         const wchar_t* caption{};
         bool isReadOnly{};
+        bool triggersCandidateSearch{};
 
         constexpr framework::grid::elements::GridPresentationParams crtp_DefaultPresentation() const {
             return {
