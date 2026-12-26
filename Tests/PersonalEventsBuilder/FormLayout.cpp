@@ -412,6 +412,8 @@ namespace tests {
         static constexpr Element column{ 1 }, row{ 2 };
         static_assert(column.GetPresentation().showBackgroundGridLines);
         static_assert(!rank.GetPresentation().showBackgroundGridLines);
+        static_assert(rank.Bind().element == &rank);
+        static_assert(!rank.Bind().presentation.showBackgroundGridLines);
         static constexpr auto disabled = name.Size(3, 2).Presentation({
             .showBackgroundGridLines = true,
             .isEnabled = false,
@@ -421,6 +423,9 @@ namespace tests {
         // Индивидуальные параметры сохраняются во вложенной композиции.
         static constexpr auto primary = Grid_t::st_HorizontalStack(rank.Size(3, 2), Grid_t::st_VerticalStack(disabled));
         static constexpr auto groups = Grid_t::st_Compose(Grid_t::st_Primary(GroupId_t::Form, primary));
+        static constexpr auto aligned = name.AlignHorizontallyTo(groups.GetHorizontalRange(rank));
+        static_assert(aligned.element == &name && aligned.horizontal->element == &rank);
+        static_assert(!aligned.presentation.showBackgroundGridLines);
         constexpr std::array ids{ GroupId_t::Form };
         auto formLayout = layout::GroupLayout::st_Create(groups, ids);
         const layout::RegionKey nameKey{ { GroupId_t::Form }, RegionId_t::FieldName };

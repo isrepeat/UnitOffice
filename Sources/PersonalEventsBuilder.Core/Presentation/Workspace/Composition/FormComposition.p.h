@@ -92,13 +92,17 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace::comp
             std::ranges::sort(ids);
             return std::ranges::adjacent_find(ids) == ids.end();
         }
+
+        static constexpr bool HasUniqueGroupRegionIds() {
+            return std::apply(
+                [](const auto&... groups) {
+                    return (FormComposition::HasUniqueRegionIds(groups) && ...);
+                },
+                composition.groups
+            );
+        }
     };
 
     // Одинаковые поля допустимы в разных группах, но не дважды в одной.
-    static_assert(std::apply(
-        [](const auto&... groups) {
-            return (FormComposition::HasUniqueRegionIds(groups) && ...);
-        },
-        FormComposition::composition.groups
-    ));
+    static_assert(FormComposition::HasUniqueGroupRegionIds());
 }

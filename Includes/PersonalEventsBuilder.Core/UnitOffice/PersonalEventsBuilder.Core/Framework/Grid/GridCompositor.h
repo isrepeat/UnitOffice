@@ -17,7 +17,6 @@
 #include <cstddef>
 #include <cstdint>
 #include <utility>
-#include <memory>
 #include <array>
 #include <span>
 
@@ -33,7 +32,7 @@ namespace unitoffice::personaleventsbuilder::core::framework::grid {
         template<typename TItem>
         static constexpr auto st_StackPart(const TItem& item) {
             if constexpr (elements::concepts::IsDynamicGridElement<TItem>) {
-                return elements::GridBinding<TItem>{ std::addressof(item) };
+                return item.Bind();
             } else {
                 return item;
             }
