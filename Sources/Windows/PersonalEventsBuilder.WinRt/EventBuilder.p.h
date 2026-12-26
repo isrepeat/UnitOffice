@@ -7,7 +7,9 @@
 
 namespace winrt::PersonalEventsBuilder::WinRt::implementation {
     struct EventBuilder : EventBuilderT<EventBuilder> {
-        explicit EventBuilder(WinRt::Udk::Operations::OperationManager const& operationManager);
+        EventBuilder(WinRt::Udk::Operations::OperationManager const& operationManager, WinRt::ResourceLookupFn const& resourceLookupFn);
+        bool HasPreview() const;
+        Windows::Foundation::IAsyncOperation<winrt::hstring> RenderPreviewAsync(winrt::hstring directory, bool reload);
         Windows::Foundation::IAsyncOperation<bool> LoadSourcesAsync();
         Windows::Foundation::IAsyncOperation<bool> SearchCandidatesAsync(WinRt::enums::RegionId searchField, winrt::hstring text);
         WinRt::IGridLayoutData GetCandidateLayout();

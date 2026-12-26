@@ -51,7 +51,7 @@
                                             HitTestSize="{StaticResource MainSplitterHitTestSize}" />
                         <udkLayout:Zone Style="{StaticResource ZonePanelStyle}"
                                         Size="37*">
-                            <views:WordPreview />
+                            <views:WordPreview DataContext="{Binding WordPreviewModel}" />
                         </udkLayout:Zone>
                     </udkLayout:Zone>
                     <udkLayout:Splitter Thickness="{StaticResource MainSplitterThickness}"

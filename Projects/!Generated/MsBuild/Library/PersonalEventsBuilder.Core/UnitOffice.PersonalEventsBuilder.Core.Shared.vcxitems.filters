@@ -7,7 +7,6 @@
     <Filter Include="Data" />
     <Filter Include="Definitions" />
     <Filter Include="Enums" />
-    <Filter Include="Modes" />
     <Filter Include="Framework" />
     <Filter Include="Framework\Grid" />
     <Filter Include="Framework\Grid\Composition" />
@@ -17,6 +16,7 @@
     <Filter Include="Framework\Grid\Geometry" />
     <Filter Include="Framework\Grid\Groups" />
     <Filter Include="Framework\Grid\Layout" />
+    <Filter Include="Modes" />
     <Filter Include="Presentation" />
     <Filter Include="Presentation\Content" />
     <Filter Include="Presentation\Form" />
@@ -24,11 +24,12 @@
     <Filter Include="Presentation\Table" />
     <Filter Include="Presentation\Workspace" />
     <Filter Include="Presentation\Workspace\Composition" />
+    <Filter Include="Preview" />
     <Filter Include="Traits" />
     <Filter Include="Udk" />
-    <Filter Include="Udk\Operations" />
     <Filter Include="Udk\Helpers" />
     <Filter Include="Udk\Helpers\Text" />
+    <Filter Include="Udk\Operations" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Configuration\Configuration.p.cpp">
@@ -46,6 +47,12 @@
     </ClCompile>
     <ClCompile Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Presentation\Workspace\Workspace.cpp">
       <Filter>Presentation\Workspace</Filter>
+    </ClCompile>
+    <ClCompile Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Preview\EventWordPreview.p.cpp">
+      <Filter>Preview</Filter>
+    </ClCompile>
+    <ClCompile Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Preview\RenderContext.cpp">
+      <Filter>Preview</Filter>
     </ClCompile>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Definitions\EventModes.h">
       <Filter>Definitions</Filter>
@@ -84,6 +91,87 @@
       <Filter>Enums</Filter>
     </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\EventBuilder.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Framework\Grid\Composition\GridAxis.h">
+      <Filter>Framework\Grid\Composition</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Framework\Grid\Composition\GridCell.h">
+      <Filter>Framework\Grid\Composition</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Framework\Grid\Composition\GridComposition.h">
+      <Filter>Framework\Grid\Composition</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Framework\Grid\Composition\GridMatrix.h">
+      <Filter>Framework\Grid\Composition</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Framework\Grid\Composition\GridStack.h">
+      <Filter>Framework\Grid\Composition</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Framework\Grid\Composition\Items\GridItems.h">
+      <Filter>Framework\Grid\Composition\Items</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Framework\Grid\Composition\Items\GridItemsData.h">
+      <Filter>Framework\Grid\Composition\Items</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Framework\Grid\Composition\Items\GridItemsSource.h">
+      <Filter>Framework\Grid\Composition\Items</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Framework\Grid\Composition\VisitItems.h">
+      <Filter>Framework\Grid\Composition</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Framework\Grid\Elements\GridBinding.h">
+      <Filter>Framework\Grid\Elements</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Framework\Grid\Elements\GridElement.h">
+      <Filter>Framework\Grid\Elements</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Framework\Grid\Elements\GridPresentationParams.h">
+      <Filter>Framework\Grid\Elements</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Framework\Grid\Elements\GridRangeReference.h">
+      <Filter>Framework\Grid\Elements</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Framework\Grid\Elements\GridRegion.h">
+      <Filter>Framework\Grid\Elements</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Framework\Grid\Enums\GridAlignment.h">
+      <Filter>Framework\Grid\Enums</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Framework\Grid\Enums\GridDirection.h">
+      <Filter>Framework\Grid\Enums</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Framework\Grid\Geometry\GridArea.h">
+      <Filter>Framework\Grid\Geometry</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Framework\Grid\Geometry\GridGeometry.h">
+      <Filter>Framework\Grid\Geometry</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Framework\Grid\Geometry\GridPoint.h">
+      <Filter>Framework\Grid\Geometry</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Framework\Grid\Geometry\GridRange.h">
+      <Filter>Framework\Grid\Geometry</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Framework\Grid\Geometry\GridSize.h">
+      <Filter>Framework\Grid\Geometry</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Framework\Grid\GridCompositor.h">
+      <Filter>Framework\Grid</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Framework\Grid\Groups\GridGroup.h">
+      <Filter>Framework\Grid\Groups</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Framework\Grid\Groups\GridGroupComposition.h">
+      <Filter>Framework\Grid\Groups</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Framework\Grid\Groups\GridGroupInstance.h">
+      <Filter>Framework\Grid\Groups</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Framework\Grid\Layout\GridLayoutData.h">
+      <Filter>Framework\Grid\Layout</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Framework\Grid\Layout\GridLayoutEntry.h">
+      <Filter>Framework\Grid\Layout</Filter>
+    </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Modes\EventModeCatalog.h">
       <Filter>Modes</Filter>
     </ClInclude>
@@ -107,87 +195,6 @@
     </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Presentation\Form\FormFieldLayoutDesc.h">
       <Filter>Presentation\Form</Filter>
-    </ClInclude>
-    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Framework\Grid\Enums\GridAlignment.h">
-      <Filter>Framework\Grid\Enums</Filter>
-    </ClInclude>
-    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Framework\Grid\Enums\GridDirection.h">
-      <Filter>Framework\Grid\Enums</Filter>
-    </ClInclude>
-    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Framework\Grid\Geometry\GridArea.h">
-      <Filter>Framework\Grid\Geometry</Filter>
-    </ClInclude>
-    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Framework\Grid\Composition\GridAxis.h">
-      <Filter>Framework\Grid\Composition</Filter>
-    </ClInclude>
-    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Framework\Grid\Elements\GridBinding.h">
-      <Filter>Framework\Grid\Elements</Filter>
-    </ClInclude>
-    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Framework\Grid\Elements\GridRangeReference.h">
-      <Filter>Framework\Grid\Elements</Filter>
-    </ClInclude>
-    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Framework\Grid\Composition\GridCell.h">
-      <Filter>Framework\Grid\Composition</Filter>
-    </ClInclude>
-    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Framework\Grid\Geometry\GridGeometry.h">
-      <Filter>Framework\Grid\Geometry</Filter>
-    </ClInclude>
-    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Framework\Grid\Composition\Items\GridItemsData.h">
-      <Filter>Framework\Grid\Composition\Items</Filter>
-    </ClInclude>
-    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Framework\Grid\Composition\GridMatrix.h">
-      <Filter>Framework\Grid\Composition</Filter>
-    </ClInclude>
-    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Framework\Grid\Composition\Items\GridItems.h">
-      <Filter>Framework\Grid\Composition\Items</Filter>
-    </ClInclude>
-    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Framework\Grid\Composition\Items\GridItemsSource.h">
-      <Filter>Framework\Grid\Composition\Items</Filter>
-    </ClInclude>
-    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Framework\Grid\Composition\GridStack.h">
-      <Filter>Framework\Grid\Composition</Filter>
-    </ClInclude>
-    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Framework\Grid\Composition\VisitItems.h">
-      <Filter>Framework\Grid\Composition</Filter>
-    </ClInclude>
-    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Framework\Grid\GridCompositor.h">
-      <Filter>Framework\Grid</Filter>
-    </ClInclude>
-    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Framework\Grid\Elements\GridElement.h">
-      <Filter>Framework\Grid\Elements</Filter>
-    </ClInclude>
-    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Framework\Grid\Groups\GridGroup.h">
-      <Filter>Framework\Grid\Groups</Filter>
-    </ClInclude>
-    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Framework\Grid\Groups\GridGroupComposition.h">
-      <Filter>Framework\Grid\Groups</Filter>
-    </ClInclude>
-    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Framework\Grid\Groups\GridGroupInstance.h">
-      <Filter>Framework\Grid\Groups</Filter>
-    </ClInclude>
-    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Framework\Grid\Layout\GridLayoutData.h">
-      <Filter>Framework\Grid\Layout</Filter>
-    </ClInclude>
-    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Framework\Grid\Layout\GridLayoutEntry.h">
-      <Filter>Framework\Grid\Layout</Filter>
-    </ClInclude>
-    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Framework\Grid\Geometry\GridPoint.h">
-      <Filter>Framework\Grid\Geometry</Filter>
-    </ClInclude>
-    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Framework\Grid\Elements\GridPresentationParams.h">
-      <Filter>Framework\Grid\Elements</Filter>
-    </ClInclude>
-    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Framework\Grid\Geometry\GridRange.h">
-      <Filter>Framework\Grid\Geometry</Filter>
-    </ClInclude>
-    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Framework\Grid\Elements\GridRegion.h">
-      <Filter>Framework\Grid\Elements</Filter>
-    </ClInclude>
-    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Framework\Grid\Composition\GridComposition.h">
-      <Filter>Framework\Grid\Composition</Filter>
-    </ClInclude>
-    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Framework\Grid\Geometry\GridSize.h">
-      <Filter>Framework\Grid\Geometry</Filter>
     </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Presentation\Layout\GridLayoutTypes.h">
       <Filter>Presentation\Layout</Filter>
@@ -238,23 +245,50 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Configuration\ConfigurationSchema.p.h">
       <Filter>Configuration</Filter>
     </ClInclude>
-    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Data\PersonnelSource.p.h">
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Data\Declensions.p.h">
+      <Filter>Data</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Data\DeclinableText.p.h">
+      <Filter>Data</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Data\Document.p.h">
+      <Filter>Data</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Data\Hospital.p.h">
       <Filter>Data</Filter>
     </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Data\Personal.p.h">
       <Filter>Data</Filter>
     </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Data\PersonnelSource.p.h">
+      <Filter>Data</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Data\Report.p.h">
+      <Filter>Data</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Definitions\Declension.p.h">
+      <Filter>Definitions</Filter>
+    </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Definitions\Event.p.h">
+      <Filter>Definitions</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Definitions\Hospitals.p.h">
+      <Filter>Definitions</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Definitions\Names.p.h">
       <Filter>Definitions</Filter>
     </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Definitions\Personnel.p.h">
       <Filter>Definitions</Filter>
     </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Definitions\Positions.p.h">
+      <Filter>Definitions</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Definitions\Ranks.p.h">
+      <Filter>Definitions</Filter>
+    </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Enums\OperationType.p.h">
       <Filter>Enums</Filter>
-    </ClInclude>
-    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Presentation\Form\FormButtonLayoutDesc.p.h">
-      <Filter>Presentation\Form</Filter>
     </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Framework\Grid\Enums\CollisionPolicy.p.h">
       <Filter>Framework\Grid\Enums</Filter>
@@ -265,6 +299,9 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Framework\Grid\Layout\GridPlacement.p.h">
       <Filter>Framework\Grid\Layout</Filter>
     </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Presentation\Form\FormButtonLayoutDesc.p.h">
+      <Filter>Presentation\Form</Filter>
+    </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Presentation\Table\TableLayoutDesc.p.h">
       <Filter>Presentation\Table</Filter>
     </ClInclude>
@@ -273,6 +310,12 @@
     </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Presentation\Workspace\Composition\FormComposition.p.h">
       <Filter>Presentation\Workspace\Composition</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Preview\EventWordPreview.p.h">
+      <Filter>Preview</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Preview\RenderContext.p.h">
+      <Filter>Preview</Filter>
     </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Traits\PathTraitsSpecializations.p.h">
       <Filter>Traits</Filter>

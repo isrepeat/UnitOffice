@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<template id="Common::Document">
+    <paragraph><![CDATA[
+        {#if [type]}
+            {#if [number] #or [date]}
+                ; {[type]|lowerFirstLetter}
+                {#if [number]}{#space}№ {[number]}{#endif}
+                {#if [date]}{#space}від {[date]}{#endif}
+            {#endif}
+        {#endif}
+    ]]></paragraph>
+</template>

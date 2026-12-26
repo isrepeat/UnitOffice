@@ -4,8 +4,12 @@ import "IWorkspaceLayout.idl";
 import "OperationManager.idl";
 
 namespace PersonalEventsBuilder.WinRt {
+    delegate Object ResourceLookupFn(String culture, String key);
+
     runtimeclass EventBuilder {
-        EventBuilder(PersonalEventsBuilder.WinRt.Udk.Operations.OperationManager operationManager);
+        EventBuilder(PersonalEventsBuilder.WinRt.Udk.Operations.OperationManager operationManager, ResourceLookupFn resourceLookupFn);
+        Boolean HasPreview { get; };
+        Windows.Foundation.IAsyncOperation<String> RenderPreviewAsync(String directory, Boolean reload);
         Windows.Foundation.IAsyncOperation<Boolean> LoadSourcesAsync();
         Windows.Foundation.IAsyncOperation<Boolean> SearchCandidatesAsync(PersonalEventsBuilder.WinRt.enums.RegionId searchField, String text);
         IGridLayoutData GetCandidateLayout();

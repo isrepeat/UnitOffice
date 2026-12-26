@@ -10,6 +10,7 @@
         <Input role="source">Sources/Windows/PersonalEventsBuilder/**/*.xaml</Input>
         <File>Sources/Windows/PersonalEventsBuilder/Localization/Strings/**/*.xml</File>
         <File>Sources/Windows/PersonalEventsBuilder/Localization/GenerateResources.ps1</File>
+        <File>Sources/Windows/PersonalEventsBuilder/Templates/*.xml</File>
         <File>Sources/Windows/PersonalEventsBuilder/UDK/WinUI/Layout/Cursors/*.svg</File>
       </Files>
       <Filters>

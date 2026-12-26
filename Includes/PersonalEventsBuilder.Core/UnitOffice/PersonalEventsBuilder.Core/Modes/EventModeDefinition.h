@@ -5,11 +5,13 @@
 
 #include "EventModeId.h"
 
+#include <string>
 #include <vector>
 
 namespace unitoffice::personaleventsbuilder::core {
     struct EventModeDefinition {
         EventModeId id;
+        std::wstring previewTemplateId;
         enums::EventModeSet set;
         enums::EventModeGroup group;
         std::vector<enums::GroupId> formGroups;

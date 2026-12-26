@@ -37,6 +37,8 @@
   <ItemGroup>
     <ApplicationDefinition Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\App.xaml" Link="App.xaml" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\App.xaml.cs" Link="App.xaml.cs" />
+    <Page Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Controls\OperationPresenter.xaml" Link="Controls\OperationPresenter.xaml" />
+    <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Controls\OperationPresenter.xaml.cs" Link="Controls\OperationPresenter.xaml.cs" />
     <Page Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Controls\OperationsIndicator.xaml" Link="Controls\OperationsIndicator.xaml" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Controls\OperationsIndicator.xaml.cs" Link="Controls\OperationsIndicator.xaml.cs" />
     <Page Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Controls\PlaceholderButton.xaml" Link="Controls\PlaceholderButton.xaml" />
@@ -54,6 +56,7 @@
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Localization\UiStrings.cs" Link="Localization\UiStrings.cs" />
     <Page Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\MainWindow.xaml" Link="MainWindow.xaml" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\MainWindow.xaml.cs" Link="MainWindow.xaml.cs" />
+    <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Model\WordPreviewModel.cs" Link="Model\WordPreviewModel.cs" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Pages\IPageKeyHandler.cs" Link="Pages\IPageKeyHandler.cs" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Pages\PageManager.cs" Link="Pages\PageManager.cs" />
     <Page Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Pages\SettingsPage.xaml" Link="Pages\SettingsPage.xaml" />
@@ -62,12 +65,9 @@
     <Page Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Pages\WorkspacePage.xaml" Link="Pages\WorkspacePage.xaml" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Pages\WorkspacePage.xaml.cs" Link="Pages\WorkspacePage.xaml.cs" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Pages\WorkspacePageParts\WorkspaceNavigation.cs" Link="Pages\WorkspacePageParts\WorkspaceNavigation.cs" />
-    <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Operations\ActiveOperation.cs" Link="UDK\WinUI\Operations\ActiveOperation.cs" />
-    <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Operations\CompletedOperation.cs" Link="UDK\WinUI\Operations\CompletedOperation.cs" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\States\AppData.cs" Link="States\AppData.cs" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\States\AppSessionState.cs" Link="States\AppSessionState.cs" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\States\Operations.cs" Link="States\Operations.cs" />
-    <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Operations\OperationState.cs" Link="UDK\WinUI\Operations\OperationState.cs" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\States\WorkspaceContentMode.cs" Link="States\WorkspaceContentMode.cs" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\IDisposableBase.cs" Link="UDK\IDisposableBase.cs" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Animations\FrameAnimator.cs" Link="UDK\WinUI\Animations\FrameAnimator.cs" />
@@ -118,12 +118,13 @@
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Navigation\KeyboardShortcut.cs" Link="UDK\WinUI\Navigation\KeyboardShortcut.cs" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Navigation\KeyRepeatDispatcher.cs" Link="UDK\WinUI\Navigation\KeyRepeatDispatcher.cs" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Navigation\NavigationAnchorManager.cs" Link="UDK\WinUI\Navigation\NavigationAnchorManager.cs" />
-    <Page Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Controls\OperationPresenter.xaml" Link="Controls\OperationPresenter.xaml" />
-    <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Controls\OperationPresenter.xaml.cs" Link="Controls\OperationPresenter.xaml.cs" />
+    <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Operations\ActiveOperation.cs" Link="UDK\WinUI\Operations\ActiveOperation.cs" />
+    <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Operations\CompletedOperation.cs" Link="UDK\WinUI\Operations\CompletedOperation.cs" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Operations\IOperationState.cs" Link="UDK\WinUI\Operations\IOperationState.cs" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Operations\OperationInfo.cs" Link="UDK\WinUI\Operations\OperationInfo.cs" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Operations\OperationLabels.cs" Link="UDK\WinUI\Operations\OperationLabels.cs" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Operations\OperationRegistry.cs" Link="UDK\WinUI\Operations\OperationRegistry.cs" />
+    <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Operations\OperationState.cs" Link="UDK\WinUI\Operations\OperationState.cs" />
     <Page Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Views\CommandPanel.xaml" Link="Views\CommandPanel.xaml" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Views\CommandPanel.xaml.cs" Link="Views\CommandPanel.xaml.cs" />
     <Compile Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Views\CommandPanelParts\CommandSurface.cs" Link="Views\CommandPanelParts\CommandSurface.cs" />
@@ -155,6 +156,8 @@
     <None Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Localization\Strings\uk-UA\Documents.xml" Link="Localization\Strings\uk-UA\Documents.xml" />
     <None Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Localization\Strings\uk-UA\Resources.xml" Link="Localization\Strings\uk-UA\Resources.xml" />
     <None Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Localization\GenerateResources.ps1" Link="Localization\GenerateResources.ps1" />
+    <None Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Templates\Common.Document.xml" Link="Templates\Common.Document.xml" />
+    <None Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\Templates\FromTreatment.xml" Link="Templates\FromTreatment.xml" />
     <None Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Layout\Cursors\HorizontalSplitter.svg" Link="UDK\WinUI\Layout\Cursors\HorizontalSplitter.svg" />
     <None Include="..\..\..\..\..\Sources\Windows\PersonalEventsBuilder\UDK\WinUI\Layout\Cursors\VerticalSplitter.svg" Link="UDK\WinUI\Layout\Cursors\VerticalSplitter.svg" />
   </ItemGroup>

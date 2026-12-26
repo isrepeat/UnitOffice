@@ -24,7 +24,7 @@
     <__HasUniversalDevKitHttpHosting>false</__HasUniversalDevKitHttpHosting>
     <__HasUniversalDevKitHttpHosting Condition="$([System.String]::Copy(';$(UniversalDevKitComponents);').Contains(';HttpHosting;'))">true</__HasUniversalDevKitHttpHosting>
     <__HasUniversalDevKitLocalization.Core>false</__HasUniversalDevKitLocalization.Core>
-    <__HasUniversalDevKitLocalization.Core Condition="$([System.String]::Copy(';$(UniversalDevKitComponents);').Contains(';Localization.Core;')) Or $([System.String]::Copy(';$(UniversalDevKitComponents);').Contains(';Templates.Core;'))">true</__HasUniversalDevKitLocalization.Core>
+    <__HasUniversalDevKitLocalization.Core Condition="$([System.String]::Copy(';$(UniversalDevKitComponents);').Contains(';Localization.Core;')) Or $([System.String]::Copy(';$(UniversalDevKitComponents);').Contains(';PersonalEventsBuilder.Core;')) Or $([System.String]::Copy(';$(UniversalDevKitComponents);').Contains(';PersonalEventsBuilder.WinRt;')) Or $([System.String]::Copy(';$(UniversalDevKitComponents);').Contains(';Templates.Core;'))">true</__HasUniversalDevKitLocalization.Core>
     <__HasUniversalDevKitPersonalEventsBuilder.Core>false</__HasUniversalDevKitPersonalEventsBuilder.Core>
     <__HasUniversalDevKitPersonalEventsBuilder.Core Condition="$([System.String]::Copy(';$(UniversalDevKitComponents);').Contains(';PersonalEventsBuilder.Core;')) Or $([System.String]::Copy(';$(UniversalDevKitComponents);').Contains(';PersonalEventsBuilder.WinRt;'))">true</__HasUniversalDevKitPersonalEventsBuilder.Core>
     <__HasUniversalDevKitPersonalEventsBuilder.WinRt>false</__HasUniversalDevKitPersonalEventsBuilder.WinRt>
@@ -32,7 +32,7 @@
     <__HasUniversalDevKitReflaction.Core>false</__HasUniversalDevKitReflaction.Core>
     <__HasUniversalDevKitReflaction.Core Condition="$([System.String]::Copy(';$(UniversalDevKitComponents);').Contains(';DataTransfer.Core;')) Or $([System.String]::Copy(';$(UniversalDevKitComponents);').Contains(';PersonalEventsBuilder.Core;')) Or $([System.String]::Copy(';$(UniversalDevKitComponents);').Contains(';PersonalEventsBuilder.WinRt;')) Or $([System.String]::Copy(';$(UniversalDevKitComponents);').Contains(';Reflaction.Core;')) Or $([System.String]::Copy(';$(UniversalDevKitComponents);').Contains(';Templates.Core;')) Or $([System.String]::Copy(';$(UniversalDevKitComponents);').Contains(';Xml.Core;'))">true</__HasUniversalDevKitReflaction.Core>
     <__HasUniversalDevKitTemplates.Core>false</__HasUniversalDevKitTemplates.Core>
-    <__HasUniversalDevKitTemplates.Core Condition="$([System.String]::Copy(';$(UniversalDevKitComponents);').Contains(';Templates.Core;'))">true</__HasUniversalDevKitTemplates.Core>
+    <__HasUniversalDevKitTemplates.Core Condition="$([System.String]::Copy(';$(UniversalDevKitComponents);').Contains(';PersonalEventsBuilder.Core;')) Or $([System.String]::Copy(';$(UniversalDevKitComponents);').Contains(';PersonalEventsBuilder.WinRt;')) Or $([System.String]::Copy(';$(UniversalDevKitComponents);').Contains(';Templates.Core;'))">true</__HasUniversalDevKitTemplates.Core>
     <__HasUniversalDevKitXml.Core>false</__HasUniversalDevKitXml.Core>
     <__HasUniversalDevKitXml.Core Condition="$([System.String]::Copy(';$(UniversalDevKitComponents);').Contains(';PersonalEventsBuilder.Core;')) Or $([System.String]::Copy(';$(UniversalDevKitComponents);').Contains(';PersonalEventsBuilder.WinRt;')) Or $([System.String]::Copy(';$(UniversalDevKitComponents);').Contains(';Xml.Core;'))">true</__HasUniversalDevKitXml.Core>
   </PropertyGroup>
@@ -85,12 +85,12 @@
   </ItemGroup>
   <ItemGroup Condition="$([System.String]::Copy(';$(UniversalDevKitComponents);').Contains(';HttpHosting;'))">
   </ItemGroup>
-  <ItemGroup Condition="$([System.String]::Copy(';$(UniversalDevKitComponents);').Contains(';Localization.Core;')) Or $([System.String]::Copy(';$(UniversalDevKitComponents);').Contains(';Templates.Core;'))">
+  <ItemGroup Condition="$([System.String]::Copy(';$(UniversalDevKitComponents);').Contains(';Localization.Core;')) Or $([System.String]::Copy(';$(UniversalDevKitComponents);').Contains(';PersonalEventsBuilder.Core;')) Or $([System.String]::Copy(';$(UniversalDevKitComponents);').Contains(';PersonalEventsBuilder.WinRt;')) Or $([System.String]::Copy(';$(UniversalDevKitComponents);').Contains(';Templates.Core;'))">
     <__UniversalDevKitCompileRequirement Include="Localization.Core">
       <MinimumStandard>20</MinimumStandard>
     </__UniversalDevKitCompileRequirement>
   </ItemGroup>
-  <ItemGroup Condition="$([System.String]::Copy(';$(UniversalDevKitComponents);').Contains(';Localization.Core;')) Or $([System.String]::Copy(';$(UniversalDevKitComponents);').Contains(';Templates.Core;'))">
+  <ItemGroup Condition="$([System.String]::Copy(';$(UniversalDevKitComponents);').Contains(';Localization.Core;')) Or $([System.String]::Copy(';$(UniversalDevKitComponents);').Contains(';PersonalEventsBuilder.Core;')) Or $([System.String]::Copy(';$(UniversalDevKitComponents);').Contains(';PersonalEventsBuilder.WinRt;')) Or $([System.String]::Copy(';$(UniversalDevKitComponents);').Contains(';Templates.Core;'))">
   </ItemGroup>
   <ItemGroup Condition="$([System.String]::Copy(';$(UniversalDevKitComponents);').Contains(';PersonalEventsBuilder.Core;')) Or $([System.String]::Copy(';$(UniversalDevKitComponents);').Contains(';PersonalEventsBuilder.WinRt;'))">
     <__UniversalDevKitCompileRequirement Include="PersonalEventsBuilder.Core">
@@ -113,12 +113,12 @@
   </ItemGroup>
   <ItemGroup Condition="$([System.String]::Copy(';$(UniversalDevKitComponents);').Contains(';DataTransfer.Core;')) Or $([System.String]::Copy(';$(UniversalDevKitComponents);').Contains(';PersonalEventsBuilder.Core;')) Or $([System.String]::Copy(';$(UniversalDevKitComponents);').Contains(';PersonalEventsBuilder.WinRt;')) Or $([System.String]::Copy(';$(UniversalDevKitComponents);').Contains(';Reflaction.Core;')) Or $([System.String]::Copy(';$(UniversalDevKitComponents);').Contains(';Templates.Core;')) Or $([System.String]::Copy(';$(UniversalDevKitComponents);').Contains(';Xml.Core;'))">
   </ItemGroup>
-  <ItemGroup Condition="$([System.String]::Copy(';$(UniversalDevKitComponents);').Contains(';Templates.Core;'))">
+  <ItemGroup Condition="$([System.String]::Copy(';$(UniversalDevKitComponents);').Contains(';PersonalEventsBuilder.Core;')) Or $([System.String]::Copy(';$(UniversalDevKitComponents);').Contains(';PersonalEventsBuilder.WinRt;')) Or $([System.String]::Copy(';$(UniversalDevKitComponents);').Contains(';Templates.Core;'))">
     <__UniversalDevKitCompileRequirement Include="Templates.Core">
       <MinimumStandard>20</MinimumStandard>
     </__UniversalDevKitCompileRequirement>
   </ItemGroup>
-  <ItemGroup Condition="$([System.String]::Copy(';$(UniversalDevKitComponents);').Contains(';Templates.Core;'))">
+  <ItemGroup Condition="$([System.String]::Copy(';$(UniversalDevKitComponents);').Contains(';PersonalEventsBuilder.Core;')) Or $([System.String]::Copy(';$(UniversalDevKitComponents);').Contains(';PersonalEventsBuilder.WinRt;')) Or $([System.String]::Copy(';$(UniversalDevKitComponents);').Contains(';Templates.Core;'))">
   </ItemGroup>
   <ItemGroup Condition="$([System.String]::Copy(';$(UniversalDevKitComponents);').Contains(';PersonalEventsBuilder.Core;')) Or $([System.String]::Copy(';$(UniversalDevKitComponents);').Contains(';PersonalEventsBuilder.WinRt;')) Or $([System.String]::Copy(';$(UniversalDevKitComponents);').Contains(';Xml.Core;'))">
     <__UniversalDevKitCompileRequirement Include="Xml.Core">

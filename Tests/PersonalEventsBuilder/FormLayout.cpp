@@ -4,6 +4,9 @@
 #include "../../Sources/PersonalEventsBuilder.Core/Presentation/Workspace/Composition/CandidatesTableComposition.p.h"
 #include "../../Sources/PersonalEventsBuilder.Core/Presentation/Table/TableLayoutDesc.p.h"
 #include "../../Sources/PersonalEventsBuilder.Core/Framework/Grid/Layout/GridLayout.p.h"
+#include "../../Sources/PersonalEventsBuilder.Core/Data/Declensions.p.h"
+
+#include "TestResources.h"
 
 #include <string_view>
 #include <algorithm>
@@ -641,15 +644,117 @@ namespace tests {
     static_assert(std::get<2>(composition.groups).direction == framework::grid::enums::GridDirection::Above);
 }
 
+namespace tests {
+    void CheckTreatmentPreview() {
+        peb::EventBuilder eventBuilder{ tests::LookupResource };
+        peb::udk::operations::OperationManager operationManager{ [] {
+        } };
+        eventBuilder.SelectMode(peb::Modes::Arrival::st_FromTreatment);
+        auto& workspace = eventBuilder.GetWorkspace();
+        workspace.AddDocument();
+        const auto& formLayout = workspace.GetLayoutData().formLayout;
+        const auto set = [&](GroupId_t groupId, RegionId_t regionId, std::wstring_view value) {
+            tests::GetField(formLayout, groupId, regionId).SetValue(value);
+        };
+
+        // Заполняем обе роли, реквизиты и два документа.
+        set(GroupId_t::Form, RegionId_t::FieldName, L"Петренко Іван");
+        set(GroupId_t::Form, RegionId_t::FieldRank, L"Майор");
+        set(GroupId_t::Form, RegionId_t::FieldTaxId, L"00123");
+        set(GroupId_t::Form, RegionId_t::FieldReportName, L"Коваль Петро");
+        set(GroupId_t::Form, RegionId_t::FieldIncomingNumber, L"IN-45");
+        set(GroupId_t::FormHospital, RegionId_t::FieldHospital, L"Лікарня №7");
+        set(GroupId_t::FormArrivalDate, RegionId_t::FieldArrivalDate, L"15.03.2025");
+        set(GroupId_t::Form, RegionId_t::FieldDocumentType, L"Довідка");
+        set(GroupId_t::Form, RegionId_t::FieldDocumentNumber, L"FIRST-1");
+        set(GroupId_t::FormExDocument, RegionId_t::FieldDocumentType, L"Витяг");
+        set(GroupId_t::FormExDocument, RegionId_t::FieldDocumentNumber, L"NEXT-2");
+
+        // Изменение формы после начала операции не влияет на её снимок.
+        std::wstring text;
+        const auto begin = [&](bool reload) {
+            return eventBuilder.BeginPreview(
+                operationManager,
+                L"Sources/Windows/PersonalEventsBuilder/Templates",
+                reload,
+                [&](std::wstring result) {
+                    text = std::move(result);
+                }
+            );
+        };
+        {
+            auto preview = begin(false);
+            set(GroupId_t::Form, RegionId_t::FieldName, L"Бондар Олег");
+            preview.apply(preview.execute(preview.operationScope.StopToken()));
+            for (const auto* fragment : { L"2025", L"лікарня №7", L"майор", L"Петренко Іван", L"00123", L"Коваль", L"IN-45", L"NEXT-2", }) {
+                assert(text.find(fragment) != text.npos);
+            }
+            assert(text.find(L"FIRST-1") < text.find(L"NEXT-2"));
+        }
+
+        // Проверяем кешированный шаблон, перечитывание и переход в другой режим.
+        for (bool reload : { false, true, }) {
+            auto preview = begin(reload);
+            preview.apply(preview.execute(preview.operationScope.StopToken()));
+            assert(text.find(L"Бондар Олег") != text.npos);
+        }
+        eventBuilder.SelectMode(peb::Modes::StatusChange::st_TreatmentToMedicalLeave);
+        assert(eventBuilder.SelectedMode().previewTemplateId.empty());
+    }
+} // namespace tests
+
 int main(int argc, char** argv) {
+    tests::CheckTreatmentPreview();
     if (argc == 2 && std::string_view{ argv[1] } == "--personnel") {
         peb::EventBuilder builder;
         peb::udk::operations::OperationManager manager{ [] {} };
         {
             auto load = builder.BeginSourceLoad(manager);
-            auto table = load.execute(load.operationScope.StopToken());
-            assert(table && table->RowCount() > 0 && table->ColumnCount() == 5);
-            load.apply(std::move(table));
+            auto sources = load.execute(load.operationScope.StopToken());
+            assert(sources.personnel && sources.personnel->RowCount() > 0 && sources.personnel->ColumnCount() == 5);
+            bool hasName = false;
+            bool hasRank = false;
+            bool hasPosition = false;
+            using Columns_t = peb::definitions::Personnel::Source::Columns;
+            for (std::size_t index = 0; index < sources.personnel->RowCount(); ++index) {
+                const auto row = sources.personnel->RowAt(index);
+                peb::data::Personal personal{
+                    .taxId = row[Columns_t::taxId],
+                    .positionCode = row[Columns_t::positionCode],
+                    .rank = { .nominative = row[Columns_t::rank] },
+                    .fullName = { .nominative = row[Columns_t::fullName] },
+                    .positionTitle = { .nominative = row[Columns_t::position] },
+                };
+                sources.declensions->Apply(personal);
+                hasName |= !personal.fullName.accusative.empty();
+                hasRank |= !personal.rank.genitive.empty();
+                hasPosition |= !personal.positionTitle.genitive.empty();
+                if (hasName && hasRank && hasPosition) {
+                    break;
+                }
+            }
+            assert(hasName);
+            assert(hasRank);
+            assert(hasPosition);
+
+            // Сравниваем склонение больницы с исходной записью справочника.
+            const auto configuration = peb::configuration::Configuration::LoadDefault();
+            using Hospitals_t = peb::definitions::Hospitals;
+            const auto source = Hospitals_t::source.Resolve(configuration);
+            const auto hospitals = unitoffice::excel::core::Workbook::st_Query(source.path, source.sql);
+            bool hasHospital = false;
+            for (std::size_t index = 0; index < hospitals.RowCount(); ++index) {
+                const auto row = hospitals.RowAt(index);
+                peb::data::Hospital hospital{ .name = { .nominative = row[Hospitals_t::Columns::name] } };
+                sources.declensions->Apply(hospital);
+                const auto& genitive = row[Hospitals_t::Columns::genitive];
+                if (!genitive.empty() && hospital.name.genitive == genitive) {
+                    hasHospital = true;
+                    break;
+                }
+            }
+            assert(hasHospital);
+            load.apply(std::move(sources));
         }
         {
             auto search = builder.BeginSearch(manager, RegionId_t::FieldName, L"  бОнД ");
@@ -791,12 +896,12 @@ int main(int argc, char** argv) {
     const auto reportData = report.GetData();
     const auto reportRow = reportData->RowAt(0);
     for (std::size_t i = 0; i < reportData->ColumnCount(); ++i) {
-        if (i < 5 || i > 7) {
+        if (i < 7 || i > 9) {
             assert(reportRow[i].empty());
         }
     }
-    assert(reportRow[5] == L"Captain" && reportRow[6] == L"Кандидат 1" && reportRow[7] == L"101");
-    assert(reportData->ColumnAt(6).Metadata() == L"reportName");
+    assert(reportRow[7] == L"Captain" && reportRow[8] == L"Кандидат 1" && reportRow[9] == L"101");
+    assert(reportData->ColumnAt(8).Metadata() == L"reportName");
 
     // Повторный поиск по основному полю очищает колонки рапортующего.
     workspace.UpdateCandidates(source, RegionId_t::FieldName);
@@ -829,27 +934,27 @@ int main(int argc, char** argv) {
     assert(firstCandidates.entries.size() == 1);
     const auto& region = firstCandidates.entries.front().region;
     const auto& table = region.content.Get<content::TableContent>();
-    assert(table.GetData()->ColumnCount() == 14 && table.GetData()->RowCount() == 5);
-    assert(table.GetData()->RowAt(0)[1] == L"Кандидат 1");
+    assert(table.GetData()->ColumnCount() == 16 && table.GetData()->RowCount() == 5);
+    assert(table.GetData()->RowAt(0)[3] == L"Кандидат 1");
     const auto& columns = table.GetGeometry().columns;
     const auto fieldRange = [&](RegionId_t regionId) {
         return firstForm.Find({ { GroupId_t::Form }, regionId })->bounds.HorizontalRange();
     };
-    assert(columns.size() == 14);
-    assert(columns[0] == fieldRange(RegionId_t::FieldRank));
-    assert(columns[1] == fieldRange(RegionId_t::FieldName));
-    assert(columns[2] == fieldRange(RegionId_t::FieldTaxId));
-    assert(columns[3] == fieldRange(RegionId_t::FieldPositionCode));
-    assert(columns[4] == fieldRange(RegionId_t::FieldPositionTitle));
-    assert(table.GetCaptions().at(4) == L"Tr_Field_position_title");
-    assert(table.GetData()->ColumnAt(4).Metadata() == L"position");
-    assert(table.GetData()->RowAt(0)[0] == L"Captain");
-    assert(table.GetData()->RowAt(0)[3] == L"101");
-    assert(table.GetData()->RowAt(0)[4] == L"Commander");
-    assert(table.GetData()->RowAt(0)[5].empty() && table.GetData()->RowAt(0)[6].empty() && table.GetData()->RowAt(0)[7].empty());
-    assert(reportRow[6] == L"Кандидат 1");
+    assert(columns.size() == 16);
+    assert(columns[2] == fieldRange(RegionId_t::FieldRank));
+    assert(columns[3] == fieldRange(RegionId_t::FieldName));
+    assert(columns[4] == fieldRange(RegionId_t::FieldTaxId));
+    assert(columns[5] == fieldRange(RegionId_t::FieldPositionCode));
+    assert(columns[6] == fieldRange(RegionId_t::FieldPositionTitle));
+    assert(table.GetCaptions().at(6) == L"Tr_Field_position_title");
+    assert(table.GetData()->ColumnAt(6).Metadata() == L"position");
+    assert(table.GetData()->RowAt(0)[2] == L"Captain");
+    assert(table.GetData()->RowAt(0)[5] == L"101");
+    assert(table.GetData()->RowAt(0)[6] == L"Commander");
+    assert(table.GetData()->RowAt(0)[7].empty() && table.GetData()->RowAt(0)[8].empty() && table.GetData()->RowAt(0)[9].empty());
+    assert(reportRow[8] == L"Кандидат 1");
     assert((table.GetGeometry().rows == std::vector<framework::grid::geometry::GridRange>{ { 0, 5 }, { 5, 6 }, { 11, 6 }, { 17, 6 }, { 23, 6 }, { 29, 6 } }));
-    assert(region.bounds.x == 0 && region.bounds.width == 14);
+    assert(region.bounds.x == -2 && region.bounds.width == 16);
     assert(region.bounds.height == 35);
 
     // Проверяем геометрию со смещением через обычное создание содержимого.

@@ -36,6 +36,9 @@
         <PrecompiledHeader>notUsing</PrecompiledHeader>
       </Compile>
       <Dependencies>
+        <Dependency component="Templates.Core"
+                    visibility="private"
+                    linkage="static" />
         <Dependency component="PersonalEventsBuilder.Core"
                     visibility="private"
                     linkage="static" />

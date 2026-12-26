@@ -196,7 +196,7 @@ namespace PersonalEventsBuilder.Views.EventFormParts.Controls {
         }
 
         private bool ConfirmField() {
-            if (!this.TriggersCandidateSearch || this.OnConfirmFieldCommand is not { } command || !command.CanExecute(this.ConfirmParameter)) {
+            if (this.OnConfirmFieldCommand is not { } command || !command.CanExecute(this.ConfirmParameter)) {
                 return false;
             }
             command.Execute(this.ConfirmParameter);

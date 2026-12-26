@@ -28,6 +28,10 @@ WinRT передаёт числовой `OperationTypeId`. [Адаптер PEB](
 
 Для нового типа операции добавьте идентификатор в `OperationTypeMembers.h` и название в адаптере PEB и ресурсах. Для блокировки конкретной области получите состояние через `operations.GetState(WinRt.enums.OperationType.SearchCandidates)` и привяжите его к `OperationPresenter.OperationState`. Приложение определяет внешний вид блокировки и истории в `Controls/OperationPresenter.xaml` и `Controls/OperationsIndicator.xaml`. Индикатор в заголовке окна получает весь реестр и показывает последние 20 завершённых операций.
 
+## Предпросмотр
+
+Для «З лікування» отдельная группа содержит полное и сокращённое названия больницы. Пустые колонки таблицы выровнены по этим полям. [Предпросмотр](Templates.md) читает подтверждённые значения и добавленные документы. При обновлении источников вместе с ШПО загружаются справочники падежей.
+
 ## Проверка
 
 [Тест формы](../../Tests/PersonalEventsBuilder/FormLayout.cpp) проверяет расположение полей во всех режимах, добавление документа и сохранение значений, геометрию таблицы и проверку числа строк.
@@ -35,12 +39,12 @@ WinRT передаёт числовой `OperationTypeId`. [Адаптер PEB](
 После сборки Debug x64 из корня репозитория в x64 Native Tools Command Prompt выполните
 
 ```cmd
-cl /EHsc /std:c++20 /utf-8 /MDd /I Includes\PersonalEventsBuilder.Core /I Includes\Excel.Core ^
-  /I Includes\DataTransfer.Core /I Includes\Reflaction.Core /I "%USERPROFILE%\.nuget\packages\universaldevkit.helpers\0.1.2\include" ^
+cl /EHsc /std:c++20 /utf-8 /MDd /I Includes\PersonalEventsBuilder.Core /I Includes\Excel.Core /I Projects\!Generated\Includes ^
+  /I Includes\Localization.Core /I Includes\DataTransfer.Core /I Includes\Reflaction.Core /I "%USERPROFILE%\.nuget\packages\universaldevkit.helpers\0.1.2\include" ^
   /Fo!artifacts\FormLayoutTest.obj /Fe!artifacts\FormLayoutTest.exe Tests\PersonalEventsBuilder\FormLayout.cpp ^
   !artifacts\projects\x64\msbuild\UnitOffice.PersonalEventsBuilder.Core.Static\Debug\bin\UnitOffice.PersonalEventsBuilder.Core.Static.lib ^
-  !artifacts\projects\x64\msbuild\UnitOffice.Excel.Core.Static\Debug\bin\UnitOffice.Excel.Core.Static.lib !artifacts\projects\x64\msbuild\UnitOffice.Xml.Core.Static\Debug\bin\UnitOffice.Xml.Core.Static.lib ole32.lib oleaut32.lib uuid.lib xmllite.lib
+  !artifacts\projects\x64\msbuild\UnitOffice.Templates.Core.Static\Debug\bin\UnitOffice.Templates.Core.Static.lib !artifacts\projects\x64\msbuild\UnitOffice.Localization.Core.Static\Debug\bin\UnitOffice.Localization.Core.Static.lib !artifacts\projects\x64\msbuild\UnitOffice.Excel.Core.Static\Debug\bin\UnitOffice.Excel.Core.Static.lib !artifacts\projects\x64\msbuild\UnitOffice.Xml.Core.Static\Debug\bin\UnitOffice.Xml.Core.Static.lib ole32.lib oleaut32.lib uuid.lib xmllite.lib
 !artifacts\FormLayoutTest.exe
 ```
 
-Для проверки с реальной книгой запустите `!artifacts\FormLayoutTest.exe --personnel`. Проверка предполагает наличие совпадений для `бонд`.
+Для проверки с реальными книгами ШПО и «Установи.xlsx» запустите `!artifacts\FormLayoutTest.exe --personnel`. Проверка предполагает наличие совпадений для `бонд` и заполненные справочники падежей.

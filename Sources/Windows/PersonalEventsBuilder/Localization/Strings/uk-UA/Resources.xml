@@ -1,7 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string id="Tr_WordPreviewHeading.Text">Прев’ю Word</string>
-  <string id="Tr_PreviewPending.Text">Попередній перегляд з’явиться після підключення шаблонів.</string>
+  <string id="Tr_Field_hospital">Лікарня</string>
+  <string id="Tr_Field_hospital_shortName">Лікарня.СкороченаНазва</string>
+  <string id="Tr_RenderPreview">Формування попереднього перегляду</string>
+  <string id="Tr_ReloadTemplate">Оновити шаблон</string>
+  <string id="Tr_NoPreviewTemplate">Для вибраної події шаблон ще не задано.</string>
+  <string id="Tr_PreviewError">Помилка попереднього перегляду</string>
   <string id="Tr_ModeArrivalTreatment">З лікування</string>
   <string id="Tr_ModeArrivalBusinessTrip">З відрядження</string>
   <string id="Tr_ModeArrivalAnnualLeave">З щорічної відпустки</string>

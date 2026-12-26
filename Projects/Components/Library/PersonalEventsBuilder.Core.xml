@@ -17,6 +17,12 @@
         <Dependency target="Reflaction.Core.Native"
                     visibility="private"
                     linkage="same" />
+        <Dependency target="Localization.Core.Native"
+                    visibility="private"
+                    linkage="same" />
+        <Dependency target="Templates.Core.Native"
+                    visibility="private"
+                    linkage="same" />
         <Dependency target="Xml.Core.Native"
                     visibility="private"
                     linkage="same" />

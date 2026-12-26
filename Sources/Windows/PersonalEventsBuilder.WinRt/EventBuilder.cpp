@@ -3,6 +3,7 @@
 #include <winrt/Windows.Foundation.h>
 
 #include <UniversalDevKit/Diagnostic/Logging.h>
+#include <UnitOffice/Templates.Core/TemplateError.h>
 
 #include "Interop/GridLayoutInterop.p.h"
 #include "Interop/EventModeInterop.p.h"
@@ -15,8 +16,41 @@
 #include <vector>
 
 namespace winrt::PersonalEventsBuilder::WinRt::implementation {
-    EventBuilder::EventBuilder(WinRt::Udk::Operations::OperationManager const& operationManager)
-        : operationManager{ operationManager ? operationManager : throw winrt::hresult_invalid_argument() } {
+    EventBuilder::EventBuilder(WinRt::Udk::Operations::OperationManager const& operationManager, WinRt::ResourceLookupFn const& resourceLookupFn)
+        : operationManager{ operationManager ? operationManager : throw winrt::hresult_invalid_argument() }
+        , eventBuilder{ [resourceLookupFn](std::wstring_view culture, std::wstring_view key) -> std::optional<std::wstring> {
+            const auto value = resourceLookupFn(winrt::hstring{ culture }, winrt::hstring{ key });
+            if (!value) {
+                return std::nullopt;
+            }
+            return std::wstring{ winrt::unbox_value<winrt::hstring>(value) };
+        } } {
+    }
+
+    bool EventBuilder::HasPreview() const {
+        return !this->eventBuilder.SelectedMode().previewTemplateId.empty();
+    }
+
+    Windows::Foundation::IAsyncOperation<winrt::hstring> EventBuilder::RenderPreviewAsync(winrt::hstring directory, bool reload) {
+        auto lifetime = this->get_strong();
+        auto& manager = winrt::get_self<Udk::Operations::implementation::OperationManager>(this->operationManager)->operationManager;
+        winrt::hstring text;
+        auto operation = this->eventBuilder.BeginPreview(
+            manager,
+            std::wstring{ directory },
+            reload,
+            [&text](std::wstring previewText) {
+                text = winrt::hstring{ previewText };
+            }
+        );
+        try {
+            if (!(co_await ::unitoffice::personaleventsbuilder::core::udk::operations::OperationRunner::RunAsync(std::move(operation)))) {
+                throw winrt::hresult_canceled();
+            }
+        } catch (const ::unitoffice::templates::core::TemplateError& templateError) {
+            throw winrt::hresult_invalid_argument{ winrt::hstring{ templateError.message } };
+        }
+        co_return text;
     }
 
     Windows::Foundation::IAsyncOperation<bool> EventBuilder::LoadSourcesAsync() {

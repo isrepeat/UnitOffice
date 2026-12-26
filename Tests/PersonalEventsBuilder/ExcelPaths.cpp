@@ -1,6 +1,10 @@
 #include <UnitOffice/DataTransfer.Core/Transfer.h>
 
+#include "../../Sources/PersonalEventsBuilder.Core/Definitions/Hospitals.p.h"
 #include "../../Sources/PersonalEventsBuilder.Core/Definitions/Personnel.p.h"
+#include "../../Sources/PersonalEventsBuilder.Core/Definitions/Positions.p.h"
+#include "../../Sources/PersonalEventsBuilder.Core/Definitions/Names.p.h"
+#include "../../Sources/PersonalEventsBuilder.Core/Definitions/Ranks.p.h"
 
 #include <stdexcept>
 #include <concepts>
@@ -33,6 +37,38 @@ struct refl::PathTraits<unitoffice::excel::core::Table<std::wstring>::RowView_t,
 namespace unitoffice::personaleventsbuilder::core::definitions::tests {
     using Columns_t = Personnel::Source::Columns;
     using Rows_t = Personnel::Source::Rows;
+
+    template<class TDefinition>
+    data::DeclinableText ReadForms(const excel::core::Table<std::wstring>& table) {
+        const auto row = table.RowAt(0);
+        data::DeclinableText forms;
+        dt::Transfer transfer{ TDefinition::transfer };
+        transfer.Bind(Declension::Entities::row, row);
+        transfer.Bind(Declension::Entities::forms, forms);
+        transfer.Execute();
+        return forms;
+    }
+
+    void CheckDeclensions() {
+        using Table_t = excel::core::Table<std::wstring>;
+        const auto personnel = Table_t::st_FromRows(
+            { L"accusative", L"rank", L"dative", L"genitive", },
+            { { L"A", L"N", L"D", L"G", }, }
+        );
+        const auto rank = tests::ReadForms<Ranks>(personnel);
+        assert(rank.nominative == L"N" && rank.genitive == L"G" && rank.dative == L"D" && rank.accusative == L"A");
+        assert(tests::ReadForms<Names>(personnel).nominative.empty());
+        assert(tests::ReadForms<Positions>(personnel).genitive == L"G");
+
+        // Лишняя колонка не меняет состав падежей больницы.
+        const auto hospitals = Table_t::st_FromRows(
+            { L"genitive", L"dative", L"name", L"accusative", },
+            { { L"G", L"ignored", L"N", L"A", }, }
+        );
+        const auto hospital = tests::ReadForms<Hospitals>(hospitals);
+        assert(hospital.nominative == L"N" && hospital.genitive == L"G" && hospital.accusative == L"A");
+        assert(hospital.dative.empty() && hospital.GetDative() == L"N");
+    }
 
     void CheckQuery() {
         using Table_t = excel::core::Table<std::wstring>;
@@ -97,7 +133,7 @@ namespace unitoffice::personaleventsbuilder::core::definitions::tests {
         data::Personal author{};
         dt::Transfer transfer{ Personnel::Transfers::LoadAuthor(0) };
         transfer.Bind(Personnel::Entities::tbPersonnel, table).Bind(Personnel::Entities::objAuthor, author).Execute();
-        assert(author.fullName == L"Петренко" && author.rank == L"майор" && author.taxId == L"00456");
+        assert(author.fullName.nominative == L"Петренко" && author.rank.nominative == L"майор" && author.taxId == L"00456");
 
         // Отсутствующие и неоднозначные заголовки проверяются при обращении.
         const auto duplicate = Table_t::st_FromRows({ L"fullName", L"fullName", L"rank", L"taxId" }, {});
@@ -140,7 +176,7 @@ namespace unitoffice::personaleventsbuilder::core::definitions::tests {
         data::Personal author{};
         dt::Transfer transfer{ Personnel::Transfers::LoadAuthor(1) };
         transfer.Bind(Personnel::Entities::tbPersonnel, table).Bind(Personnel::Entities::objAuthor, author).Execute();
-        assert(author.fullName == L"Петренко" && author.rank == L"майор" && author.taxId == L"00456");
+        assert(author.fullName.nominative == L"Петренко" && author.rank.nominative == L"майор" && author.taxId == L"00456");
 
         // Отсутствие третьей колонки откатывает первые две записи.
         const auto incomplete = excel::core::Table<std::wstring>::st_FromRows(
@@ -152,7 +188,7 @@ namespace unitoffice::personaleventsbuilder::core::definitions::tests {
             invalid.Bind(Personnel::Entities::tbPersonnel, incomplete).Bind(Personnel::Entities::objAuthor, author).Execute();
             assert(false);
         } catch (const std::out_of_range&) {
-            assert(author.fullName == L"Петренко" && author.rank == L"майор" && author.taxId == L"00456");
+            assert(author.fullName.nominative == L"Петренко" && author.rank.nominative == L"майор" && author.taxId == L"00456");
         }
         try {
             (Personnel::Entities::tbPersonnel / Columns_t::At(0) / Rows_t::At(2)).Read(table);
@@ -163,6 +199,7 @@ namespace unitoffice::personaleventsbuilder::core::definitions::tests {
 }
 
 int main() {
+    unitoffice::personaleventsbuilder::core::definitions::tests::CheckDeclensions();
     unitoffice::personaleventsbuilder::core::definitions::tests::CheckQuery();
     unitoffice::personaleventsbuilder::core::definitions::tests::CheckPaths();
 }

@@ -51,9 +51,15 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace::comp
             definitions::Event::Fields::documentDate.Size(1, fieldHeight)
         );
 
+        static constexpr auto hospital = framework::grid::GridCompositor::st_HorizontalStack(
+            definitions::Event::Fields::hospital.Size(1, fieldHeight),
+            definitions::Event::Fields::hospitalShortName.Size(1, fieldHeight)
+        );
+
         static constexpr auto composition = framework::grid::GridCompositor::st_Compose(
             formBounds,
             framework::grid::GridCompositor::st_Primary(enums::GroupId::Form, primary),
+            framework::grid::GridCompositor::st_Left(enums::GroupId::FormHospital, hospital),
             framework::grid::GridCompositor::st_Left(
                 enums::GroupId::FormEventPlace,
                 definitions::Event::Fields::eventPlace.Size(1, fieldHeight)

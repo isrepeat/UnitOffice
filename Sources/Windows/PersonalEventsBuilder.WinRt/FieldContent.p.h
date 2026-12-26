@@ -16,7 +16,7 @@
 namespace winrt::PersonalEventsBuilder::WinRt::implementation {
     struct FieldContent : winrt::implements<FieldContent, WinRt::IFieldContent, Microsoft::UI::Xaml::Data::INotifyPropertyChanged> {
         using Field_t = ::unitoffice::personaleventsbuilder::core::presentation::content::FieldContent;
-        using Handler_t = Microsoft::UI::Xaml::Data::PropertyChangedEventHandler;
+        using HandlerFn_t = Microsoft::UI::Xaml::Data::PropertyChangedEventHandler;
 
         explicit FieldContent(std::shared_ptr<Field_t> field)
             : field{ std::move(field) } {
@@ -52,8 +52,8 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation {
             this->field->NotifyValueChanged();
         }
 
-        winrt::event_token PropertyChanged(Handler_t const& handler) {
-            return this->propertyChanged.add(handler);
+        winrt::event_token PropertyChanged(HandlerFn_t const& handlerFn) {
+            return this->propertyChanged.add(handlerFn);
         }
 
         void PropertyChanged(winrt::event_token const& token) noexcept {
@@ -62,7 +62,7 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation {
 
     private:
         std::shared_ptr<Field_t> field;
-        winrt::event<Handler_t> propertyChanged;
+        winrt::event<HandlerFn_t> propertyChanged;
         Field_t::Subscription_t subscription;
     };
 }

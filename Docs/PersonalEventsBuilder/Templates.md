@@ -1,7 +1,5 @@
 # Текстовый предпросмотр Word
 
-> Историческое описание интеграции в `ba60230`. В `LastRefact` форма работает отдельно от движков привязок и шаблонов.
-
 В разделе прибытия выберите «З лікування» («С лечения») и подтвердите ввод через Enter или выберите кандидата. Панель показывает текст из подтверждённых значений. При переходе в режим без шаблона панель сообщает об этом и отключает обновление.
 
 [Исходный шаблон](../../Sources/Windows/PersonalEventsBuilder/Templates/FromTreatment.xml) копируется при сборке и публикации. Для проверки правок без пересборки измените `Templates\FromTreatment.xml` **рядом с запущенным PersonalEventsBuilder.exe** и нажмите «Обновить шаблон». Чтобы сохранить изменения в репозитории, внесите их в исходный файл.
@@ -19,7 +17,7 @@
 - Атрибут `id` совпадает со значением `previewTemplateId` в [каталоге режимов](../../Sources/PersonalEventsBuilder.Core/Modes/EventModeCatalog.cpp). Имя файла получается добавлением `.xml`.
 - Каждый `paragraph` даёт один абзац. Абзацы разделены переводом строки. Внутри текста `{{` и `}}` обозначают буквальные скобки. Подставленные значения не разбираются повторно.
 - Исходный XML ограничен 1 МиБ. DTD запрещены. В тексте используйте стандартное XML-экранирование, например `&amp;`.
-- Допустимы только опубликованные строковые поля [схемы предпросмотра](../../Sources/PersonalEventsBuilder.Core/EventWordPreview.p.cpp). Имена чувствительны к регистру.
+- Допустимы только опубликованные строковые поля [схемы предпросмотра](../../Sources/PersonalEventsBuilder.Core/Preview/EventWordPreview.p.cpp). Имена чувствительны к регистру.
 
 | Объект | Поля |
 | --- | --- |
@@ -39,7 +37,11 @@
 {[report.author.fullName.genitive]|initials}
 ```
 
-ШПО предоставляет родительный, дательный и винительный падежи. В «Установи.xlsx» для полного названия есть родительный и винительный. Если запрошенной формы нет, предпросмотр возвращает именительный падеж и пишет предупреждение в журнал PersonalEventsBuilder. Пустое исходное поле остаётся пустым. Автоматического склонения нет.
+ШПО предоставляет родительный, дательный и винительный падежи. В «Установи.xlsx» для полного названия есть родительный и винительный. Если запрошенной формы нет, предпросмотр возвращает именительный падеж для введённого значения. Пустое исходное поле остаётся пустым. Автоматического склонения нет.
+
+[Конфигурация](../../Sources/PersonalEventsBuilder.Core/Configuration/Configuration.p.cpp) задаёт пути к книгам, физические имена листов, диапазоны и заголовки колонок. В [Definitions](../../Sources/PersonalEventsBuilder.Core/Definitions) описаны ключи, запросы и схемы переноса для `Names`, `Ranks`, `Positions` и `Hospitals`. Общие правила находятся в [Declension.p.h](../../Sources/PersonalEventsBuilder.Core/Definitions/Declension.p.h).
+
+[Declensions](../../Sources/PersonalEventsBuilder.Core/Data/Declensions.p.h) индексирует формы по ключам. ФИО связывается с записью ШПО по РНОКПП, должность по коду. Звание и больница используют само название. При неоднозначном соответствии или ручном изменении исходного текста подстановка чужих падежных форм исключается. Перестановка колонок не меняет результат переноса.
 
 ## Синтаксис текста
 
@@ -109,9 +111,9 @@
 
 При сборке [GenerateResources.ps1](../../Sources/Windows/PersonalEventsBuilder/Localization/GenerateResources.ps1) объединяет все XML одной локали в одну карту `Resources.resw` в промежуточном каталоге проекта. Генератор отклоняет повторяющиеся ключи, включая совпадения между файлами, и проверяет совпадение наборов ключей между языками. Для нового языка добавьте каталог с ресурсами и обновите проекты.
 
-WinUI и предпросмотр используют карту `Resources` в `PersonalEventsBuilder.pri`. [UiStrings](../../Sources/Windows/PersonalEventsBuilder/Localization/UiStrings.cs) оставляет для интерфейса системный контекст MRT, а для документа задаёт `Language` в отдельном контексте. Через делегат WinRT `ResourceLookup` библиотека `Localization.Core` запрашивает строку по языку и ключу. При отсутствии ключа шаблонизатор сообщает об ошибке. Базовая форма автоматически не подставляется.
+WinUI и предпросмотр используют карту `Resources` в `PersonalEventsBuilder.pri`. [UiStrings](../../Sources/Windows/PersonalEventsBuilder/Localization/UiStrings.cs) оставляет для интерфейса системный контекст MRT, а для документа задаёт `Language` в отдельном контексте. Через делегат WinRT `ResourceLookupFn` библиотека `Localization.Core` запрашивает строку по языку и ключу. При отсутствии ключа шаблонизатор сообщает об ошибке. Базовая форма автоматически не подставляется.
 
-После изменения ресурсов пересоберите и перезапустите приложение. Кнопка обновления перечитывает только XML шаблона. Тесты Templates и Bindings используют тестовый поставщик строк без PRI.
+После изменения ресурсов пересоберите и перезапустите приложение. Кнопка обновления перечитывает только XML шаблона. Тесты Templates и FormLayout используют тестовый поставщик строк без PRI.
 
 В [Localization.Core](../../Includes/Localization.Core/UnitOffice/Localization.Core/Localization.h) один ключ можно получить из статических частей или динамической строки.
 
@@ -119,7 +121,7 @@ WinUI и предпросмотр используют карту `Resources` в
 namespace loc = unitoffice::localization::core;
 constexpr loc::ResourceKey date{ L"Tr_Date" };
 constexpr loc::ResourceKey official{ L"Official" };
-const loc::Localization localization{ L"uk-UA", resourceProvider };
+const loc::Localization localization{ L"uk-UA", resourceProviderFn };
 const auto text = localization.Get(date / official);
 const auto translation = localization.Find(L"Tr_Date::Official");
 ```
@@ -128,11 +130,11 @@ const auto translation = localization.Find(L"Tr_Date::Official");
 
 ## Выполнение
 
-1. `EventBuilder::BeginPreview` фиксирует черновик и идентификатор шаблона, регистрирует `RenderPreview` в `OperationManager` и отменяет предыдущий запрос. `OperationRunner` выполняет работу в фоне и применяет результат в потоке владельца. При смене режима незавершённый запрос отменяется.
+1. `EventBuilder::BeginPreview` получает подтверждённые данные формы и регистрирует операцию `RenderPreview`. [RenderContext](../../Sources/PersonalEventsBuilder.Core/Preview/RenderContext.cpp) собирает снимок через `DataTransfer` из `Personal`, `Report`, `Hospital`, даты прибытия, основного документа и коллекции дополнительных документов. `OperationRunner` запускает рендер в фоне и возвращает результат в поток владельца.
 2. [TemplateParser](../../Includes/Templates.Core/UnitOffice/Templates.Core/TemplateParser.h) читает файл через `st_Load` или байты XML через `st_Parse`. Результат содержит абзацы, литералы и пути с позициями в тексте.
 3. [TemplateCompiler](../../Includes/Templates.Core/UnitOffice/Templates.Core/TemplateCompiler.h) разрешает пути через Reflaction.Core. Ошибки содержат имя источника, строку и позицию. Для неизвестного имени выводятся допустимые поля.
 4. `CompiledTemplate::Render` применяет привязки к снимку. PEB повторно использует скомпилированный шаблон до ручного обновления либо смены файла. При ошибке перезагрузки панель показывает диагностику. Исправленный файл можно загрузить той же кнопкой.
-5. [WordPreviewModel](../../Sources/Windows/PersonalEventsBuilder/Model/WordPreviewModel.cs) подписывается на `EventBuilder.DraftChanged` независимо от раскладки формы. Ручная правка, подстановка кандидата, добавление документа и смена режима вызывают по одному уведомлению. Изменения неактивного черновика и повторная запись того же значения не запускают предпросмотр.
+5. [WordPreviewModel](../../Sources/Windows/PersonalEventsBuilder/Model/WordPreviewModel.cs) отменяет предыдущий запрос и проверяет номер версии при получении текста. Превью обновляется при подтверждении поля, выборе кандидата, добавлении документа, обновлении источников и смене режима.
 
 ## Проверка
 
@@ -146,4 +148,4 @@ cl /EHsc /std:c++20 /utf-8 /MDd /I Includes\Reflaction.Core /I Includes\Template
 !artifacts\TemplatesTest.exe
 ```
 
-[Интеграционный тест PEB](ExportBindings.md#проверка) дополнительно проверяет чтение файла, смену режима, снимок данных и восстановление после ошибки.
+[Интеграционный тест формы](FormFields.md#проверка) проверяет реальный шаблон, смену режима, независимость снимка от дальнейшего редактирования формы, порядок документов и перезагрузку шаблона.

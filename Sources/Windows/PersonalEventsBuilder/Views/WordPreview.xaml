@@ -6,9 +6,17 @@
     <Grid Margin="7"
           RowSpacing="4"
           RowDefinitions="Auto,*">
-        <TextBlock x:Uid="Tr_WordPreviewHeading"
-                   FontWeight="SemiBold"
-                   Foreground="{StaticResource WorkspaceTextBrush}" />
+        <Grid ColumnDefinitions="*,Auto">
+            <TextBlock x:Uid="Tr_WordPreviewHeading"
+                       HorizontalAlignment="Left"
+                       VerticalAlignment="Center"
+                       FontWeight="SemiBold"
+                       Foreground="{StaticResource WorkspaceTextBrush}" />
+            <Button Grid.Column="1"
+                    Padding="8,3"
+                    Command="{Binding OnReloadCommand}"
+                    IsEnabled="{Binding HasPreview}" />
+        </Grid>
         <Border Grid.Row="1"
                 Padding="10"
                 Background="{StaticResource WorkspaceDeepBrush}"
@@ -18,13 +26,17 @@
                 <controls:PlaceholderLines VerticalAlignment="Top"
                                            LineWidths="30,55"
                                            Visibility="{Binding PlaceholderVisibility, Source={StaticResource WorkspaceContentMode}}" />
-                <TextBlock x:Uid="Tr_PreviewPending"
-                           HorizontalAlignment="Center"
-                           VerticalAlignment="Center"
-                           Style="{StaticResource CaptionTextBlockStyle}"
-                           Visibility="{Binding DataVisibility, Source={StaticResource WorkspaceContentMode}}"
-                           TextWrapping="Wrap"
-                           TextAlignment="Center" />
+                <ScrollViewer MaxHeight="190"
+                              HorizontalContentAlignment="Stretch"
+                              HorizontalScrollMode="Disabled"
+                              VerticalScrollBarVisibility="Auto"
+                              Visibility="{Binding DataVisibility, Source={StaticResource WorkspaceContentMode}}">
+                    <TextBlock Text="{Binding PreviewText}"
+                               HorizontalAlignment="Stretch"
+                               Foreground="{StaticResource WorkspaceTextBrush}"
+                               IsTextSelectionEnabled="True"
+                               TextWrapping="Wrap" />
+                </ScrollViewer>
             </Grid>
         </Border>
     </Grid>

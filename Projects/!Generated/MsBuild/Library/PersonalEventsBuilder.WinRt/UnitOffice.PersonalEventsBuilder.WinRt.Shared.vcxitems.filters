@@ -6,11 +6,11 @@
     <Filter Include="IDLs" />
     <Filter Include="IDLs\Candidates" />
     <Filter Include="IDLs\Enums" />
+    <Filter Include="IDLs\Udk" />
+    <Filter Include="IDLs\Udk\Operations" />
     <Filter Include="Interop" />
     <Filter Include="Udk" />
     <Filter Include="Udk\Operations" />
-    <Filter Include="IDLs\Udk" />
-    <Filter Include="IDLs\Udk\Operations" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Windows\PersonalEventsBuilder.WinRt\EventBuilder.cpp" />
@@ -36,13 +36,13 @@
       <Filter>Interop</Filter>
     </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Windows\PersonalEventsBuilder.WinRt\NativeTable.p.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Windows\PersonalEventsBuilder.WinRt\Udk\Operations\OperationManager.p.h">
-      <Filter>Udk\Operations</Filter>
-    </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Windows\PersonalEventsBuilder.WinRt\Table.p.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Windows\PersonalEventsBuilder.WinRt\TableColumn.p.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Windows\PersonalEventsBuilder.WinRt\TableContent.p.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Windows\PersonalEventsBuilder.WinRt\TableRow.p.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Windows\PersonalEventsBuilder.WinRt\Udk\Operations\OperationManager.p.h">
+      <Filter>Udk\Operations</Filter>
+    </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Windows\PersonalEventsBuilder.WinRt\Udk\Operations\OperationRunner.p.h">
       <Filter>Udk\Operations</Filter>
     </ClInclude>
@@ -131,11 +131,11 @@
     <Midl Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Windows\PersonalEventsBuilder.WinRt\IDLs\IWorkspaceLayout.idl">
       <Filter>IDLs</Filter>
     </Midl>
-    <Midl Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Windows\PersonalEventsBuilder.WinRt\IDLs\Udk\Operations\OperationManager.idl">
-      <Filter>IDLs\Udk\Operations</Filter>
-    </Midl>
     <Midl Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Windows\PersonalEventsBuilder.WinRt\IDLs\RegionKey.idl">
       <Filter>IDLs</Filter>
+    </Midl>
+    <Midl Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Windows\PersonalEventsBuilder.WinRt\IDLs\Udk\Operations\OperationManager.idl">
+      <Filter>IDLs\Udk\Operations</Filter>
     </Midl>
     <None Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\Windows\PersonalEventsBuilder.WinRt\PersonalEventsBuilder.WinRt.Packages.props" />
     <None Include="$(MSBuildThisFileDirectory)UnitOffice.PersonalEventsBuilder.WinRt.Dependencies.g.props">

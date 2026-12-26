@@ -39,6 +39,7 @@ namespace PersonalEventsBuilder.States {
 
         private static UDK.WinUI.Operations.OperationInfo st_ToOperationInfo(WinRt.Udk.Operations.OperationInfo nt_info) {
             var titleKey = ((WinRt.enums.OperationType)nt_info.OperationTypeId) switch {
+                WinRt.enums.OperationType.RenderPreview => "Tr_RenderPreview",
                 WinRt.enums.OperationType.SearchCandidates => "Tr_SearchCandidates",
                 WinRt.enums.OperationType.LoadSources => "Tr_LoadSources",
                 _ => "Tr_OperationsTitle",

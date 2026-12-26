@@ -111,8 +111,8 @@ namespace unitoffice::personaleventsbuilder::core::definitions {
             static constexpr auto LoadAuthor(std::size_t index) {
                 const auto row = Entities::tbPersonnel / Source::Rows::At(index);
                 return dt::TransferDesc{
-                    row / Source::Columns::fullName >> Entities::objAuthor / &data::Personal::fullName,
-                    row / Source::Columns::rank >> Entities::objAuthor / &data::Personal::rank,
+                    row / Source::Columns::fullName >> Entities::objAuthor / &data::Personal::fullName / &data::DeclinableText::nominative,
+                    row / Source::Columns::rank >> Entities::objAuthor / &data::Personal::rank / &data::DeclinableText::nominative,
                     row / Source::Columns::taxId >> Entities::objAuthor / &data::Personal::taxId,
                 };
             }

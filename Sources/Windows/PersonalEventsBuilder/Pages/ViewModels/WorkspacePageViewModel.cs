@@ -16,6 +16,7 @@ namespace PersonalEventsBuilder.Pages.ViewModels {
 
         public string SourceStatus { get; private set; }
         public string SelectedModeId => this.nt_eventBuilder.SelectedMode.Id;
+        public Model.WordPreviewModel WordPreviewModel { get; }
         public UDK.WinUI.Operations.OperationState CandidatesOperationState { get; }
         public UDK.WinUI.Operations.OperationState LoadSourcesOperationState { get; }
         public UDK.WinUI.Grid.GridLayoutData<WinRt.RegionKey> FormLayoutData { get; private set; }
@@ -34,7 +35,11 @@ namespace PersonalEventsBuilder.Pages.ViewModels {
 
         public WorkspacePageViewModel() {
             var operations = States.AppData.st_AppSessionState.Operations;
-            this.nt_eventBuilder = new WinRt.EventBuilder(operations.nt_OperationManager);
+            this.nt_eventBuilder = new WinRt.EventBuilder(
+                operations.nt_OperationManager,
+                Localization.UiStrings.st_GetDocumentResource
+            );
+            this.WordPreviewModel = new Model.WordPreviewModel(this.nt_eventBuilder);
             this.CandidatesOperationState = operations.GetState(WinRt.enums.OperationType.SearchCandidates);
             this.LoadSourcesOperationState = operations.GetState(WinRt.enums.OperationType.LoadSources);
             this.SourceStatus = Localization.UiStrings.st_Get("Tr_SourcesMissing");
@@ -57,6 +62,7 @@ namespace PersonalEventsBuilder.Pages.ViewModels {
         // UDK.IDisposableBase
         //
         void UDK.IDisposableBase.DisposeCore() {
+            ((UDK.IDisposableBase)this.WordPreviewModel).Dispose();
             this.OnApplyCandidateCommand.ExecuteRequested -= this.OnApplyCandidate;
             this.OnConfirmFieldCommand.ExecuteRequested -= this.OnConfirmField;
             this.OnLoadSourcesCommand.ExecuteRequested -= this.OnLoadSources;
@@ -71,6 +77,7 @@ namespace PersonalEventsBuilder.Pages.ViewModels {
         // Internal
         //
         private async void OnConfirmField(XamlUICommand sender, ExecuteRequestedEventArgs args) {
+            this.WordPreviewModel.UpdatePreview();
             if (args.Parameter is not WinRt.IFieldContent nt_fieldContent || !nt_fieldContent.FormFieldDesc.TriggersCandidateSearch) {
                 return;
             }
@@ -107,6 +114,7 @@ namespace PersonalEventsBuilder.Pages.ViewModels {
                     return;
                 }
                 this.sourcesLoaded = true;
+                this.WordPreviewModel.UpdatePreview();
                 this.OnLoadSourcesCommand.Label = Localization.UiStrings.st_Get("Tr_RefreshButton");
                 this.SetStatus(DateTime.Now.ToString("HH:mm:ss"));
                 if (this.pendingSearch is { } pending) {
@@ -138,11 +146,13 @@ namespace PersonalEventsBuilder.Pages.ViewModels {
         private void OnApplyCandidate(XamlUICommand sender, ExecuteRequestedEventArgs args) {
             if (!this.CandidatesOperationState.IsBusy && args.Parameter is int index && index >= 0) {
                 this.nt_eventBuilder.ApplyCandidate((uint)index);
+                this.WordPreviewModel.UpdatePreview();
             }
         }
 
         private void OnAddDocument(XamlUICommand sender, ExecuteRequestedEventArgs args) {
             this.FormLayoutData = this.nt_eventBuilder.AddDocument().ex_ToWinUI(nameof(this.FormLayoutData));
+            this.WordPreviewModel.UpdatePreview();
             this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(this.FormLayoutData)));
         }
 
@@ -150,6 +160,7 @@ namespace PersonalEventsBuilder.Pages.ViewModels {
             if (args.Parameter is string mode && this.SelectedModeId != mode) {
                 this.CancelSearch();
                 this.nt_eventBuilder.SelectMode(mode);
+                this.WordPreviewModel.UpdatePreview();
                 this.UpdateLayouts();
                 this.pendingSearch = null;
             }

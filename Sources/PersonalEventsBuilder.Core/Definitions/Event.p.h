@@ -18,6 +18,14 @@ namespace unitoffice::personaleventsbuilder::core::definitions {
                 .regionId = enums::RegionId::FieldDocumentDate,
                 .caption = L"Tr_Field_date",
             };
+            static constexpr form::FormFieldLayoutDesc hospital{
+                .regionId = enums::RegionId::FieldHospital,
+                .caption = L"Tr_Field_hospital",
+            };
+            static constexpr form::FormFieldLayoutDesc hospitalShortName{
+                .regionId = enums::RegionId::FieldHospitalShortName,
+                .caption = L"Tr_Field_hospital_shortName",
+            };
             static constexpr form::FormFieldLayoutDesc eventPlace{
                 .regionId = enums::RegionId::FieldEventPlace,
                 .caption = L"Tr_Field_event_place",

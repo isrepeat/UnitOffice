@@ -1,7 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string id="Tr_WordPreviewHeading.Text">Предпросмотр Word</string>
-  <string id="Tr_PreviewPending.Text">Предпросмотр появится после подключения шаблонов.</string>
+  <string id="Tr_Field_hospital">Больница</string>
+  <string id="Tr_Field_hospital_shortName">Больница.СокращённоеНазвание</string>
+  <string id="Tr_RenderPreview">Формирование предпросмотра</string>
+  <string id="Tr_ReloadTemplate">Обновить шаблон</string>
+  <string id="Tr_NoPreviewTemplate">Для выбранного события шаблон пока не задан.</string>
+  <string id="Tr_PreviewError">Ошибка предпросмотра</string>
   <string id="Tr_ModeArrivalTreatment">С лечения</string>
   <string id="Tr_ModeArrivalBusinessTrip">Из командировки</string>
   <string id="Tr_ModeArrivalAnnualLeave">Из ежегодного отпуска</string>

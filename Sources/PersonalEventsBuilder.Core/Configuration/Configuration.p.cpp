@@ -18,9 +18,32 @@ namespace unitoffice::personaleventsbuilder::core::configuration {
                             <Column alias="rank" name="Військове звання фактично"/>
                             <Column alias="taxId" name="ІПН"/>
                         </Sheet>
-                        <Sheet id="positions" name="Positions$">
+                        <Sheet id="names" name="АЛФ$">
+                            <Column alias="taxId" name="ІПН"/>
+                            <Column alias="genitive" name="Родовий"/>
+                            <Column alias="dative" name="Давальний"/>
+                            <Column alias="accusative" name="Знахідний"/>
+                        </Sheet>
+                        <Sheet id="ranks" name="Звання$">
+                            <Column alias="rank" name="Звання"/>
+                            <Column alias="genitive" name="Родовий"/>
+                            <Column alias="dative" name="Давальний"/>
+                            <Column alias="accusative" name="Знахідний"/>
+                        </Sheet>
+                        <Sheet id="positions" name="Посади$">
                             <Column alias="code" name="Код"/>
                             <Column alias="title" name="Назва"/>
+                            <Column alias="genitive" name="Родовий"/>
+                            <Column alias="dative" name="Давальний"/>
+                            <Column alias="accusative" name="Знахідний"/>
+                        </Sheet>
+                    </Workbook>
+                    <Workbook id="institutions" path="C:\WORK\Windows\Projects\ExcelPrototype\PROJECTS_EXCEL\workbook\Dependencies\Установи.xlsx">
+                        <Sheet id="hospitals" name="Лікувальні Заклади$B5:F1048576">
+                            <Column alias="name" name="Назва"/>
+                            <Column alias="group" name="Група установи"/>
+                            <Column alias="genitive" name="Родовий"/>
+                            <Column alias="accusative" name="Знахідний"/>
                         </Sheet>
                     </Workbook>
                 </Excel>

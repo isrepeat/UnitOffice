@@ -1,7 +1,11 @@
 #include <UnitOffice/Xml.Core/Deserializer.h>
 
 #include "../../Sources/PersonalEventsBuilder.Core/Configuration/Configuration.p.h"
+#include "../../Sources/PersonalEventsBuilder.Core/Definitions/Hospitals.p.h"
 #include "../../Sources/PersonalEventsBuilder.Core/Definitions/Personnel.p.h"
+#include "../../Sources/PersonalEventsBuilder.Core/Definitions/Positions.p.h"
+#include "../../Sources/PersonalEventsBuilder.Core/Definitions/Names.p.h"
+#include "../../Sources/PersonalEventsBuilder.Core/Definitions/Ranks.p.h"
 
 #include <stdexcept>
 #include <optional>
@@ -49,13 +53,27 @@ namespace tests {
         assert(source.sql.find(L"FROM [ОС$]") != std::wstring::npos);
         assert(source.sql.find(L"[Прізвище, ім’я, по батькові] AS [fullName]") != std::wstring::npos);
         assert(source.sql.find(L"[Код посади] AS [positionCode]") != std::wstring::npos);
-        assert(config.GetWorkbook(L"main").GetSheet(L"positions").columns.size() == 2);
+        const auto positions = peb::definitions::Positions::source.Resolve(config);
+        assert(positions.sql.find(L"FROM [Посади$]") != std::wstring::npos);
+        assert(positions.sql.find(L"[Код] AS [code]") != std::wstring::npos);
+        assert(peb::definitions::Names::source.Resolve(config).sql.find(L"FROM [АЛФ$]") != std::wstring::npos);
+        assert(peb::definitions::Ranks::source.Resolve(config).sql.find(L"FROM [Звання$]") != std::wstring::npos);
+        const auto hospitals = peb::definitions::Hospitals::source.Resolve(config);
+        assert(hospitals.path.ends_with(L"Установи.xlsx"));
+        assert(hospitals.sql.find(L"WHERE [Група установи] = 'Hospital'") != std::wstring::npos);
+        assert(hospitals.sql.find(L"[dative]") == std::wstring::npos);
 
         constexpr auto text = R"xml(
             <Configuration>
                 <Excel>
                     <Workbook id="archive" path="old.xlsx"/>
                     <Workbook path="current.xlsx" id="main">
+                        <Sheet name="Names$" id="names">
+                            <Column name="Number" alias="taxId"/>
+                            <Column name="Gen" alias="genitive"/>
+                            <Column name="Dat" alias="dative"/>
+                            <Column name="Acc" alias="accusative"/>
+                        </Sheet>
                         <Sheet name="Особи$" id="personnel">
                             <Column name="ІПН" alias="taxId"/>
                         </Sheet>
@@ -64,6 +82,9 @@ namespace tests {
             </Configuration>
         )xml";
         const auto custom = Configuration_t::Parse(text);
+        const auto names = peb::definitions::Names::source.Resolve(custom);
+        assert(names.sql.find(L"[Gen] AS [genitive]") != std::wstring::npos);
+        assert(names.sql.find(L"FROM [Names$]") != std::wstring::npos);
         const auto filtered = Source_t::Resolve(custom, Source_t::Queries::findByTaxId);
         assert(filtered.path == L"current.xlsx");
         assert(filtered.sql.find(L"FROM [Особи$]") != std::wstring::npos);

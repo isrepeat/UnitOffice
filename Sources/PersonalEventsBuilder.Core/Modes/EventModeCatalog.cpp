@@ -12,9 +12,11 @@ namespace unitoffice::personaleventsbuilder::core {
             return {
                 {
                     .id = Modes::Arrival::st_FromTreatment,
+                    .previewTemplateId = L"FromTreatment",
                     .set = enums::EventModeSet::Base,
                     .group = enums::EventModeGroup::Arrival,
                     .formGroups = {
+                        enums::GroupId::FormHospital,
                         enums::GroupId::FormArrivalDate,
                     },
                 },

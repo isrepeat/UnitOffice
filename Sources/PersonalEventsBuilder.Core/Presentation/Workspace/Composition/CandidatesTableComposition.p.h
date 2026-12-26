@@ -7,6 +7,8 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace::comp
     struct CandidatesTableComposition {
         using Grid_t = framework::grid::GridCompositor;
 
+        static constexpr table::TableColumnLayoutDesc hospital{ .source = { .alias = L"hospital" }, .caption = L"" };
+        static constexpr table::TableColumnLayoutDesc hospitalShortName{ .source = { .alias = L"hospitalShortName" }, .caption = L"" };
         static constexpr table::TableColumnLayoutDesc eventPlace{ .source = { .alias = L"eventPlace" }, .caption = L"" };
         static constexpr table::TableColumnLayoutDesc incomingNumber{ .source = { .alias = L"incomingNumber" }, .caption = L"" };
         static constexpr table::TableColumnLayoutDesc incomingDate{ .source = { .alias = L"incomingDate" }, .caption = L"" };
@@ -26,6 +28,12 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace::comp
         );
 
         static constexpr auto columns = Grid_t::st_Columns(
+            hospital.AlignHorizontallyTo(
+                FormComposition::composition.GetHorizontalRange(definitions::Event::Fields::hospital).Optional()
+            ),
+            hospitalShortName.AlignHorizontallyTo(
+                FormComposition::composition.GetHorizontalRange(definitions::Event::Fields::hospitalShortName).Optional()
+            ),
             eventPlace.AlignHorizontallyTo(
                 FormComposition::composition.GetHorizontalRange(definitions::Event::Fields::eventPlace).Optional()
             ),

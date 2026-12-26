@@ -17,9 +17,9 @@ namespace unitoffice::personaleventsbuilder::core::data {
     struct PersonnelSource {
         using Table_t = excel::core::Table<std::wstring>;
 
-        static std::shared_ptr<const Table_t> st_Load(std::stop_token stopToken) {
+        static std::shared_ptr<const Table_t> st_Load(const configuration::Configuration& configuration, std::stop_token stopToken) {
             const auto source = definitions::Personnel::Source::Resolve(
-                configuration::Configuration::LoadDefault(),
+                configuration,
                 definitions::Personnel::Source::Queries::load
             );
             auto table = excel::core::Workbook::st_Query(source.path, source.sql, {}, stopToken);

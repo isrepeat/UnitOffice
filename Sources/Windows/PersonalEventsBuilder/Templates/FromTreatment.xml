@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<template id="FromTreatment" culture="uk-UA">
+    <paragraph><![CDATA[
+        {#if [eventDate]}
+            З {[eventDate]|format(@Tr_Date::Official)}:{#newline}{#newline}
+        {#endif}
+        {#if [hospital.name]}
+            З {[hospital.name.genitive]|lowerFirstLetter}:{#newline}{#newline}
+        {#endif}
+        {#if [person.fullName]}
+            {#if [person.rank]}{[person.rank.genitive]|lowerFirstLetter}{#space}{#endif}
+            {[person.fullName.accusative]}
+            {#if [person.taxId]}, {[person.taxId]}{#endif}
+            {#if [person.positionTitle]}, {[person.positionTitle.genitive]|lowerFirstLetter}{#endif}.
+            {#newline}{#newline}
+        {#endif}
+        {#let author = [report.author.fullName]}
+        Підстава: рапорт
+        {#if [$author] #and #not [$author]|isEqualIgnoreCase(@Tr_Self)}
+            {#if [report.author.rank]}{#space}{[report.author.rank.genitive]|lowerFirstLetter}{#endif}
+            {#space}{[report.author.fullName.genitive]|initials}
+        {#else}
+            {#if [person.rank]}{#space}{[person.rank.genitive]|lowerFirstLetter}{#endif}
+            {#if [person.fullName]}{#space}{[person.fullName.genitive]|initials}{#endif}
+        {#endif}
+        {#if [report.incomingNumber] #or [report.incomingDate]}
+            {#space}(вх.
+            {#if [report.incomingNumber]}{#space}№ {[report.incomingNumber]}{#endif}
+            {#if [report.incomingDate]}{#space}від {[report.incomingDate]}{#endif})
+        {#endif}
+        {#include Common::Document([primaryDocument])}
+        {#for item in documents}
+            {#include Common::Document([item])}
+        {#endfor}.
+    ]]></paragraph>
+</template>
