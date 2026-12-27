@@ -17,7 +17,7 @@
 - Атрибут `id` совпадает со значением `previewTemplateId` в [каталоге режимов](../../Sources/PersonalEventsBuilder.Core/Modes/EventModeCatalog.cpp). Имя файла получается добавлением `.xml`.
 - Каждый `paragraph` даёт один абзац. Абзацы разделены переводом строки. Внутри текста `{{` и `}}` обозначают буквальные скобки. Подставленные значения не разбираются повторно.
 - Исходный XML ограничен 1 МиБ. DTD запрещены. В тексте используйте стандартное XML-экранирование, например `&amp;`.
-- Допустимы только опубликованные строковые поля [схемы предпросмотра](../../Sources/PersonalEventsBuilder.Core/Preview/EventWordPreview.p.cpp). Имена чувствительны к регистру.
+- Допустимы только опубликованные строковые поля [схемы предпросмотра](../../Sources/PersonalEventsBuilder.Core/Definitions/Templates/EventSchema.p.h). Имена чувствительны к регистру.
 
 | Объект | Поля |
 | --- | --- |
@@ -130,7 +130,7 @@ const auto translation = localization.Find(L"Tr_Date::Official");
 
 ## Выполнение
 
-1. `EventBuilder::BeginPreview` получает подтверждённые данные формы и регистрирует операцию `RenderPreview`. [RenderContext](../../Sources/PersonalEventsBuilder.Core/Preview/RenderContext.cpp) собирает снимок через `DataTransfer` из `Personal`, `Report`, `Hospital`, даты прибытия, основного документа и коллекции дополнительных документов. `OperationRunner` запускает рендер в фоне и возвращает результат в поток владельца.
+1. `EventBuilder::BeginPreview` получает снимок `Workspace::GetFormValues()` в потоке владельца. [FromTreatmentBuilder](../../Sources/PersonalEventsBuilder.Core/Events/FromTreatmentBuilder.p.cpp) читает из него данные события через схемы `Personnel` и `Event`, затем применяет доступные склонения. Для основного и дополнительных документов используется одна схема. Ключ экземпляра группы различает одноимённые поля, порядок групп определяет порядок документов. [Схема события](../../Sources/PersonalEventsBuilder.Core/Definitions/Events/FromTreatment.p.h) переносит данные в независимый `RenderContext`. После регистрации операции `RenderPreview` механизм `OperationRunner` запускает рендер в фоне и возвращает результат в поток владельца.
 2. [TemplateParser](../../Includes/Templates.Core/UnitOffice/Templates.Core/TemplateParser.h) читает файл через `st_Load` или байты XML через `st_Parse`. Результат содержит абзацы, литералы и пути с позициями в тексте.
 3. [TemplateCompiler](../../Includes/Templates.Core/UnitOffice/Templates.Core/TemplateCompiler.h) разрешает пути через Reflaction.Core. Ошибки содержат имя источника, строку и позицию. Для неизвестного имени выводятся допустимые поля.
 4. `CompiledTemplate::Render` применяет привязки к снимку. PEB повторно использует скомпилированный шаблон до ручного обновления либо смены файла. При ошибке перезагрузки панель показывает диагностику. Исправленный файл можно загрузить той же кнопкой.

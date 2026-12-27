@@ -5,6 +5,7 @@
 #include "../../Modes/EventModeDefinition.h"
 
 #include "WorkspaceLayoutData.h"
+#include "FormValues.h"
 
 #include <cstddef>
 #include <memory>
@@ -21,6 +22,9 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
         void ApplyCandidate(std::size_t index);
         void AddDocument();
         void UpdateCandidates(std::shared_ptr<const excel::core::Table<std::wstring>> data, enums::RegionId searchField);
+        FormValues GetFormValues() const;
+        void SaveFormValues(FormValues& formValues, std::span<const enums::GroupId> groupIds) const;
+        void RestoreFormValues(const FormValues& formValues);
         WorkspaceLayoutData GetLayoutData() const &;
         WorkspaceLayoutData GetLayoutData() const && = delete;
 

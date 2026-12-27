@@ -7,6 +7,7 @@
 #include "Composition/CandidatesTableComposition.p.h"
 #include "Composition/FormComposition.p.h"
 
+#include <algorithm>
 #include <stdexcept>
 #include <utility>
 #include <vector>
@@ -87,6 +88,37 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
         // При первом уведомлении все поля уже согласованы.
         for (auto* field : changed) {
             field->NotifyValueChanged();
+        }
+    }
+
+    FormValues Workspace::GetFormValues() const {
+        FormValues formValues;
+        this->SaveFormValues(formValues, {});
+        return formValues;
+    }
+
+    void Workspace::SaveFormValues(FormValues& formValues, std::span<const enums::GroupId> groupIds) const {
+        // Для превью читаем все группы, при смене режима сохраняем только общие поля.
+        for (const auto& entry : this->formLayout.GetLayoutData().entries) {
+            if (!entry.key || (!groupIds.empty() && std::ranges::find(groupIds, entry.key->groupKey.groupId) == groupIds.end())) {
+                continue;
+            }
+            if (const auto* field = entry.region.content.FindShared<content::FieldContent>()) {
+                formValues.Set(*entry.key, field->GetValue());
+            }
+        }
+    }
+
+    void Workspace::RestoreFormValues(const FormValues& formValues) {
+        for (const auto& entry : this->formLayout.GetLayoutData().entries) {
+            if (!entry.key) {
+                continue;
+            }
+            if (const auto* value = formValues.Find(*entry.key)) {
+                if (auto* field = entry.region.content.FindShared<content::FieldContent>()) {
+                    field->SetValue(*value);
+                }
+            }
         }
     }
 

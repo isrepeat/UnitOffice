@@ -10,7 +10,6 @@
 #include <memory>
 #include <string>
 #include <array>
-#include <map>
 
 namespace unitoffice::personaleventsbuilder::core {
     namespace data {
@@ -61,16 +60,12 @@ namespace unitoffice::personaleventsbuilder::core {
             enums::GroupId::FormStatusChangeDate
         };
 
-        void SaveFormValues();
-        void RestoreFormValues(presentation::workspace::Workspace& workspace) const;
-        static bool st_ShouldPreserveValue(enums::GroupId groupId);
-
     private:
         Sources sources;
         EventModeId selectedMode;
         EventModeCatalog eventModeCatalog;
         std::shared_ptr<EventWordPreview> eventWordPreview;
-        std::map<enums::RegionId, std::wstring> mapRegionIdToValue;
+        presentation::workspace::FormValues formValues;
         std::optional<presentation::workspace::Workspace> workspace;
     };
 }

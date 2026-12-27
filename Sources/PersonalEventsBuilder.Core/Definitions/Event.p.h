@@ -1,7 +1,15 @@
 #pragma once
+#include <UnitOffice/DataTransfer.Core/Transfer.h>
+
+#include "../Traits/PathTraitsSpecializations.p.h"
+#include "../Data/Document.p.h"
+#include "../Data/Hospital.p.h"
+
+#include "UnitOffice/PersonalEventsBuilder.Core/Presentation/Workspace/FormValues.h"
 #include "UnitOffice/PersonalEventsBuilder.Core/Presentation/Form/FormFieldLayoutDesc.h"
 
 namespace unitoffice::personaleventsbuilder::core::definitions {
+    namespace dt = datatransfer::core;
     namespace form = presentation::form;
 
     struct Event {
@@ -45,6 +53,30 @@ namespace unitoffice::personaleventsbuilder::core::definitions {
             static constexpr form::FormFieldLayoutDesc statusChangeDate{
                 .regionId = enums::RegionId::FieldStatusChangeDate,
                 .caption = L"Tr_Field_status_changeDate",
+            };
+        };
+
+        struct Entities {
+            static constexpr dt::TransferEntityDesc<data::Document> document{};
+            static constexpr dt::TransferEntityDesc<data::Hospital> hospital{};
+            static constexpr dt::TransferEntityDesc<presentation::workspace::FormValues::Values_t> formValues{};
+        };
+
+        struct Transfers {
+            static constexpr auto readDocument = dt::TransferDesc{
+                Entities::formValues / Fields::documentDate.regionId
+                    >> Entities::document / &data::Document::date,
+                Entities::formValues / Fields::documentType.regionId
+                    >> Entities::document / &data::Document::type,
+                Entities::formValues / Fields::documentNumber.regionId
+                    >> Entities::document / &data::Document::number,
+            };
+
+            static constexpr auto readHospital = dt::TransferDesc{
+                Entities::formValues / Fields::hospitalShortName.regionId
+                    >> Entities::hospital / &data::Hospital::shortName,
+                Entities::formValues / Fields::hospital.regionId
+                    >> Entities::hospital / &data::Hospital::name / &data::DeclinableText::nominative,
             };
         };
     };

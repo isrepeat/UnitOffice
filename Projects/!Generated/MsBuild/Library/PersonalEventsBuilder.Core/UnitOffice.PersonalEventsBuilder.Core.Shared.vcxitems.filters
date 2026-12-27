@@ -5,8 +5,12 @@
     <Filter Include="Build" />
     <Filter Include="Configuration" />
     <Filter Include="Data" />
+    <Filter Include="Data\Events" />
     <Filter Include="Definitions" />
+    <Filter Include="Definitions\Events" />
+    <Filter Include="Definitions\Templates" />
     <Filter Include="Enums" />
+    <Filter Include="Events" />
     <Filter Include="Framework" />
     <Filter Include="Framework\Grid" />
     <Filter Include="Framework\Grid\Composition" />
@@ -36,6 +40,9 @@
       <Filter>Configuration</Filter>
     </ClCompile>
     <ClCompile Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\EventBuilder.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Events\FromTreatmentBuilder.p.cpp">
+      <Filter>Events</Filter>
+    </ClCompile>
     <ClCompile Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Modes\EventModeCatalog.cpp">
       <Filter>Modes</Filter>
     </ClCompile>
@@ -49,9 +56,6 @@
       <Filter>Presentation\Workspace</Filter>
     </ClCompile>
     <ClCompile Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Preview\EventWordPreview.p.cpp">
-      <Filter>Preview</Filter>
-    </ClCompile>
-    <ClCompile Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Preview\RenderContext.cpp">
       <Filter>Preview</Filter>
     </ClCompile>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Definitions\EventModes.h">
@@ -220,6 +224,9 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Presentation\Table\TableRowLayoutDesc.h">
       <Filter>Presentation\Table</Filter>
     </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Presentation\Workspace\FormValues.h">
+      <Filter>Presentation\Workspace</Filter>
+    </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Presentation\Workspace\Workspace.h">
       <Filter>Presentation\Workspace</Filter>
     </ClInclude>
@@ -254,6 +261,9 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Data\Document.p.h">
       <Filter>Data</Filter>
     </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Data\Events\FromTreatment.p.h">
+      <Filter>Data\Events</Filter>
+    </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Data\Hospital.p.h">
       <Filter>Data</Filter>
     </ClInclude>
@@ -272,6 +282,9 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Definitions\Event.p.h">
       <Filter>Definitions</Filter>
     </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Definitions\Events\FromTreatment.p.h">
+      <Filter>Definitions\Events</Filter>
+    </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Definitions\Hospitals.p.h">
       <Filter>Definitions</Filter>
     </ClInclude>
@@ -287,8 +300,14 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Definitions\Ranks.p.h">
       <Filter>Definitions</Filter>
     </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Definitions\Templates\EventSchema.p.h">
+      <Filter>Definitions\Templates</Filter>
+    </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Enums\OperationType.p.h">
       <Filter>Enums</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Events\FromTreatmentBuilder.p.h">
+      <Filter>Events</Filter>
     </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Framework\Grid\Enums\CollisionPolicy.p.h">
       <Filter>Framework\Grid\Enums</Filter>

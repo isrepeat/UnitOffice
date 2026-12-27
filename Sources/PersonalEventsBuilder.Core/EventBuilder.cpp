@@ -1,11 +1,11 @@
 #include "UnitOffice/PersonalEventsBuilder.Core/EventBuilder.h"
 
 #include "Preview/EventWordPreview.p.h"
+#include "Events/FromTreatmentBuilder.p.h"
 #include "Enums/OperationType.p.h"
 #include "Data/PersonnelSource.p.h"
 #include "Data/Declensions.p.h"
 
-#include <algorithm>
 #include <utility>
 
 namespace unitoffice::personaleventsbuilder::core {
@@ -82,10 +82,11 @@ namespace unitoffice::personaleventsbuilder::core {
         if (templateId.empty()) {
             throw std::logic_error("No preview template for this mode");
         }
-        auto context = preview::RenderContext::st_FromTreatment(
-            this->GetWorkspace().GetLayoutData().formLayout,
+        const auto event = events::FromTreatmentBuilder::Read(
+            this->GetWorkspace().GetFormValues(),
             this->sources.declensions.get()
         );
+        auto context = events::FromTreatmentBuilder::CreateRenderContext(event);
         return {
             operationManager.BeginOperation({ .operationTypeId = static_cast<int>(enums::OperationType::RenderPreview), .cancellable = true }),
             [renderer = this->eventWordPreview, directory = std::move(directory), templateId, context = std::move(context), reload](std::stop_token stopToken) {
@@ -98,46 +99,15 @@ namespace unitoffice::personaleventsbuilder::core {
     void EventBuilder::SelectMode(const EventModeId& eventModeId) {
         // Сохраняем только поля текущей формы. Значения отсутствующих полей остаются в словаре.
         const auto& mode = this->eventModeCatalog.Find(eventModeId);
-        this->SaveFormValues();
+        if (this->workspace) {
+            this->workspace->SaveFormValues(this->formValues, persistentGroups);
+        }
 
         // Подготавливаем обе раскладки до замены текущих.
         presentation::workspace::Workspace nextWorkspace{ mode };
-        this->RestoreFormValues(nextWorkspace);
+        nextWorkspace.RestoreFormValues(this->formValues);
 
         this->workspace = std::move(nextWorkspace);
         this->selectedMode = mode.id;
-    }
-
-    void EventBuilder::SaveFormValues() {
-        if (!this->workspace) {
-            return;
-        }
-        for (const auto& entry : this->workspace->GetLayoutData().formLayout.entries) {
-            if (!entry.key || !st_ShouldPreserveValue(entry.key->groupKey.groupId)) {
-                continue;
-            }
-            if (const auto* field = entry.region.content.FindShared<presentation::content::FieldContent>()) {
-                this->mapRegionIdToValue.insert_or_assign(entry.key->regionId, field->GetValue());
-            }
-        }
-    }
-
-    void EventBuilder::RestoreFormValues(presentation::workspace::Workspace& workspace) const {
-        for (const auto& entry : workspace.GetLayoutData().formLayout.entries) {
-            if (!entry.key || !st_ShouldPreserveValue(entry.key->groupKey.groupId)) {
-                continue;
-            }
-            const auto value = this->mapRegionIdToValue.find(entry.key->regionId);
-            if (value == this->mapRegionIdToValue.end()) {
-                continue;
-            }
-            if (auto* field = entry.region.content.FindShared<presentation::content::FieldContent>()) {
-                field->SetValue(value->second);
-            }
-        }
-    }
-
-    bool EventBuilder::st_ShouldPreserveValue(enums::GroupId groupId) {
-        return std::ranges::find(persistentGroups, groupId) != persistentGroups.end();
     }
 }

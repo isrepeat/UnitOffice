@@ -4,6 +4,7 @@
 #include "../../Sources/PersonalEventsBuilder.Core/Presentation/Workspace/Composition/CandidatesTableComposition.p.h"
 #include "../../Sources/PersonalEventsBuilder.Core/Presentation/Table/TableLayoutDesc.p.h"
 #include "../../Sources/PersonalEventsBuilder.Core/Framework/Grid/Layout/GridLayout.p.h"
+#include "../../Sources/PersonalEventsBuilder.Core/Events/FromTreatmentBuilder.p.h"
 #include "../../Sources/PersonalEventsBuilder.Core/Data/Declensions.p.h"
 
 #include "TestResources.h"
@@ -650,6 +651,44 @@ namespace tests {
 }
 
 namespace tests {
+    void CheckTreatmentData() {
+        using Builder_t = peb::events::FromTreatmentBuilder;
+        peb::EventBuilder eventBuilder;
+        eventBuilder.SelectMode(peb::Modes::Arrival::st_FromTreatment);
+        auto& workspace = eventBuilder.GetWorkspace();
+        assert(Builder_t::Read(workspace.GetFormValues(), nullptr).documents.empty());
+
+        // Одинаковые идентификаторы полей принадлежат разным экземплярам группы.
+        workspace.AddDocument();
+        workspace.AddDocument();
+        const auto& layout = workspace.GetLayoutData().formLayout;
+        const auto number = RegionId_t::FieldDocumentNumber;
+        tests::GetField(layout, GroupId_t::Form, number).SetValue(L"primary");
+        auto& first = tests::GetField(layout, GroupId_t::FormExDocument, number);
+        first.SetValue(L"first");
+        const auto* second = layout.Find({ { GroupId_t::FormExDocument, 1 }, number });
+        assert(second);
+        second->content.FindShared<content::FieldContent>()->SetValue(L"second");
+        tests::GetField(layout, GroupId_t::FormArrivalDate, RegionId_t::FieldArrivalDate).SetValue(L"11.05.2025");
+        tests::GetField(layout, GroupId_t::Form, RegionId_t::FieldReportRank).SetValue(L"майор");
+        tests::GetField(layout, GroupId_t::Form, RegionId_t::FieldPositionTitle).SetValue(L"лікар");
+
+        // Модель события и контекст не зависят от последующих изменений формы.
+        const auto snapshot = workspace.GetFormValues();
+        first.SetValue(L"changed");
+        const auto event = Builder_t::Read(snapshot, nullptr);
+        assert(event.primaryDocument.number == L"primary");
+        assert(event.documents.size() == 2);
+        assert(event.documents[0].number == L"first");
+        assert(event.documents[1].number == L"second");
+        const auto context = Builder_t::CreateRenderContext(event);
+        assert(context.eventDate == L"11.05.2025");
+        assert(context.report.author.rank.nominative == L"майор");
+        assert(context.person.positionTitle.nominative == L"лікар");
+        assert(context.documents.at(1).number == L"second");
+        assert(Builder_t::Read(workspace.GetFormValues(), nullptr).documents.at(0).number == L"changed");
+    }
+
     void CheckTreatmentPreview() {
         peb::EventBuilder eventBuilder{ tests::LookupResource };
         peb::udk::operations::OperationManager operationManager{ [] {
@@ -709,6 +748,7 @@ namespace tests {
 } // namespace tests
 
 int main(int argc, char** argv) {
+    tests::CheckTreatmentData();
     tests::CheckTreatmentPreview();
     if (argc == 2 && std::string_view{ argv[1] } == "--personnel") {
         peb::EventBuilder builder;

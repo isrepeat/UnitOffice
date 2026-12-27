@@ -5,11 +5,12 @@
 #include "../Configuration/Configuration.p.h"
 #include "../Traits/PathTraitsSpecializations.p.h"
 #include "../Data/Personal.p.h"
+#include "../Data/Report.p.h"
 
+#include "UnitOffice/PersonalEventsBuilder.Core/Presentation/Workspace/FormValues.h"
 #include "UnitOffice/PersonalEventsBuilder.Core/Presentation/Table/TableColumnLayoutDesc.h"
 #include "UnitOffice/PersonalEventsBuilder.Core/Presentation/Form/FormFieldLayoutDesc.h"
 
-#include <unordered_map>
 #include <cstddef>
 #include <string>
 
@@ -79,15 +80,47 @@ namespace unitoffice::personaleventsbuilder::core::definitions {
             }
         };
 
-        using Values_t = std::unordered_map<enums::RegionId, std::wstring>;
+        using Values_t = presentation::workspace::FormValues::Values_t;
 
         struct Entities {
+            static constexpr dt::TransferEntityDesc<data::Report> report{};
+            static constexpr dt::TransferEntityDesc<data::Personal> person{};
             static constexpr dt::TransferEntityDesc<Values_t> formValues{};
             static constexpr dt::TransferEntityDesc<excel::core::Table<std::wstring>> tbPersonnel{};
             static constexpr dt::TransferEntityDesc<data::Personal> objAuthor{};
         };
 
         struct Transfers {
+            static constexpr auto ReadPerson() {
+                return dt::TransferDesc{
+                    Entities::formValues / Fields::taxId.regionId
+                        >> Entities::person / &data::Personal::taxId,
+                    Entities::formValues / Fields::positionCode.regionId
+                        >> Entities::person / &data::Personal::positionCode,
+                    Entities::formValues / Fields::rank.regionId
+                        >> Entities::person / &data::Personal::rank / &data::DeclinableText::nominative,
+                    Entities::formValues / Fields::name.regionId
+                        >> Entities::person / &data::Personal::fullName / &data::DeclinableText::nominative,
+                    Entities::formValues / Fields::positionTitle.regionId
+                        >> Entities::person / &data::Personal::positionTitle / &data::DeclinableText::nominative,
+                };
+            }
+
+            static constexpr auto ReadReport() {
+                return dt::TransferDesc{
+                    Entities::formValues / Fields::reportPositionCode.regionId
+                        >> Entities::report / &data::Report::author / &data::Personal::positionCode,
+                    Entities::formValues / Fields::reportRank.regionId
+                        >> Entities::report / &data::Report::author / &data::Personal::rank / &data::DeclinableText::nominative,
+                    Entities::formValues / Fields::reportName.regionId
+                        >> Entities::report / &data::Report::author / &data::Personal::fullName / &data::DeclinableText::nominative,
+                    Entities::formValues / Fields::incomingDate.regionId
+                        >> Entities::report / &data::Report::incomingDate,
+                    Entities::formValues / Fields::incomingNumber.regionId
+                        >> Entities::report / &data::Report::incomingNumber,
+                };
+            }
+
             static constexpr auto ApplyCandidate(std::size_t index) {
                 const auto row = Entities::tbPersonnel / Source::Rows::At(index);
                 return dt::TransferDesc{
