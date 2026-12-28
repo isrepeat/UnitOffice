@@ -1,5 +1,6 @@
 #include "UnitOffice/PersonalEventsBuilder.Core/EventBuilder.h"
 
+#include "Definitions/Personnel.p.h"
 #include "Preview/EventWordPreview.p.h"
 #include "Events/FromTreatmentBuilder.p.h"
 #include "Enums/OperationType.p.h"
@@ -55,7 +56,8 @@ namespace unitoffice::personaleventsbuilder::core {
         enums::RegionId searchField,
         std::wstring text
     ) {
-        if (searchField != enums::RegionId::FieldName && searchField != enums::RegionId::FieldReportName) {
+        const auto* column = definitions::Personnel::SearchFields::all.FindColumn(searchField);
+        if (!column) {
             throw std::invalid_argument("Unknown candidate search field");
         }
         if (!this->sources.personnel) {
@@ -63,8 +65,8 @@ namespace unitoffice::personaleventsbuilder::core {
         }
         return {
             operationManager.BeginOperation({ .operationTypeId = static_cast<int>(enums::OperationType::SearchCandidates), .cancellable = true }),
-            [table = this->sources.personnel, text = std::move(text)](std::stop_token stopToken) {
-                return data::PersonnelSource::st_Find(*table, text, stopToken);
+            [table = this->sources.personnel, column = *column, text = std::move(text)](std::stop_token stopToken) {
+                return data::PersonnelSource::st_Find(*table, column, text, stopToken);
             },
             [this, searchField](PersonnelTable_t table) {
                 this->GetWorkspace().UpdateCandidates(std::move(table), searchField);
@@ -109,5 +111,9 @@ namespace unitoffice::personaleventsbuilder::core {
 
         this->workspace = std::move(nextWorkspace);
         this->selectedMode = mode.id;
+    }
+
+    bool EventBuilder::st_SupportsSearch(enums::RegionId regionId) noexcept {
+        return definitions::Personnel::SearchFields::all.Contains(regionId);
     }
 }

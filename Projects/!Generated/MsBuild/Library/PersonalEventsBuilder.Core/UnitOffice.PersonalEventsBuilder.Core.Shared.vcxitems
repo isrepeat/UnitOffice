@@ -287,6 +287,15 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Preview\RenderContext.p.h">
       <__UniversalDevKitFilter>Preview</__UniversalDevKitFilter>
     </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Search\SearchField.p.h">
+      <__UniversalDevKitFilter>Search</__UniversalDevKitFilter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Search\SearchFieldsCompositor.p.h">
+      <__UniversalDevKitFilter>Search</__UniversalDevKitFilter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Search\SearchFieldsDesc.p.h">
+      <__UniversalDevKitFilter>Search</__UniversalDevKitFilter>
+    </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Traits\PathTraitsSpecializations.p.h">
       <__UniversalDevKitFilter>Traits</__UniversalDevKitFilter>
     </ClInclude>

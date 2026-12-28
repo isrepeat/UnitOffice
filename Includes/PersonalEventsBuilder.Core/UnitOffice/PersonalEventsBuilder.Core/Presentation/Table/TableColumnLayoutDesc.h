@@ -4,13 +4,13 @@
 #include "../../Framework/Grid/Elements/GridElement.h"
 #include "../../Enums/RegionId.h"
 
-#include <optional>
+#include <span>
 
 namespace unitoffice::personaleventsbuilder::core::presentation::table {
     struct TableColumnLayoutDesc : framework::grid::elements::GridElement<TableColumnLayoutDesc> {
         excel::core::Column source;
         const wchar_t* caption{};
-        std::optional<enums::RegionId> searchField;
+        std::span<const enums::RegionId> searchFields{};
         const wchar_t* resultName{};
     };
 }

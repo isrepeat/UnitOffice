@@ -9,6 +9,7 @@
 #include "UnitOffice/PersonalEventsBuilder.Core/Enums/RegionId.h"
 
 #include <string_view>
+#include <algorithm>
 #include <stdexcept>
 #include <optional>
 #include <utility>
@@ -91,7 +92,9 @@ namespace unitoffice::personaleventsbuilder::core::presentation::table {
                 const auto& input = column.source;
                 auto& name = names.emplace_back(column.resultName ? std::wstring_view{ column.resultName } : input.ResultName());
                 auto& view = values.emplace_back();
-                if (source && (!column.searchField || column.searchField == searchField) && (input.index || !input.name.empty())) {
+                const bool applicable = column.searchFields.empty()
+                    || (searchField && std::ranges::find(column.searchFields, *searchField) != column.searchFields.end());
+                if (source && applicable && (input.index || !input.name.empty())) {
                     try {
                         view = source->ColumnAt(input);
                     } catch (const std::out_of_range&) {

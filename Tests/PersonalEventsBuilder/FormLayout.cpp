@@ -651,6 +651,58 @@ namespace tests {
 }
 
 namespace tests {
+    void CheckCandidateSearch() {
+        using Table_t = unitoffice::excel::core::Table<std::wstring>;
+        peb::EventBuilder builder;
+        builder.SelectMode(peb::Modes::Arrival::st_FromTreatment);
+        peb::udk::operations::OperationManager manager{ [] {} };
+        auto& workspace = builder.GetWorkspace();
+        const auto& form = workspace.GetLayoutData().formLayout;
+        const auto field = [&](RegionId_t regionId) -> content::FieldContent& {
+            return tests::GetField(form, GroupId_t::Form, regionId);
+        };
+        assert(peb::EventBuilder::st_SupportsSearch(field(RegionId_t::FieldName).GetDesc().regionId));
+        assert(peb::EventBuilder::st_SupportsSearch(field(RegionId_t::FieldTaxId).GetDesc().regionId));
+        assert(peb::EventBuilder::st_SupportsSearch(field(RegionId_t::FieldReportName).GetDesc().regionId));
+        assert(!peb::EventBuilder::st_SupportsSearch(field(RegionId_t::FieldRank).GetDesc().regionId));
+
+        // Один фрагмент встречается в разных колонках двух строк.
+        const auto source = std::make_shared<const Table_t>(Table_t::st_FromRows(
+            { L"position", L"fullName", L"taxId", L"rank", L"positionCode" },
+            {
+                { L"Officer", L"Кандидат", L"00123", L"Major", L"102" },
+                { L"Commander", L"Автор 012", L"456", L"Captain", L"101" }
+            }
+        ));
+        builder.BeginSourceLoad(manager).apply({ .personnel = source });
+        const auto search = [&](RegionId_t regionId) {
+            auto operation = builder.BeginSearch(manager, regionId, L" 012 ");
+            auto results = operation.execute(operation.operationScope.StopToken());
+            assert(results && results->RowCount() == 1);
+            operation.apply(std::move(results));
+        };
+        search(RegionId_t::FieldReportName);
+        workspace.ApplyCandidate(0);
+        assert(field(RegionId_t::FieldReportName).GetValue() == L"Автор 012");
+
+        // Поиск по части ИПН показывает и заполняет только поля военнослужащего.
+        search(RegionId_t::FieldTaxId);
+        const auto& layout = workspace.GetLayoutData().candidatesTableLayout;
+        const auto data = layout.entries.front().region.content.Get<content::TableContent>().GetData();
+        const auto row = data->RowAt(0);
+        assert(row[3] == L"Кандидат" && row[4] == L"00123" && row[8].empty());
+        workspace.ApplyCandidate(0);
+        assert(field(RegionId_t::FieldName).GetValue() == L"Кандидат");
+        assert(field(RegionId_t::FieldTaxId).GetValue() == L"00123");
+        assert(field(RegionId_t::FieldPositionCode).GetValue() == L"102");
+        assert(field(RegionId_t::FieldReportName).GetValue() == L"Автор 012");
+        try {
+            builder.BeginSearch(manager, RegionId_t::FieldRank, L"Major");
+            assert(false);
+        } catch (const std::invalid_argument&) {
+        }
+    }
+
     void CheckTreatmentData() {
         using Builder_t = peb::events::FromTreatmentBuilder;
         peb::EventBuilder eventBuilder;
@@ -748,6 +800,7 @@ namespace tests {
 } // namespace tests
 
 int main(int argc, char** argv) {
+    tests::CheckCandidateSearch();
     tests::CheckTreatmentData();
     tests::CheckTreatmentPreview();
     if (argc == 2 && std::string_view{ argv[1] } == "--personnel") {

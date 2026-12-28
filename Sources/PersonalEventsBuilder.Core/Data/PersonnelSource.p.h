@@ -30,7 +30,12 @@ namespace unitoffice::personaleventsbuilder::core::data {
             return std::make_shared<const Table_t>(std::move(table));
         }
 
-        static std::shared_ptr<const Table_t> st_Find(const Table_t& table, std::wstring_view text, std::stop_token stopToken) {
+        static std::shared_ptr<const Table_t> st_Find(
+            const Table_t& table,
+            excel::core::Column column,
+            std::wstring_view text,
+            std::stop_token stopToken
+        ) {
             // Для короткого или пустого запроса возвращаем только схему.
             constexpr auto whitespace = L" \r\n\t";
             const auto first = text.find_first_not_of(whitespace);
@@ -47,12 +52,12 @@ namespace unitoffice::personaleventsbuilder::core::data {
             const auto indices = excel::core::TableQuery::Select(
                 table,
                 [&](auto row) {
-                    const auto& name = row[definitions::Personnel::Source::Columns::fullName];
-                    return !name.empty() && ::FindNLSStringEx(
+                    const auto& value = row[column];
+                    return !value.empty() && ::FindNLSStringEx(
                         LOCALE_NAME_USER_DEFAULT,
                         FIND_FROMSTART | NORM_IGNORECASE,
-                        name.data(),
-                        static_cast<int>(name.size()),
+                        value.data(),
+                        static_cast<int>(value.size()),
                         text.data(),
                         static_cast<int>(text.size()),
                         nullptr,

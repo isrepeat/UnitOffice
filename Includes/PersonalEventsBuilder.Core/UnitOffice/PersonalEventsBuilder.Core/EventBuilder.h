@@ -49,6 +49,8 @@ namespace unitoffice::personaleventsbuilder::core {
         );
         void SelectMode(const EventModeId& eventModeId);
 
+        static bool st_SupportsSearch(enums::RegionId regionId) noexcept;
+
     private:
         static constexpr std::array persistentGroups{
             enums::GroupId::Form,

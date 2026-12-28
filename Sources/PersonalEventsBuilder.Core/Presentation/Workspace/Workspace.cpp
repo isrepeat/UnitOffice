@@ -20,14 +20,13 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
     namespace details {
         datatransfer::core::Transfer CreateCandidateTransfer(enums::RegionId searchField, std::size_t index) {
             using Personnel_t = definitions::Personnel;
-            switch (searchField) {
-            case Personnel_t::Fields::name.regionId:
+            if (Personnel_t::SearchFields::person.Contains(searchField)) {
                 return datatransfer::core::Transfer{ Personnel_t::Transfers::ApplyCandidate(index) };
-            case Personnel_t::Fields::reportName.regionId:
-                return datatransfer::core::Transfer{ Personnel_t::Transfers::ApplyReportingCandidate(index) };
-            default:
-                throw std::invalid_argument("Unknown candidate search field");
             }
+            if (Personnel_t::SearchFields::reportAuthor.Contains(searchField)) {
+                return datatransfer::core::Transfer{ Personnel_t::Transfers::ApplyReportingCandidate(index) };
+            }
+            throw std::invalid_argument("Unknown candidate search field");
         }
     } // namespace details
 

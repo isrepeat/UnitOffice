@@ -7,6 +7,7 @@
 #include <winrt/Windows.Foundation.h>
 
 #include <UnitOffice/PersonalEventsBuilder.Core/Presentation/Content/FieldContent.h>
+#include <UnitOffice/PersonalEventsBuilder.Core/EventBuilder.h>
 
 #include <string_view>
 #include <stdexcept>
@@ -33,7 +34,7 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation {
                 .Caption = winrt::hstring{ this->field->GetDesc().caption },
                 .Placement = static_cast<WinRt::enums::Placement>(this->field->GetPlacement()),
                 .IsReadOnly = this->field->GetDesc().isReadOnly,
-                .TriggersCandidateSearch = this->field->GetDesc().triggersCandidateSearch,
+                .TriggersCandidateSearch = ::unitoffice::personaleventsbuilder::core::EventBuilder::st_SupportsSearch(this->field->GetDesc().regionId),
             };
         }
 

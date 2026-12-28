@@ -3,6 +3,7 @@
 #include <UnitOffice/Excel.Core/Query.h>
 
 #include "../Configuration/Configuration.p.h"
+#include "../Search/SearchFieldsCompositor.p.h"
 #include "../Traits/PathTraitsSpecializations.p.h"
 #include "../Data/Personal.p.h"
 #include "../Data/Report.p.h"
@@ -159,7 +160,6 @@ namespace unitoffice::personaleventsbuilder::core::definitions {
             static constexpr form::FormFieldLayoutDesc name{
                 .regionId = enums::RegionId::FieldName,
                 .caption = L"Tr_Field_person_fullName",
-                .triggersCandidateSearch = true,
             };
             static constexpr form::FormFieldLayoutDesc taxId{
                 .regionId = enums::RegionId::FieldTaxId,
@@ -180,7 +180,6 @@ namespace unitoffice::personaleventsbuilder::core::definitions {
             static constexpr form::FormFieldLayoutDesc reportName{
                 .regionId = enums::RegionId::FieldReportName,
                 .caption = L"Tr_Field_report_fullName",
-                .triggersCandidateSearch = true,
             };
             static constexpr form::FormFieldLayoutDesc reportPositionCode{
                 .regionId = enums::RegionId::FieldReportPositionCode,
@@ -196,49 +195,65 @@ namespace unitoffice::personaleventsbuilder::core::definitions {
             };
         };
 
+        struct SearchFields {
+            static constexpr auto person = search::SearchFieldsCompositor::st_Fields(
+                search::SearchField{ Fields::name.regionId, Source::Columns::fullName },
+                search::SearchField{ Fields::taxId.regionId, Source::Columns::taxId }
+            );
+
+            static constexpr auto reportAuthor = search::SearchFieldsCompositor::st_Fields(
+                search::SearchField{ Fields::reportName.regionId, Source::Columns::fullName }
+            );
+
+            static constexpr auto all = search::SearchFieldsCompositor::st_Combine(
+                person,
+                reportAuthor
+            );
+        };
+
         struct Columns {
             static constexpr presentation::table::TableColumnLayoutDesc reportRank{
                 .source = Source::Columns::rank,
                 .caption = Fields::reportRank.caption,
-                .searchField = Fields::reportName.regionId,
+                .searchFields = SearchFields::reportAuthor.RegionIds(),
                 .resultName = L"reportRank",
             };
             static constexpr presentation::table::TableColumnLayoutDesc reportName{
                 .source = Source::Columns::fullName,
                 .caption = Fields::reportName.caption,
-                .searchField = Fields::reportName.regionId,
+                .searchFields = SearchFields::reportAuthor.RegionIds(),
                 .resultName = L"reportName",
             };
             static constexpr presentation::table::TableColumnLayoutDesc reportPositionCode{
                 .source = Source::Columns::positionCode,
                 .caption = Fields::reportPositionCode.caption,
-                .searchField = Fields::reportName.regionId,
+                .searchFields = SearchFields::reportAuthor.RegionIds(),
                 .resultName = L"reportPositionCode",
             };
             static constexpr presentation::table::TableColumnLayoutDesc rank{
                 .source = Source::Columns::rank,
                 .caption = Fields::rank.caption,
-                .searchField = Fields::name.regionId,
+                .searchFields = SearchFields::person.RegionIds(),
             };
             static constexpr presentation::table::TableColumnLayoutDesc fullName{
                 .source = Source::Columns::fullName,
                 .caption = Fields::name.caption,
-                .searchField = Fields::name.regionId,
+                .searchFields = SearchFields::person.RegionIds(),
             };
             static constexpr presentation::table::TableColumnLayoutDesc taxId{
                 .source = Source::Columns::taxId,
                 .caption = Fields::taxId.caption,
-                .searchField = Fields::name.regionId,
+                .searchFields = SearchFields::person.RegionIds(),
             };
             static constexpr presentation::table::TableColumnLayoutDesc positionCode{
                 .source = Source::Columns::positionCode,
                 .caption = Fields::positionCode.caption,
-                .searchField = Fields::name.regionId,
+                .searchFields = SearchFields::person.RegionIds(),
             };
             static constexpr presentation::table::TableColumnLayoutDesc position{
                 .source = Source::Columns::position,
                 .caption = Fields::positionTitle.caption,
-                .searchField = Fields::name.regionId,
+                .searchFields = SearchFields::person.RegionIds(),
             };
         };
     };

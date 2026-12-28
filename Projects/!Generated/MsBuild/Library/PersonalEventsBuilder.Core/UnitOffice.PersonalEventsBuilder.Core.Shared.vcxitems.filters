@@ -29,6 +29,7 @@
     <Filter Include="Presentation\Workspace" />
     <Filter Include="Presentation\Workspace\Composition" />
     <Filter Include="Preview" />
+    <Filter Include="Search" />
     <Filter Include="Traits" />
     <Filter Include="Udk" />
     <Filter Include="Udk\Helpers" />
@@ -335,6 +336,15 @@
     </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Preview\RenderContext.p.h">
       <Filter>Preview</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Search\SearchField.p.h">
+      <Filter>Search</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Search\SearchFieldsCompositor.p.h">
+      <Filter>Search</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Search\SearchFieldsDesc.p.h">
+      <Filter>Search</Filter>
     </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Traits\PathTraitsSpecializations.p.h">
       <Filter>Traits</Filter>
