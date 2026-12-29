@@ -1,5 +1,5 @@
 #pragma once
-#include "DeclinableText.p.h"
+#include "DeclinableText.h"
 
 #include <string>
 
@@ -10,5 +10,7 @@ namespace unitoffice::personaleventsbuilder::core::data {
         DeclinableText rank;
         DeclinableText fullName;
         DeclinableText positionTitle;
+
+        bool operator==(const Personal&) const = default;
     };
 }

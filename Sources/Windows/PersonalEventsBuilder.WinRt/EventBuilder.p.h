@@ -29,7 +29,7 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation {
     private:
         WinRt::Udk::Operations::OperationManager operationManager;
         ::unitoffice::personaleventsbuilder::core::EventBuilder eventBuilder;
-        ::unitoffice::personaleventsbuilder::core::data::ValueStore::SubscriptionToken_t previewSubscription;
+        ::unitoffice::personaleventsbuilder::core::data::EventDraft::SubscriptionToken_t previewSubscription;
         winrt::event<Windows::Foundation::EventHandler<Windows::Foundation::IInspectable>> previewChanged;
     };
 }

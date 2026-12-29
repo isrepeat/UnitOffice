@@ -1,9 +1,13 @@
+#include <UnitOffice/Reflaction.Core/ICollectionAccessor.h>
+#include <UnitOffice/Reflaction.Core/IAccessor.h>
 #include <UnitOffice/Reflaction.Core/Schema.h>
 
 #include <type_traits>
+#include <stdexcept>
 #include <cassert>
 #include <utility>
 #include <string>
+#include <vector>
 #include <array>
 
 namespace bind = unitoffice::reflaction::core;
@@ -266,7 +270,45 @@ namespace segments {
     }
 }
 
+namespace tests {
+    void CheckAccessors() {
+        Person person{ L"Name", L"Rank" };
+        const auto field = bind::Erase(bind::Bind(person, &Person::name));
+        assert(field->CanWrite() && field->Set(L"New"));
+        assert(&field->Get() == &person.name && person.name == L"New");
+        const auto reader = bind::Erase(bind::Bind(std::as_const(person), &Person::name));
+        assert(!reader->CanWrite() && !reader->Set(L"Rejected"));
+
+        std::vector<Report> reports;
+        const auto reportAuthor = bind::IdentityPath<Report>{} / &Report::author;
+        const auto columns = bind::BindCollection(reports, reportAuthor / &Person::name, reportAuthor / &Person::rank);
+        const auto table = bind::Erase(columns);
+        assert(table->GetRowCount() == 0 && table->GetColumnCount() == 2);
+        reports.push_back({ person });
+        assert(columns.At<0>(0).Get() == L"New");
+        assert(table->CanWrite(0, 1) && table->Set(0, 1, L"Major"));
+        reports.resize(64);
+        assert(table->GetRowCount() == 64 && table->Get(0, 1) == L"Major");
+        assert(&table->Get(0, 1) == &reports.front().author.rank);
+
+        const auto snapshot = bind::Erase(bind::BindCollection(std::as_const(reports), reportAuthor / &Person::rank));
+        assert(!snapshot->CanWrite(0, 0) && !snapshot->Set(0, 0, L"Rejected"));
+        assert(snapshot->Get(0, 0) == L"Major");
+        try {
+            table->Get(64, 0);
+            assert(false);
+        } catch (const std::out_of_range&) {
+        }
+        try {
+            table->Set(0, 2, L"Rejected");
+            assert(false);
+        } catch (const std::out_of_range&) {
+        }
+    }
+} // namespace tests
+
 int main() {
+    tests::CheckAccessors();
     segments::CheckBinding();
     {
         int value = 1;

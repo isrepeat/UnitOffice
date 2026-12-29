@@ -103,7 +103,7 @@ namespace unitoffice::personaleventsbuilder::core {
         const auto& mode = this->eventModeCatalog.Find(eventModeId);
 
         // Сохраняем общие данные, дополнительные документы создаёт новый режим.
-        auto values = this->workspace ? this->workspace->GetFormValues() : data::EventValues{};
+        auto values = this->workspace ? this->workspace->GetFormValues() : data::EventData{};
         values.documents.clear();
         presentation::workspace::Workspace nextWorkspace{ mode, std::move(values) };
         auto subscription = nextWorkspace.SubscribeChanged([changed = this->previewChanged] {
@@ -116,7 +116,7 @@ namespace unitoffice::personaleventsbuilder::core {
         this->previewChanged->Invoke();
     }
 
-    data::ValueStore::SubscriptionToken_t EventBuilder::SubscribePreviewChanged(const data::ValueStore::ChangedFn_t::HandlerFunc_t& handler) {
+    data::EventDraft::SubscriptionToken_t EventBuilder::SubscribePreviewChanged(const data::EventDraft::ChangedFn_t::HandlerFunc_t& handler) {
         return this->previewChanged->Subscribe(handler);
     }
 

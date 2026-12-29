@@ -14,6 +14,7 @@
 #include <stdexcept>
 #include <optional>
 #include <cassert>
+#include <cstdio>
 #include <utility>
 #include <limits>
 #include <memory>
@@ -269,7 +270,7 @@ namespace tests {
     }
 
     void CheckFormLayout() {
-        static constexpr form::FormFieldLayoutDesc field{ .regionId = RegionId_t::FieldName };
+        static constexpr auto field = peb::definitions::Personnel::Fields::name;
         static constexpr auto row = framework::grid::GridCompositor::st_HorizontalStack(field.Size(4, 2));
         constexpr auto composition = framework::grid::GridCompositor::st_Compose(
             framework::grid::GridCompositor::st_Primary(GroupId_t::Form, row),
@@ -283,6 +284,7 @@ namespace tests {
         layout.Arrange();
         const layout::RegionKey key{ second, RegionId_t::FieldName };
         auto& value = layout.GetContent<content::FieldContent>(key);
+        value.Bind(std::make_shared<peb::data::EventDraft>());
         value.SetValue(L"Saved");
         layout.SetVisible(second, false);
         assert(!layout.GetGroup(second).isVisible);
@@ -309,14 +311,17 @@ namespace tests {
 
     void CheckDeclaredColumns() {
         using Grid_t = framework::grid::GridCompositor;
-        using Column_t = peb::presentation::table::TableColumnLayoutDesc;
+        using Column_t = peb::presentation::table::TableColumnLayoutDesc<>;
         using Table_t = content::TableContent::Table_t;
         static constexpr Column_t extra{};
         static constexpr Column_t comment{
+            .name = L"Column1",
             .caption = L"Comment",
-            .source = { .alias = L"Column1" },
         };
-        static constexpr Column_t indexed{ .source = { .alias = L"Copy", .index = 1 } };
+        static constexpr peb::presentation::table::TableColumnLayoutDesc indexed{
+            .name = L"Copy",
+            .value = unitoffice::excel::core::Columns::At(1),
+        };
         static constexpr auto grid = Grid_t::st_Grid(
             Grid_t::st_Columns(extra.Width(1), comment.Width(2), indexed.Width(3), extra.Width(1)),
             composition::CandidatesTableComposition::rows
@@ -334,6 +339,7 @@ namespace tests {
         table.SetData(source);
         assert(table.GetData()->RowAt(0)[1].empty());
         assert(table.GetData()->RowAt(0)[2] == L"Value");
+        assert(table.GetData()->ColumnAt(2).Metadata() == L"Copy");
         static_assert(std::is_same_v<decltype(table.GetData()->RowAt(0)[0]), const std::wstring&>);
         static_assert(std::is_same_v<decltype(*table.GetData()->ColumnAt(0).begin()), const std::wstring&>);
         {
@@ -355,7 +361,7 @@ namespace tests {
 
     void CheckMixedLayout() {
         using Table_t = unitoffice::excel::core::Table<std::wstring>;
-        static constexpr peb::presentation::table::TableColumnLayoutDesc code{ .source = { .name = L"Code" } };
+        static constexpr peb::presentation::table::TableColumnLayoutDesc code{ .value = unitoffice::excel::core::Column{ .name = L"Code" } };
         using Grid_t = framework::grid::GridCompositor;
         static constexpr auto grid = Grid_t::st_Grid(
             Grid_t::st_Columns(code.AlignHorizontallyTo({ 3, 7 })),
@@ -365,7 +371,7 @@ namespace tests {
             RegionId_t::CandidatesTable,
             grid,
         };
-        static constexpr form::FormFieldLayoutDesc field{ .regionId = RegionId_t::FieldName };
+        static constexpr auto field = peb::definitions::Personnel::Fields::name;
         constexpr auto row = framework::grid::GridCompositor::st_HorizontalStack(field.Size(4, 2));
         constexpr auto composition = framework::grid::GridCompositor::st_Compose(
             framework::grid::GridCompositor::st_Primary(GroupId_t::Candidates, table.Presentation({ .isEnabled = false })),
@@ -377,6 +383,7 @@ namespace tests {
         const layout::RegionKey tableKey{ { GroupId_t::Candidates }, RegionId_t::CandidatesTable };
         const layout::RegionKey fieldKey{ { GroupId_t::Form }, RegionId_t::FieldName };
         auto& editor = layout.GetContent<content::FieldContent>(fieldKey);
+        editor.Bind(std::make_shared<peb::data::EventDraft>());
         editor.SetValue(L"Saved");
         auto& content = layout.GetContent<content::TableContent>(tableKey);
         assert(content.GetData()->RowCount() == 0);
@@ -542,13 +549,14 @@ namespace tests {
             RegionId_t::CandidatesTable,
             grid,
         };
-        static constexpr form::FormFieldLayoutDesc field{ .regionId = RegionId_t::FieldName };
+        static constexpr auto field = peb::definitions::Personnel::Fields::name;
         static constexpr auto nested = Grid_t::st_VerticalStack(desc, field.Size(3, 1));
         constexpr auto composition = Grid_t::st_Compose(Grid_t::st_Primary(GroupId_t::Candidates, nested));
         constexpr std::array groups{ GroupId_t::Candidates };
         auto layout = layout::GroupLayout::st_Create(composition, groups);
         const layout::RegionKey fieldKey{ { GroupId_t::Candidates }, RegionId_t::FieldName };
         auto& editor = layout.GetContent<content::FieldContent>(fieldKey);
+        editor.Bind(std::make_shared<peb::data::EventDraft>());
         editor.SetValue(L"Saved");
         assert(layout.GetLayoutData().Find(fieldKey)->bounds.y == 0);
         auto& table = layout.GetContent<content::TableContent>({ { GroupId_t::Candidates }, RegionId_t::CandidatesTable });
@@ -709,7 +717,6 @@ namespace tests {
     void CheckValueIdentity() {
         using Builder_t = peb::events::FromTreatmentBuilder;
         using Table_t = unitoffice::excel::core::Table<std::wstring>;
-        using ValueId_t = peb::enums::ValueId;
         peb::EventBuilder builder;
         builder.SelectMode(peb::Modes::Arrival::st_FromTreatment);
         auto& workspace = builder.GetWorkspace();
@@ -719,15 +726,14 @@ namespace tests {
         });
 
         // Разные регионы могут читать и редактировать одно значение.
-        const auto store = std::make_shared<peb::data::ValueStore>();
-        content::FieldContent left{
-            { .valueId = ValueId_t::PersonName, .regionId = RegionId_t::FieldName },
-            {},
+        const auto store = std::make_shared<peb::data::EventDraft>();
+        constexpr auto name = peb::definitions::Personnel::Fields::name;
+        constexpr form::FormFieldLayoutDesc duplicate{
+            .value = name.value,
+            .regionId = RegionId_t::FieldReportName,
         };
-        content::FieldContent right{
-            { .valueId = ValueId_t::PersonName, .regionId = RegionId_t::FieldReportName },
-            {},
-        };
+        content::FieldContent left{ name, {} };
+        content::FieldContent right{ duplicate, {} };
         left.Bind(store);
         right.Bind(store);
         int updates = 0;
@@ -736,6 +742,13 @@ namespace tests {
         });
         left.SetValue(L"Shared");
         assert(right.GetValue() == L"Shared" && updates == 1);
+        assert(store->GetData().person.fullName.nominative == L"Shared");
+        store->Edit([](peb::data::EventData& eventData) {
+            eventData.person.taxId = L"00123";
+        });
+        assert(updates == 1);
+        assert(left.SetValue(L"Updated"));
+        assert(right.GetValue() == L"Updated" && updates == 2);
 
         // Одинаковые ФИО различаются по ИПН, даже если все видимые поля совпадают.
         const auto source = std::make_shared<const Table_t>(Table_t::st_FromRows(
@@ -749,7 +762,7 @@ namespace tests {
         assert(changes == 0);
         workspace.ApplyCandidate(0);
         const auto first = workspace.GetFormValues();
-        assert(first.mapValueIdToValue.at(ValueId_t::ReportAuthorTaxId) == L"00123");
+        assert(first.report.author.taxId == L"00123");
         workspace.ApplyCandidate(0);
         assert(changes == 1);
         workspace.ApplyCandidate(1);
@@ -762,7 +775,7 @@ namespace tests {
         // Изменение звания сохраняет выбор, ручная правка ФИО разрывает связь.
         const auto& layout = workspace.GetLayoutData().formLayout;
         tests::GetField(layout, GroupId_t::Form, RegionId_t::FieldReportRank).SetValue(L"майор");
-        assert(workspace.GetFormValues().mapValueIdToValue.at(ValueId_t::ReportAuthorTaxId) == L"00456");
+        assert(workspace.GetFormValues().report.author.taxId == L"00456");
         tests::GetField(layout, GroupId_t::Form, RegionId_t::FieldReportName).SetValue(L"Автор");
         assert(changes == 4);
         assert(Builder_t::Read(workspace.GetFormValues(), nullptr).report.author.taxId.empty());
@@ -809,6 +822,12 @@ namespace tests {
         assert(context.person.positionTitle.nominative == L"лікар");
         assert(context.documents.at(1).number == L"second");
         assert(Builder_t::Read(workspace.GetFormValues(), nullptr).documents.at(0).number == L"changed");
+
+        // Рост коллекции не должен нарушать привязку ранее созданного поля.
+        workspace.AddDocument();
+        assert(first.GetValue() == L"changed");
+        first.SetValue(L"after growth");
+        assert(workspace.GetFormValues().documents.at(0).number == L"after growth");
     }
 
     void CheckTreatmentPreview() {
@@ -869,7 +888,7 @@ namespace tests {
     }
 } // namespace tests
 
-int main(int argc, char** argv) {
+int main(int argc, char** argv) try {
     tests::CheckCandidateSearch();
     tests::CheckValueIdentity();
     tests::CheckTreatmentData();
@@ -1235,4 +1254,7 @@ int main(int argc, char** argv) {
     } catch (const std::invalid_argument&) {
         assert(eventBuilder.SelectedMode().id == peb::Modes::Arrival::st_FromTreatment);
     }
+} catch (const std::exception& exception) {
+    std::fprintf(stderr, "%s\n", exception.what());
+    return 1;
 }

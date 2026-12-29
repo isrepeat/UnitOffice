@@ -145,6 +145,23 @@ constexpr auto name = refl::IdentityPath<std::vector<Person>>{} / Row{ 0 } / &Pe
 - Для изменения вложенных данных каждый промежуточный сегмент предоставляет `Ref(TObject&, segment)` с результатом `Value_t&`. Конечный сегмент может реализовать `Set(TObject&, segment, value)` с результатом `void` или `bool`. Значение `false` означает отказ в записи.
 - Для проверки префикса в `RelativeTo` его сегменты должны поддерживать сравнение на равенство.
 
+## Доступ без указания типа пути
+
+[IAccessor](../Includes/Reflaction.Core/UnitOffice/Reflaction.Core/IAccessor.h) предоставляет `Get()`, `Set(value)` и `CanWrite()` для одного значения. [ICollectionAccessor](../Includes/Reflaction.Core/UnitOffice/Reflaction.Core/ICollectionAccessor.h) принимает индексы строки и колонки и сообщает размеры коллекции.
+
+```cpp
+auto field = refl::Erase(refl::Bind(person, &Person::name));
+auto columns = refl::BindCollection(people, &Person::name, &Person::rank);
+auto table = refl::Erase(columns);
+
+field->Set(L"Іван");
+table->Set(0, 1, L"майор");
+```
+
+Для `BindCollection` коллекция должна предоставлять `size()` и `at(row)` со ссылкой на элемент. Типизированный `columns.At<1>(0)` возвращает обычный `Accessor`. Для чтения через интерфейсы пути должны возвращать устойчивую ссылку, а все колонки должны иметь один тип значения. Запись в константный объект возвращает `false`. Неверный индекс приводит к `std::out_of_range`.
+
+`Erase` сохраняет путь и заимствует объект или коллекцию. Владелец должен пережить все обращения через интерфейс. При каждом обращении строка выбирается заново. Ссылку, полученную через `Get`, нельзя сохранять после перемещения элемента.
+
 ## Расширения
 
 - [Collections/CollectionBinding.h](../Includes/Reflaction.Core/UnitOffice/Reflaction.Core/Collections/CollectionBinding.h) содержит `collections::collection` и `collections::ResolveCollection<TItem>`. Метод `ForEach` передаёт элементы по константной ссылке. Для отсутствующей коллекции возвращается `false`, для пустой — `true`.

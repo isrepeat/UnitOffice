@@ -1,5 +1,5 @@
 #pragma once
-#include "Personal.p.h"
+#include "Personal.h"
 
 #include <string>
 
@@ -8,5 +8,7 @@ namespace unitoffice::personaleventsbuilder::core::data {
         Personal author;
         std::wstring incomingDate;
         std::wstring incomingNumber;
+
+        bool operator==(const Report&) const = default;
     };
 }

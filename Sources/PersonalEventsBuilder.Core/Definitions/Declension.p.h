@@ -4,7 +4,8 @@
 
 #include "../Configuration/Configuration.p.h"
 #include "../Traits/PathTraitsSpecializations.p.h"
-#include "../Data/DeclinableText.p.h"
+
+#include "UnitOffice/PersonalEventsBuilder.Core/Data/DeclinableText.h"
 
 #include <string_view>
 #include <string>

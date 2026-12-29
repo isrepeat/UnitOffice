@@ -5,55 +5,55 @@
 
 namespace unitoffice::personaleventsbuilder::core::presentation::workspace::composition {
     struct CandidatesTableComposition {
-        using Column_t = table::KeyedColumn<enums::ValueId, enums::ValueName>;
+        using Column_t = table::TableColumnLayoutDesc<>;
         using Grid_t = framework::grid::GridCompositor;
 
         static constexpr Column_t hospital{
-            .key = definitions::Event::Fields::hospital.valueId,
+            .name = L"hospital",
             .caption = L"",
         };
         static constexpr Column_t hospitalShortName{
-            .key = definitions::Event::Fields::hospitalShortName.valueId,
+            .name = L"hospitalShortName",
             .caption = L"",
         };
         static constexpr Column_t eventPlace{
-            .key = definitions::Event::Fields::eventPlace.valueId,
+            .name = L"eventPlace",
             .caption = L"",
         };
         static constexpr Column_t incomingNumber{
-            .key = definitions::Personnel::Fields::incomingNumber.valueId,
+            .name = L"incomingNumber",
             .caption = L"",
         };
         static constexpr Column_t incomingDate{
-            .key = definitions::Personnel::Fields::incomingDate.valueId,
+            .name = L"incomingDate",
             .caption = L"",
         };
         static constexpr Column_t documentType{
-            .key = definitions::Event::Fields::documentType.valueId,
+            .name = L"documentType",
             .caption = L"",
         };
         static constexpr Column_t documentNumber{
-            .key = definitions::Event::Fields::documentNumber.valueId,
+            .name = L"documentNumber",
             .caption = L"",
         };
         static constexpr Column_t documentDate{
-            .key = definitions::Event::Fields::documentDate.valueId,
+            .name = L"documentDate",
             .caption = L"",
         };
         static constexpr Column_t arrivalDate{
-            .key = definitions::Event::Fields::arrivalDate.valueId,
+            .name = L"arrivalDate",
             .caption = L"",
         };
         static constexpr Column_t departureDate{
-            .key = definitions::Event::Fields::departureDate.valueId,
+            .name = L"departureDate",
             .caption = L"",
         };
         static constexpr Column_t statusChangeDate{
-            .key = definitions::Event::Fields::statusChangeDate.valueId,
+            .name = L"statusChangeDate",
             .caption = L"",
         };
         static constexpr Column_t departureTerm{
-            .key = definitions::Event::Fields::departureTerm.valueId,
+            .name = L"departureTerm",
             .caption = L"",
         };
 

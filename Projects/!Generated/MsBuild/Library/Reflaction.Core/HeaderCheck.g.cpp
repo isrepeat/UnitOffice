@@ -3,8 +3,11 @@
 #include <UnitOffice/Reflaction.Core/Accessor.h>
 #include <UnitOffice/Reflaction.Core/Binding.h>
 #include <UnitOffice/Reflaction.Core/BindingError.h>
+#include <UnitOffice/Reflaction.Core/CollectionAccessor.h>
 #include <UnitOffice/Reflaction.Core/Collections/CollectionBinding.h>
 #include <UnitOffice/Reflaction.Core/Field.h>
+#include <UnitOffice/Reflaction.Core/IAccessor.h>
+#include <UnitOffice/Reflaction.Core/ICollectionAccessor.h>
 #include <UnitOffice/Reflaction.Core/IdentityPath.h>
 #include <UnitOffice/Reflaction.Core/Path.h>
 #include <UnitOffice/Reflaction.Core/PathConcepts.h>

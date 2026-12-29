@@ -1,4 +1,6 @@
 #pragma once
+#include <UnitOffice/Excel.Core/Column.h>
+
 #include "UnitOffice/PersonalEventsBuilder.Core/Presentation/Content/TableContent.h"
 #include "UnitOffice/PersonalEventsBuilder.Core/Presentation/Layout/RegionCreationContext.h"
 #include "UnitOffice/PersonalEventsBuilder.Core/Presentation/Table/TableColumnLayoutDesc.h"
@@ -9,6 +11,7 @@
 #include "UnitOffice/PersonalEventsBuilder.Core/Enums/RegionId.h"
 
 #include <string_view>
+#include <type_traits>
 #include <algorithm>
 #include <stdexcept>
 #include <optional>
@@ -16,6 +19,7 @@
 #include <string>
 #include <vector>
 #include <array>
+#include <tuple>
 #include <set>
 
 namespace unitoffice::personaleventsbuilder::core::presentation::table {
@@ -37,6 +41,22 @@ namespace unitoffice::personaleventsbuilder::core::presentation::table {
             , layout{ layout } {
         }
 
+        template<typename TEntity>
+        void SetRows(content::TableContent& tableContent, const TEntity& entity, const std::vector<typename TEntity::Object_t>& rows) const {
+            // Сохраняем типы путей всей оси до связывания коллекции.
+            const auto columns = std::apply([](const auto&... items) {
+                return std::tuple_cat(st_ValueColumns<TEntity>(*items.element)...);
+            }, this->layout.columns.items);
+
+            std::apply([&](const auto&... column) {
+                const std::array<std::wstring_view, sizeof...(column)> names{
+                    (column.value.desc == &entity ? column.name : std::wstring_view{})...
+                };
+                const auto accessor = reflaction::core::Erase(reflaction::core::BindCollection(rows, column.value.path...));
+                tableContent.SetRows(*accessor, names);
+            }, columns);
+        }
+
         content::TableContent CreateContent(const layout::RegionCreationContext& regionCreationContext) const {
             const auto resolved = this->layout.Resolve(regionCreationContext);
             return TableLayoutDesc<decltype(resolved)>{ this->regionId, resolved }.CreateContent();
@@ -45,9 +65,18 @@ namespace unitoffice::personaleventsbuilder::core::presentation::table {
         content::TableContent CreateContent() const {
             // Шаблон фиксированной оси известен до загрузки данных.
             const std::array empty{ TableData::columns.Count(0), TableData::rows.Count(0) };
-            std::vector<TableColumnLayoutDesc> columns;
+            std::vector<ColumnMetadata> columns;
             this->layout.columns.VisitTracks(empty, [&](const auto& column, auto) {
-                columns.push_back(column);
+                ColumnMetadata metadata{ .name = column.name, .caption = column.caption };
+                if constexpr (std::is_same_v<decltype(column.value), excel::core::Column>) {
+                    metadata.source = column.value;
+                } else if constexpr (requires { column.value.desc; }) {
+                    if (column.name.empty()) {
+                        throw std::invalid_argument("Missing bound column name");
+                    }
+                    metadata.source.name = column.name;
+                }
+                columns.push_back(metadata);
             });
             if (!columns.empty()) {
                 return content::TableContent{ [grid = this->layout, columns](
@@ -69,7 +98,7 @@ namespace unitoffice::personaleventsbuilder::core::presentation::table {
                     keys.emplace_back(data->ColumnAt(index).Metadata());
                 }
                 const std::array inputs{ TableData::columns.Keys(keys), TableData::rows.Count(data->RowCount()) };
-                return grid.ArrangeColumns(inputs, [&](const TableColumnLayoutDesc& column) {
+                return grid.ArrangeColumns(inputs, [&](const auto& column) {
                     const auto key = keys.at(captions.size());
                     captions.emplace_back(column.caption ? std::wstring_view{ column.caption } : key);
                 });
@@ -79,9 +108,24 @@ namespace unitoffice::personaleventsbuilder::core::presentation::table {
     private:
         using Table_t = content::TableContent::Table_t;
 
+        struct ColumnMetadata {
+            std::wstring_view name;
+            const wchar_t* caption;
+            excel::core::Column source{};
+        };
+
+        template<typename TEntity, typename TColumn>
+        static auto st_ValueColumns(const TColumn& column) {
+            if constexpr (requires { requires std::is_same_v<decltype(column.value.desc), const TEntity*>; }) {
+                return std::tie(column);
+            } else {
+                return std::tuple{};
+            }
+        }
+
         static content::TableContent::Data_t st_CreateTable(
             const content::TableContent::Data_t& source,
-            const std::vector<TableColumnLayoutDesc>& columns,
+            const std::vector<ColumnMetadata>& columns,
             std::vector<std::wstring>& captions
         ) {
             // Сначала резервируем все явные имена, включая объявленные после безымянных колонок.
@@ -90,7 +134,7 @@ namespace unitoffice::personaleventsbuilder::core::presentation::table {
             std::vector<std::optional<Table_t::ColumnView_t>> values;
             for (const auto& column : columns) {
                 const auto& input = column.source;
-                auto& name = names.emplace_back(input.ResultName());
+                auto& name = names.emplace_back(column.name.empty() ? input.ResultName() : column.name);
                 auto& view = values.emplace_back();
                 if (source && (input.index || !input.name.empty())) {
                     try {

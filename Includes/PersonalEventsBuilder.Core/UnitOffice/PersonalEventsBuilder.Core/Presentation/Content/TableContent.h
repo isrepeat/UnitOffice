@@ -1,16 +1,18 @@
 #pragma once
+#include <UnitOffice/Reflaction.Core/ICollectionAccessor.h>
 #include <UnitOffice/Excel.Core/Table.h>
 
 #include "../../Framework/Grid/Geometry/GridGeometry.h"
 
-#include <unordered_map>
 #include <string_view>
 #include <functional>
+#include <algorithm>
 #include <stdexcept>
 #include <utility>
 #include <memory>
 #include <string>
 #include <vector>
+#include <span>
 
 namespace unitoffice::personaleventsbuilder::core::presentation::content {
     class TableContent final {
@@ -46,24 +48,24 @@ namespace unitoffice::personaleventsbuilder::core::presentation::content {
             this->Publish(std::move(data));
         }
 
-        // Проецируем только объявленные колонки. Служебные ключи остаются в исходных строках.
-        template<typename TRow, typename TKeyNameFn>
-        void SetRows(const std::vector<TRow>& rows, TKeyNameFn keyNameFn) {
-            std::vector<std::wstring> names;
-            std::unordered_map<std::wstring_view, std::size_t> mapNameToIndex;
-            for (std::size_t index = 0; index < this->data->ColumnCount(); ++index) {
-                const auto& name = this->data->ColumnAt(index).Metadata();
-                names.push_back(name);
-                mapNameToIndex.emplace(name, index);
+        void SetRows(const reflaction::core::ICollectionAccessor<std::wstring>& rows, std::span<const std::wstring_view> namesByColumn) {
+            if (rows.GetColumnCount() != namesByColumn.size()) {
+                throw std::invalid_argument("Missing column names");
             }
 
-            std::vector<Table_t::Row_t> result(rows.size(), Table_t::Row_t(names.size()));
-            for (std::size_t row = 0; row < rows.size(); ++row) {
-                for (const auto& [key, value] : rows[row]) {
-                    const auto found = mapNameToIndex.find(keyNameFn(key));
-                    if (found != mapNameToIndex.end()) {
-                        result[row][found->second] = value;
-                    }
+            // Снимок для WinRT учитывает порядок и состав видимых колонок текущего режима.
+            std::vector<std::wstring> names;
+            std::vector<Table_t::Row_t> result(rows.GetRowCount(), Table_t::Row_t(this->data->ColumnCount()));
+            for (std::size_t index = 0; index < this->data->ColumnCount(); ++index) {
+                const auto& name = this->data->ColumnAt(index).Metadata();
+                names.emplace_back(name);
+                const auto found = std::ranges::find(namesByColumn, std::wstring_view{ name });
+                if (found == namesByColumn.end()) {
+                    continue;
+                }
+                const auto column = static_cast<std::size_t>(found - namesByColumn.begin());
+                for (std::size_t row = 0; row < result.size(); ++row) {
+                    result[row][index] = rows.Get(row, column);
                 }
             }
             this->SetData(std::make_shared<const Table_t>(Table_t::st_FromRows(std::move(names), std::move(result))));

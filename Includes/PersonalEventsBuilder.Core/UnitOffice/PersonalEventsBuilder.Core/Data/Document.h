@@ -6,5 +6,7 @@ namespace unitoffice::personaleventsbuilder::core::data {
         std::wstring date;
         std::wstring type;
         std::wstring number;
+
+        bool operator==(const Document&) const = default;
     };
 }

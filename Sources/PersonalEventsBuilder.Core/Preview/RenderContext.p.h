@@ -1,8 +1,8 @@
 #pragma once
-#include "../Data/Document.p.h"
-#include "../Data/Hospital.p.h"
-#include "../Data/Personal.p.h"
-#include "../Data/Report.p.h"
+#include "UnitOffice/PersonalEventsBuilder.Core/Data/Document.h"
+#include "UnitOffice/PersonalEventsBuilder.Core/Data/Hospital.h"
+#include "UnitOffice/PersonalEventsBuilder.Core/Data/Personal.h"
+#include "UnitOffice/PersonalEventsBuilder.Core/Data/Report.h"
 
 #include <string>
 #include <vector>

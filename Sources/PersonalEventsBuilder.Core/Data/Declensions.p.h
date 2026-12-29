@@ -8,9 +8,9 @@
 #include "../Definitions/Names.p.h"
 #include "../Definitions/Ranks.p.h"
 
-#include "DeclinableText.p.h"
-#include "Personal.p.h"
-#include "Hospital.p.h"
+#include "UnitOffice/PersonalEventsBuilder.Core/Data/DeclinableText.h"
+#include "UnitOffice/PersonalEventsBuilder.Core/Data/Hospital.h"
+#include "UnitOffice/PersonalEventsBuilder.Core/Data/Personal.h"
 
 #include <unordered_map>
 #include <stop_token>

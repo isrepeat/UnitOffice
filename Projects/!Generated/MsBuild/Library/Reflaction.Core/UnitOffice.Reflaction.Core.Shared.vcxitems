@@ -24,10 +24,19 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\Reflaction.Core\UnitOffice\Reflaction.Core\BindingError.h">
       <__UniversalDevKitFilter></__UniversalDevKitFilter>
     </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\Reflaction.Core\UnitOffice\Reflaction.Core\CollectionAccessor.h">
+      <__UniversalDevKitFilter></__UniversalDevKitFilter>
+    </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\Reflaction.Core\UnitOffice\Reflaction.Core\Collections\CollectionBinding.h">
       <__UniversalDevKitFilter>Collections</__UniversalDevKitFilter>
     </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\Reflaction.Core\UnitOffice\Reflaction.Core\Field.h">
+      <__UniversalDevKitFilter></__UniversalDevKitFilter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\Reflaction.Core\UnitOffice\Reflaction.Core\IAccessor.h">
+      <__UniversalDevKitFilter></__UniversalDevKitFilter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\Reflaction.Core\UnitOffice\Reflaction.Core\ICollectionAccessor.h">
       <__UniversalDevKitFilter></__UniversalDevKitFilter>
     </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\Reflaction.Core\UnitOffice\Reflaction.Core\IdentityPath.h">

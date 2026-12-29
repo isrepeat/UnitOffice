@@ -10,10 +10,13 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\Reflaction.Core\UnitOffice\Reflaction.Core\Accessor.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\Reflaction.Core\UnitOffice\Reflaction.Core\Binding.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\Reflaction.Core\UnitOffice\Reflaction.Core\BindingError.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\Reflaction.Core\UnitOffice\Reflaction.Core\CollectionAccessor.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\Reflaction.Core\UnitOffice\Reflaction.Core\Collections\CollectionBinding.h">
       <Filter>Collections</Filter>
     </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\Reflaction.Core\UnitOffice\Reflaction.Core\Field.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\Reflaction.Core\UnitOffice\Reflaction.Core\IAccessor.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\Reflaction.Core\UnitOffice\Reflaction.Core\ICollectionAccessor.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\Reflaction.Core\UnitOffice\Reflaction.Core\IdentityPath.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\Reflaction.Core\UnitOffice\Reflaction.Core\Path.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\Reflaction.Core\UnitOffice\Reflaction.Core\PathConcepts.h" />

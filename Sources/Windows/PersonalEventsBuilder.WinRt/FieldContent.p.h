@@ -63,6 +63,6 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation {
     private:
         std::shared_ptr<Field_t> field;
         winrt::event<HandlerFn_t> propertyChanged;
-        Field_t::Subscription_t subscription;
+        ::unitoffice::personaleventsbuilder::core::data::EventDraft::SubscriptionToken_t subscription;
     };
 }

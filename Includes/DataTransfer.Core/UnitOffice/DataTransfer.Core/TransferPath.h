@@ -19,8 +19,16 @@ namespace unitoffice::datatransfer::core {
             return TransferPath<TDesc, std::remove_cv_t<decltype(nested)>>{ this->desc, nested };
         }
 
+        constexpr auto Bind(Object_t& object) const {
+            return reflaction::core::Bind(object, this->path);
+        }
+
+        constexpr auto Bind(const Object_t& object) const {
+            return reflaction::core::Bind(object, this->path);
+        }
+
         decltype(auto) Read(const Object_t& object) const {
-            return reflaction::core::Bind(object, this->path).Get();
+            return this->Bind(object).Get();
         }
     };
 }

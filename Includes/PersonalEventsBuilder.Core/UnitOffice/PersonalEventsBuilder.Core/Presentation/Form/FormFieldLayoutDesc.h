@@ -2,23 +2,18 @@
 #include "../../Framework/Grid/Elements/GridPresentationParams.h"
 #include "../../Framework/Grid/Elements/GridElement.h"
 #include "../../Enums/RegionId.h"
-#include "../../Enums/ValueId.h"
+#include "../Layout/RegionCreationContext.h"
+#include "../Content/FieldContent.h"
 
+#include <cstddef>
 #include <memory>
 
-namespace unitoffice::personaleventsbuilder::core::presentation::content {
-    class FieldContent;
-}
-
-namespace unitoffice::personaleventsbuilder::core::presentation::layout {
-    struct RegionCreationContext;
-}
-
 namespace unitoffice::personaleventsbuilder::core::presentation::form {
-    struct FormFieldLayoutDesc : framework::grid::elements::GridElement<FormFieldLayoutDesc> {
+    template<typename TValue = std::nullptr_t>
+    struct FormFieldLayoutDesc : framework::grid::elements::GridElement<FormFieldLayoutDesc<TValue>> {
         bool isReadOnly{};
         const wchar_t* caption{};
-        enums::ValueId valueId{};
+        TValue value{};
         enums::RegionId regionId;
 
         constexpr framework::grid::elements::GridPresentationParams crtp_DefaultPresentation() const {
@@ -27,6 +22,8 @@ namespace unitoffice::personaleventsbuilder::core::presentation::form {
             };
         }
 
-        std::shared_ptr<content::FieldContent> CreateContent(const layout::RegionCreationContext& regionCreationContext) const;
+        std::shared_ptr<content::FieldContent> CreateContent(const layout::RegionCreationContext& regionCreationContext) const {
+            return std::make_shared<content::FieldContent>(*this, regionCreationContext.placement);
+        }
     };
 }

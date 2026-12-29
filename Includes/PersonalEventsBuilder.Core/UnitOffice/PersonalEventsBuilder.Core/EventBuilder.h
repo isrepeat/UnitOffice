@@ -48,7 +48,7 @@ namespace unitoffice::personaleventsbuilder::core {
         );
         void SelectMode(const EventModeId& eventModeId);
 
-        [[nodiscard]] data::ValueStore::SubscriptionToken_t SubscribePreviewChanged(const data::ValueStore::ChangedFn_t::HandlerFunc_t& handler);
+        [[nodiscard]] data::EventDraft::SubscriptionToken_t SubscribePreviewChanged(const data::EventDraft::ChangedFn_t::HandlerFunc_t& handler);
 
         static bool st_SupportsSearch(enums::RegionId regionId) noexcept;
 
@@ -57,8 +57,8 @@ namespace unitoffice::personaleventsbuilder::core {
         EventModeId selectedMode;
         EventModeCatalog eventModeCatalog;
         std::shared_ptr<EventWordPreview> eventWordPreview;
-        data::ValueStore::SubscriptionToken_t workspaceSubscription;
-        std::shared_ptr<data::ValueStore::ChangedFn_t> previewChanged = std::make_shared<data::ValueStore::ChangedFn_t>();
+        data::EventDraft::SubscriptionToken_t workspaceSubscription;
+        std::shared_ptr<data::EventDraft::ChangedFn_t> previewChanged = std::make_shared<data::EventDraft::ChangedFn_t>();
         std::optional<presentation::workspace::Workspace> workspace;
     };
 }

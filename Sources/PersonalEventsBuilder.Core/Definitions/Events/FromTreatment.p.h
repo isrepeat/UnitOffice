@@ -12,13 +12,18 @@ namespace unitoffice::personaleventsbuilder::core::definitions::events {
 
         struct Entities {
             static constexpr dt::TransferEntityDesc<Event_t> event{};
-            static constexpr dt::TransferEntityDesc<std::wstring> arrivalDate{};
+            static constexpr dt::TransferEntityDesc<data::EventData> draft{};
             static constexpr dt::TransferEntityDesc<RenderContext_t> context{};
         };
 
         struct Transfers {
-            static constexpr auto readArrival = dt::TransferDesc{
-                Event::Entities::values / enums::ValueId::ArrivalDate >> Entities::arrivalDate,
+            static constexpr auto readEvent = dt::TransferDesc{
+                Entities::draft / &data::EventData::person >> Entities::event / &Event_t::person,
+                Entities::draft / &data::EventData::report >> Entities::event / &Event_t::report,
+                Entities::draft / &data::EventData::hospital >> Entities::event / &Event_t::hospital,
+                Entities::draft / &data::EventData::arrivalDate >> Entities::event / &Event_t::arrivalDate,
+                Entities::draft / &data::EventData::primaryDocument >> Entities::event / &Event_t::primaryDocument,
+                Entities::draft / &data::EventData::documents >> Entities::event / &Event_t::documents,
             };
 
             static constexpr auto createRenderContext = dt::TransferDesc{
