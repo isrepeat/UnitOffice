@@ -366,7 +366,7 @@ using Data_t = table::TableData;
 using Columns_t = definitions::Personnel::Columns;
 
 static constexpr table::TableRowLayoutDesc header{}, row{};
-static constexpr table::TableColumnLayoutDesc column{};
+static constexpr Grid_t::Item_t column = table::TableColumnLayoutDesc{};
 
 static constexpr auto tableRows = Grid_t::st_Rows(
     header.Height(2),
@@ -507,6 +507,8 @@ static constexpr auto candidateGroups = Grid_t::st_Compose(
 ```
 
 В результирующей таблице у каждой колонки есть свои ячейки. Пустая подпись `.caption = L""` скрывает техническое имя в заголовке. Если убрать `positionCode` из списка и привязать должность через `GetHorizontalSpan` к коду и названию, останутся четыре колонки.
+
+`Grid_t::Item_t` (алиас `elements::GridItem` в `GridCompositor`) добавляет к описанию поля или колонки операции размещения. Для подключения объявите внутри описания `using GridItemTag_crtp_t = framework::grid::elements::GridItemTag;`. Концепт `IsGridItemDesc` проверяет точное совпадение типа маркера. Тип `.value` выводится до подключения `GridElement`, чтобы IntelliSense мог разобрать именованные инициализаторы C++20.
 
 `TableColumnLayoutDesc` объединяет пустые колонки, пути DataTransfer и колонки Excel. `.name` задаёт техническое имя результата, `.value` задаёт источник. Для пути DataTransfer укажите непустое `.name`. Без `.value` ячейки остаются пустыми даже при совпадении имени с колонкой источника.
 

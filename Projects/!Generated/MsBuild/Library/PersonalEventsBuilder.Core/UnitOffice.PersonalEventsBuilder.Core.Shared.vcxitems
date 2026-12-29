@@ -104,6 +104,9 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Framework\Grid\Elements\GridElement.h">
       <__UniversalDevKitFilter>Framework\Grid\Elements</__UniversalDevKitFilter>
     </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Framework\Grid\Elements\GridItem.h">
+      <__UniversalDevKitFilter>Framework\Grid\Elements</__UniversalDevKitFilter>
+    </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Framework\Grid\Elements\GridPresentationParams.h">
       <__UniversalDevKitFilter>Framework\Grid\Elements</__UniversalDevKitFilter>
     </ClInclude>

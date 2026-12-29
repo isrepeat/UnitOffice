@@ -8,51 +8,51 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace::comp
         using Column_t = table::TableColumnLayoutDesc<>;
         using Grid_t = framework::grid::GridCompositor;
 
-        static constexpr Column_t hospital{
+        static constexpr Grid_t::Item_t hospital = Column_t{
             .name = L"hospital",
             .caption = L"",
         };
-        static constexpr Column_t hospitalShortName{
+        static constexpr Grid_t::Item_t hospitalShortName = Column_t{
             .name = L"hospitalShortName",
             .caption = L"",
         };
-        static constexpr Column_t eventPlace{
+        static constexpr Grid_t::Item_t eventPlace = Column_t{
             .name = L"eventPlace",
             .caption = L"",
         };
-        static constexpr Column_t incomingNumber{
+        static constexpr Grid_t::Item_t incomingNumber = Column_t{
             .name = L"incomingNumber",
             .caption = L"",
         };
-        static constexpr Column_t incomingDate{
+        static constexpr Grid_t::Item_t incomingDate = Column_t{
             .name = L"incomingDate",
             .caption = L"",
         };
-        static constexpr Column_t documentType{
+        static constexpr Grid_t::Item_t documentType = Column_t{
             .name = L"documentType",
             .caption = L"",
         };
-        static constexpr Column_t documentNumber{
+        static constexpr Grid_t::Item_t documentNumber = Column_t{
             .name = L"documentNumber",
             .caption = L"",
         };
-        static constexpr Column_t documentDate{
+        static constexpr Grid_t::Item_t documentDate = Column_t{
             .name = L"documentDate",
             .caption = L"",
         };
-        static constexpr Column_t arrivalDate{
+        static constexpr Grid_t::Item_t arrivalDate = Column_t{
             .name = L"arrivalDate",
             .caption = L"",
         };
-        static constexpr Column_t departureDate{
+        static constexpr Grid_t::Item_t departureDate = Column_t{
             .name = L"departureDate",
             .caption = L"",
         };
-        static constexpr Column_t statusChangeDate{
+        static constexpr Grid_t::Item_t statusChangeDate = Column_t{
             .name = L"statusChangeDate",
             .caption = L"",
         };
-        static constexpr Column_t departureTerm{
+        static constexpr Grid_t::Item_t departureTerm = Column_t{
             .name = L"departureTerm",
             .caption = L"",
         };

@@ -28,10 +28,20 @@ namespace framework = peb::framework;
 namespace content = peb::presentation::content;
 namespace layout = peb::presentation::layout;
 namespace composition = peb::presentation::workspace::composition;
+using Grid_t = framework::grid::GridCompositor;
 using RegionId_t = peb::enums::RegionId;
 using GroupId_t = peb::enums::GroupId;
 
 namespace tests {
+    struct InvalidGridItemDesc {
+        using GridItemTag_crtp_t = int;
+    };
+
+    static_assert(framework::grid::elements::concepts::IsGridItemDesc<form::FormFieldLayoutDesc<>>);
+    static_assert(framework::grid::elements::concepts::IsGridItemDesc<peb::presentation::table::TableColumnLayoutDesc<>>);
+    static_assert(!framework::grid::elements::concepts::IsGridItemDesc<framework::grid::geometry::GridSize>);
+    static_assert(!framework::grid::elements::concepts::IsGridItemDesc<InvalidGridItemDesc>);
+
     struct Element : framework::grid::elements::GridElement<Element> {
         int id;
 
@@ -310,15 +320,14 @@ namespace tests {
     }
 
     void CheckDeclaredColumns() {
-        using Grid_t = framework::grid::GridCompositor;
         using Column_t = peb::presentation::table::TableColumnLayoutDesc<>;
         using Table_t = content::TableContent::Table_t;
-        static constexpr Column_t extra{};
-        static constexpr Column_t comment{
+        static constexpr Grid_t::Item_t extra = Column_t{};
+        static constexpr Grid_t::Item_t comment = Column_t{
             .name = L"Column1",
             .caption = L"Comment",
         };
-        static constexpr peb::presentation::table::TableColumnLayoutDesc indexed{
+        static constexpr Grid_t::Item_t indexed = peb::presentation::table::TableColumnLayoutDesc{
             .name = L"Copy",
             .value = unitoffice::excel::core::Columns::At(1),
         };
@@ -361,8 +370,7 @@ namespace tests {
 
     void CheckMixedLayout() {
         using Table_t = unitoffice::excel::core::Table<std::wstring>;
-        static constexpr peb::presentation::table::TableColumnLayoutDesc code{ .value = unitoffice::excel::core::Column{ .name = L"Code" } };
-        using Grid_t = framework::grid::GridCompositor;
+        static constexpr Grid_t::Item_t code = peb::presentation::table::TableColumnLayoutDesc{ .value = unitoffice::excel::core::Column{ .name = L"Code" } };
         static constexpr auto grid = Grid_t::st_Grid(
             Grid_t::st_Columns(code.AlignHorizontallyTo({ 3, 7 })),
             composition::CandidatesTableComposition::rows
@@ -417,9 +425,8 @@ namespace tests {
     }
 
     void CheckPresentation() {
-        using Grid_t = framework::grid::GridCompositor;
-        static constexpr form::FormFieldLayoutDesc name{ .regionId = RegionId_t::FieldName };
-        static constexpr form::FormFieldLayoutDesc rank{ .regionId = RegionId_t::FieldRank };
+        static constexpr Grid_t::Item_t name = form::FormFieldLayoutDesc{ .regionId = RegionId_t::FieldName };
+        static constexpr Grid_t::Item_t rank = form::FormFieldLayoutDesc{ .regionId = RegionId_t::FieldRank };
         static constexpr Element column{ 1 }, row{ 2 };
         static_assert(column.GetPresentation().showBackgroundGridLines);
         static_assert(!rank.GetPresentation().showBackgroundGridLines);
@@ -472,7 +479,6 @@ namespace tests {
     }
 
     void CheckNestedGrid() {
-        using Grid_t = framework::grid::GridCompositor;
         using Area_t = framework::grid::geometry::GridArea;
         static constexpr Element a{ 1 }, b{ 2 }, c{ 3 }, d{ 4 };
         static constexpr Element left{ 5 }, right{ 6 }, top{ 7 }, bottom{ 8 };
@@ -529,10 +535,9 @@ namespace tests {
     }
 
     void CheckTableDimensions() {
-        using Grid_t = framework::grid::GridCompositor;
         using Data_t = peb::presentation::table::TableData;
         using Table_t = content::TableContent::Table_t;
-        static constexpr peb::presentation::table::TableColumnLayoutDesc column{};
+        static constexpr Grid_t::Item_t column = peb::presentation::table::TableColumnLayoutDesc{};
         static constexpr peb::presentation::table::TableRowLayoutDesc header{}, row{};
         static constexpr auto grid = Grid_t::st_Grid(
             Grid_t::st_Columns(
@@ -608,7 +613,7 @@ namespace tests {
     static constexpr Element secondElement{
         8,
     };
-    static constexpr form::FormFieldLayoutDesc button{};
+    static constexpr Grid_t::Item_t button = form::FormFieldLayoutDesc{};
     static constexpr auto composition = framework::grid::GridCompositor::st_Compose(
         framework::grid::GridCompositor::st_Primary(0, firstElement.Size(4, 3)),
         framework::grid::GridCompositor::st_Right(1, framework::grid::GridCompositor::st_VerticalStack(firstElement.Size(4, 3), secondElement.Size(1, 3))),

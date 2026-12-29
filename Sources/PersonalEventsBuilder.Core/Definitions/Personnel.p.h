@@ -8,6 +8,7 @@
 
 #include "UnitOffice/PersonalEventsBuilder.Core/Presentation/Table/TableColumnLayoutDesc.h"
 #include "UnitOffice/PersonalEventsBuilder.Core/Presentation/Form/FormFieldLayoutDesc.h"
+#include "UnitOffice/PersonalEventsBuilder.Core/Framework/Grid/GridCompositor.h"
 #include "UnitOffice/PersonalEventsBuilder.Core/Data/EventData.h"
 
 #include <cstddef>
@@ -18,6 +19,8 @@ namespace unitoffice::personaleventsbuilder::core::definitions {
     namespace form = presentation::form;
 
     struct Personnel {
+        using Grid_t = framework::grid::GridCompositor;
+
         struct Source {
             static constexpr std::wstring_view workbookId = L"main";
             static constexpr std::wstring_view sheetId = L"personnel";
@@ -127,52 +130,52 @@ namespace unitoffice::personaleventsbuilder::core::definitions {
         };
 
         struct Fields {
-            static constexpr form::FormFieldLayoutDesc rank{
+            static constexpr Grid_t::Item_t rank = form::FormFieldLayoutDesc{
                 .caption = L"Tr_Field_person_rank",
                 .value = Entities::person / &data::Personal::rank / &data::DeclinableText::nominative,
                 .regionId = enums::RegionId::FieldRank,
             };
-            static constexpr form::FormFieldLayoutDesc name{
+            static constexpr Grid_t::Item_t name = form::FormFieldLayoutDesc{
                 .caption = L"Tr_Field_person_fullName",
                 .value = Entities::person / &data::Personal::fullName / &data::DeclinableText::nominative,
                 .regionId = enums::RegionId::FieldName,
             };
-            static constexpr form::FormFieldLayoutDesc taxId{
+            static constexpr Grid_t::Item_t taxId = form::FormFieldLayoutDesc{
                 .caption = L"Tr_Field_person_taxId",
                 .value = Entities::person / &data::Personal::taxId,
                 .regionId = enums::RegionId::FieldTaxId,
             };
-            static constexpr form::FormFieldLayoutDesc positionCode{
+            static constexpr Grid_t::Item_t positionCode = form::FormFieldLayoutDesc{
                 .caption = L"Tr_Field_position_code",
                 .value = Entities::person / &data::Personal::positionCode,
                 .regionId = enums::RegionId::FieldPositionCode,
             };
-            static constexpr form::FormFieldLayoutDesc positionTitle{
+            static constexpr Grid_t::Item_t positionTitle = form::FormFieldLayoutDesc{
                 .caption = L"Tr_Field_position_title",
                 .value = Entities::person / &data::Personal::positionTitle / &data::DeclinableText::nominative,
                 .regionId = enums::RegionId::FieldPositionTitle,
             };
-            static constexpr form::FormFieldLayoutDesc reportRank{
+            static constexpr Grid_t::Item_t reportRank = form::FormFieldLayoutDesc{
                 .caption = L"Tr_Field_report_rank",
                 .value = Entities::reportAuthor / &data::Personal::rank / &data::DeclinableText::nominative,
                 .regionId = enums::RegionId::FieldReportRank,
             };
-            static constexpr form::FormFieldLayoutDesc reportName{
+            static constexpr Grid_t::Item_t reportName = form::FormFieldLayoutDesc{
                 .caption = L"Tr_Field_report_fullName",
                 .value = Entities::reportAuthor / &data::Personal::fullName / &data::DeclinableText::nominative,
                 .regionId = enums::RegionId::FieldReportName,
             };
-            static constexpr form::FormFieldLayoutDesc reportPositionCode{
+            static constexpr Grid_t::Item_t reportPositionCode = form::FormFieldLayoutDesc{
                 .caption = L"Tr_Field_report_positionCode",
                 .value = Entities::reportAuthor / &data::Personal::positionCode,
                 .regionId = enums::RegionId::FieldReportPositionCode,
             };
-            static constexpr form::FormFieldLayoutDesc incomingNumber{
+            static constexpr Grid_t::Item_t incomingNumber = form::FormFieldLayoutDesc{
                 .caption = L"Tr_Field_incoming_number",
                 .value = Entities::report / &data::Report::incomingNumber,
                 .regionId = enums::RegionId::FieldIncomingNumber,
             };
-            static constexpr form::FormFieldLayoutDesc incomingDate{
+            static constexpr Grid_t::Item_t incomingDate = form::FormFieldLayoutDesc{
                 .caption = L"Tr_Field_incoming_date",
                 .value = Entities::report / &data::Report::incomingDate,
                 .regionId = enums::RegionId::FieldIncomingDate,
@@ -196,45 +199,45 @@ namespace unitoffice::personaleventsbuilder::core::definitions {
         };
 
         struct Columns {
-            static constexpr presentation::table::TableColumnLayoutDesc reportRank{
+            static constexpr Grid_t::Item_t reportRank = presentation::table::TableColumnLayoutDesc{
                 .name = L"reportRank",
-                .value = Entities::reportingCandidate / &data::Personal::rank / &data::DeclinableText::nominative,
                 .caption = Fields::reportRank.caption,
+                .value = Entities::reportingCandidate / &data::Personal::rank / &data::DeclinableText::nominative,
             };
-            static constexpr presentation::table::TableColumnLayoutDesc reportName{
+            static constexpr Grid_t::Item_t reportName = presentation::table::TableColumnLayoutDesc{
                 .name = L"reportName",
-                .value = Entities::reportingCandidate / &data::Personal::fullName / &data::DeclinableText::nominative,
                 .caption = Fields::reportName.caption,
+                .value = Entities::reportingCandidate / &data::Personal::fullName / &data::DeclinableText::nominative,
             };
-            static constexpr presentation::table::TableColumnLayoutDesc reportPositionCode{
+            static constexpr Grid_t::Item_t reportPositionCode = presentation::table::TableColumnLayoutDesc{
                 .name = L"reportPositionCode",
-                .value = Entities::reportingCandidate / &data::Personal::positionCode,
                 .caption = Fields::reportPositionCode.caption,
+                .value = Entities::reportingCandidate / &data::Personal::positionCode,
             };
-            static constexpr presentation::table::TableColumnLayoutDesc rank{
+            static constexpr Grid_t::Item_t rank = presentation::table::TableColumnLayoutDesc{
                 .name = L"rank",
-                .value = Entities::candidate / &data::Personal::rank / &data::DeclinableText::nominative,
                 .caption = Fields::rank.caption,
+                .value = Entities::candidate / &data::Personal::rank / &data::DeclinableText::nominative,
             };
-            static constexpr presentation::table::TableColumnLayoutDesc fullName{
+            static constexpr Grid_t::Item_t fullName = presentation::table::TableColumnLayoutDesc{
                 .name = L"fullName",
-                .value = Entities::candidate / &data::Personal::fullName / &data::DeclinableText::nominative,
                 .caption = Fields::name.caption,
+                .value = Entities::candidate / &data::Personal::fullName / &data::DeclinableText::nominative,
             };
-            static constexpr presentation::table::TableColumnLayoutDesc taxId{
+            static constexpr Grid_t::Item_t taxId = presentation::table::TableColumnLayoutDesc{
                 .name = L"taxId",
-                .value = Entities::candidate / &data::Personal::taxId,
                 .caption = Fields::taxId.caption,
+                .value = Entities::candidate / &data::Personal::taxId,
             };
-            static constexpr presentation::table::TableColumnLayoutDesc positionCode{
+            static constexpr Grid_t::Item_t positionCode = presentation::table::TableColumnLayoutDesc{
                 .name = L"positionCode",
-                .value = Entities::candidate / &data::Personal::positionCode,
                 .caption = Fields::positionCode.caption,
+                .value = Entities::candidate / &data::Personal::positionCode,
             };
-            static constexpr presentation::table::TableColumnLayoutDesc position{
+            static constexpr Grid_t::Item_t position = presentation::table::TableColumnLayoutDesc{
                 .name = L"position",
-                .value = Entities::candidate / &data::Personal::positionTitle / &data::DeclinableText::nominative,
                 .caption = Fields::positionTitle.caption,
+                .value = Entities::candidate / &data::Personal::positionTitle / &data::DeclinableText::nominative,
             };
         };
     };

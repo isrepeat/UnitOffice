@@ -3,6 +3,7 @@
 #include "Composition/GridMatrix.h"
 #include "Composition/GridStack.h"
 #include "Elements/GridElement.h"
+#include "Elements/GridItem.h"
 #include "Geometry/GridArea.h"
 #include "Groups/GridGroupComposition.h"
 #include "Groups/GridGroup.h"
@@ -59,6 +60,9 @@ namespace unitoffice::personaleventsbuilder::core::framework::grid {
         }
 
     public:
+        template<typename TDesc>
+        using Item_t = elements::GridItem<TDesc>;
+
         GridCompositor() = delete;
 
         template<class... TGroups>
