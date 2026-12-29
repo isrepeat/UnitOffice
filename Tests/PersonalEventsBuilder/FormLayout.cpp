@@ -312,7 +312,10 @@ namespace tests {
         using Column_t = peb::presentation::table::TableColumnLayoutDesc;
         using Table_t = content::TableContent::Table_t;
         static constexpr Column_t extra{};
-        static constexpr Column_t comment{ .source = { .alias = L"Column1" }, .caption = L"Comment" };
+        static constexpr Column_t comment{
+            .caption = L"Comment",
+            .source = { .alias = L"Column1" },
+        };
         static constexpr Column_t indexed{ .source = { .alias = L"Copy", .index = 1 } };
         static constexpr auto grid = Grid_t::st_Grid(
             Grid_t::st_Columns(extra.Width(1), comment.Width(2), indexed.Width(3), extra.Width(1)),
@@ -703,6 +706,73 @@ namespace tests {
         }
     }
 
+    void CheckValueIdentity() {
+        using Builder_t = peb::events::FromTreatmentBuilder;
+        using Table_t = unitoffice::excel::core::Table<std::wstring>;
+        using ValueId_t = peb::enums::ValueId;
+        peb::EventBuilder builder;
+        builder.SelectMode(peb::Modes::Arrival::st_FromTreatment);
+        auto& workspace = builder.GetWorkspace();
+        int changes = 0;
+        auto subscription = builder.SubscribePreviewChanged([&] {
+            ++changes;
+        });
+
+        // Разные регионы могут читать и редактировать одно значение.
+        const auto store = std::make_shared<peb::data::ValueStore>();
+        content::FieldContent left{
+            { .valueId = ValueId_t::PersonName, .regionId = RegionId_t::FieldName },
+            {},
+        };
+        content::FieldContent right{
+            { .valueId = ValueId_t::PersonName, .regionId = RegionId_t::FieldReportName },
+            {},
+        };
+        left.Bind(store);
+        right.Bind(store);
+        int updates = 0;
+        auto token = right.SubscribeValueChanged([&] {
+            ++updates;
+        });
+        left.SetValue(L"Shared");
+        assert(right.GetValue() == L"Shared" && updates == 1);
+
+        // Одинаковые ФИО различаются по ИПН, даже если все видимые поля совпадают.
+        const auto source = std::make_shared<const Table_t>(Table_t::st_FromRows(
+            { L"position", L"fullName", L"taxId", L"rank", L"positionCode" },
+            {
+                { L"Officer", L"Іван Петренко", L"00123", L"Major", L"102" },
+                { L"Officer", L"Іван Петренко", L"00456", L"Major", L"102" },
+            }
+        ));
+        workspace.UpdateCandidates(source, RegionId_t::FieldReportName);
+        assert(changes == 0);
+        workspace.ApplyCandidate(0);
+        const auto first = workspace.GetFormValues();
+        assert(first.mapValueIdToValue.at(ValueId_t::ReportAuthorTaxId) == L"00123");
+        workspace.ApplyCandidate(0);
+        assert(changes == 1);
+        workspace.ApplyCandidate(1);
+        assert(changes == 2);
+        const auto event = Builder_t::Read(workspace.GetFormValues(), nullptr);
+        assert(event.report.author.taxId == L"00456");
+        assert(event.report.author.positionTitle.nominative == L"Officer");
+        assert(event.person.taxId.empty());
+
+        // Изменение звания сохраняет выбор, ручная правка ФИО разрывает связь.
+        const auto& layout = workspace.GetLayoutData().formLayout;
+        tests::GetField(layout, GroupId_t::Form, RegionId_t::FieldReportRank).SetValue(L"майор");
+        assert(workspace.GetFormValues().mapValueIdToValue.at(ValueId_t::ReportAuthorTaxId) == L"00456");
+        tests::GetField(layout, GroupId_t::Form, RegionId_t::FieldReportName).SetValue(L"Автор");
+        assert(changes == 4);
+        assert(Builder_t::Read(workspace.GetFormValues(), nullptr).report.author.taxId.empty());
+        assert(Builder_t::Read(first, nullptr).report.author.taxId == L"00123");
+        workspace.AddDocument();
+        assert(changes == 5);
+        builder.SelectMode(peb::Modes::Departure::st_ToTreatment);
+        assert(changes == 6);
+    }
+
     void CheckTreatmentData() {
         using Builder_t = peb::events::FromTreatmentBuilder;
         peb::EventBuilder eventBuilder;
@@ -801,6 +871,7 @@ namespace tests {
 
 int main(int argc, char** argv) {
     tests::CheckCandidateSearch();
+    tests::CheckValueIdentity();
     tests::CheckTreatmentData();
     tests::CheckTreatmentPreview();
     if (argc == 2 && std::string_view{ argv[1] } == "--personnel") {
@@ -824,7 +895,12 @@ int main(int argc, char** argv) {
                     .positionTitle = { .nominative = row[Columns_t::position] },
                 };
                 sources.declensions->Apply(personal);
-                hasName |= !personal.fullName.accusative.empty();
+                if (!personal.fullName.accusative.empty()) {
+                    peb::data::Personal withoutId{ .fullName = { .nominative = personal.fullName.nominative } };
+                    sources.declensions->Apply(withoutId);
+                    assert(withoutId.fullName.accusative.empty());
+                    hasName = true;
+                }
                 hasRank |= !personal.rank.genitive.empty();
                 hasPosition |= !personal.positionTitle.genitive.empty();
                 if (hasName && hasRank && hasPosition) {
@@ -887,9 +963,9 @@ int main(int argc, char** argv) {
 
     // Повторная запись не меняет поле, а запись нового значения запрещена в режиме чтения.
     constexpr form::FormFieldLayoutDesc fieldDesc{
-        .regionId = RegionId_t::FieldName,
-        .caption = L"Tr_Field_person_fullName",
         .isReadOnly = true,
+        .caption = L"Tr_Field_person_fullName",
+        .regionId = RegionId_t::FieldName,
     };
     content::FieldContent readOnlyField{ fieldDesc, peb::enums::Placement::Primary };
     assert(readOnlyField.GetDesc().isReadOnly);
@@ -1017,7 +1093,8 @@ int main(int argc, char** argv) {
         workspace.ApplyCandidate(0);
         assert(notifications == 1);
         subscription.reset();
-        nameField.NotifyValueChanged();
+        nameField.SetValue(L"Проверка отписки");
+        nameField.SetValue(L"Кандидат 1");
         assert(notifications == 1);
         assert(getValue(RegionId_t::FieldName) == L"Кандидат 1");
         assert(getValue(RegionId_t::FieldReportName) == L"Кандидат 2");
@@ -1056,7 +1133,7 @@ int main(int argc, char** argv) {
     assert(region.bounds.height == 35);
 
     // Проверяем геометрию со смещением через обычное создание содержимого.
-    content::TableContent shifted{ [&](auto& data, auto& captions, auto) {
+    content::TableContent shifted{ [&](auto& data, auto& captions) {
         const bool updating = data != nullptr;
         data = table.GetData();
         captions = table.GetCaptions();

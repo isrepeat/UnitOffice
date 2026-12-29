@@ -26,6 +26,7 @@ namespace PersonalEventsBuilder.Model {
                 Label = Localization.UiStrings.st_Get("Tr_ReloadTemplate"),
             };
             this.OnReloadCommand.ExecuteRequested += this.OnReload;
+            this.nt_eventBuilder.PreviewChanged += this.OnPreviewChanged;
             this.UpdatePreview();
         }
 
@@ -33,6 +34,7 @@ namespace PersonalEventsBuilder.Model {
         // UDK.IDisposableBase
         //
         void UDK.IDisposableBase.DisposeCore() {
+            this.nt_eventBuilder.PreviewChanged -= this.OnPreviewChanged;
             this.OnReloadCommand.ExecuteRequested -= this.OnReload;
             this.CancelPreview();
         }
@@ -46,7 +48,11 @@ namespace PersonalEventsBuilder.Model {
             }
         }
 
-        public void UpdatePreview() {
+        private void OnPreviewChanged(object? sender, object args) {
+            this.UpdatePreview();
+        }
+
+        private void UpdatePreview() {
             var hasPreview = this.nt_eventBuilder.HasPreview;
             if (this.HasPreview != hasPreview) {
                 this.HasPreview = hasPreview;

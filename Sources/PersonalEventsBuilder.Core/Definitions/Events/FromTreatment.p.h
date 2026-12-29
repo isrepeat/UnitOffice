@@ -18,7 +18,7 @@ namespace unitoffice::personaleventsbuilder::core::definitions::events {
 
         struct Transfers {
             static constexpr auto readArrival = dt::TransferDesc{
-                Event::Entities::formValues / Event::Fields::arrivalDate.regionId >> Entities::arrivalDate,
+                Event::Entities::values / enums::ValueId::ArrivalDate >> Entities::arrivalDate,
             };
 
             static constexpr auto createRenderContext = dt::TransferDesc{

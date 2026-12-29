@@ -9,7 +9,6 @@
 #include <optional>
 #include <memory>
 #include <string>
-#include <array>
 
 namespace unitoffice::personaleventsbuilder::core {
     namespace data {
@@ -49,25 +48,17 @@ namespace unitoffice::personaleventsbuilder::core {
         );
         void SelectMode(const EventModeId& eventModeId);
 
-        static bool st_SupportsSearch(enums::RegionId regionId) noexcept;
+        [[nodiscard]] data::ValueStore::SubscriptionToken_t SubscribePreviewChanged(const data::ValueStore::ChangedFn_t::HandlerFunc_t& handler);
 
-    private:
-        static constexpr std::array persistentGroups{
-            enums::GroupId::Form,
-            enums::GroupId::FormHospital,
-            enums::GroupId::FormEventPlace,
-            enums::GroupId::FormArrivalDate,
-            enums::GroupId::FormDepartureDate,
-            enums::GroupId::FormDepartureTerm,
-            enums::GroupId::FormStatusChangeDate
-        };
+        static bool st_SupportsSearch(enums::RegionId regionId) noexcept;
 
     private:
         Sources sources;
         EventModeId selectedMode;
         EventModeCatalog eventModeCatalog;
         std::shared_ptr<EventWordPreview> eventWordPreview;
-        presentation::workspace::FormValues formValues;
+        data::ValueStore::SubscriptionToken_t workspaceSubscription;
+        std::shared_ptr<data::ValueStore::ChangedFn_t> previewChanged = std::make_shared<data::ValueStore::ChangedFn_t>();
         std::optional<presentation::workspace::Workspace> workspace;
     };
 }

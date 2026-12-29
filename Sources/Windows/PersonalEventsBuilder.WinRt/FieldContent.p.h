@@ -50,7 +50,6 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation {
             } catch (const std::logic_error&) {
                 throw winrt::hresult_illegal_method_call();
             }
-            this->field->NotifyValueChanged();
         }
 
         winrt::event_token PropertyChanged(HandlerFn_t const& handlerFn) {

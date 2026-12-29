@@ -25,6 +25,19 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation {
             }
             return std::wstring{ winrt::unbox_value<winrt::hstring>(value) };
         } } {
+        this->previewSubscription = this->eventBuilder.SubscribePreviewChanged([weak = this->get_weak()] {
+            if (const auto owner = weak.get()) {
+                owner->previewChanged(*owner, nullptr);
+            }
+        });
+    }
+
+    winrt::event_token EventBuilder::PreviewChanged(Windows::Foundation::EventHandler<Windows::Foundation::IInspectable> const& handler) {
+        return this->previewChanged.add(handler);
+    }
+
+    void EventBuilder::PreviewChanged(winrt::event_token const& token) noexcept {
+        this->previewChanged.remove(token);
     }
 
     bool EventBuilder::HasPreview() const {

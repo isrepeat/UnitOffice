@@ -8,6 +8,7 @@ namespace PersonalEventsBuilder.WinRt {
 
     runtimeclass EventBuilder {
         EventBuilder(PersonalEventsBuilder.WinRt.Udk.Operations.OperationManager operationManager, ResourceLookupFn resourceLookupFn);
+        event Windows.Foundation.EventHandler<Object> PreviewChanged;
         Boolean HasPreview { get; };
         Windows.Foundation.IAsyncOperation<String> RenderPreviewAsync(String directory, Boolean reload);
         Windows.Foundation.IAsyncOperation<Boolean> LoadSourcesAsync();

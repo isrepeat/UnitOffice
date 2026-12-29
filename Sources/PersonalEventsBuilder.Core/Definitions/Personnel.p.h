@@ -8,9 +8,9 @@
 #include "../Data/Personal.p.h"
 #include "../Data/Report.p.h"
 
-#include "UnitOffice/PersonalEventsBuilder.Core/Presentation/Workspace/FormValues.h"
 #include "UnitOffice/PersonalEventsBuilder.Core/Presentation/Table/TableColumnLayoutDesc.h"
 #include "UnitOffice/PersonalEventsBuilder.Core/Presentation/Form/FormFieldLayoutDesc.h"
+#include "UnitOffice/PersonalEventsBuilder.Core/Data/Values.h"
 
 #include <cstddef>
 #include <string>
@@ -81,12 +81,10 @@ namespace unitoffice::personaleventsbuilder::core::definitions {
             }
         };
 
-        using Values_t = presentation::workspace::FormValues::Values_t;
-
         struct Entities {
             static constexpr dt::TransferEntityDesc<data::Report> report{};
             static constexpr dt::TransferEntityDesc<data::Personal> person{};
-            static constexpr dt::TransferEntityDesc<Values_t> formValues{};
+            static constexpr dt::TransferEntityDesc<data::Values_t> values{};
             static constexpr dt::TransferEntityDesc<excel::core::Table<std::wstring>> tbPersonnel{};
             static constexpr dt::TransferEntityDesc<data::Personal> objAuthor{};
         };
@@ -94,30 +92,34 @@ namespace unitoffice::personaleventsbuilder::core::definitions {
         struct Transfers {
             static constexpr auto ReadPerson() {
                 return dt::TransferDesc{
-                    Entities::formValues / Fields::taxId.regionId
+                    Entities::values / enums::ValueId::PersonTaxId
                         >> Entities::person / &data::Personal::taxId,
-                    Entities::formValues / Fields::positionCode.regionId
+                    Entities::values / enums::ValueId::PersonPositionCode
                         >> Entities::person / &data::Personal::positionCode,
-                    Entities::formValues / Fields::rank.regionId
+                    Entities::values / enums::ValueId::PersonRank
                         >> Entities::person / &data::Personal::rank / &data::DeclinableText::nominative,
-                    Entities::formValues / Fields::name.regionId
+                    Entities::values / enums::ValueId::PersonName
                         >> Entities::person / &data::Personal::fullName / &data::DeclinableText::nominative,
-                    Entities::formValues / Fields::positionTitle.regionId
+                    Entities::values / enums::ValueId::PersonPositionTitle
                         >> Entities::person / &data::Personal::positionTitle / &data::DeclinableText::nominative,
                 };
             }
 
             static constexpr auto ReadReport() {
                 return dt::TransferDesc{
-                    Entities::formValues / Fields::reportPositionCode.regionId
+                    Entities::values / enums::ValueId::ReportAuthorTaxId
+                        >> Entities::report / &data::Report::author / &data::Personal::taxId,
+                    Entities::values / enums::ValueId::ReportAuthorPositionTitle
+                        >> Entities::report / &data::Report::author / &data::Personal::positionTitle / &data::DeclinableText::nominative,
+                    Entities::values / enums::ValueId::ReportAuthorPositionCode
                         >> Entities::report / &data::Report::author / &data::Personal::positionCode,
-                    Entities::formValues / Fields::reportRank.regionId
+                    Entities::values / enums::ValueId::ReportAuthorRank
                         >> Entities::report / &data::Report::author / &data::Personal::rank / &data::DeclinableText::nominative,
-                    Entities::formValues / Fields::reportName.regionId
+                    Entities::values / enums::ValueId::ReportAuthorName
                         >> Entities::report / &data::Report::author / &data::Personal::fullName / &data::DeclinableText::nominative,
-                    Entities::formValues / Fields::incomingDate.regionId
+                    Entities::values / enums::ValueId::ReportIncomingDate
                         >> Entities::report / &data::Report::incomingDate,
-                    Entities::formValues / Fields::incomingNumber.regionId
+                    Entities::values / enums::ValueId::ReportIncomingNumber
                         >> Entities::report / &data::Report::incomingNumber,
                 };
             }
@@ -125,20 +127,32 @@ namespace unitoffice::personaleventsbuilder::core::definitions {
             static constexpr auto ApplyCandidate(std::size_t index) {
                 const auto row = Entities::tbPersonnel / Source::Rows::At(index);
                 return dt::TransferDesc{
-                    row / Source::Columns::fullName >> Entities::formValues / Fields::name.regionId,
-                    row / Source::Columns::rank >> Entities::formValues / Fields::rank.regionId,
-                    row / Source::Columns::taxId >> Entities::formValues / Fields::taxId.regionId,
-                    row / Source::Columns::positionCode >> Entities::formValues / Fields::positionCode.regionId,
-                    row / Source::Columns::position >> Entities::formValues / Fields::positionTitle.regionId,
+                    row / Source::Columns::fullName
+                        >> Entities::values / enums::ValueId::PersonName,
+                    row / Source::Columns::rank
+                        >> Entities::values / enums::ValueId::PersonRank,
+                    row / Source::Columns::taxId
+                        >> Entities::values / enums::ValueId::PersonTaxId,
+                    row / Source::Columns::positionCode
+                        >> Entities::values / enums::ValueId::PersonPositionCode,
+                    row / Source::Columns::position
+                        >> Entities::values / enums::ValueId::PersonPositionTitle,
                 };
             }
 
             static constexpr auto ApplyReportingCandidate(std::size_t index) {
                 const auto row = Entities::tbPersonnel / Source::Rows::At(index);
                 return dt::TransferDesc{
-                    row / Source::Columns::fullName >> Entities::formValues / Fields::reportName.regionId,
-                    row / Source::Columns::rank >> Entities::formValues / Fields::reportRank.regionId,
-                    row / Source::Columns::positionCode >> Entities::formValues / Fields::reportPositionCode.regionId,
+                    row / Source::Columns::taxId
+                        >> Entities::values / enums::ValueId::ReportAuthorTaxId,
+                    row / Source::Columns::position
+                        >> Entities::values / enums::ValueId::ReportAuthorPositionTitle,
+                    row / Source::Columns::fullName
+                        >> Entities::values / enums::ValueId::ReportAuthorName,
+                    row / Source::Columns::rank
+                        >> Entities::values / enums::ValueId::ReportAuthorRank,
+                    row / Source::Columns::positionCode
+                        >> Entities::values / enums::ValueId::ReportAuthorPositionCode,
                 };
             }
 
@@ -154,44 +168,54 @@ namespace unitoffice::personaleventsbuilder::core::definitions {
 
         struct Fields {
             static constexpr form::FormFieldLayoutDesc rank{
-                .regionId = enums::RegionId::FieldRank,
                 .caption = L"Tr_Field_person_rank",
+                .valueId = enums::ValueId::PersonRank,
+                .regionId = enums::RegionId::FieldRank,
             };
             static constexpr form::FormFieldLayoutDesc name{
-                .regionId = enums::RegionId::FieldName,
                 .caption = L"Tr_Field_person_fullName",
+                .valueId = enums::ValueId::PersonName,
+                .regionId = enums::RegionId::FieldName,
             };
             static constexpr form::FormFieldLayoutDesc taxId{
-                .regionId = enums::RegionId::FieldTaxId,
                 .caption = L"Tr_Field_person_taxId",
+                .valueId = enums::ValueId::PersonTaxId,
+                .regionId = enums::RegionId::FieldTaxId,
             };
             static constexpr form::FormFieldLayoutDesc positionCode{
-                .regionId = enums::RegionId::FieldPositionCode,
                 .caption = L"Tr_Field_position_code",
+                .valueId = enums::ValueId::PersonPositionCode,
+                .regionId = enums::RegionId::FieldPositionCode,
             };
             static constexpr form::FormFieldLayoutDesc positionTitle{
-                .regionId = enums::RegionId::FieldPositionTitle,
                 .caption = L"Tr_Field_position_title",
+                .valueId = enums::ValueId::PersonPositionTitle,
+                .regionId = enums::RegionId::FieldPositionTitle,
             };
             static constexpr form::FormFieldLayoutDesc reportRank{
-                .regionId = enums::RegionId::FieldReportRank,
                 .caption = L"Tr_Field_report_rank",
+                .valueId = enums::ValueId::ReportAuthorRank,
+                .regionId = enums::RegionId::FieldReportRank,
             };
             static constexpr form::FormFieldLayoutDesc reportName{
-                .regionId = enums::RegionId::FieldReportName,
                 .caption = L"Tr_Field_report_fullName",
+                .valueId = enums::ValueId::ReportAuthorName,
+                .regionId = enums::RegionId::FieldReportName,
             };
             static constexpr form::FormFieldLayoutDesc reportPositionCode{
-                .regionId = enums::RegionId::FieldReportPositionCode,
                 .caption = L"Tr_Field_report_positionCode",
+                .valueId = enums::ValueId::ReportAuthorPositionCode,
+                .regionId = enums::RegionId::FieldReportPositionCode,
             };
             static constexpr form::FormFieldLayoutDesc incomingNumber{
-                .regionId = enums::RegionId::FieldIncomingNumber,
                 .caption = L"Tr_Field_incoming_number",
+                .valueId = enums::ValueId::ReportIncomingNumber,
+                .regionId = enums::RegionId::FieldIncomingNumber,
             };
             static constexpr form::FormFieldLayoutDesc incomingDate{
-                .regionId = enums::RegionId::FieldIncomingDate,
                 .caption = L"Tr_Field_incoming_date",
+                .valueId = enums::ValueId::ReportIncomingDate,
+                .regionId = enums::RegionId::FieldIncomingDate,
             };
         };
 
@@ -212,48 +236,39 @@ namespace unitoffice::personaleventsbuilder::core::definitions {
         };
 
         struct Columns {
-            static constexpr presentation::table::TableColumnLayoutDesc reportRank{
-                .source = Source::Columns::rank,
+            using Column_t = presentation::table::KeyedColumn<enums::ValueId, enums::ValueName>;
+
+            static constexpr Column_t reportRank{
+                .key = Fields::reportRank.valueId,
                 .caption = Fields::reportRank.caption,
-                .searchFields = SearchFields::reportAuthor.RegionIds(),
-                .resultName = L"reportRank",
             };
-            static constexpr presentation::table::TableColumnLayoutDesc reportName{
-                .source = Source::Columns::fullName,
+            static constexpr Column_t reportName{
+                .key = Fields::reportName.valueId,
                 .caption = Fields::reportName.caption,
-                .searchFields = SearchFields::reportAuthor.RegionIds(),
-                .resultName = L"reportName",
             };
-            static constexpr presentation::table::TableColumnLayoutDesc reportPositionCode{
-                .source = Source::Columns::positionCode,
+            static constexpr Column_t reportPositionCode{
+                .key = Fields::reportPositionCode.valueId,
                 .caption = Fields::reportPositionCode.caption,
-                .searchFields = SearchFields::reportAuthor.RegionIds(),
-                .resultName = L"reportPositionCode",
             };
-            static constexpr presentation::table::TableColumnLayoutDesc rank{
-                .source = Source::Columns::rank,
+            static constexpr Column_t rank{
+                .key = Fields::rank.valueId,
                 .caption = Fields::rank.caption,
-                .searchFields = SearchFields::person.RegionIds(),
             };
-            static constexpr presentation::table::TableColumnLayoutDesc fullName{
-                .source = Source::Columns::fullName,
+            static constexpr Column_t fullName{
+                .key = Fields::name.valueId,
                 .caption = Fields::name.caption,
-                .searchFields = SearchFields::person.RegionIds(),
             };
-            static constexpr presentation::table::TableColumnLayoutDesc taxId{
-                .source = Source::Columns::taxId,
+            static constexpr Column_t taxId{
+                .key = Fields::taxId.valueId,
                 .caption = Fields::taxId.caption,
-                .searchFields = SearchFields::person.RegionIds(),
             };
-            static constexpr presentation::table::TableColumnLayoutDesc positionCode{
-                .source = Source::Columns::positionCode,
+            static constexpr Column_t positionCode{
+                .key = Fields::positionCode.valueId,
                 .caption = Fields::positionCode.caption,
-                .searchFields = SearchFields::person.RegionIds(),
             };
-            static constexpr presentation::table::TableColumnLayoutDesc position{
-                .source = Source::Columns::position,
+            static constexpr Column_t position{
+                .key = Fields::positionTitle.valueId,
                 .caption = Fields::positionTitle.caption,
-                .searchFields = SearchFields::person.RegionIds(),
             };
         };
     };

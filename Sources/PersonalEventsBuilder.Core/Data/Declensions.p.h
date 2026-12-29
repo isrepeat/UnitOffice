@@ -39,10 +39,6 @@ namespace unitoffice::personaleventsbuilder::core::data {
                 const auto row = personnel.RowAt(index);
                 const auto& taxId = row[Columns_t::taxId];
                 const auto& name = row[Columns_t::fullName];
-                const auto [it, inserted] = this->mapNameToTaxId.try_emplace(name, taxId);
-                if (!inserted && it->second != taxId) {
-                    it->second.clear();
-                }
                 st_Associate(this->mapTaxIdToName, taxId, name);
                 st_Associate(this->mapCodeToPosition, row[Columns_t::positionCode], row[Columns_t::position]);
             }
@@ -52,14 +48,7 @@ namespace unitoffice::personaleventsbuilder::core::data {
         // Api
         //
         void Apply(Personal& personal) const {
-            auto taxId = personal.taxId;
-            if (taxId.empty()) {
-                const auto it = this->mapNameToTaxId.find(personal.fullName.nominative);
-                if (it != this->mapNameToTaxId.end()) {
-                    taxId = it->second;
-                }
-            }
-            st_Apply(this->mapTaxIdToName, taxId, personal.fullName);
+            st_Apply(this->mapTaxIdToName, personal.taxId, personal.fullName);
             st_Apply(this->mapRankToRank, personal.rank.nominative, personal.rank);
             st_Apply(this->mapCodeToPosition, personal.positionCode, personal.positionTitle);
         }
@@ -151,6 +140,5 @@ namespace unitoffice::personaleventsbuilder::core::data {
         Forms_t mapTaxIdToName;
         Forms_t mapCodeToPosition;
         Forms_t mapNameToHospital;
-        std::unordered_map<std::wstring, std::wstring> mapNameToTaxId;
     };
 }

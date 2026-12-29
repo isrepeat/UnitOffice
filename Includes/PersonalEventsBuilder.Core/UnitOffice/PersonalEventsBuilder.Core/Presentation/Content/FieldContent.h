@@ -3,6 +3,7 @@
 
 #include "../Form/FormFieldLayoutDesc.h"
 #include "../../Enums/Placement.h"
+#include "../../Data/Values.h"
 
 #include <string_view>
 #include <stdexcept>
@@ -32,15 +33,15 @@ namespace unitoffice::personaleventsbuilder::core::presentation::content {
         }
 
         const std::wstring& GetValue() const noexcept {
-            return this->value;
+            return this->valueStore->Get(this->formFieldLayoutDesc.valueId);
+        }
+
+        void Bind(const std::shared_ptr<data::ValueStore>& valueStore) {
+            this->valueStore = valueStore;
         }
 
         [[nodiscard]] Subscription_t SubscribeValueChanged(const ValueChanged_t::HandlerFunc_t& handlerFunc) {
-            return this->valueChanged.Subscribe(handlerFunc);
-        }
-
-        void NotifyValueChanged() {
-            this->valueChanged.Invoke();
+            return this->valueStore->Subscribe(this->formFieldLayoutDesc.valueId, handlerFunc);
         }
 
         bool SetValue(std::wstring_view newValue) {
@@ -50,14 +51,13 @@ namespace unitoffice::personaleventsbuilder::core::presentation::content {
             if (this->formFieldLayoutDesc.isReadOnly) {
                 throw std::logic_error("Field is read-only");
             }
-            this->value = newValue;
-            return true;
+            return this->valueStore->Set(this->formFieldLayoutDesc.valueId, newValue);
         }
 
     private:
         form::FormFieldLayoutDesc formFieldLayoutDesc;
         enums::Placement placement;
-        std::wstring value;
-        ValueChanged_t valueChanged;
+
+        std::shared_ptr<data::ValueStore> valueStore = std::make_shared<data::ValueStore>();
     };
 }

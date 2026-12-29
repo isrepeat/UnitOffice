@@ -20,7 +20,9 @@
 
 namespace unitoffice::personaleventsbuilder::core::presentation::table {
     template<typename TLayout>
-    struct TableLayoutDesc : framework::grid::elements::GridElement<TableLayoutDesc<TLayout>, framework::grid::elements::GridSizing::Dynamic> {
+    struct TableLayoutDesc
+        : framework::grid::elements::GridElement<TableLayoutDesc<TLayout>
+        , framework::grid::elements::GridSizing::Dynamic> {
         enums::RegionId regionId;
         TLayout layout;
 
@@ -50,16 +52,15 @@ namespace unitoffice::personaleventsbuilder::core::presentation::table {
             if (!columns.empty()) {
                 return content::TableContent{ [grid = this->layout, columns](
                     content::TableContent::Data_t& data,
-                    std::vector<std::wstring>& captions,
-                    std::optional<enums::RegionId> searchField
+                    std::vector<std::wstring>& captions
                 ) {
-                    data = TableLayoutDesc::st_CreateTable(data.get(), columns, captions, searchField);
+                    data = TableLayoutDesc::st_CreateTable(data, columns, captions);
                     return grid.Create(TableData::columns.Count(0), TableData::rows.Count(data->RowCount()));
                 } };
             }
 
             // Для таблицы с динамической осью состав и порядок задаёт сам результат запроса.
-            return content::TableContent{ [grid = this->layout](content::TableContent::Data_t& data, std::vector<std::wstring>& captions, auto) {
+            return content::TableContent{ [grid = this->layout](content::TableContent::Data_t& data, std::vector<std::wstring>& captions) {
                 if (!data) {
                     data = std::make_shared<const Table_t>(Table_t::st_FromRows({}, {}));
                 }
@@ -79,10 +80,9 @@ namespace unitoffice::personaleventsbuilder::core::presentation::table {
         using Table_t = content::TableContent::Table_t;
 
         static content::TableContent::Data_t st_CreateTable(
-            const Table_t* source,
+            const content::TableContent::Data_t& source,
             const std::vector<TableColumnLayoutDesc>& columns,
-            std::vector<std::wstring>& captions,
-            std::optional<enums::RegionId> searchField
+            std::vector<std::wstring>& captions
         ) {
             // Сначала резервируем все явные имена, включая объявленные после безымянных колонок.
             std::set<std::wstring> reserved;
@@ -90,11 +90,9 @@ namespace unitoffice::personaleventsbuilder::core::presentation::table {
             std::vector<std::optional<Table_t::ColumnView_t>> values;
             for (const auto& column : columns) {
                 const auto& input = column.source;
-                auto& name = names.emplace_back(column.resultName ? std::wstring_view{ column.resultName } : input.ResultName());
+                auto& name = names.emplace_back(input.ResultName());
                 auto& view = values.emplace_back();
-                const bool applicable = column.searchFields.empty()
-                    || (searchField && std::ranges::find(column.searchFields, *searchField) != column.searchFields.end());
-                if (source && applicable && (input.index || !input.name.empty())) {
+                if (source && (input.index || !input.name.empty())) {
                     try {
                         view = source->ColumnAt(input);
                     } catch (const std::out_of_range&) {
@@ -119,6 +117,21 @@ namespace unitoffice::personaleventsbuilder::core::presentation::table {
                 }
                 const auto& column = columns[i];
                 captions.emplace_back(column.caption ? std::wstring_view{ column.caption } : std::wstring_view{ names[i] });
+            }
+
+            // Готовая проекция уже содержит столбцы в порядке композиции.
+            if (source && source->ColumnCount() == columns.size()) {
+                bool ordered = true;
+                for (std::size_t index = 0; index < columns.size(); ++index) {
+                    const auto& input = columns[index].source;
+                    if (input.index || input.name != names[index] || source->ColumnAt(index).Metadata() != names[index]) {
+                        ordered = false;
+                        break;
+                    }
+                }
+                if (ordered) {
+                    return source;
+                }
             }
 
             // Колонки без источника получают собственные пустые ячейки.

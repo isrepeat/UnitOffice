@@ -1,8 +1,6 @@
 #include "UnitOffice/PersonalEventsBuilder.Core/Presentation/Workspace/Workspace.h"
 
-#include <UnitOffice/DataTransfer.Core/Transfer.h>
-
-#include "../../Definitions/Personnel.p.h"
+#include "../../Search/CandidateRows.p.h"
 
 #include "Composition/CandidatesTableComposition.p.h"
 #include "Composition/FormComposition.p.h"
@@ -13,30 +11,20 @@
 #include <vector>
 
 namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
-    namespace {
-        constexpr layout::RegionKey candidatesKey{ { enums::GroupId::Candidates }, enums::RegionId::CandidatesTable };
-    } // namespace
-
     namespace details {
-        datatransfer::core::Transfer CreateCandidateTransfer(enums::RegionId searchField, std::size_t index) {
-            using Personnel_t = definitions::Personnel;
-            if (Personnel_t::SearchFields::person.Contains(searchField)) {
-                return datatransfer::core::Transfer{ Personnel_t::Transfers::ApplyCandidate(index) };
-            }
-            if (Personnel_t::SearchFields::reportAuthor.Contains(searchField)) {
-                return datatransfer::core::Transfer{ Personnel_t::Transfers::ApplyReportingCandidate(index) };
-            }
-            throw std::invalid_argument("Unknown candidate search field");
-        }
+        constexpr layout::RegionKey candidatesKey{ { enums::GroupId::Candidates }, enums::RegionId::CandidatesTable };
     } // namespace details
 
-    Workspace::Workspace(const EventModeDefinition& eventModeDefinition)
+    Workspace::Workspace(const EventModeDefinition& eventModeDefinition, data::EventValues eventValues)
         : formLayout{ layout::GroupLayout::st_Create(composition::FormComposition::composition, eventModeDefinition.formGroups) }
         , candidatesTableLayout{ layout::GroupLayout::st_Create(
             composition::CandidatesTableComposition::composition,
             eventModeDefinition.candidatesTableGroups,
             this->formLayout.GetLayoutData()
         ) } {
+        this->main = this->CreateStore(std::move(eventValues.mapValueIdToValue));
+        this->primaryDocument = this->CreateStore(std::move(eventValues.mapValueIdToDocumentValue));
+        this->BindFields();
     }
 
     //
@@ -46,79 +34,43 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
         const auto key = this->formLayout.AppendGroup(enums::GroupId::FormExDocument);
         try {
             this->formLayout.Arrange();
+            this->BindFields();
         } catch (...) {
             this->formLayout.RemoveGroup(key);
             throw;
         }
+        this->changed->Invoke();
     }
 
     void Workspace::UpdateCandidates(std::shared_ptr<const excel::core::Table<std::wstring>> data, enums::RegionId searchField) {
-        auto& table = this->candidatesTableLayout.GetContent<content::TableContent>(candidatesKey);
-        table.SetData(data, searchField);
-        this->candidates = std::move(data);
-        this->searchField = searchField;
+        if (!data) {
+            throw std::invalid_argument("Missing candidates");
+        }
+
+        // Проекция и применение используют один результат переноса.
+        auto rows = search::CandidateRows::Read(*data, searchField);
+        auto& table = this->candidatesTableLayout.GetContent<content::TableContent>(details::candidatesKey);
+        table.SetRows(rows, enums::ValueName);
+        this->candidates = std::move(rows);
         this->candidatesTableLayout.Arrange();
     }
 
     void Workspace::ApplyCandidate(std::size_t index) {
-        // Читаем исходную строку до изменения формы.
-        if (!this->candidates || index >= this->candidates->RowCount()) {
-            throw std::out_of_range("Invalid candidate index");
-        }
-        definitions::Personnel::Values_t mapRegionIdToValue;
-        auto transfer = details::CreateCandidateTransfer(this->searchField, index);
-        transfer.Bind(definitions::Personnel::Entities::tbPersonnel, *this->candidates);
-        transfer.Bind(definitions::Personnel::Entities::formValues, mapRegionIdToValue);
-        transfer.Execute();
-
-        // Применяем значения только к доступным полям текущей формы.
-        std::vector<content::FieldContent*> changed;
-        for (const auto& entry : this->formLayout.GetLayoutData().entries) {
-            auto* field = entry.region.content.FindShared<content::FieldContent>();
-            if (!field || field->GetDesc().isReadOnly) {
-                continue;
-            }
-            const auto value = mapRegionIdToValue.find(field->GetDesc().regionId);
-            if (value != mapRegionIdToValue.end() && field->SetValue(value->second)) {
-                changed.push_back(field);
-            }
-        }
-
-        // При первом уведомлении все поля уже согласованы.
-        for (auto* field : changed) {
-            field->NotifyValueChanged();
-        }
+        this->main->Apply(this->candidates.at(index));
     }
 
-    FormValues Workspace::GetFormValues() const {
-        FormValues formValues;
-        this->SaveFormValues(formValues, {});
-        return formValues;
+    data::EventValues Workspace::GetFormValues() const {
+        data::EventValues snapshot;
+        snapshot.mapValueIdToValue = this->main->GetValues();
+        snapshot.mapValueIdToDocumentValue = this->primaryDocument->GetValues();
+        for (const auto& document : this->documents) {
+            snapshot.documents.push_back(document->GetValues());
+        }
+        return snapshot;
     }
 
-    void Workspace::SaveFormValues(FormValues& formValues, std::span<const enums::GroupId> groupIds) const {
-        // Для превью читаем все группы, при смене режима сохраняем только общие поля.
-        for (const auto& entry : this->formLayout.GetLayoutData().entries) {
-            if (!entry.key || (!groupIds.empty() && std::ranges::find(groupIds, entry.key->groupKey.groupId) == groupIds.end())) {
-                continue;
-            }
-            if (const auto* field = entry.region.content.FindShared<content::FieldContent>()) {
-                formValues.Set(*entry.key, field->GetValue());
-            }
-        }
-    }
-
-    void Workspace::RestoreFormValues(const FormValues& formValues) {
-        for (const auto& entry : this->formLayout.GetLayoutData().entries) {
-            if (!entry.key) {
-                continue;
-            }
-            if (const auto* value = formValues.Find(*entry.key)) {
-                if (auto* field = entry.region.content.FindShared<content::FieldContent>()) {
-                    field->SetValue(*value);
-                }
-            }
-        }
+    data::ValueStore::SubscriptionToken_t Workspace::SubscribeChanged(const data::ValueStore::ChangedFn_t::HandlerFunc_t& handlerFn) {
+        return this->changed->Subscribe(handlerFn);
     }
 
     WorkspaceLayoutData Workspace::GetLayoutData() const & {
@@ -126,5 +78,44 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
             this->formLayout.GetLayoutData(),
             this->candidatesTableLayout.GetLayoutData(),
         };
+    }
+
+    //
+    // Internal
+    //
+    void Workspace::BindFields() {
+        // Порядок экземпляров задаёт композиция. Адреса хранилищ не зависят от роста вектора.
+        std::vector<layout::GroupKey> groups;
+        for (const auto& entry : this->formLayout.GetLayoutData().entries) {
+            auto* field = entry.region.content.FindShared<content::FieldContent>();
+            if (!entry.key || !field) {
+                continue;
+            }
+            const auto key = entry.key->groupKey;
+            if (key.groupId == enums::GroupId::FormExDocument) {
+                auto group = std::ranges::find(groups, key);
+                if (group == groups.end()) {
+                    groups.push_back(key);
+                    group = groups.end() - 1;
+                }
+                const auto index = static_cast<std::size_t>(group - groups.begin());
+                if (index == this->documents.size()) {
+                    this->documents.push_back(this->CreateStore({}));
+                }
+                field->Bind(this->documents.at(index));
+                continue;
+            }
+            const auto id = field->GetDesc().valueId;
+            const bool document = id == enums::ValueId::DocumentType || id == enums::ValueId::DocumentDate || id == enums::ValueId::DocumentNumber;
+            field->Bind(document ? this->primaryDocument : this->main);
+        }
+    }
+
+    std::shared_ptr<data::ValueStore> Workspace::CreateStore(data::Values_t mapValueIdToValue) {
+        auto store = std::make_shared<data::ValueStore>(std::move(mapValueIdToValue));
+        this->subscriptions.push_back(store->Subscribe([changed = this->changed] {
+            changed->Invoke();
+        }));
+        return store;
     }
 }

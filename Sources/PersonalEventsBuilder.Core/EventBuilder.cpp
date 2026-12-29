@@ -47,6 +47,7 @@ namespace unitoffice::personaleventsbuilder::core {
             },
             [this](Sources sources) {
                 this->sources = std::move(sources);
+                this->previewChanged->Invoke();
             },
         };
     }
@@ -99,18 +100,24 @@ namespace unitoffice::personaleventsbuilder::core {
     }
 
     void EventBuilder::SelectMode(const EventModeId& eventModeId) {
-        // Сохраняем только поля текущей формы. Значения отсутствующих полей остаются в словаре.
         const auto& mode = this->eventModeCatalog.Find(eventModeId);
-        if (this->workspace) {
-            this->workspace->SaveFormValues(this->formValues, persistentGroups);
-        }
 
-        // Подготавливаем обе раскладки до замены текущих.
-        presentation::workspace::Workspace nextWorkspace{ mode };
-        nextWorkspace.RestoreFormValues(this->formValues);
+        // Сохраняем общие данные, дополнительные документы создаёт новый режим.
+        auto values = this->workspace ? this->workspace->GetFormValues() : data::EventValues{};
+        values.documents.clear();
+        presentation::workspace::Workspace nextWorkspace{ mode, std::move(values) };
+        auto subscription = nextWorkspace.SubscribeChanged([changed = this->previewChanged] {
+            changed->Invoke();
+        });
 
         this->workspace = std::move(nextWorkspace);
+        this->workspaceSubscription = std::move(subscription);
         this->selectedMode = mode.id;
+        this->previewChanged->Invoke();
+    }
+
+    data::ValueStore::SubscriptionToken_t EventBuilder::SubscribePreviewChanged(const data::ValueStore::ChangedFn_t::HandlerFunc_t& handler) {
+        return this->previewChanged->Subscribe(handler);
     }
 
     bool EventBuilder::st_SupportsSearch(enums::RegionId regionId) noexcept {

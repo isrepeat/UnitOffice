@@ -8,6 +8,8 @@
 namespace winrt::PersonalEventsBuilder::WinRt::implementation {
     struct EventBuilder : EventBuilderT<EventBuilder> {
         EventBuilder(WinRt::Udk::Operations::OperationManager const& operationManager, WinRt::ResourceLookupFn const& resourceLookupFn);
+        winrt::event_token PreviewChanged(Windows::Foundation::EventHandler<Windows::Foundation::IInspectable> const& handler);
+        void PreviewChanged(winrt::event_token const& token) noexcept;
         bool HasPreview() const;
         Windows::Foundation::IAsyncOperation<winrt::hstring> RenderPreviewAsync(winrt::hstring directory, bool reload);
         Windows::Foundation::IAsyncOperation<bool> LoadSourcesAsync();
@@ -27,6 +29,8 @@ namespace winrt::PersonalEventsBuilder::WinRt::implementation {
     private:
         WinRt::Udk::Operations::OperationManager operationManager;
         ::unitoffice::personaleventsbuilder::core::EventBuilder eventBuilder;
+        ::unitoffice::personaleventsbuilder::core::data::ValueStore::SubscriptionToken_t previewSubscription;
+        winrt::event<Windows::Foundation::EventHandler<Windows::Foundation::IInspectable>> previewChanged;
     };
 }
 

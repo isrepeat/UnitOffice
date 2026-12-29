@@ -77,7 +77,6 @@ namespace PersonalEventsBuilder.Pages.ViewModels {
         // Internal
         //
         private async void OnConfirmField(XamlUICommand sender, ExecuteRequestedEventArgs args) {
-            this.WordPreviewModel.UpdatePreview();
             if (args.Parameter is not WinRt.IFieldContent nt_fieldContent || !nt_fieldContent.FormFieldDesc.TriggersCandidateSearch) {
                 return;
             }
@@ -114,7 +113,6 @@ namespace PersonalEventsBuilder.Pages.ViewModels {
                     return;
                 }
                 this.sourcesLoaded = true;
-                this.WordPreviewModel.UpdatePreview();
                 this.OnLoadSourcesCommand.Label = Localization.UiStrings.st_Get("Tr_RefreshButton");
                 this.SetStatus(DateTime.Now.ToString("HH:mm:ss"));
                 if (this.pendingSearch is { } pending) {
@@ -146,13 +144,11 @@ namespace PersonalEventsBuilder.Pages.ViewModels {
         private void OnApplyCandidate(XamlUICommand sender, ExecuteRequestedEventArgs args) {
             if (!this.CandidatesOperationState.IsBusy && args.Parameter is int index && index >= 0) {
                 this.nt_eventBuilder.ApplyCandidate((uint)index);
-                this.WordPreviewModel.UpdatePreview();
             }
         }
 
         private void OnAddDocument(XamlUICommand sender, ExecuteRequestedEventArgs args) {
             this.FormLayoutData = this.nt_eventBuilder.AddDocument().ex_ToWinUI(nameof(this.FormLayoutData));
-            this.WordPreviewModel.UpdatePreview();
             this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(this.FormLayoutData)));
         }
 
@@ -160,7 +156,6 @@ namespace PersonalEventsBuilder.Pages.ViewModels {
             if (args.Parameter is string mode && this.SelectedModeId != mode) {
                 this.CancelSearch();
                 this.nt_eventBuilder.SelectMode(mode);
-                this.WordPreviewModel.UpdatePreview();
                 this.UpdateLayouts();
                 this.pendingSearch = null;
             }

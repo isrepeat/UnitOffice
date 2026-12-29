@@ -5,20 +5,57 @@
 
 namespace unitoffice::personaleventsbuilder::core::presentation::workspace::composition {
     struct CandidatesTableComposition {
+        using Column_t = table::KeyedColumn<enums::ValueId, enums::ValueName>;
         using Grid_t = framework::grid::GridCompositor;
 
-        static constexpr table::TableColumnLayoutDesc hospital{ .source = { .alias = L"hospital" }, .caption = L"" };
-        static constexpr table::TableColumnLayoutDesc hospitalShortName{ .source = { .alias = L"hospitalShortName" }, .caption = L"" };
-        static constexpr table::TableColumnLayoutDesc eventPlace{ .source = { .alias = L"eventPlace" }, .caption = L"" };
-        static constexpr table::TableColumnLayoutDesc incomingNumber{ .source = { .alias = L"incomingNumber" }, .caption = L"" };
-        static constexpr table::TableColumnLayoutDesc incomingDate{ .source = { .alias = L"incomingDate" }, .caption = L"" };
-        static constexpr table::TableColumnLayoutDesc documentType{ .source = { .alias = L"documentType" }, .caption = L"" };
-        static constexpr table::TableColumnLayoutDesc documentNumber{ .source = { .alias = L"documentNumber" }, .caption = L"" };
-        static constexpr table::TableColumnLayoutDesc documentDate{ .source = { .alias = L"documentDate" }, .caption = L"" };
-        static constexpr table::TableColumnLayoutDesc arrivalDate{ .source = { .alias = L"arrivalDate" }, .caption = L"" };
-        static constexpr table::TableColumnLayoutDesc departureDate{ .source = { .alias = L"departureDate" }, .caption = L"" };
-        static constexpr table::TableColumnLayoutDesc statusChangeDate{ .source = { .alias = L"statusChangeDate" }, .caption = L"" };
-        static constexpr table::TableColumnLayoutDesc departureTerm{ .source = { .alias = L"departureTerm" }, .caption = L"" };
+        static constexpr Column_t hospital{
+            .key = definitions::Event::Fields::hospital.valueId,
+            .caption = L"",
+        };
+        static constexpr Column_t hospitalShortName{
+            .key = definitions::Event::Fields::hospitalShortName.valueId,
+            .caption = L"",
+        };
+        static constexpr Column_t eventPlace{
+            .key = definitions::Event::Fields::eventPlace.valueId,
+            .caption = L"",
+        };
+        static constexpr Column_t incomingNumber{
+            .key = definitions::Personnel::Fields::incomingNumber.valueId,
+            .caption = L"",
+        };
+        static constexpr Column_t incomingDate{
+            .key = definitions::Personnel::Fields::incomingDate.valueId,
+            .caption = L"",
+        };
+        static constexpr Column_t documentType{
+            .key = definitions::Event::Fields::documentType.valueId,
+            .caption = L"",
+        };
+        static constexpr Column_t documentNumber{
+            .key = definitions::Event::Fields::documentNumber.valueId,
+            .caption = L"",
+        };
+        static constexpr Column_t documentDate{
+            .key = definitions::Event::Fields::documentDate.valueId,
+            .caption = L"",
+        };
+        static constexpr Column_t arrivalDate{
+            .key = definitions::Event::Fields::arrivalDate.valueId,
+            .caption = L"",
+        };
+        static constexpr Column_t departureDate{
+            .key = definitions::Event::Fields::departureDate.valueId,
+            .caption = L"",
+        };
+        static constexpr Column_t statusChangeDate{
+            .key = definitions::Event::Fields::statusChangeDate.valueId,
+            .caption = L"",
+        };
+        static constexpr Column_t departureTerm{
+            .key = definitions::Event::Fields::departureTerm.valueId,
+            .caption = L"",
+        };
 
         static constexpr table::TableRowLayoutDesc header{};
         static constexpr table::TableRowLayoutDesc row{};
