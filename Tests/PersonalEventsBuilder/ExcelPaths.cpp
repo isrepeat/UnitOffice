@@ -1,4 +1,5 @@
 #include <UnitOffice/DataTransfer.Core/Transfer.h>
+#include <UnitOffice/Excel.Core/TableQuery.h>
 
 #include "../../Sources/PersonalEventsBuilder.Core/Definitions/Hospitals.p.h"
 #include "../../Sources/PersonalEventsBuilder.Core/Definitions/Personnel.p.h"
@@ -68,6 +69,26 @@ namespace unitoffice::personaleventsbuilder::core::definitions::tests {
         const auto hospital = tests::ReadForms<Hospitals>(hospitals);
         assert(hospital.nominative == L"N" && hospital.genitive == L"G" && hospital.accusative == L"A");
         assert(hospital.dative.empty() && hospital.GetDative() == L"N");
+    }
+
+    void CheckFilter() {
+        using Table_t = excel::core::Table<int>;
+        const auto table = Table_t::st_FromRows(
+            { 7, 3 },
+            { { L"a", L"1" }, { L"b", L"2" }, { L"a", L"3" }, { L"a", L"4" } }
+        );
+        const auto match = [](auto row) { return row[0] == L"a"; };
+        const auto result = excel::core::TableQuery::Filter(table, match, 2, {});
+        assert(result.ColumnAt(0).Metadata() == 7 && result.ColumnAt(1).Metadata() == 3);
+        assert(result.RowCount() == 2);
+        assert(result.RowAt(0)[1] == L"1" && result.RowAt(1)[1] == L"3");
+
+        const auto empty = excel::core::TableQuery::Filter(table, match, 0, {});
+        assert(empty.RowCount() == 0 && empty.ColumnAt(1).Metadata() == 3);
+        std::stop_source cancellation;
+        cancellation.request_stop();
+        const auto cancelled = excel::core::TableQuery::Filter(table, match, 2, cancellation.get_token());
+        assert(cancelled.RowCount() == 0 && cancelled.ColumnCount() == 2);
     }
 
     void CheckQuery() {
@@ -201,5 +222,6 @@ namespace unitoffice::personaleventsbuilder::core::definitions::tests {
 int main() {
     unitoffice::personaleventsbuilder::core::definitions::tests::CheckDeclensions();
     unitoffice::personaleventsbuilder::core::definitions::tests::CheckQuery();
+    unitoffice::personaleventsbuilder::core::definitions::tests::CheckFilter();
     unitoffice::personaleventsbuilder::core::definitions::tests::CheckPaths();
 }
