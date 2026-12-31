@@ -20,6 +20,7 @@
 #include <vector>
 #include <array>
 #include <tuple>
+#include <span>
 #include <set>
 
 namespace unitoffice::personaleventsbuilder::core::presentation::table {
@@ -42,7 +43,12 @@ namespace unitoffice::personaleventsbuilder::core::presentation::table {
         }
 
         template<typename TEntity>
-        void SetRows(content::TableContent& tableContent, const TEntity& entity, const std::vector<typename TEntity::Object_t>& rows) const {
+        void SetRows(
+            content::TableContent& tableContent,
+            const TEntity& entity,
+            const std::vector<typename TEntity::Object_t>& rows,
+            std::span<const std::wstring_view> visibleColumns
+        ) const {
             // Сохраняем типы путей всей оси до связывания коллекции.
             const auto columns = std::apply([](const auto&... items) {
                 return std::tuple_cat(st_ValueColumns<TEntity>(*items.element)...);
@@ -50,7 +56,9 @@ namespace unitoffice::personaleventsbuilder::core::presentation::table {
 
             std::apply([&](const auto&... column) {
                 const std::array<std::wstring_view, sizeof...(column)> names{
-                    (column.value.desc == &entity ? column.name : std::wstring_view{})...
+                    (column.value.desc == &entity && std::ranges::find(visibleColumns, column.name) != visibleColumns.end()
+                        ? column.name
+                        : std::wstring_view{})...
                 };
                 const auto accessor = reflaction::core::Erase(reflaction::core::BindCollection(rows, column.value.path...));
                 tableContent.SetRows(*accessor, names);

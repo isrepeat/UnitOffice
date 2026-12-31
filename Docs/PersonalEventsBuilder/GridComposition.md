@@ -363,7 +363,7 @@ static constexpr auto form = Grid_t::st_Compose(
 
 ```cpp
 using Data_t = table::TableData;
-using Columns_t = definitions::Personnel::Columns;
+using Columns_t = definitions::Composition::Candidates_t::Columns;
 
 static constexpr table::TableRowLayoutDesc header{}, row{};
 static constexpr Grid_t::Item_t column = table::TableColumnLayoutDesc{};
@@ -458,7 +458,7 @@ const auto firstNameCell = result.GetArea(1, 1);
 В [CandidatesTableComposition.p.h](../../Sources/PersonalEventsBuilder.Core/Presentation/Workspace/Composition/CandidatesTableComposition.p.h) фиксированные колонки используют границы полей основной строки формы. Ниже показаны первые пять колонок основной группы. Все пять получают значения из ШПО. Код и название должности занимают отдельные колонки.
 
 ```cpp
-using Fields_t = definitions::Personnel::Fields;
+using Fields_t = definitions::Composition::Form_t::Fields;
 
 static constexpr auto candidateColumns = Grid_t::st_Columns(
     Columns_t::rank.AlignHorizontallyTo(
@@ -531,8 +531,8 @@ static constexpr auto columns = Grid_t::st_Columns(
     eventPlace.AlignHorizontallyTo(
         FormComposition::composition.GetHorizontalRange(definitions::Event::Fields::eventPlace).Optional()
     ),
-    definitions::Personnel::Columns::rank.AlignHorizontallyTo(
-        FormComposition::composition.GetHorizontalRange(definitions::Personnel::Fields::rank)
+    definitions::Composition::Candidates_t::Columns::rank.AlignHorizontallyTo(
+        FormComposition::composition.GetHorizontalRange(definitions::Composition::Form_t::Fields::rank)
     ),
     documentType.AlignHorizontallyTo(
         FormComposition::composition.GetHorizontalRange(enums::GroupId::Form, definitions::Event::Fields::documentType)

@@ -1,5 +1,6 @@
 #include "UnitOffice/PersonalEventsBuilder.Core/Presentation/Workspace/Workspace.h"
 
+#include "../../Definitions/Composition.p.h"
 #include "../../Search/CandidateRows.p.h"
 
 #include "Composition/CandidatesTableComposition.p.h"
@@ -11,6 +12,8 @@
 #include <vector>
 
 namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
+    using Pipeline_t = definitions::Composition::Pipeline_t;
+
     namespace details {
         constexpr layout::RegionKey candidatesKey{ { enums::GroupId::Candidates }, enums::RegionId::CandidatesTable };
     } // namespace details
@@ -51,10 +54,15 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
         }
 
         // Проекция и применение используют один результат переноса.
-        auto rows = search::CandidateRows::Read(*data);
+        auto rows = search::CandidateRows<Pipeline_t>::Read(*data);
         auto& table = this->candidatesTableLayout.GetContent<content::TableContent>(details::candidatesKey);
-        search::CandidateRows::Visit(searchField, [&](const auto& entity, const auto&) {
-            composition::CandidatesTableComposition::candidates.SetRows(table, entity, rows);
+        Pipeline_t::Visit(searchField, [&](auto route) {
+            composition::CandidatesTableComposition::candidates.SetRows(
+                table,
+                Pipeline_t::candidate,
+                rows,
+                route.columns
+            );
         });
         this->searchField = searchField;
         this->candidates = std::move(rows);
@@ -63,12 +71,10 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
 
     void Workspace::ApplyCandidate(std::size_t index) {
         const auto& candidate = this->candidates.at(index);
-        search::CandidateRows::Visit(this->searchField, [&](const auto& entity, const auto& transferDesc) {
+        Pipeline_t::Visit(this->searchField, [&](auto route) {
+            using Apply_t = typename decltype(route)::Apply_t;
             this->eventDraft->Edit([&](data::EventData& eventData) {
-                datatransfer::core::Transfer transfer{ transferDesc };
-                transfer.Bind(entity, candidate);
-                transfer.Bind(definitions::Personnel::Entities::draft, eventData);
-                transfer.Execute();
+                Apply_t::Execute(candidate, eventData);
             });
         });
     }

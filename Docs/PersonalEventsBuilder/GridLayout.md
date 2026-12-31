@@ -94,10 +94,10 @@ static constexpr auto primary = Grid_t::st_HorizontalStack(
 
 ```cpp
 static constexpr auto columns = framework::grid::GridCompositor::st_Columns(
-    definitions::Personnel::Columns::position.AlignHorizontallyTo(
+    definitions::Composition::Candidates_t::Columns::position.AlignHorizontallyTo(
         FormComposition::primary.GetHorizontalSpan(
-            definitions::Personnel::Fields::positionCode,
-            definitions::Personnel::Fields::positionTitle
+            definitions::Composition::Form_t::Fields::positionCode,
+            definitions::Composition::Form_t::Fields::positionTitle
         )
     )
 );

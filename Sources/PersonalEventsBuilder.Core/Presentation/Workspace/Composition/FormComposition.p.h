@@ -1,6 +1,6 @@
 #pragma once
 #include "../../Form/FormButtonLayoutDesc.p.h"
-#include "../../../Definitions/Personnel.p.h"
+#include "../../../Definitions/Composition.p.h"
 #include "../../../Definitions/Event.p.h"
 
 #include "UnitOffice/PersonalEventsBuilder.Core/Framework/Grid/GridCompositor.h"
@@ -21,16 +21,16 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace::comp
         };
 
         static constexpr auto primary = framework::grid::GridCompositor::st_HorizontalStack(
-            definitions::Personnel::Fields::rank.Size(1, fieldHeight),
-            definitions::Personnel::Fields::name.Size(1, fieldHeight),
-            definitions::Personnel::Fields::taxId.Size(1, fieldHeight),
-            definitions::Personnel::Fields::positionCode.Size(1, fieldHeight),
-            definitions::Personnel::Fields::positionTitle.Size(1, fieldHeight),
-            definitions::Personnel::Fields::reportRank.Size(1, fieldHeight),
-            definitions::Personnel::Fields::reportName.Size(1, fieldHeight),
-            definitions::Personnel::Fields::reportPositionCode.Size(1, fieldHeight),
-            definitions::Personnel::Fields::incomingNumber.Size(1, fieldHeight),
-            definitions::Personnel::Fields::incomingDate.Size(1, fieldHeight),
+            definitions::Composition::Form_t::Fields::rank.Size(1, fieldHeight),
+            definitions::Composition::Form_t::Fields::name.Size(1, fieldHeight),
+            definitions::Composition::Form_t::Fields::taxId.Size(1, fieldHeight),
+            definitions::Composition::Form_t::Fields::positionCode.Size(1, fieldHeight),
+            definitions::Composition::Form_t::Fields::positionTitle.Size(1, fieldHeight),
+            definitions::Composition::Form_t::Fields::reportRank.Size(1, fieldHeight),
+            definitions::Composition::Form_t::Fields::reportName.Size(1, fieldHeight),
+            definitions::Composition::Form_t::Fields::reportPositionCode.Size(1, fieldHeight),
+            definitions::Composition::Form_t::Fields::incomingNumber.Size(1, fieldHeight),
+            definitions::Composition::Form_t::Fields::incomingDate.Size(1, fieldHeight),
             definitions::Event::Fields::documentType.Size(1, fieldHeight),
             definitions::Event::Fields::documentNumber.Size(1, fieldHeight),
             definitions::Event::Fields::documentDate.Size(1, fieldHeight)

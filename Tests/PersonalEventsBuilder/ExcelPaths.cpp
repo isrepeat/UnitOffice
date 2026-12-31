@@ -1,8 +1,8 @@
 #include <UnitOffice/DataTransfer.Core/Transfer.h>
 #include <UnitOffice/Excel.Core/TableQuery.h>
 
+#include "../../Sources/PersonalEventsBuilder.Core/Definitions/Composition.p.h"
 #include "../../Sources/PersonalEventsBuilder.Core/Definitions/Hospitals.p.h"
-#include "../../Sources/PersonalEventsBuilder.Core/Definitions/Personnel.p.h"
 #include "../../Sources/PersonalEventsBuilder.Core/Definitions/Positions.p.h"
 #include "../../Sources/PersonalEventsBuilder.Core/Definitions/Names.p.h"
 #include "../../Sources/PersonalEventsBuilder.Core/Definitions/Ranks.p.h"
@@ -36,8 +36,12 @@ struct refl::PathTraits<unitoffice::excel::core::Table<std::wstring>::RowView_t,
 };
 
 namespace unitoffice::personaleventsbuilder::core::definitions::tests {
-    using Columns_t = Personnel::Source::Columns;
-    using Rows_t = Personnel::Source::Rows;
+    using Personnel_t = nodes::Personnel;
+    using Columns_t = Personnel_t::Source::Columns;
+    inline constexpr dt::TransferEntityDesc<data::Personal> authorEntity{};
+    inline constexpr auto inAuthor = contracts::IPersonal{ authorEntity };
+    using LoadAuthor_t = framework::pipeline::Connect<Personnel_t::Outputs::outPersonal, connections::ReadAuthor, inAuthor>;
+    using Rows_t = Personnel_t::Source::Rows;
 
     template<class TDefinition>
     data::DeclinableText ReadForms(const excel::core::Table<std::wstring>& table) {
@@ -48,6 +52,44 @@ namespace unitoffice::personaleventsbuilder::core::definitions::tests {
         transfer.Bind(Declension::Entities::forms, forms);
         transfer.Execute();
         return forms;
+    }
+
+    void CheckPersonalPipeline() {
+        using DirectImport_t = framework::pipeline::Connect<
+            Personnel_t::Outputs::outPersonal,
+            connections::ReadPersonal,
+            nodes::Draft::Inputs::inReportAuthor
+        >;
+
+        static_assert(contracts::concepts::PersonalEntity<decltype(nodes::Draft::Entities::reportAuthor)>);
+        static_assert(!contracts::concepts::PersonalEntity<decltype(nodes::Draft::Entities::report)>);
+        static_assert(&DirectImport_t::target.Root() == &nodes::Draft::Entities::draft);
+
+        using Table_t = excel::core::Table<std::wstring>;
+        const auto table = Table_t::st_FromRows(
+            { L"position", L"rank", L"fullName", L"taxId", L"positionCode" },
+            { { L"Engineer", L"Major", L"Taylor", L"00123", L"42" } }
+        );
+        data::EventData eventData{};
+        eventData.person.taxId = L"original";
+        DirectImport_t::Execute(table, eventData, 0);
+        const auto& author = eventData.report.author;
+        assert(eventData.person.taxId == L"original");
+        assert(author.fullName.nominative == L"Taylor" && author.rank.nominative == L"Major");
+        assert(author.taxId == L"00123" && author.positionCode == L"42" && author.positionTitle.nominative == L"Engineer");
+
+        // A missing final column must roll back the nested transfer as well.
+        const auto incomplete = Table_t::st_FromRows(
+            { L"rank", L"fullName", L"taxId", L"positionCode" },
+            { { L"Captain", L"Smith", L"77777", L"99" } }
+        );
+        try {
+            DirectImport_t::Execute(incomplete, eventData, 0);
+            assert(false);
+        } catch (const std::out_of_range&) {
+            assert(author.fullName.nominative == L"Taylor" && author.rank.nominative == L"Major");
+            assert(author.taxId == L"00123" && author.positionCode == L"42" && author.positionTitle.nominative == L"Engineer");
+        }
     }
 
     void CheckDeclensions() {
@@ -97,10 +139,10 @@ namespace unitoffice::personaleventsbuilder::core::definitions::tests {
             { L"rank", L"position", L"taxId", L"fullName" },
             { { L"майор", L"Командир", L"00456", L"Петренко" }, { L"солдат", L"Водій", L"123", L"Іваненко" } }
         );
-        const auto sql = Personnel::Source::Queries::load.BuildSql();
+        const auto sql = Personnel_t::Source::Queries::load.BuildSql();
         assert(sql.find(L"FROM [Personnel$]") != std::wstring::npos);
         assert(sql.find(L"[ПІБ] AS [fullName]") != std::wstring::npos);
-        assert(Personnel::Source::Queries::findByTaxId.BuildSql().find(L"WHERE [РНОКПП] = ?") != std::wstring::npos);
+        assert(Personnel_t::Source::Queries::findByTaxId.BuildSql().find(L"WHERE [РНОКПП] = ?") != std::wstring::npos);
 
         // Колонка фильтра не обязана входить в результат, повторный индекс использует то же имя.
         constexpr auto query = excel::core::Query{
@@ -111,7 +153,7 @@ namespace unitoffice::personaleventsbuilder::core::definitions::tests {
             Columns_t::fullName,
             Columns_t::rank,
             Columns_t::taxId,
-            Personnel::Source::sheet,
+            Personnel_t::Source::sheet,
         };
         assert(query.BuildSql() == L"SELECT [ПІБ] AS [fullName], [Звання] AS [rank] FROM [Personnel$] WHERE [РНОКПП] = ? ORDER BY [ПІБ]");
 
@@ -152,8 +194,7 @@ namespace unitoffice::personaleventsbuilder::core::definitions::tests {
 
         // Дополнительная колонка и перестановка заголовков не меняют передачу.
         data::Personal author{};
-        dt::Transfer transfer{ Personnel::Transfers::LoadAuthor(0) };
-        transfer.Bind(Personnel::Entities::tbPersonnel, table).Bind(Personnel::Entities::objAuthor, author).Execute();
+        LoadAuthor_t::Execute(table, author, 0);
         assert(author.fullName.nominative == L"Петренко" && author.rank.nominative == L"майор" && author.taxId == L"00456");
 
         // Отсутствующие и неоднозначные заголовки проверяются при обращении.
@@ -181,22 +222,21 @@ namespace unitoffice::personaleventsbuilder::core::definitions::tests {
         // Обе записи пути возвращают ссылку на одну ячейку буфера таблицы.
         constexpr auto row = refl::IdentityPath<excel::core::Table<std::wstring>>{} / Rows_t::At(1);
         constexpr auto rank = row / Columns_t::At(1);
-        constexpr auto cell = Personnel::Entities::tbPersonnel / Columns_t::rank / Rows_t::At(1);
+        constexpr auto cell = Personnel_t::Entities::table / Columns_t::rank / Rows_t::At(1);
         static_assert(!view::concepts::CanReferenceView<decltype(row)>);
-        static_assert(!view::concepts::CanReferenceView<decltype(Personnel::Entities::tbPersonnel / Rows_t::first)>);
+        static_assert(!view::concepts::CanReferenceView<decltype(Personnel_t::Entities::table / Rows_t::first)>);
         static_assert(!refl::concepts::WritablePath<decltype(rank)>);
         static_assert(!refl::concepts::ReferenceablePath<decltype(cell.path)>);
         static_assert(std::same_as<decltype(rank.Get(table)), const std::wstring&>);
         const auto& value = rank.Get(table);
         assert(&value == &table.RowAt(1)[1] && &value == &cell.Read(table));
         assert(value == L"майор");
-        constexpr auto firstName = Personnel::Entities::tbPersonnel / Columns_t::fullName / Rows_t::first;
+        constexpr auto firstName = Personnel_t::Entities::table / Columns_t::fullName / Rows_t::first;
         assert(&firstName.Read(table) == &table[Rows_t::first][Columns_t::fullName]);
 
         // Проверяем выбор строки при построении транзакции.
         data::Personal author{};
-        dt::Transfer transfer{ Personnel::Transfers::LoadAuthor(1) };
-        transfer.Bind(Personnel::Entities::tbPersonnel, table).Bind(Personnel::Entities::objAuthor, author).Execute();
+        LoadAuthor_t::Execute(table, author, 1);
         assert(author.fullName.nominative == L"Петренко" && author.rank.nominative == L"майор" && author.taxId == L"00456");
 
         // Отсутствие третьей колонки откатывает первые две записи.
@@ -205,14 +245,13 @@ namespace unitoffice::personaleventsbuilder::core::definitions::tests {
             { { L"Іваненко", L"солдат" } }
         );
         try {
-            dt::Transfer invalid{ Personnel::Transfers::LoadAuthor(0) };
-            invalid.Bind(Personnel::Entities::tbPersonnel, incomplete).Bind(Personnel::Entities::objAuthor, author).Execute();
+            LoadAuthor_t::Execute(incomplete, author, 0);
             assert(false);
         } catch (const std::out_of_range&) {
             assert(author.fullName.nominative == L"Петренко" && author.rank.nominative == L"майор" && author.taxId == L"00456");
         }
         try {
-            (Personnel::Entities::tbPersonnel / Columns_t::At(0) / Rows_t::At(2)).Read(table);
+            (Personnel_t::Entities::table / Columns_t::At(0) / Rows_t::At(2)).Read(table);
             assert(false);
         } catch (const std::out_of_range&) {
         }
@@ -220,6 +259,7 @@ namespace unitoffice::personaleventsbuilder::core::definitions::tests {
 }
 
 int main() {
+    unitoffice::personaleventsbuilder::core::definitions::tests::CheckPersonalPipeline();
     unitoffice::personaleventsbuilder::core::definitions::tests::CheckDeclensions();
     unitoffice::personaleventsbuilder::core::definitions::tests::CheckQuery();
     unitoffice::personaleventsbuilder::core::definitions::tests::CheckFilter();

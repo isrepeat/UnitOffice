@@ -2,8 +2,8 @@
 #include <UnitOffice/Excel.Core/Workbook.h>
 
 #include "../Configuration/Configuration.p.h"
+#include "../Definitions/Nodes/Personnel.p.h"
 #include "../Definitions/Hospitals.p.h"
-#include "../Definitions/Personnel.p.h"
 #include "../Definitions/Positions.p.h"
 #include "../Definitions/Names.p.h"
 #include "../Definitions/Ranks.p.h"
@@ -34,7 +34,7 @@ namespace unitoffice::personaleventsbuilder::core::data {
             this->mapNameToHospital = st_Load<definitions::Hospitals>(configuration, stopToken);
 
             // Связываем справочные формы с исходными значениями, чтобы ручная правка сохранялась.
-            using Columns_t = definitions::Personnel::Source::Columns;
+            using Columns_t = definitions::nodes::Personnel::Source::Columns;
             for (std::size_t index = 0; index < personnel.RowCount() && !stopToken.stop_requested(); ++index) {
                 const auto row = personnel.RowAt(index);
                 const auto& taxId = row[Columns_t::taxId];

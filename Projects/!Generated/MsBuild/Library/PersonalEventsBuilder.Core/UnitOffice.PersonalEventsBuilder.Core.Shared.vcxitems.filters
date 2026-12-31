@@ -7,7 +7,10 @@
     <Filter Include="Data" />
     <Filter Include="Data\Events" />
     <Filter Include="Definitions" />
+    <Filter Include="Definitions\Connections" />
+    <Filter Include="Definitions\Contracts" />
     <Filter Include="Definitions\Events" />
+    <Filter Include="Definitions\Nodes" />
     <Filter Include="Definitions\Templates" />
     <Filter Include="Enums" />
     <Filter Include="Events" />
@@ -20,6 +23,7 @@
     <Filter Include="Framework\Grid\Geometry" />
     <Filter Include="Framework\Grid\Groups" />
     <Filter Include="Framework\Grid\Layout" />
+    <Filter Include="Framework\Pipeline" />
     <Filter Include="Modes" />
     <Filter Include="Presentation" />
     <Filter Include="Presentation\Content" />
@@ -283,6 +287,21 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Data\PersonnelSource.p.h">
       <Filter>Data</Filter>
     </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Definitions\Composition.p.h">
+      <Filter>Definitions</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Definitions\Connections\ApplyPersonal.p.h">
+      <Filter>Definitions\Connections</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Definitions\Connections\ReadPersonal.p.h">
+      <Filter>Definitions\Connections</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Definitions\Contracts\IPersonal.p.h">
+      <Filter>Definitions\Contracts</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Definitions\Contracts\IPersonalSource.p.h">
+      <Filter>Definitions\Contracts</Filter>
+    </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Definitions\Declension.p.h">
       <Filter>Definitions</Filter>
     </ClInclude>
@@ -298,8 +317,17 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Definitions\Names.p.h">
       <Filter>Definitions</Filter>
     </ClInclude>
-    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Definitions\Personnel.p.h">
-      <Filter>Definitions</Filter>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Definitions\Nodes\Candidates.p.h">
+      <Filter>Definitions\Nodes</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Definitions\Nodes\Draft.p.h">
+      <Filter>Definitions\Nodes</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Definitions\Nodes\Form.p.h">
+      <Filter>Definitions\Nodes</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Definitions\Nodes\Personnel.p.h">
+      <Filter>Definitions\Nodes</Filter>
     </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Definitions\Positions.p.h">
       <Filter>Definitions</Filter>
@@ -325,6 +353,9 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Framework\Grid\Layout\GridPlacement.p.h">
       <Filter>Framework\Grid\Layout</Filter>
     </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Framework\Pipeline\Connect.p.h">
+      <Filter>Framework\Pipeline</Filter>
+    </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Presentation\Form\FormButtonLayoutDesc.p.h">
       <Filter>Presentation\Form</Filter>
     </ClInclude>
@@ -342,6 +373,9 @@
     </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Preview\RenderContext.p.h">
       <Filter>Preview</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Search\CandidatePipeline.p.h">
+      <Filter>Search</Filter>
     </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Search\CandidateRows.p.h">
       <Filter>Search</Filter>

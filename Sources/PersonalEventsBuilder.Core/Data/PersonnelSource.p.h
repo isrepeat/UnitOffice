@@ -4,7 +4,7 @@
 #include <UnitOffice/Excel.Core/TableQuery.h>
 #include <UnitOffice/Excel.Core/Workbook.h>
 
-#include "../Definitions/Personnel.p.h"
+#include "../Definitions/Nodes/Personnel.p.h"
 
 #include <string_view>
 #include <stop_token>
@@ -18,15 +18,15 @@ namespace unitoffice::personaleventsbuilder::core::data {
         using Table_t = excel::core::Table<std::wstring>;
 
         static std::shared_ptr<const Table_t> st_Load(const configuration::Configuration& configuration, std::stop_token stopToken) {
-            const auto source = definitions::Personnel::Source::Resolve(
+            const auto source = definitions::nodes::Personnel::Source::Resolve(
                 configuration,
-                definitions::Personnel::Source::Queries::load
+                definitions::nodes::Personnel::Source::Queries::load
             );
             auto table = excel::core::Workbook::st_Query(source.path, source.sql, {}, stopToken);
             if (stopToken.stop_requested()) {
                 return {};
             }
-            table.ColumnAt(definitions::Personnel::Source::Columns::fullName);
+            table.ColumnAt(definitions::nodes::Personnel::Source::Columns::fullName);
             return std::make_shared<const Table_t>(std::move(table));
         }
 

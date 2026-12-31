@@ -280,7 +280,7 @@ namespace tests {
     }
 
     void CheckFormLayout() {
-        static constexpr auto field = peb::definitions::Personnel::Fields::name;
+        static constexpr auto field = peb::definitions::Composition::Form_t::Fields::name;
         static constexpr auto row = framework::grid::GridCompositor::st_HorizontalStack(field.Size(4, 2));
         constexpr auto composition = framework::grid::GridCompositor::st_Compose(
             framework::grid::GridCompositor::st_Primary(GroupId_t::Form, row),
@@ -379,7 +379,7 @@ namespace tests {
             RegionId_t::CandidatesTable,
             grid,
         };
-        static constexpr auto field = peb::definitions::Personnel::Fields::name;
+        static constexpr auto field = peb::definitions::Composition::Form_t::Fields::name;
         constexpr auto row = framework::grid::GridCompositor::st_HorizontalStack(field.Size(4, 2));
         constexpr auto composition = framework::grid::GridCompositor::st_Compose(
             framework::grid::GridCompositor::st_Primary(GroupId_t::Candidates, table.Presentation({ .isEnabled = false })),
@@ -554,7 +554,7 @@ namespace tests {
             RegionId_t::CandidatesTable,
             grid,
         };
-        static constexpr auto field = peb::definitions::Personnel::Fields::name;
+        static constexpr auto field = peb::definitions::Composition::Form_t::Fields::name;
         static constexpr auto nested = Grid_t::st_VerticalStack(desc, field.Size(3, 1));
         constexpr auto composition = Grid_t::st_Compose(Grid_t::st_Primary(GroupId_t::Candidates, nested));
         constexpr std::array groups{ GroupId_t::Candidates };
@@ -732,7 +732,7 @@ namespace tests {
 
         // Разные регионы могут читать и редактировать одно значение.
         const auto store = std::make_shared<peb::data::EventDraft>();
-        constexpr auto name = peb::definitions::Personnel::Fields::name;
+        constexpr auto name = peb::definitions::Composition::Form_t::Fields::name;
         constexpr form::FormFieldLayoutDesc duplicate{
             .value = name.value,
             .regionId = RegionId_t::FieldReportName,
@@ -908,7 +908,7 @@ int main(int argc, char** argv) try {
             bool hasName = false;
             bool hasRank = false;
             bool hasPosition = false;
-            using Columns_t = peb::definitions::Personnel::Source::Columns;
+            using Columns_t = peb::definitions::Composition::Personnel_t::Source::Columns;
             for (std::size_t index = 0; index < sources.personnel->RowCount(); ++index) {
                 const auto row = sources.personnel->RowAt(index);
                 peb::data::Personal personal{

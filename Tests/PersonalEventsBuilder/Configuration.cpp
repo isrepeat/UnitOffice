@@ -1,8 +1,8 @@
 #include <UnitOffice/Xml.Core/Deserializer.h>
 
 #include "../../Sources/PersonalEventsBuilder.Core/Configuration/Configuration.p.h"
+#include "../../Sources/PersonalEventsBuilder.Core/Definitions/Nodes/Personnel.p.h"
 #include "../../Sources/PersonalEventsBuilder.Core/Definitions/Hospitals.p.h"
-#include "../../Sources/PersonalEventsBuilder.Core/Definitions/Personnel.p.h"
 #include "../../Sources/PersonalEventsBuilder.Core/Definitions/Positions.p.h"
 #include "../../Sources/PersonalEventsBuilder.Core/Definitions/Names.p.h"
 #include "../../Sources/PersonalEventsBuilder.Core/Definitions/Ranks.p.h"
@@ -17,7 +17,7 @@ namespace refl = unitoffice::reflaction::core;
 
 namespace tests {
     using Configuration_t = peb::configuration::Configuration;
-    using Source_t = peb::definitions::Personnel::Source;
+    using Source_t = peb::definitions::nodes::Personnel::Source;
 
     void CheckMapping() {
         struct Settings {

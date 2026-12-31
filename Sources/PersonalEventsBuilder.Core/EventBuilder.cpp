@@ -1,6 +1,6 @@
 #include "UnitOffice/PersonalEventsBuilder.Core/EventBuilder.h"
 
-#include "Definitions/Personnel.p.h"
+#include "Definitions/Composition.p.h"
 #include "Preview/EventWordPreview.p.h"
 #include "Events/FromTreatmentBuilder.p.h"
 #include "Enums/OperationType.p.h"
@@ -57,7 +57,7 @@ namespace unitoffice::personaleventsbuilder::core {
         enums::RegionId searchField,
         std::wstring text
     ) {
-        const auto* column = definitions::Personnel::SearchFields::all.FindColumn(searchField);
+        const auto* column = definitions::Composition::Pipeline_t::fields.FindColumn(searchField);
         if (!column) {
             throw std::invalid_argument("Unknown candidate search field");
         }
@@ -121,6 +121,6 @@ namespace unitoffice::personaleventsbuilder::core {
     }
 
     bool EventBuilder::st_SupportsSearch(enums::RegionId regionId) noexcept {
-        return definitions::Personnel::SearchFields::all.Contains(regionId);
+        return definitions::Composition::Pipeline_t::fields.Contains(regionId);
     }
 }

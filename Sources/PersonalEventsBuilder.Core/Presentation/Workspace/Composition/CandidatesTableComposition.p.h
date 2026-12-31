@@ -74,35 +74,35 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace::comp
             eventPlace.AlignHorizontallyTo(
                 FormComposition::composition.GetHorizontalRange(definitions::Event::Fields::eventPlace).Optional()
             ),
-            definitions::Personnel::Columns::rank.AlignHorizontallyTo(
-                FormComposition::composition.GetHorizontalRange(definitions::Personnel::Fields::rank)
+            definitions::Composition::Candidates_t::Columns::rank.AlignHorizontallyTo(
+                FormComposition::composition.GetHorizontalRange(definitions::Composition::Form_t::Fields::rank)
             ),
-            definitions::Personnel::Columns::fullName.AlignHorizontallyTo(
-                FormComposition::composition.GetHorizontalRange(definitions::Personnel::Fields::name)
+            definitions::Composition::Candidates_t::Columns::fullName.AlignHorizontallyTo(
+                FormComposition::composition.GetHorizontalRange(definitions::Composition::Form_t::Fields::name)
             ),
-            definitions::Personnel::Columns::taxId.AlignHorizontallyTo(
-                FormComposition::composition.GetHorizontalRange(definitions::Personnel::Fields::taxId)
+            definitions::Composition::Candidates_t::Columns::taxId.AlignHorizontallyTo(
+                FormComposition::composition.GetHorizontalRange(definitions::Composition::Form_t::Fields::taxId)
             ),
-            definitions::Personnel::Columns::positionCode.AlignHorizontallyTo(
-                FormComposition::composition.GetHorizontalRange(definitions::Personnel::Fields::positionCode)
+            definitions::Composition::Candidates_t::Columns::positionCode.AlignHorizontallyTo(
+                FormComposition::composition.GetHorizontalRange(definitions::Composition::Form_t::Fields::positionCode)
             ),
-            definitions::Personnel::Columns::position.AlignHorizontallyTo(
-                FormComposition::composition.GetHorizontalRange(definitions::Personnel::Fields::positionTitle)
+            definitions::Composition::Candidates_t::Columns::position.AlignHorizontallyTo(
+                FormComposition::composition.GetHorizontalRange(definitions::Composition::Form_t::Fields::positionTitle)
             ),
-            definitions::Personnel::Columns::reportRank.AlignHorizontallyTo(
-                FormComposition::composition.GetHorizontalRange(definitions::Personnel::Fields::reportRank)
+            definitions::Composition::Candidates_t::Columns::reportRank.AlignHorizontallyTo(
+                FormComposition::composition.GetHorizontalRange(definitions::Composition::Form_t::Fields::reportRank)
             ),
-            definitions::Personnel::Columns::reportName.AlignHorizontallyTo(
-                FormComposition::composition.GetHorizontalRange(definitions::Personnel::Fields::reportName)
+            definitions::Composition::Candidates_t::Columns::reportName.AlignHorizontallyTo(
+                FormComposition::composition.GetHorizontalRange(definitions::Composition::Form_t::Fields::reportName)
             ),
-            definitions::Personnel::Columns::reportPositionCode.AlignHorizontallyTo(
-                FormComposition::composition.GetHorizontalRange(definitions::Personnel::Fields::reportPositionCode)
+            definitions::Composition::Candidates_t::Columns::reportPositionCode.AlignHorizontallyTo(
+                FormComposition::composition.GetHorizontalRange(definitions::Composition::Form_t::Fields::reportPositionCode)
             ),
             incomingNumber.AlignHorizontallyTo(
-                FormComposition::composition.GetHorizontalRange(definitions::Personnel::Fields::incomingNumber)
+                FormComposition::composition.GetHorizontalRange(definitions::Composition::Form_t::Fields::incomingNumber)
             ),
             incomingDate.AlignHorizontallyTo(
-                FormComposition::composition.GetHorizontalRange(definitions::Personnel::Fields::incomingDate)
+                FormComposition::composition.GetHorizontalRange(definitions::Composition::Form_t::Fields::incomingDate)
             ),
             documentType.AlignHorizontallyTo(
                 FormComposition::composition.GetHorizontalRange(enums::GroupId::Form, definitions::Event::Fields::documentType)
