@@ -3,6 +3,7 @@
 
 #include "UnitOffice/PersonalEventsBuilder.Core/Presentation/Table/TableColumnLayoutDesc.h"
 #include "UnitOffice/PersonalEventsBuilder.Core/Framework/Grid/GridCompositor.h"
+#include "UnitOffice/PersonalEventsBuilder.Core/Udk/Pipeline/Ports.h"
 
 #include <string_view>
 #include <array>
@@ -76,11 +77,11 @@ namespace unitoffice::personaleventsbuilder::core::definitions::nodes {
         };
 
         struct Inputs {
-            static constexpr auto inCandidate = contracts::IPersonal{ .entity = Entities::candidate };
+            static constexpr auto inCandidate = udk::pipeline::Input<contracts::IPersonal>(Entities::candidate);
         };
 
         struct Outputs {
-            static constexpr auto outCandidate = contracts::IPersonal{ .entity = Entities::candidate };
+            static constexpr auto outCandidate = udk::pipeline::Output<contracts::IPersonal>(Entities::candidate);
         };
     };
 }

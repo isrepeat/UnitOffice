@@ -5,6 +5,7 @@
 #include "../../Sources/PersonalEventsBuilder.Core/Definitions/Hospitals.p.h"
 #include "../../Sources/PersonalEventsBuilder.Core/Definitions/Positions.p.h"
 #include "../../Sources/PersonalEventsBuilder.Core/Definitions/Names.p.h"
+#include "../../Sources/PersonalEventsBuilder.Core/Search/CandidateRows.p.h"
 #include "../../Sources/PersonalEventsBuilder.Core/Definitions/Ranks.p.h"
 
 #include <stdexcept>
@@ -39,8 +40,15 @@ namespace unitoffice::personaleventsbuilder::core::definitions::tests {
     using Personnel_t = nodes::Personnel;
     using Columns_t = Personnel_t::Source::Columns;
     inline constexpr dt::TransferEntityDesc<data::Personal> authorEntity{};
-    inline constexpr auto inAuthor = contracts::IPersonal{ authorEntity };
-    using LoadAuthor_t = framework::pipeline::Connect<Personnel_t::Outputs::outPersonal, connections::ReadAuthor, inAuthor>;
+    inline constexpr auto inAuthor = pipeline::Input<contracts::IPersonal>(authorEntity);
+    inline constexpr auto loadAuthor = pipeline::Pipeline{
+        [](pipeline::Flow& flow) {
+            flow
+                .Node<void, contracts::IPersonalSource>(Composition::nodePersonnel.outRow)
+                .Node<contracts::IPersonalSource, contracts::IPersonal>(Composition::nodePersonnel.readAuthor)
+                .Node<contracts::IPersonal, void>(inAuthor);
+        }
+    }.Between(Composition::nodePersonnel.outRow, inAuthor);
     using Rows_t = Personnel_t::Source::Rows;
 
     template<class TDefinition>
@@ -55,24 +63,42 @@ namespace unitoffice::personaleventsbuilder::core::definitions::tests {
     }
 
     void CheckPersonalPipeline() {
-        using DirectImport_t = framework::pipeline::Connect<
-            Personnel_t::Outputs::outPersonal,
-            connections::ReadPersonal,
-            nodes::Draft::Inputs::inReportAuthor
-        >;
+        constexpr auto directImport = pipeline::Pipeline{
+            [](pipeline::Flow& flow) {
+                flow
+                    .Node<void, contracts::IPersonalSource>(Composition::nodePersonnel.outRow)
+                    .Node<contracts::IPersonalSource, contracts::IPersonal>(Composition::nodePersonnel.readPersonal)
+                    .Node<contracts::IPersonal, void>(Composition::nodeDraft.inReportAuthor);
+            }
+        }.Between(Composition::nodePersonnel.outRow, Composition::nodeDraft.inReportAuthor);
 
-        static_assert(contracts::concepts::PersonalEntity<decltype(nodes::Draft::Entities::reportAuthor)>);
-        static_assert(!contracts::concepts::PersonalEntity<decltype(nodes::Draft::Entities::report)>);
-        static_assert(&DirectImport_t::target.Root() == &nodes::Draft::Entities::draft);
+        static_assert(pipeline::concepts::Compatible<contracts::IPersonal, decltype(nodes::Draft::Entities::reportAuthor)>);
+        static_assert(!pipeline::concepts::Compatible<contracts::IPersonal, decltype(nodes::Draft::Entities::report)>);
+        static_assert(&directImport.Target().Root() == &nodes::Draft::Entities::draft);
 
         using Table_t = excel::core::Table<std::wstring>;
         const auto table = Table_t::st_FromRows(
             { L"position", L"rank", L"fullName", L"taxId", L"positionCode" },
             { { L"Engineer", L"Major", L"Taylor", L"00123", L"42" } }
         );
+        using Pipeline_t = Composition::Pipeline_t;
+        const auto candidates = search::CandidateRows<Pipeline_t>::Read(table);
+        assert(candidates.size() == 1 && candidates.front().taxId == L"00123");
+        data::EventData selected{};
+        selected.report.author.taxId = L"unchanged";
+        Pipeline_t::Visit(Composition::Form_t::Fields::name.regionId, [&](auto route) {
+            route.apply.Execute(candidates.front(), selected);
+        });
+        assert(selected.person.taxId == L"00123" && selected.report.author.taxId == L"unchanged");
+        selected.person.taxId = L"retained";
+        Pipeline_t::Visit(Composition::Form_t::Fields::reportName.regionId, [&](auto route) {
+            route.apply.Execute(candidates.front(), selected);
+        });
+        assert(selected.person.taxId == L"retained" && selected.report.author.taxId == L"00123");
+
         data::EventData eventData{};
         eventData.person.taxId = L"original";
-        DirectImport_t::Execute(table, eventData, 0);
+        directImport.Execute(table.RowAt(0), eventData);
         const auto& author = eventData.report.author;
         assert(eventData.person.taxId == L"original");
         assert(author.fullName.nominative == L"Taylor" && author.rank.nominative == L"Major");
@@ -84,7 +110,7 @@ namespace unitoffice::personaleventsbuilder::core::definitions::tests {
             { { L"Captain", L"Smith", L"77777", L"99" } }
         );
         try {
-            DirectImport_t::Execute(incomplete, eventData, 0);
+            directImport.Execute(incomplete.RowAt(0), eventData);
             assert(false);
         } catch (const std::out_of_range&) {
             assert(author.fullName.nominative == L"Taylor" && author.rank.nominative == L"Major");
@@ -194,7 +220,7 @@ namespace unitoffice::personaleventsbuilder::core::definitions::tests {
 
         // Дополнительная колонка и перестановка заголовков не меняют передачу.
         data::Personal author{};
-        LoadAuthor_t::Execute(table, author, 0);
+        loadAuthor.Execute(table.RowAt(0), author);
         assert(author.fullName.nominative == L"Петренко" && author.rank.nominative == L"майор" && author.taxId == L"00456");
 
         // Отсутствующие и неоднозначные заголовки проверяются при обращении.
@@ -236,7 +262,7 @@ namespace unitoffice::personaleventsbuilder::core::definitions::tests {
 
         // Проверяем выбор строки при построении транзакции.
         data::Personal author{};
-        LoadAuthor_t::Execute(table, author, 1);
+        loadAuthor.Execute(table.RowAt(1), author);
         assert(author.fullName.nominative == L"Петренко" && author.rank.nominative == L"майор" && author.taxId == L"00456");
 
         // Отсутствие третьей колонки откатывает первые две записи.
@@ -245,7 +271,7 @@ namespace unitoffice::personaleventsbuilder::core::definitions::tests {
             { { L"Іваненко", L"солдат" } }
         );
         try {
-            LoadAuthor_t::Execute(incomplete, author, 0);
+            loadAuthor.Execute(incomplete.RowAt(0), author);
             assert(false);
         } catch (const std::out_of_range&) {
             assert(author.fullName.nominative == L"Петренко" && author.rank.nominative == L"майор" && author.taxId == L"00456");

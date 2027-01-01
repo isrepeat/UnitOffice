@@ -53,12 +53,12 @@ namespace unitoffice::personaleventsbuilder::core::definitions::nodes {
             };
             static constexpr Grid_t::Item_t incomingNumber = form::FormFieldLayoutDesc{
                 .caption = L"Tr_Field_incoming_number",
-                .value = TOutputs::outReport / &data::Report::incomingNumber,
+                .value = TOutputs::outReport.entity / &data::Report::incomingNumber,
                 .regionId = enums::RegionId::FieldIncomingNumber,
             };
             static constexpr Grid_t::Item_t incomingDate = form::FormFieldLayoutDesc{
                 .caption = L"Tr_Field_incoming_date",
-                .value = TOutputs::outReport / &data::Report::incomingDate,
+                .value = TOutputs::outReport.entity / &data::Report::incomingDate,
                 .regionId = enums::RegionId::FieldIncomingDate,
             };
         };

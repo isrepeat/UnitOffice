@@ -221,6 +221,18 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Udk\Operations\OperationManager.h">
       <__UniversalDevKitFilter>Udk\Operations</__UniversalDevKitFilter>
     </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Udk\Pipeline\Module.h">
+      <__UniversalDevKitFilter>Udk\Pipeline</__UniversalDevKitFilter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Udk\Pipeline\Pipeline.h">
+      <__UniversalDevKitFilter>Udk\Pipeline</__UniversalDevKitFilter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Udk\Pipeline\Ports.h">
+      <__UniversalDevKitFilter>Udk\Pipeline</__UniversalDevKitFilter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Udk\Pipeline\Task.h">
+      <__UniversalDevKitFilter>Udk\Pipeline</__UniversalDevKitFilter>
+    </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Configuration\Configuration.p.h">
       <__UniversalDevKitFilter>Configuration</__UniversalDevKitFilter>
     </ClInclude>
@@ -238,12 +250,6 @@
     </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Definitions\Composition.p.h">
       <__UniversalDevKitFilter>Definitions</__UniversalDevKitFilter>
-    </ClInclude>
-    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Definitions\Connections\ApplyPersonal.p.h">
-      <__UniversalDevKitFilter>Definitions\Connections</__UniversalDevKitFilter>
-    </ClInclude>
-    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Definitions\Connections\ReadPersonal.p.h">
-      <__UniversalDevKitFilter>Definitions\Connections</__UniversalDevKitFilter>
     </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Definitions\Contracts\IPersonal.p.h">
       <__UniversalDevKitFilter>Definitions\Contracts</__UniversalDevKitFilter>
@@ -277,6 +283,9 @@
     </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Definitions\Nodes\Personnel.p.h">
       <__UniversalDevKitFilter>Definitions\Nodes</__UniversalDevKitFilter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Definitions\Operators\ReadPersonal.p.h">
+      <__UniversalDevKitFilter>Definitions\Operators</__UniversalDevKitFilter>
     </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Definitions\Positions.p.h">
       <__UniversalDevKitFilter>Definitions</__UniversalDevKitFilter>

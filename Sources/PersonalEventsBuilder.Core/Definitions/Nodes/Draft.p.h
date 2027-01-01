@@ -1,6 +1,8 @@
 #pragma once
 #include "../Contracts/IPersonal.p.h"
 
+#include "UnitOffice/PersonalEventsBuilder.Core/Udk/Pipeline/Ports.h"
+
 namespace unitoffice::personaleventsbuilder::core::definitions::nodes {
     namespace dt = datatransfer::core;
 
@@ -13,14 +15,14 @@ namespace unitoffice::personaleventsbuilder::core::definitions::nodes {
         };
 
         struct Inputs {
-            static constexpr auto inPerson = contracts::IPersonal{ .entity = Entities::person };
-            static constexpr auto inReportAuthor = contracts::IPersonal{ .entity = Entities::reportAuthor };
+            static constexpr auto inPerson = udk::pipeline::Input<contracts::IPersonal>(Entities::person);
+            static constexpr auto inReportAuthor = udk::pipeline::Input<contracts::IPersonal>(Entities::reportAuthor);
         };
 
         struct Outputs {
-            static constexpr auto outPerson = contracts::IPersonal{ .entity = Entities::person };
-            static constexpr auto outReportAuthor = contracts::IPersonal{ .entity = Entities::reportAuthor };
-            static constexpr auto& outReport = Entities::report;
+            static constexpr auto outPerson = udk::pipeline::Output<contracts::IPersonal>(Entities::person);
+            static constexpr auto outReportAuthor = udk::pipeline::Output<contracts::IPersonal>(Entities::reportAuthor);
+            static constexpr auto outReport = udk::pipeline::Output<contracts::IReport>(Entities::report);
         };
     };
 }

@@ -7,10 +7,10 @@
     <Filter Include="Data" />
     <Filter Include="Data\Events" />
     <Filter Include="Definitions" />
-    <Filter Include="Definitions\Connections" />
     <Filter Include="Definitions\Contracts" />
     <Filter Include="Definitions\Events" />
     <Filter Include="Definitions\Nodes" />
+    <Filter Include="Definitions\Operators" />
     <Filter Include="Definitions\Templates" />
     <Filter Include="Enums" />
     <Filter Include="Events" />
@@ -39,6 +39,7 @@
     <Filter Include="Udk\Helpers" />
     <Filter Include="Udk\Helpers\Text" />
     <Filter Include="Udk\Operations" />
+    <Filter Include="Udk\Pipeline" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Configuration\Configuration.p.cpp">
@@ -271,6 +272,18 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Udk\Operations\OperationManager.h">
       <Filter>Udk\Operations</Filter>
     </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Udk\Pipeline\Module.h">
+      <Filter>Udk\Pipeline</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Udk\Pipeline\Pipeline.h">
+      <Filter>Udk\Pipeline</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Udk\Pipeline\Ports.h">
+      <Filter>Udk\Pipeline</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Udk\Pipeline\Task.h">
+      <Filter>Udk\Pipeline</Filter>
+    </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Projects\!Generated\Includes\UnitOffice\PersonalEventsBuilder.Core\Export.g.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Configuration\Configuration.p.h">
       <Filter>Configuration</Filter>
@@ -289,12 +302,6 @@
     </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Definitions\Composition.p.h">
       <Filter>Definitions</Filter>
-    </ClInclude>
-    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Definitions\Connections\ApplyPersonal.p.h">
-      <Filter>Definitions\Connections</Filter>
-    </ClInclude>
-    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Definitions\Connections\ReadPersonal.p.h">
-      <Filter>Definitions\Connections</Filter>
     </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Definitions\Contracts\IPersonal.p.h">
       <Filter>Definitions\Contracts</Filter>
@@ -328,6 +335,9 @@
     </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Definitions\Nodes\Personnel.p.h">
       <Filter>Definitions\Nodes</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Definitions\Operators\ReadPersonal.p.h">
+      <Filter>Definitions\Operators</Filter>
     </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Definitions\Positions.p.h">
       <Filter>Definitions</Filter>

@@ -72,9 +72,8 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
     void Workspace::ApplyCandidate(std::size_t index) {
         const auto& candidate = this->candidates.at(index);
         Pipeline_t::Visit(this->searchField, [&](auto route) {
-            using Apply_t = typename decltype(route)::Apply_t;
             this->eventDraft->Edit([&](data::EventData& eventData) {
-                Apply_t::Execute(candidate, eventData);
+                route.apply.Execute(candidate, eventData);
             });
         });
     }

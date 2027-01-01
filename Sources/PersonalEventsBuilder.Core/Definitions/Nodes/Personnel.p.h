@@ -2,7 +2,9 @@
 #include <UnitOffice/Excel.Core/Query.h>
 
 #include "../../Configuration/Configuration.p.h"
-#include "../Contracts/IPersonalSource.p.h"
+#include "../Operators/ReadPersonal.p.h"
+
+#include "UnitOffice/PersonalEventsBuilder.Core/Udk/Pipeline/Ports.h"
 
 namespace unitoffice::personaleventsbuilder::core::definitions::nodes {
     namespace dt = datatransfer::core;
@@ -71,19 +73,16 @@ namespace unitoffice::personaleventsbuilder::core::definitions::nodes {
 
         struct Entities {
             static constexpr dt::TransferEntityDesc<excel::core::Table<std::wstring>> table{};
+            static constexpr dt::TransferEntityDesc<contracts::IPersonalSource::Value_t> row{};
+        };
+
+        struct Operations {
+            static constexpr operators::ReadPersonal<Source::Columns> readPersonal{};
+            static constexpr operators::ReadPersonal<Source::Columns, false> readAuthor{};
         };
 
         struct Outputs {
-            static constexpr auto outPersonal = contracts::IPersonalSource{
-                .table = Entities::table,
-                .columns = {
-                    .fullName = Source::Columns::fullName,
-                    .rank = Source::Columns::rank,
-                    .taxId = Source::Columns::taxId,
-                    .positionCode = Source::Columns::positionCode,
-                    .position = Source::Columns::position,
-                },
-            };
+            static constexpr auto outRow = udk::pipeline::Output<contracts::IPersonalSource>(Entities::row);
         };
     };
 }
