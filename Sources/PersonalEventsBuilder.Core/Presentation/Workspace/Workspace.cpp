@@ -1,7 +1,6 @@
 #include "UnitOffice/PersonalEventsBuilder.Core/Presentation/Workspace/Workspace.h"
 
-#include "../../Definitions/Composition.p.h"
-#include "../../Search/CandidateRows.p.h"
+#include "../../Pipelines/SearchCandidatesPipeline.p.h"
 
 #include "Composition/CandidatesTableComposition.p.h"
 #include "Composition/FormComposition.p.h"
@@ -12,22 +11,47 @@
 #include <vector>
 
 namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
-    using Pipeline_t = definitions::Composition::Pipeline_t;
-
     namespace details {
-        constexpr layout::RegionKey candidatesKey{ { enums::GroupId::Candidates }, enums::RegionId::CandidatesTable };
+        struct SearchSession {
+            pipelines::SearchCandidatesPipeline searchCandidatesPipeline;
+            udk::async::CoTask<void> coTask;
+
+            SearchSession(
+                layout::GroupLayout& groupLayout,
+                data::EventDraft& eventDraft,
+                definitions::contracts::ISearchRequest::Value_t searchRequest
+            )
+                : searchCandidatesPipeline{ groupLayout, eventDraft }
+                , coTask{ udk::pipeline::Value<definitions::contracts::ISearchRequest>{ std::move(searchRequest) }
+                    .Node<definitions::contracts::ISearchRequest, void>(this->searchCandidatesPipeline) } {
+            }
+
+            void Check() {
+                if (this->coTask.Done()) {
+                    this->coTask.Result();
+                }
+            }
+        };
     } // namespace details
+
+    struct Workspace::CandidateState {
+        layout::GroupLayout groupLayout;
+        std::shared_ptr<data::EventDraft> eventDraft;
+        std::shared_ptr<details::SearchSession> pendingSearchSession;
+        std::shared_ptr<details::SearchSession> displayedSearchSession;
+    };
 
     Workspace::Workspace(const EventModeDefinition& eventModeDefinition, data::EventData eventData)
         : formLayout{ layout::GroupLayout::st_Create(composition::FormComposition::composition, eventModeDefinition.formGroups) }
-        , candidatesTableLayout{ layout::GroupLayout::st_Create(
+        , candidateState{ std::make_shared<CandidateState>(layout::GroupLayout::st_Create(
             composition::CandidatesTableComposition::composition,
             eventModeDefinition.candidatesTableGroups,
             this->formLayout.GetLayoutData()
-        ) } {
+        )) } {
         // Некоторые режимы сразу создают дополнительные строки документов.
         eventData.documents.resize(static_cast<std::size_t>(std::ranges::count(eventModeDefinition.formGroups, enums::GroupId::FormExDocument)));
         this->eventDraft = std::make_shared<data::EventDraft>(std::move(eventData));
+        this->candidateState->eventDraft = this->eventDraft;
         this->BindFields();
     }
 
@@ -48,34 +72,45 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
         });
     }
 
-    void Workspace::UpdateCandidates(std::shared_ptr<const excel::core::Table<std::wstring>> data, enums::RegionId searchField) {
-        if (!data) {
-            throw std::invalid_argument("Missing candidates");
-        }
+    Workspace::SearchRequest Workspace::PrepareSearch(enums::RegionId searchField, std::wstring text) {
+        auto searchSession = std::make_shared<details::SearchSession>(
+            this->candidateState->groupLayout,
+            *this->eventDraft,
+            definitions::contracts::ISearchRequest::Value_t{ searchField, std::move(text) }
+        );
+        searchSession->coTask.Start();
+        searchSession->Check();
+        auto query = searchSession->searchCandidatesPipeline.TakeQuery();
+        this->candidateState->pendingSearchSession = searchSession;
+        return {
+            query.column,
+            std::move(query.text),
+            [weakCandidateState = std::weak_ptr{ this->candidateState }, weakSearchSession = std::weak_ptr{ searchSession }](Table_t personnelTable) {
+                const auto activeCandidateState = weakCandidateState.lock();
+                const auto currentSearchSession = weakSearchSession.lock();
+                if (!activeCandidateState || !currentSearchSession || activeCandidateState->pendingSearchSession != currentSearchSession) {
+                    return;
+                }
+                activeCandidateState->pendingSearchSession.reset();
+                currentSearchSession->searchCandidatesPipeline.SetResults(std::move(personnelTable));
+                currentSearchSession->Check();
+                activeCandidateState->displayedSearchSession = currentSearchSession;
+            }
+        };
+    }
 
-        // Проекция и применение используют один результат переноса.
-        auto rows = search::CandidateRows<Pipeline_t>::Read(*data);
-        auto& table = this->candidatesTableLayout.GetContent<content::TableContent>(details::candidatesKey);
-        Pipeline_t::Visit(searchField, [&](auto route) {
-            composition::CandidatesTableComposition::candidates.SetRows(
-                table,
-                Pipeline_t::candidate,
-                rows,
-                route.columns
-            );
-        });
-        this->searchField = searchField;
-        this->candidates = std::move(rows);
-        this->candidatesTableLayout.Arrange();
+    void Workspace::UpdateCandidates(Table_t personnelTable, enums::RegionId searchField) {
+        this->PrepareSearch(searchField).apply(std::move(personnelTable));
     }
 
     void Workspace::ApplyCandidate(std::size_t index) {
-        const auto& candidate = this->candidates.at(index);
-        Pipeline_t::Visit(this->searchField, [&](auto route) {
-            this->eventDraft->Edit([&](data::EventData& eventData) {
-                route.apply.Execute(candidate, eventData);
-            });
-        });
+        const auto activeCandidateState = this->candidateState;
+        const auto searchSession = activeCandidateState->displayedSearchSession;
+        if (!searchSession) {
+            throw std::out_of_range("Candidate index");
+        }
+        searchSession->searchCandidatesPipeline.Select(index);
+        searchSession->Check();
     }
 
     data::EventData Workspace::GetFormValues() const {
@@ -89,7 +124,7 @@ namespace unitoffice::personaleventsbuilder::core::presentation::workspace {
     WorkspaceLayoutData Workspace::GetLayoutData() const & {
         return {
             this->formLayout.GetLayoutData(),
-            this->candidatesTableLayout.GetLayoutData(),
+            this->candidateState->groupLayout.GetLayoutData(),
         };
     }
 

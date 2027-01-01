@@ -25,6 +25,7 @@
     <Filter Include="Framework\Grid\Layout" />
     <Filter Include="Framework\Pipeline" />
     <Filter Include="Modes" />
+    <Filter Include="Pipelines" />
     <Filter Include="Presentation" />
     <Filter Include="Presentation\Content" />
     <Filter Include="Presentation\Form" />
@@ -39,6 +40,7 @@
     <Filter Include="Udk\Helpers" />
     <Filter Include="Udk\Helpers\Text" />
     <Filter Include="Udk\Operations" />
+    <Filter Include="Udk\Async" />
     <Filter Include="Udk\Pipeline" />
   </ItemGroup>
   <ItemGroup>
@@ -51,6 +53,12 @@
     </ClCompile>
     <ClCompile Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Modes\EventModeCatalog.cpp">
       <Filter>Modes</Filter>
+    </ClCompile>
+    <ClCompile Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Pipelines\ReadCandidatesPipeline.p.cpp">
+      <Filter>Pipelines</Filter>
+    </ClCompile>
+    <ClCompile Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Pipelines\SearchCandidatesPipeline.p.cpp">
+      <Filter>Pipelines</Filter>
     </ClCompile>
     <ClCompile Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Presentation\Layout\GroupLayout.cpp">
       <Filter>Presentation\Layout</Filter>
@@ -272,6 +280,9 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Udk\Operations\OperationManager.h">
       <Filter>Udk\Operations</Filter>
     </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Udk\Async\CoEvent.h">
+      <Filter>Udk\Async</Filter>
+    </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Udk\Pipeline\Module.h">
       <Filter>Udk\Pipeline</Filter>
     </ClInclude>
@@ -281,8 +292,8 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Udk\Pipeline\Ports.h">
       <Filter>Udk\Pipeline</Filter>
     </ClInclude>
-    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Udk\Pipeline\Task.h">
-      <Filter>Udk\Pipeline</Filter>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Includes\PersonalEventsBuilder.Core\UnitOffice\PersonalEventsBuilder.Core\Udk\Async\CoTask.h">
+      <Filter>Udk\Async</Filter>
     </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Projects\!Generated\Includes\UnitOffice\PersonalEventsBuilder.Core\Export.g.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Configuration\Configuration.p.h">
@@ -302,6 +313,9 @@
     </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Definitions\Composition.p.h">
       <Filter>Definitions</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Definitions\Contracts\CandidateSearch.p.h">
+      <Filter>Definitions\Contracts</Filter>
     </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Definitions\Contracts\IPersonal.p.h">
       <Filter>Definitions\Contracts</Filter>
@@ -366,6 +380,12 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Framework\Pipeline\Connect.p.h">
       <Filter>Framework\Pipeline</Filter>
     </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Pipelines\ReadCandidatesPipeline.p.h">
+      <Filter>Pipelines</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Pipelines\SearchCandidatesPipeline.p.h">
+      <Filter>Pipelines</Filter>
+    </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Presentation\Form\FormButtonLayoutDesc.p.h">
       <Filter>Presentation\Form</Filter>
     </ClInclude>
@@ -383,12 +403,6 @@
     </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Preview\RenderContext.p.h">
       <Filter>Preview</Filter>
-    </ClInclude>
-    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Search\CandidatePipeline.p.h">
-      <Filter>Search</Filter>
-    </ClInclude>
-    <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Search\CandidateRows.p.h">
-      <Filter>Search</Filter>
     </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\..\..\..\..\Sources\PersonalEventsBuilder.Core\Search\SearchField.p.h">
       <Filter>Search</Filter>

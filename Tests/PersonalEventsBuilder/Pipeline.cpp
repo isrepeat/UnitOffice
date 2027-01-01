@@ -1,8 +1,11 @@
 #include "UnitOffice/PersonalEventsBuilder.Core/Udk/Pipeline/Pipeline.h"
+#include "UnitOffice/PersonalEventsBuilder.Core/Udk/Async/CoEvent.h"
 
 #include <cassert>
+#include <vector>
 
 namespace pipeline = unitoffice::personaleventsbuilder::core::udk::pipeline;
+namespace async = unitoffice::personaleventsbuilder::core::udk::async;
 namespace dt = unitoffice::datatransfer::core;
 
 namespace {
@@ -42,7 +45,7 @@ namespace {
         };
 
         struct Operations {
-            static constexpr auto calculateAspectRatio = [](const Size& size) {
+            static constexpr auto opCalculateAspectRatio = [](const Size& size) {
                 return static_cast<double>(size.width) / size.height;
             };
         };
@@ -72,7 +75,7 @@ namespace {
         };
 
         struct Operations {
-            static constexpr auto scale = [](const Size& size) {
+            static constexpr auto opScale = [](const Size& size) {
                 return Size{ size.width / 4, size.height / 4 };
             };
         };
@@ -102,46 +105,80 @@ namespace {
     constexpr pipeline::Module<Minimap> minimap{};
     constexpr pipeline::Module<UI> ui{};
 
-    using Flow_t = pipeline::Flow;
     using SizeValue_t = pipeline::Value<ISize>;
 
-    constexpr auto updateCamera = pipeline::Pipeline{
-        [](SizeValue_t size) {
+    struct UpdateCameraPipeline : pipeline::Pipeline<ISize, void> {
+        Projection projection{};
+        double ratio{};
+
+        void Execute(SizeValue_t size) {
             size.Node<ISize, IAspectRatio>(
-                viewport.inSize,
-                viewport.calculateAspectRatio,
-                viewport.outAspectRatio
-            ).Node<IAspectRatio, void>(camera.inAspectRatio);
+                viewport.inSize >> this->projection,
+                viewport.opCalculateAspectRatio,
+                this->projection >> viewport.outAspectRatio
+            ).Node<IAspectRatio, void>(camera.inAspectRatio >> this->ratio);
         }
     };
 
-    constexpr auto layout = pipeline::Pipeline{
-        [](Flow_t& flow) {
-            const auto size = flow.Node<void, ISize>(window.outSize);
-            size.Node<ISize, void>(updateCamera);
+    struct LayoutPipeline : pipeline::Pipeline<void, pipeline::Inputs<ISize, ISize>> {
+        using MyBase_t = pipeline::Pipeline<void, pipeline::Inputs<ISize, ISize>>;
+
+        Size sourceSize{};
+        Size scaledSize{};
+        Size displayedSize{};
+        UpdateCameraPipeline updateCameraPipeline;
+
+        pipeline::Value<MyBase_t::Output_t> Execute() {
+            const auto size = pipeline::Node<void, ISize>(this->sourceSize >> window.outSize);
+            size.Node<ISize, void>(this->updateCameraPipeline);
             const auto mini = size.Node<ISize, ISize>(
-                minimap.inSize,
-                minimap.scale,
-                minimap.outSize
+                minimap.inSize >> this->scaledSize,
+                minimap.opScale,
+                this->scaledSize >> minimap.outSize
             );
-            mini.Node<ISize, void>(ui.inSize);
-            return flow.Join(size, mini);
+            mini.Node<ISize, void>(ui.inSize >> this->displayedSize);
+            return pipeline::Join(size, mini);
         }
     };
 
     template<class TValue>
-    concept AcceptsRatio = requires(TValue value) {
-        value.template Node<IAspectRatio, void>(camera.inAspectRatio);
+    concept AcceptsRatio = requires(TValue value, double& ratio) {
+        value.template Node<IAspectRatio, void>(camera.inAspectRatio >> ratio);
     };
 
     template<class TValue>
-    concept AcceptsOutputAsInput = requires(TValue value) {
-        value.template Node<ISize, void>(window.outSize);
+    concept AcceptsOutputAsInput = requires(TValue value, Size& size) {
+        value.template Node<ISize, void>(size >> window.outSize);
     };
 
     static_assert(!AcceptsRatio<SizeValue_t>);
     static_assert(!AcceptsOutputAsInput<SizeValue_t>);
     static_assert(AcceptsRatio<pipeline::Value<IAspectRatio>>);
+
+    struct ScaleAsyncPipeline : pipeline::Pipeline<ISize, ISize> {
+        async::CoEvent<int> divisorCoEvent;
+
+        async::CoTask<SizeValue_t> Execute(SizeValue_t size) {
+            const int factor = co_await this->divisorCoEvent;
+            size.data.width /= factor;
+            size.data.height /= factor;
+            co_return size;
+        }
+    };
+
+    struct WrongResultPipeline : pipeline::Pipeline<ISize, void> {
+        int Execute(SizeValue_t) const;
+    };
+
+    template<class TPipeline>
+    concept CanUpdate = requires(SizeValue_t size, TPipeline& pipeline) {
+        size.Node<ISize, void>(pipeline);
+    };
+
+    static_assert(CanUpdate<UpdateCameraPipeline>);
+    static_assert(!CanUpdate<WrongResultPipeline>);
+    static_assert(!CanUpdate<LayoutPipeline>);
+    static_assert(!CanUpdate<ScaleAsyncPipeline>);
 
     enum class Mode { Main, Mini, Both, Cancel };
 
@@ -179,30 +216,38 @@ namespace {
     };
 
     constexpr pipeline::Module<Selector> selector{};
-    constexpr auto resize = pipeline::Pipeline{
-        [](Flow_t& flow, Selection& selection) -> pipeline::Task<void> {
-            const auto size = flow.Node<void, ISize>(window.outSize);
-            const auto select = [&selection](const Size& preview) -> pipeline::Task<Mode> {
-                const auto mode = co_await selection;
-                assert(preview.width == 800);
+    struct ResizePipeline : pipeline::Pipeline<void, void> {
+        Size sourceSize{ 800, 400 };
+        Size previewSize{};
+        Size scaledSize{};
+        Size displayedSize{};
+        Mode selectedMode{};
+        UpdateCameraPipeline updateCameraPipeline;
+        Selection selection;
+
+        async::CoTask<void> Execute() {
+            const auto size = pipeline::Node<void, ISize>(this->sourceSize >> window.outSize);
+            const auto select = [this](const Size& inputSize) -> async::CoTask<Mode> {
+                const auto mode = co_await this->selection;
+                assert(inputSize.width == 800);
                 co_return mode;
             };
             const auto mode = co_await size.Node<ISize, IMode>(
-                selector.inSize,
+                selector.inSize >> this->previewSize,
                 select,
-                selector.outMode
+                this->selectedMode >> selector.outMode
             );
             switch (mode.data) {
                 case Mode::Both:
                 case Mode::Main:
-                    size.Node<ISize, void>(updateCamera);
+                    size.Node<ISize, void>(this->updateCameraPipeline);
                     if (mode.data == Mode::Main) {
                         co_return;
                     }
                     [[fallthrough]];
                 case Mode::Mini:
-                    size.Node<ISize, ISize>(minimap.inSize, minimap.scale, minimap.outSize)
-                        .Node<ISize, void>(ui.inSize);
+                    size.Node<ISize, ISize>(minimap.inSize >> this->scaledSize, minimap.opScale, this->scaledSize >> minimap.outSize)
+                        .Node<ISize, void>(ui.inSize >> this->displayedSize);
                     break;
                 case Mode::Cancel:
                     co_return;
@@ -210,90 +255,97 @@ namespace {
         }
     };
 
-    constexpr auto retry = pipeline::Pipeline{
-        [](Flow_t& flow, int& attempts) -> pipeline::Task<void> {
-            const auto render = [&attempts]() -> pipeline::Task<double> {
-                if (++attempts == 1) {
+    struct RetryPipeline : pipeline::Pipeline<void, void> {
+        double ratio{};
+        int attempts{};
+
+        async::CoTask<void> Execute() {
+            const auto render = [this]() -> async::CoTask<double> {
+                if (++this->attempts == 1) {
                     throw std::runtime_error("Device lost");
                 }
                 co_return 1.5;
             };
             for (;;) {
                 try {
-                    const auto ratio = co_await flow.Node<void, IAspectRatio>(render);
-                    ratio.Node<IAspectRatio, void>(camera.inAspectRatio);
+                    const auto ratio = co_await pipeline::Node<void, IAspectRatio>(render);
+                    ratio.Node<IAspectRatio, void>(camera.inAspectRatio >> this->ratio);
                     co_return;
                 } catch (const std::runtime_error&) {
-                    if (attempts > 1) {
+                    if (this->attempts > 1) {
                         throw;
                     }
                 }
 
-                co_await flow.Node<void, void>([]() -> pipeline::Task<void> { co_return; });
+                co_await pipeline::Node<void, void>([]() -> async::CoTask<void> { co_return; });
             }
         }
     };
 
     void CheckSelection(Mode mode) {
-        Flow_t flow;
-        Size size{ 800, 400 }, preview{}, scaled{}, mini{};
-        Projection projection{};
-        double ratio{};
-        Mode selected{};
-        flow.Bind(window.outSize, size);
-        flow.Bind(viewport.inSize, projection);
-        flow.Bind(camera.inAspectRatio, ratio);
-        flow.Bind(minimap.inSize, scaled);
-        flow.Bind(ui.inSize, mini);
-        flow.Bind(selector.inSize, preview);
-        flow.Bind(selector.outMode, selected);
-
-        Selection selection;
-        auto task = resize.Execute(flow, selection);
-        task.Start();
-        assert(!task.Done() && selection.pending && preview.width == 800);
-        assert(ratio == 0 && mini.width == 0);
-        size.width = 1600;
-        selection.Select(mode);
-        assert(task.Done());
-        task.Result();
-        assert(selected == mode);
-        assert(ratio == (mode == Mode::Main || mode == Mode::Both ? 2.0 : 0.0));
-        assert(mini.width == (mode == Mode::Mini || mode == Mode::Both ? 200 : 0));
+        ResizePipeline resizePipeline;
+        auto coTask = pipeline::Node<void, void>(resizePipeline);
+        coTask.Start();
+        assert(!coTask.Done() && resizePipeline.selection.pending && resizePipeline.previewSize.width == 800);
+        assert(resizePipeline.updateCameraPipeline.ratio == 0 && resizePipeline.displayedSize.width == 0);
+        resizePipeline.sourceSize.width = 1600;
+        resizePipeline.selection.Select(mode);
+        assert(coTask.Done());
+        coTask.Result();
+        assert(resizePipeline.selectedMode == mode);
+        assert(resizePipeline.updateCameraPipeline.ratio == (mode == Mode::Main || mode == Mode::Both ? 2.0 : 0.0));
+        assert(resizePipeline.displayedSize.width == (mode == Mode::Mini || mode == Mode::Both ? 200 : 0));
     }
 }
 
 int main() {
     const Size size{ 800, 400 };
-    Projection projection{};
-    double ratio{};
-    Size scaled{}, mini{};
-    Flow_t flow;
-    flow.Bind(window.outSize, size);
-    flow.Bind(viewport.inSize, projection);
-    flow.Bind(camera.inAspectRatio, ratio);
-    flow.Bind(minimap.inSize, scaled);
-    flow.Bind(ui.inSize, mini);
 
-    const auto sizes = layout.Execute(flow);
-    assert(projection.size.width == 800 && ratio == 2.0);
-    assert(mini.width == 200 && mini.height == 100);
+    const auto other = Size{ 320, 240 };
+    auto displayedSize = Size{};
+    pipeline::Node<void, ISize>(other >> window.outSize)
+        .Node<ISize, void>(ui.inSize >> displayedSize);
+    assert(displayedSize.width == 320 && displayedSize.height == 240);
+
+    const auto independent = pipeline::Join(
+        pipeline::Node<void, ISize>(size >> window.outSize),
+        pipeline::Node<void, ISize>(other >> window.outSize)
+    );
+    assert(std::get<0>(independent.data).width == 800 && std::get<1>(independent.data).width == 320);
+
+    ScaleAsyncPipeline scaleAsyncPipeline;
+    {
+        auto abandonedCoTask = pipeline::Node<void, ISize>(size >> window.outSize).Node<ISize, ISize>(scaleAsyncPipeline);
+        abandonedCoTask.Start();
+        assert(!abandonedCoTask.Done());
+    }
+    auto pendingCoTask = pipeline::Node<void, ISize>(size >> window.outSize).Node<ISize, ISize>(scaleAsyncPipeline);
+    pendingCoTask.Start();
+    scaleAsyncPipeline.divisorCoEvent.Send(2);
+    const auto half = pendingCoTask.Result();
+    assert(half.data.width == 400 && half.data.height == 200);
+
+    LayoutPipeline layoutPipeline;
+    layoutPipeline.sourceSize = size;
+    const auto sizes = pipeline::Node<void, LayoutPipeline::Output_t>(layoutPipeline);
+    assert(layoutPipeline.updateCameraPipeline.projection.size.width == 800 && layoutPipeline.updateCameraPipeline.ratio == 2.0);
+    assert(layoutPipeline.displayedSize.width == 200 && layoutPipeline.displayedSize.height == 100);
     assert(std::get<0>(sizes.data).width == 800 && std::get<1>(sizes.data).width == 200);
 
     const auto ratioValue = sizes.Node<pipeline::Inputs<ISize, ISize>, IAspectRatio>([](const auto& sizes) {
         return static_cast<double>(std::get<0>(sizes).width) / std::get<1>(sizes).width;
     });
-    std::vector<double> cameras(3);
+    auto cameras = std::vector<double>(3);
     for (auto& instance : cameras) {
-        ratioValue.Node<IAspectRatio, void>(pipeline::Instance{ camera.inAspectRatio, instance });
+        ratioValue.Node<IAspectRatio, void>(camera.inAspectRatio >> instance);
     }
     assert(cameras == std::vector<double>(3, 4.0));
 
-    int attempts = 0;
-    auto task = retry.Execute(flow, attempts);
-    task.Start();
-    task.Result();
-    assert(attempts == 2 && ratio == 1.5);
+    RetryPipeline retryPipeline;
+    auto coTask = pipeline::Node<void, void>(retryPipeline);
+    coTask.Start();
+    coTask.Result();
+    assert(retryPipeline.attempts == 2 && retryPipeline.ratio == 1.5);
 
     for (auto mode : { Mode::Main, Mode::Mini, Mode::Both, Mode::Cancel }) {
         CheckSelection(mode);

@@ -57,21 +57,16 @@ namespace unitoffice::personaleventsbuilder::core {
         enums::RegionId searchField,
         std::wstring text
     ) {
-        const auto* column = definitions::Composition::Pipeline_t::fields.FindColumn(searchField);
-        if (!column) {
-            throw std::invalid_argument("Unknown candidate search field");
-        }
         if (!this->sources.personnel) {
             throw std::logic_error("Personnel source is not loaded");
         }
+        auto searchRequest = this->GetWorkspace().PrepareSearch(searchField, std::move(text));
         return {
             operationManager.BeginOperation({ .operationTypeId = static_cast<int>(enums::OperationType::SearchCandidates), .cancellable = true }),
-            [table = this->sources.personnel, column = *column, text = std::move(text)](std::stop_token stopToken) {
+            [table = this->sources.personnel, column = searchRequest.column, text = std::move(searchRequest.text)](std::stop_token stopToken) {
                 return data::PersonnelSource::st_Find(*table, column, text, stopToken);
             },
-            [this, searchField](PersonnelTable_t table) {
-                this->GetWorkspace().UpdateCandidates(std::move(table), searchField);
-            },
+            std::move(searchRequest.apply),
         };
     }
 
@@ -121,6 +116,6 @@ namespace unitoffice::personaleventsbuilder::core {
     }
 
     bool EventBuilder::st_SupportsSearch(enums::RegionId regionId) noexcept {
-        return definitions::Composition::Pipeline_t::fields.Contains(regionId);
+        return definitions::Composition::fields.Contains(regionId);
     }
 }

@@ -77,8 +77,8 @@ namespace unitoffice::personaleventsbuilder::core::definitions::nodes {
         };
 
         struct Operations {
-            static constexpr operators::ReadPersonal<Source::Columns> readPersonal{};
-            static constexpr operators::ReadPersonal<Source::Columns, false> readAuthor{};
+            static constexpr operators::ReadPersonal<Source::Columns> opReadPersonal{};
+            static constexpr operators::ReadPersonal<Source::Columns, false> opReadAuthor{};
         };
 
         struct Outputs {

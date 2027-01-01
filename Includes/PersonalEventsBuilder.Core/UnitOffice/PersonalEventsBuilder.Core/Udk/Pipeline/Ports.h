@@ -21,16 +21,20 @@ namespace unitoffice::personaleventsbuilder::core::udk::pipeline {
     struct Port {
         using Contract_t = TContract;
         using Root_t = typename TEntity::Object_t;
+        using RootDesc_t = std::remove_pointer_t<decltype(dt::AsTransferPath(std::declval<const TEntity&>()).desc)>;
+
         const TEntity& entity;
 
-        constexpr const auto& Root() const {
+        constexpr const RootDesc_t& Root() const {
             return *dt::AsTransferPath(this->entity).desc;
         }
     };
 
     template<class TContract, class TEntity>
     struct OutputPort : Port<TContract, TEntity> {
-        constexpr decltype(auto) Read(const typename TEntity::Object_t& object) const {
+        using ReadResult_t = decltype(dt::AsTransferPath(std::declval<const TEntity&>()).Read(std::declval<const typename TEntity::Object_t&>()));
+
+        constexpr ReadResult_t Read(const typename TEntity::Object_t& object) const {
             return dt::AsTransferPath(this->entity).Bind(object).Get();
         }
     };
@@ -44,6 +48,30 @@ namespace unitoffice::personaleventsbuilder::core::udk::pipeline {
             }
         }
     };
+
+    template<class TContract, class TEntity, class TObject>
+    struct BoundOutputPort {
+        OutputPort<TContract, TEntity> outputPort;
+        TObject& object;
+    };
+
+    template<class TContract, class TEntity>
+    struct BoundInputPort {
+        InputPort<TContract, TEntity> inputPort;
+        typename TEntity::Object_t& object;
+    };
+
+    template<class TObject, class TContract, class TEntity>
+        requires std::same_as<std::remove_const_t<TObject>, typename TEntity::Object_t>
+    constexpr BoundOutputPort<TContract, TEntity, TObject> operator>>(TObject& object, OutputPort<TContract, TEntity> outputPort) {
+        return { outputPort, object };
+    }
+
+    template<class TContract, class TEntity, class TObject>
+        requires std::same_as<TObject, typename TEntity::Object_t>
+    constexpr BoundInputPort<TContract, TEntity> operator>>(InputPort<TContract, TEntity> inputPort, TObject& object) {
+        return { inputPort, object };
+    }
 
     template<class TContract, class TEntity>
         requires concepts::Compatible<TContract, TEntity>

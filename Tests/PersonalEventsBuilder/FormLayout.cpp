@@ -697,7 +697,10 @@ namespace tests {
             assert(results && results->RowCount() == 1);
             operation.apply(std::move(results));
         };
+        auto staleOperation = builder.BeginSearch(manager, RegionId_t::FieldTaxId, L"012");
+        auto staleTable = staleOperation.execute(staleOperation.operationScope.StopToken());
         search(RegionId_t::FieldReportName);
+        staleOperation.apply(std::move(staleTable));
         workspace.ApplyCandidate(0);
         assert(field(RegionId_t::FieldReportName).GetValue() == L"Автор 012");
 
@@ -712,6 +715,36 @@ namespace tests {
         assert(field(RegionId_t::FieldTaxId).GetValue() == L"00123");
         assert(field(RegionId_t::FieldPositionCode).GetValue() == L"102");
         assert(field(RegionId_t::FieldReportName).GetValue() == L"Автор 012");
+        // A failed conversion must preserve the last usable table and its selection.
+        const auto invalidTable = std::make_shared<const Table_t>(Table_t::st_FromRows(
+            { L"fullName" },
+            { { L"Missing fields" } }
+        ));
+        try {
+            workspace.UpdateCandidates(invalidTable, RegionId_t::FieldReportName);
+            assert(false);
+        } catch (const std::out_of_range&) {
+        }
+        workspace.ApplyCandidate(0);
+        assert(field(RegionId_t::FieldReportName).GetValue() == L"Автор 012");
+
+        // An empty result retires the previous selection.
+        auto clearOperation = builder.BeginSearch(manager, RegionId_t::FieldName, L"");
+        clearOperation.apply(clearOperation.execute(clearOperation.operationScope.StopToken()));
+        try {
+            workspace.ApplyCandidate(0);
+            assert(false);
+        } catch (const std::out_of_range&) {
+        }
+
+        auto oldModeOperation = builder.BeginSearch(manager, RegionId_t::FieldName, L"Автор");
+        builder.SelectMode(builder.SelectedMode().id);
+        oldModeOperation.apply(source);
+        try {
+            builder.GetWorkspace().ApplyCandidate(0);
+            assert(false);
+        } catch (const std::out_of_range&) {
+        }
         try {
             builder.BeginSearch(manager, RegionId_t::FieldRank, L"Major");
             assert(false);
